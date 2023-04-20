@@ -1,0 +1,17 @@
+import { rmqConfig } from '@bsgg/config';
+
+export const VYKING_REQUEST = {
+  queue: 'vyking.request',
+  consumerTag: `vyking/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+};
+
+// will be renamed to betswap.request most likely
+export const BETSWAP_REQUEST = {
+  queue: 'worker2.request',
+};
+
+export const BETSWAP_RESPONSE = {
+  queue: `betswap.vyking.response/${rmqConfig.clientId}`,
+  consumerTag: `betswap.vyking.response/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  exclusive: true,
+};

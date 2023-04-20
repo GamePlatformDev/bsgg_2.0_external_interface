@@ -1,0 +1,108 @@
+import convict from 'convict';
+import convictValidator from 'convict-format-with-validator';
+import * as dotenv from 'dotenv';
+
+dotenv.config();
+convict.addFormat(convictValidator.url);
+
+const config = convict({
+  app: {
+    name: {
+      doc: 'Name of the service',
+      format: String,
+      default: 'Betswap-v2-Vyking',
+    },
+  },
+  env: {
+    doc: 'The application environment.',
+    format: ['production', 'preproduction', 'development', 'staging', 'test'],
+    default: 'development',
+    env: 'NODE_ENV',
+  },
+
+  port: {
+    doc: 'The port to bind.',
+    format: 'port',
+    default: 8080,
+    env: 'PORT',
+  },
+
+  rmq: {
+    hostname: {
+      doc: 'Rabbit MQ server endpoint',
+      format: String,
+      default: 'localhost',
+      env: 'RABBITMQ_HOST',
+    },
+    username: {
+      doc: 'Rabbit MQ username',
+      format: String,
+      default: 'rabbitmq',
+      env: 'RABBITMQ_USERNAME',
+    },
+    password: {
+      doc: 'Rabbit MQ password',
+      format: String,
+      default: 'rabbitmq',
+      env: 'RABBITMQ_PASSWORD',
+    },
+    port: {
+      doc: 'Rabbit MQ port',
+      format: Number,
+      default: 5672,
+      env: 'RABBITMQ_PORT',
+    },
+    channelPrefetch: {
+      doc: 'RabbitMQ Channel Prefetch',
+      format: Number,
+      default: 20,
+      env: 'RABBITMQ_PREFETCH',
+    },
+    instantQueue: {
+      format: Boolean,
+      default: true,
+      env: 'RABBITMQ_INSTANT_QUEUE',
+    },
+    clientId: {
+      format: String,
+      default: Math.floor(Math.random() * 9999).toString(),
+      env: 'RABBITMQ_CLIENT_ID',
+    },
+    clientSeed: {
+      format: String,
+      default: Math.floor(Math.random() * 9999).toString(),
+      env: 'RABBITMQ_CLIENT_SEED',
+    },
+  },
+
+  log: {
+    filename: {
+      doc: 'filename to write logs',
+      format: '*',
+      default: 'vyking',
+      env: 'LOG_FILE',
+    },
+    level: {
+      doc: 'level of logs to show',
+      format: ['debug', 'info', 'log', 'warn'],
+      default: 'info',
+      env: 'LOG_LEVEL',
+    },
+    console: {
+      doc: 'flag to write to console',
+      format: Boolean,
+      default: true,
+      env: 'LOG_CONSOLE',
+    },
+    colorize: {
+      doc: 'flag to colorize logs',
+      format: Boolean,
+      default: true,
+      env: 'LOG_COLORIZE',
+    },
+  },
+});
+
+config.validate({ allowed: 'strict' });
+
+export default config;

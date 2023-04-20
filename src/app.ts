@@ -1,0 +1,51 @@
+import { AppServer } from '@bsgg/app.types';
+import { BetswapComponent, BetswapRouter } from '@bsgg/components/betswap';
+import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { VykingComponent } from '@bsgg/components/vyking';
+import { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
+import { Logger } from '@bsgg/lib/logger';
+import Fastify from 'fastify';
+
+export default class App {
+  private readonly server: AppServer;
+  private readonly rabbitmq: RabbitmqComponent;
+  private readonly betswap: BetswapComponent;
+  private readonly vyking: VykingComponent;
+  private readonly logger: Logger;
+
+  constructor() {
+    this.server = Fastify({ logger: false }) as AppServer;
+    this.logger = new Logger('App');
+    this.rabbitmq = new RabbitmqComponent();
+    this.betswap = new BetswapComponent(this.rabbitmq);
+    this.vyking = new VykingComponent(this.rabbitmq);
+  }
+
+  async init() {
+    await this.registerComponents();
+    await this.registerRouters();
+    await this.initComponents();
+  }
+
+  async listen(port: number) {
+    await this.server.listen({ port, host: '0.0.0.0' });
+    this.logger.info(`Server is listening on port ${port}`);
+  }
+
+  private async registerComponents() {
+    this.logger.info(`Registering components`);
+    this.server.decorate('betswap', this.betswap);
+  }
+
+  private async registerRouters() {
+    this.logger.info('Registering routers');
+    this.server.register(BetswapRouter, { prefix: '/' });
+  }
+
+  private async initComponents() {
+    this.logger.info('Initializing components');
+    await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
+    await this.betswap.init();
+    await this.vyking.init();
+  }
+}
