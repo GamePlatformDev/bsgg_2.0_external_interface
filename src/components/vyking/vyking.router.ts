@@ -1,9 +1,8 @@
 import { AppServer } from '@bsgg/app.types';
+import { BetswapComponent } from '@bsgg/components/betswap';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 
-import { BetswapComponent } from './betswap.component';
-
-export const BetswapRouter: FastifyPluginAsync = async (
+export const VykingRouter: FastifyPluginAsync = async (
   app: AppServer,
   options: FastifyPluginOptions,
 ) => {

@@ -1,7 +1,7 @@
 import { AppServer } from '@bsgg/app.types';
-import { BetswapComponent, BetswapRouter } from '@bsgg/components/betswap';
+import { BetswapComponent } from '@bsgg/components/betswap';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
-import { VykingComponent } from '@bsgg/components/vyking';
+import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
@@ -39,7 +39,7 @@ export default class App {
 
   private async registerRouters() {
     this.logger.info('Registering routers');
-    this.server.register(BetswapRouter, { prefix: '/' });
+    this.server.register(VykingRouter, { prefix: '/vyking' });
   }
 
   private async initComponents() {
