@@ -1,5 +1,5 @@
 {
-  "name": "betswap-v2-vyking",
+  "name": "betswap-v2-external-interface",
   "version": "0.1.1",
   "description": "",
   "main": "/dist/index.js",
