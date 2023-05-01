@@ -75,6 +75,24 @@ const config = convict({
     },
   },
 
+  vyking: {
+    endpoint: {
+      format: String,
+      default: 'http://localhost',
+      env: 'VYKING_ENDPOINT'
+    },
+    api_key: {
+      format: String,
+      default: 'api_key',
+      env: 'VYKING_API_KEY'
+    },
+    partner_id: {
+      format: Number,
+      default: 1234,
+      env: 'VYKING_PARTNER_ID'
+    } 
+  },
+
   log: {
     filename: {
       doc: 'filename to write logs',
