@@ -4,15 +4,8 @@ import { BetswapCommands } from '@bsgg/constants/betswap';
 import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 
+import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse } from '../vyking/vyking.types';
 import { BetswapComponentInterface } from './betswap.component.interface';
-import {
-  CreditUserInput,
-  CreditUserResponse,
-  DebitUserInput,
-  DebitUserResponse,
-  GetUserBalanceInput,
-  GetUserBalanceResponse,
-} from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -35,13 +28,12 @@ export class BetswapComponent implements BetswapComponentInterface {
   }
 
   async getUserBalance(input: GetUserBalanceInput): Promise<GetUserBalanceResponse> {
-    return Promise.resolve({ vykingId: 123, balance: 5 });
     const payload = await this.rabbitmq.rpc(
       BETSWAP_REQUEST,
       {
         cmd: BetswapCommands.GetUserBalance,
         data: {
-          vykingId: input.vykingId,
+          vykingId: input.id,
         },
       },
       BETSWAP_RESPONSE.queue,
@@ -58,7 +50,7 @@ export class BetswapComponent implements BetswapComponentInterface {
         data: {
           type: 'Debit',
           purpose: input.type,
-          vykingId: input.vykingId,
+          vykingId: input.userId,
           amount: input.amount,
         },
       },
@@ -76,7 +68,7 @@ export class BetswapComponent implements BetswapComponentInterface {
         data: {
           type: 'Credit',
           purpose: input.type,
-          vykingId: input.vykingId,
+          vykingId: input.userId,
           amount: input.amount,
         },
       },
