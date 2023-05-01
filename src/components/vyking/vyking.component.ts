@@ -7,14 +7,25 @@ import {
 import { VykingCommands } from '@bsgg/constants/betswap';
 import { VYKING_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
+import Axios, { AxiosInstance } from 'axios';
+import config from '../../config';
 
 export class VykingComponent {
   private readonly rabbitmq: RabbitmqComponent;
   private readonly logger: Logger;
+  private readonly axios: AxiosInstance;
+  private readonly partnerId: Number;
 
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('Vyking');
     this.rabbitmq = rabbitmq;
+    this.partnerId = config.get('vyking.partner_id')
+    this.axios = Axios.create({
+      baseURL: config.get('vyking.endpoint'),
+      headers: {
+        'X-API-KEY': config.get('vyking.api_key')
+      }
+    })
   }
 
   async init() {
@@ -42,16 +53,36 @@ export class VykingComponent {
     this.logger.info('RPC server is up and running');
   }
 
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
+  private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
     switch (payload.cmd) {
       case VykingCommands.RegisterUser:
-        return this.registerUser;
+        return await this.registerUser(payload);
+      case VykingCommands.playerToken:
+        return await this.playerToken(payload);
       default:
         throw new Error(`Unknown command ${payload.cmd}`);
     }
   }
 
-  private async registerUser() {
-    return Promise.resolve({ vykingId: 123 });
+  private async registerUser(payload) {
+    const data = await this.axios.post('/player/add', {
+      requestId: payload.id,
+      partnerId: this.partnerId,
+      screenName: payload.screenName,
+      playerTypeId: payload.playerTypeId
+    })
+
+    return data.data;
+  }
+
+  private async playerToken(payload) {
+    const data = await this.axios.post('/player/add', {
+      requestId: payload.id,
+      partnerId: this.partnerId,
+      screenName: payload.screenName,
+      playerTypeId: payload.playerTypeId
+    })
+
+    return data.data;
   }
 }
