@@ -5,6 +5,10 @@ export const VYKING_REQUEST = {
   consumerTag: `vyking/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
 };
 
+export const VYKING_RESPONSE = {
+  queue: 'vyking.response',
+};
+
 // will be renamed to betswap.request most likely
 export const BETSWAP_REQUEST = {
   queue: 'worker2.request',
