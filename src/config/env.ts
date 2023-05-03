@@ -27,6 +27,13 @@ const config = convict({
     env: 'PORT',
   },
 
+  api_key_for_viking: {
+    doc: 'APi key provided by betswap to viking',
+    dormat: 'string',
+    default: 'api_key',
+    env: 'API_KEY_FOR_VIKING'
+  },
+
   rmq: {
     hostname: {
       doc: 'Rabbit MQ server endpoint',
