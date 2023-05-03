@@ -4,8 +4,9 @@ import { BetswapCommands } from '@bsgg/constants/betswap';
 import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 
-import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse } from '../vyking/vyking.types';
+import { VykingTransactionTypes } from '@bsgg/constants/vyking';
 import { BetswapComponentInterface } from './betswap.component.interface';
+import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse } from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -34,12 +35,18 @@ export class BetswapComponent implements BetswapComponentInterface {
         cmd: BetswapCommands.GetUserBalance,
         data: {
           vykingId: input.id,
-        },
+        }
       },
       BETSWAP_RESPONSE.queue,
     );
-    const { data } = payload as { data: GetUserBalanceResponse };
-    return data;
+    const { id } = payload as { id: string };
+    const { data } = payload as { data: GetUserBalanceRpcResponse };
+    return {
+      id,
+      balance: data.balance,
+      timestamp: data.timestamp,
+      userId: data.vykingId
+    };
   }
 
   async debitUser(input: DebitUserInput): Promise<DebitUserResponse> {
@@ -49,15 +56,24 @@ export class BetswapComponent implements BetswapComponentInterface {
         cmd: BetswapCommands.UpdateUserBalance,
         data: {
           type: 'Debit',
-          purpose: input.type,
+          id: input.id,
+          purpose: VykingTransactionTypes[input.type],
           vykingId: input.userId,
           amount: input.amount,
-        },
+          transferId: input.transferId,
+          description: input.description
+        }
       },
       BETSWAP_RESPONSE.queue,
     );
-    const { data } = payload as { data: DebitUserResponse };
-    return data;
+    const { data } = payload as { data: DebitUserRpcResponse };
+    return {
+      id: input.id,
+      balance: data.balance,
+      transactionId: data.ledgerId,
+      transferId: data.transferId,
+      userId: data.vykingId
+    };
   }
 
   async creditUser(input: CreditUserInput): Promise<CreditUserResponse> {
@@ -67,14 +83,23 @@ export class BetswapComponent implements BetswapComponentInterface {
         cmd: BetswapCommands.UpdateUserBalance,
         data: {
           type: 'Credit',
-          purpose: input.type,
+          id: input.id,
+          purpose: VykingTransactionTypes[input.type],
           vykingId: input.userId,
           amount: input.amount,
-        },
+          transferId: input.transferId,
+          description: input.description
+        }
       },
       BETSWAP_RESPONSE.queue,
     );
-    const { data } = payload as { data: CreditUserResponse };
-    return data;
+    const { data } = payload as { data: CreditUserRpcResponse };
+    return {
+      id: input.id,
+      balance: data.balance,
+      transactionId: data.ledgerId,
+      transferId: data.transferId,
+      userId: data.vykingId
+    };
   }
 }
