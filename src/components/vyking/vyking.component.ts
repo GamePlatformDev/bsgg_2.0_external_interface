@@ -9,8 +9,10 @@ import { VYKING_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 import Axios, { AxiosInstance } from 'axios';
 import config from '../../config';
+import { VykingComponentInterface } from './vyking.component interface';
+import { CommonErrorResponse, PlayerTokenInput, PlayerTokenResponse, RegisterUserInput, RegisterUserResponse } from './vyking.types';
 
-export class VykingComponent {
+export class VykingComponent implements VykingComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
   private readonly logger: Logger;
   private readonly axios: AxiosInstance;
@@ -64,25 +66,25 @@ export class VykingComponent {
     }
   }
 
-  private async registerUser(payload) {
-    const data = await this.axios.post('/player/add', {
+  async registerUser(payload: RpcMessagePayload): Promise<RegisterUserResponse | CommonErrorResponse> {
+    const data = payload.data as RegisterUserInput
+    const response = await this.axios.post('/player/add', {
       requestId: payload.id,
       partnerId: this.partnerId,
-      screenName: payload.screenName,
-      playerTypeId: payload.playerTypeId
+      screenName: data.screenName,
+      playerTypeId: data.playerTypeId
     })
 
-    return data.data;
+    return response.data;
   }
 
-  private async playerToken(payload) {
-    const data = await this.axios.post('/player/add', {
+  async playerToken(payload: RpcMessagePayload): Promise<PlayerTokenResponse | CommonErrorResponse> {
+    const data = payload.data as PlayerTokenInput
+    const response = await this.axios.post('/player/token ', {
       requestId: payload.id,
-      partnerId: this.partnerId,
-      screenName: payload.screenName,
-      playerTypeId: payload.playerTypeId
+      playerId: data.playerId
     })
 
-    return data.data;
+    return response.data;
   }
 }

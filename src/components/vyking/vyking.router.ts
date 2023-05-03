@@ -20,9 +20,9 @@ const authMiddleware = async (request, reply, next) => {
 const headersSchema = {
   type: 'object',
   properties: {
-    'API-KEY': { type: 'string' }
+    'X-API-KEY': { type: 'string' }
   },
-  required: ['API-KEY']
+  required: ['X-API-KEY']
 }
 
 const schema = {
