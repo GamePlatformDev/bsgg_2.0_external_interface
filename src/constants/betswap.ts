@@ -7,5 +7,7 @@ export enum BetswapCommands {
 
 // From platform to vyking
 export enum VykingCommands {
-  RegisterUser = 'RegisterUser',
+  playerList = 'playerList',
+  playerToken = 'playerToken',
+  RegisterUser = 'RegisterUser'
 }

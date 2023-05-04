@@ -27,6 +27,13 @@ const config = convict({
     env: 'PORT',
   },
 
+  api_key_for_viking: {
+    doc: 'APi key provided by betswap to viking',
+    dormat: 'string',
+    default: 'api_key',
+    env: 'API_KEY_FOR_VIKING'
+  },
+
   rmq: {
     hostname: {
       doc: 'Rabbit MQ server endpoint',
@@ -73,6 +80,24 @@ const config = convict({
       default: Math.floor(Math.random() * 9999).toString(),
       env: 'RABBITMQ_CLIENT_SEED',
     },
+  },
+
+  vyking: {
+    endpoint: {
+      format: String,
+      default: 'http://localhost',
+      env: 'VYKING_ENDPOINT'
+    },
+    api_key: {
+      format: String,
+      default: 'api_key',
+      env: 'VYKING_API_KEY'
+    },
+    partner_id: {
+      format: Number,
+      default: 1234,
+      env: 'VYKING_PARTNER_ID'
+    } 
   },
 
   log: {

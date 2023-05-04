@@ -257,6 +257,6 @@ export class RabbitmqComponent implements RabbitmqComponentInterface {
     if (data.error) {
       throw new Error(`Rpc Error ${payload.cmd}: ${data.error}`);
     }
-    return data;
+    return result;
   }
 }
