@@ -2,10 +2,10 @@ import { AppServer } from '@bsgg/app.types';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 import config from '../../config/env';
-import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse } from '../betswap/betswap.types';
+import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, ProcessTransactionsInput, ProcessTransactionsResponse } from '../betswap/betswap.types';
 
 const authMiddleware = async (request, reply, next) => {
-  const apiKey = request.headers['api-key'];
+  const apiKey = request.headers['x-api-key'];
   if (!apiKey) {
     reply.code(403);
     throw new Error('Not authorized');
@@ -104,6 +104,52 @@ const schema = {
         }
       },
       headers: headersSchema
+    },
+    processTransactions: {
+      body: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          userId: { type: 'string' },
+          transactions: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                transferId: { type: 'string' },
+                amount: { type: 'number' },
+                type: { type: 'string', enum: ['casinoWin', 'refund', 'casinoBet'] },
+                description: { type: 'string' }
+              },
+              required: ['transferId', 'amount', 'type']
+            }
+          }
+        },
+        required: ['id', 'userId', 'transactions']
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            userId: { type: 'string' },
+            balance: { type: 'number' },
+            transactions: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  transferId: { type: 'string' },
+                  transactionId: { type: 'string' }
+                },
+                required: ['transferId', 'transactionId']
+              }
+            }
+          },
+          required: ['id', 'userId', 'balance', 'transactions']
+        }
+      },
+      headers: headersSchema
     }
   }
 }
@@ -132,5 +178,12 @@ export const VykingRouter: FastifyPluginAsync = async (
   }, async (request, reply) => {
     const response = await (app.betswap as BetswapComponent).creditUser(request.body as CreditUserInput);
     reply.code(200).send(response as CreditUserResponse);
+  });
+  app.post('/user/processTransactions', {
+    preHandler: authMiddleware,
+    schema: schema.user.processTransactions
+  }, async (request, reply) => {
+    const response = await (app.betswap as BetswapComponent).processTransactions(request.body as ProcessTransactionsInput);
+    reply.code(200).send(response as ProcessTransactionsResponse);
   });
 };
