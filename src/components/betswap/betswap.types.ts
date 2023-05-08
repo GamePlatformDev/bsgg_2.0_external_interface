@@ -1,3 +1,15 @@
+interface TransactionType {
+  transferId: string;
+  amount: number;
+  type: string;
+  description: string;
+}
+
+interface TransactionResponseType {
+  transferId: string;
+  transactionId: string;
+}
+
 export interface GetUserBalanceInput {
   id: string;
 }
@@ -16,52 +28,56 @@ export interface GetUserBalanceResponse {
   timestamp: number;
 }
 
-export interface DebitUserInput {
+export interface DebitUserInput extends TransactionType {
   id: string;
   userId: string;
-  transferId: string;
-  amount: number;
-  type: string;
-  description: string;
 }
 
-export interface DebitUserRpcResponse {
+export interface DebitUserRpcResponse extends TransactionResponseType {
+  id: string;
+  balance: number;
+  vykingId: string;
+}
+
+export interface DebitUserResponse extends TransactionResponseType {
+  id: string;
+  userId: string;
+  balance: number;
+}
+
+export interface CreditUserInput extends TransactionType {
+  id: string;
+  userId: string;
+}
+
+export interface CreditUserRpcResponse extends TransactionResponseType {
+  id: string;
+  balance: number;
+  vykingId: string;
+}
+
+export interface CreditUserResponse extends TransactionResponseType {
+  id: string;
+  userId: string;
+  balance: number;
+}
+
+export interface ProcessTransactionsInput {
+  id: string;
+  userId: string;
+  transactions: [TransactionType]
+}
+
+export interface ProcessTransactionsRpcResponse {
   id: string;
   vykingId: string;
-  transferId: string;
-  ledgerId: string;
   balance: number;
+  transactions: [TransactionResponseType]
 }
 
-export interface DebitUserResponse {
+export interface ProcessTransactionsResponse {
   id: string;
   userId: string;
-  transferId: string;
-  transactionId: string;
   balance: number;
-}
-
-export interface CreditUserInput {
-  id: string;
-  userId: string;
-  transferId: string;
-  amount: number;
-  type: string;
-  description: string;
-}
-
-export interface CreditUserRpcResponse {
-  id: string;
-  vykingId: string;
-  transferId: string;
-  ledgerId: string;
-  balance: number;
-}
-
-export interface CreditUserResponse {
-  id: string;
-  userId: string;
-  transferId: string;
-  transactionId: string;
-  balance: number;
+  transactions: [TransactionResponseType]
 }

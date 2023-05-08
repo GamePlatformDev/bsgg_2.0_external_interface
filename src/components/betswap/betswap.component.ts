@@ -6,7 +6,7 @@ import { Logger } from '@bsgg/lib/logger';
 
 import { VykingTransactionTypes } from '@bsgg/constants/vyking';
 import { BetswapComponentInterface } from './betswap.component.interface';
-import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse } from './betswap.types';
+import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, ProcessTransactionsInput, ProcessTransactionsResponse, ProcessTransactionsRpcResponse } from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -70,9 +70,9 @@ export class BetswapComponent implements BetswapComponentInterface {
     return {
       id: input.id,
       balance: data.balance,
-      transactionId: data.ledgerId,
+      userId: data.vykingId,
       transferId: data.transferId,
-      userId: data.vykingId
+      transactionId: data.transactionId
     };
   }
 
@@ -96,10 +96,42 @@ export class BetswapComponent implements BetswapComponentInterface {
     const { data } = payload as { data: CreditUserRpcResponse };
     return {
       id: input.id,
+      userId: data.vykingId,
       balance: data.balance,
-      transactionId: data.ledgerId,
       transferId: data.transferId,
-      userId: data.vykingId
+      transactionId: data.transactionId
+    };
+  }
+
+  async processTransactions(input: ProcessTransactionsInput): Promise<ProcessTransactionsResponse> {
+    const payload = await this.rabbitmq.rpc(
+      BETSWAP_REQUEST,
+      {
+        cmd: BetswapCommands.ProcessTransactions,
+        data: {
+          id: input.id,
+          vykingId: input.userId,
+          transactions: input.transactions.map(transaction => {
+            const purpose = VykingTransactionTypes[transaction.type]
+            const type = purpose === VykingTransactionTypes.casinoBet ? 'Debit' : 'Credit';
+            return {
+              type,
+              purpose,
+              amount: transaction.amount,
+              transferId: transaction.transferId,
+              description: transaction.description
+            }
+          })
+        }
+      },
+      BETSWAP_RESPONSE.queue,
+    );
+    const { data } = payload as { data: ProcessTransactionsRpcResponse };
+    return {
+      id: input.id,
+      balance: data.balance,
+      userId: data.vykingId,
+      transactions: data.transactions
     };
   }
 }

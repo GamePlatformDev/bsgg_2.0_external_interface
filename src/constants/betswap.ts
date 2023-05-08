@@ -2,7 +2,8 @@
 export enum BetswapCommands {
   GetUserBalance = 'GetUserBalance',
   UpdateUserBalance = 'UpdateUserBalance',
-  TerminateUserSession = 'TerminateUserSession',
+  ProcessTransactions = 'ProcessTransactions',
+  TerminateUserSession = 'TerminateUserSession'
 }
 
 // From platform to vyking
