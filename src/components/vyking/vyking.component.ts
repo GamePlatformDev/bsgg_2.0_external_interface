@@ -82,7 +82,7 @@ export class VykingComponent implements VykingComponentInterface {
     const data = payload.data as PlayerTokenInput
     const response = await this.axios.post('/player/token ', {
       requestId: payload.id,
-      playerId: data.playerId
+      playerId: +data.playerId
     })
 
     return response.data;
