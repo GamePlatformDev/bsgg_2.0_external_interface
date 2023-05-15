@@ -1,9 +1,9 @@
 import { AppServer } from '@bsgg/app.types';
 import { AstroPayComponent } from '@bsgg/components/astro-pay/astro-pay.component';
+import { TransactionCallbackBody } from '@bsgg/components/astro-pay/astro-pay.types';
 import config from '@bsgg/config';
 import crypto from 'crypto';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
-import { TransactionCallbackBody } from '@bsgg/components/astro-pay/astro-pay.types';
 
 const secretKey = config.get('astroPay.secretKey');
 
