@@ -34,15 +34,15 @@ export class BetswapComponent implements BetswapComponentInterface {
       {
         cmd: BetswapCommands.GetUserBalance,
         data: {
-          vykingId: input.id,
+          id: input.id,
+          vykingId: input.userId.toString()
         }
       },
       BETSWAP_RESPONSE.queue,
     );
-    const { id } = payload as { id: string };
     const { data } = payload as { data: GetUserBalanceRpcResponse };
     return {
-      id,
+      id: input.id,
       balance: data.balance,
       timestamp: data.timestamp,
       userId: data.vykingId
@@ -55,13 +55,13 @@ export class BetswapComponent implements BetswapComponentInterface {
       {
         cmd: BetswapCommands.UpdateUserBalance,
         data: {
-          type: 'Debit',
           id: input.id,
-          purpose: VykingTransactionTypes[input.type],
-          vykingId: input.userId,
+          type: 'Debit',
           amount: input.amount,
           transferId: input.transferId,
-          description: input.description
+          description: input.description,
+          vykingId: input.userId.toString(),
+          purpose: VykingTransactionTypes[input.type]
         }
       },
       BETSWAP_RESPONSE.queue,
@@ -82,13 +82,13 @@ export class BetswapComponent implements BetswapComponentInterface {
       {
         cmd: BetswapCommands.UpdateUserBalance,
         data: {
-          type: 'Credit',
           id: input.id,
-          purpose: VykingTransactionTypes[input.type],
-          vykingId: input.userId,
+          type: 'Credit',
           amount: input.amount,
           transferId: input.transferId,
-          description: input.description
+          description: input.description,
+          vykingId: input.userId.toString(),
+          purpose: VykingTransactionTypes[input.type]
         }
       },
       BETSWAP_RESPONSE.queue,
@@ -110,7 +110,7 @@ export class BetswapComponent implements BetswapComponentInterface {
         cmd: BetswapCommands.ProcessTransactions,
         data: {
           id: input.id,
-          vykingId: input.userId,
+          vykingId: input.userId.toString(),
           transactions: input.transactions.map(transaction => {
             const purpose = VykingTransactionTypes[transaction.type]
             const type = purpose === VykingTransactionTypes.casinoBet ? 'Debit' : 'Credit';

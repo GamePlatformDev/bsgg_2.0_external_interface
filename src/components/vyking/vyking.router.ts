@@ -3,156 +3,19 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 import config from '../../config/env';
 import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, ProcessTransactionsInput, ProcessTransactionsResponse } from '../betswap/betswap.types';
+import { schema } from './vyking.schema';
 
 const authMiddleware = async (request, reply, next) => {
   const apiKey = request.headers['x-api-key'];
   if (!apiKey) {
-    reply.code(403);
-    throw new Error('Not authorized');
+    reply.code(400).send({ id: request.body.id, error: {} });
   }
+
   if (apiKey !== config.get('api_key_for_viking')) {
-    reply.code(403);
-    throw new Error('Key is invalid or expired');
+    reply.code(401).send({ id: request.body.id, error: {} });
   }
   next();
 };
-
-const headersSchema = {
-  type: 'object',
-  properties: {
-    'X-API-KEY': { type: 'string' }
-  },
-  required: ['X-API-KEY']
-}
-
-const schema = {
-  user: {
-    balance: {
-      body: {
-        type: 'object',
-        properties: {
-          id: { type: 'string' }
-        },
-        required: ['id']
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            userId: { type: 'string' },
-            balance: { type: 'number' },
-            timestamp: { type: 'number' }
-          },
-          required: ['id', 'userId', 'balance', 'timestamp']
-        }
-      },
-      headers: headersSchema
-    },
-    debit: {
-      body: {
-        type: 'object',
-        properties: {
-          id: { type: 'string' },
-          userId: { type: 'string' },
-          transferId: { type: 'string' },
-          amount: { type: 'number' },
-          type: { type: 'string', enum: ['casinoBet'] },
-          description: { type: 'string' }
-        },
-        required: ['id', 'userId', 'transferId', 'amount', 'type']
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            userId: { type: 'string' },
-            balance: { type: 'number' },
-            transferId: { type: 'string' },
-            transactionId: { type: 'string' }
-          },
-          required: ['id', 'userId', 'balance', 'transferId', 'transactionId']
-        }
-      },
-      headers: headersSchema
-    },
-    credit: {
-      body: {
-        type: 'object',
-        properties: {
-          id: { type: 'string' },
-          userId: { type: 'string' },
-          transferId: { type: 'string' },
-          amount: { type: 'number' },
-          type: { type: 'string', enum: ['casinoWin', 'refund'] },
-          description: { type: 'string' }
-        },
-        required: ['id', 'userId', 'transferId', 'amount', 'type']
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            userId: { type: 'string' },
-            balance: { type: 'number' },
-            transferId: { type: 'string' },
-            transactionId: { type: 'string' }
-          },
-          required: ['id', 'userId', 'balance', 'transferId', 'transactionId']
-        }
-      },
-      headers: headersSchema
-    },
-    processTransactions: {
-      body: {
-        type: 'object',
-        properties: {
-          id: { type: 'string' },
-          userId: { type: 'string' },
-          transactions: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                transferId: { type: 'string' },
-                amount: { type: 'number' },
-                type: { type: 'string', enum: ['casinoWin', 'refund', 'casinoBet'] },
-                description: { type: 'string' }
-              },
-              required: ['transferId', 'amount', 'type']
-            }
-          }
-        },
-        required: ['id', 'userId', 'transactions']
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            userId: { type: 'string' },
-            balance: { type: 'number' },
-            transactions: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  transferId: { type: 'string' },
-                  transactionId: { type: 'string' }
-                },
-                required: ['transferId', 'transactionId']
-              }
-            }
-          },
-          required: ['id', 'userId', 'balance', 'transactions']
-        }
-      },
-      headers: headersSchema
-    }
-  }
-}
 
 export const VykingRouter: FastifyPluginAsync = async (
   app: AppServer,

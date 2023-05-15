@@ -12,6 +12,7 @@ interface TransactionResponseType {
 
 export interface GetUserBalanceInput {
   id: string;
+  userId: number;
 }
 
 export interface GetUserBalanceRpcResponse {
@@ -30,7 +31,7 @@ export interface GetUserBalanceResponse {
 
 export interface DebitUserInput extends TransactionType {
   id: string;
-  userId: string;
+  userId: number;
 }
 
 export interface DebitUserRpcResponse extends TransactionResponseType {
@@ -47,7 +48,7 @@ export interface DebitUserResponse extends TransactionResponseType {
 
 export interface CreditUserInput extends TransactionType {
   id: string;
-  userId: string;
+  userId: number;
 }
 
 export interface CreditUserRpcResponse extends TransactionResponseType {
@@ -64,7 +65,7 @@ export interface CreditUserResponse extends TransactionResponseType {
 
 export interface ProcessTransactionsInput {
   id: string;
-  userId: string;
+  userId: number;
   transactions: [TransactionType]
 }
 
