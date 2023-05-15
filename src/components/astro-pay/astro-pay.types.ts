@@ -79,3 +79,12 @@ export interface ReportingAPI {
 export interface BalanceByAPI {
   apiKey: string;
 }
+
+export interface TransactionCallbackBody {
+  deposit_external_id: string;
+  merchant_deposit_id: string;
+  deposit_user_id?: string;
+  merchant_user_id: string;
+  status: string;
+  end_status_date: string;
+}

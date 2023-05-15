@@ -4,12 +4,20 @@ import {
   RequestCashoutV1,
   RequestCashoutV2,
   RequestDeposit,
+  TransactionCallbackBody,
 } from '@bsgg/components/astro-pay/astro-pay.types';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import {
+  IncomingMessage,
+  IncomingRpcMessage,
+  RpcMessagePayload,
+} from '@bsgg/components/rabbitmq/rabbitmq.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import crypto from 'crypto';
+
+import { ASTRO_PAY_REQUEST, ASTRO_PAY_RESPONSE, AstroPayRpcCommands } from './astro-pay.constants';
 
 export class AstroPayComponent implements AstroPayInterface {
   private readonly logger: Logger;
@@ -17,6 +25,18 @@ export class AstroPayComponent implements AstroPayInterface {
   private apiClient: AxiosInstance;
   private apiKey: string;
   private secretKey: string;
+
+  private commandHandlers = {
+    [AstroPayRpcCommands.RequestCashoutV1]: this.requestCashoutV1,
+    [AstroPayRpcCommands.RequestCashoutV2]: this.requestCashoutV2,
+    [AstroPayRpcCommands.GetDepositStatus]: this.getDepositStatus,
+    [AstroPayRpcCommands.GetCashoutV1Status]: this.getCashoutV1Status,
+    [AstroPayRpcCommands.GetCashoutV2Status]: this.getCashoutV2Status,
+    [AstroPayRpcCommands.GetMerchantBalance]: this.getMerchantBalance,
+    [AstroPayRpcCommands.GetTransactionDetails]: this.getTransactionDetails,
+    [AstroPayRpcCommands.ValidateBankAccount]: this.validateBankAccount,
+    [AstroPayRpcCommands.GenerateReport]: this.generateReport,
+  };
 
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('AstroPay');
@@ -44,7 +64,50 @@ export class AstroPayComponent implements AstroPayInterface {
     });
   }
 
-  init() {}
+  async init() {
+    await this.rabbitmq.setup(ASTRO_PAY_REQUEST);
+    await this.rabbitmq.setup(ASTRO_PAY_RESPONSE);
+
+    await this.rabbitmq.consume(ASTRO_PAY_REQUEST, async (message: IncomingMessage) => {
+      const { payload, replyTo } = message as IncomingRpcMessage;
+      const { id, cmd = '' } = payload;
+
+      if (!replyTo) {
+        this.logger.warn(this.logMessage(cmd, id, 'with no replyTo skipped'));
+        return;
+      }
+
+      this.logger.info(this.logMessage(cmd, id, 'Incoming rpc call'));
+
+      let data: unknown | Error;
+      try {
+        data = await this.handleMessage(payload);
+        this.logger.debug(this.logMessage(cmd, id, 'handled'));
+      } catch (error) {
+        this.logger.info(`Message handle error: ${(error as Error).message}`);
+        data = { error: (error as Error).message };
+      }
+
+      await this.rabbitmq.publish('', replyTo, { id, cmd, data });
+      this.logger.info(this.logMessage(cmd, id, `published to ${replyTo}`));
+    });
+
+    this.logger.info('RPC server is up and running');
+  }
+
+  private logMessage(cmd: string, id: string, msg: string) {
+    return `Message ${cmd}(${id}) ${msg}`;
+  }
+
+  private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
+    const handler = this.commandHandlers[payload.cmd];
+
+    if (handler) {
+      return handler(payload);
+    } else {
+      return { error: `Unknown command ${payload.cmd}` };
+    }
+  }
 
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
     const response = await this.apiClient.post('/merchant/v1/deposit/init', depositData);
@@ -99,5 +162,16 @@ export class AstroPayComponent implements AstroPayInterface {
     return response.data;
   }
 
-  public async callBackHandler(data: any) {}
+  public async callBackHandler(data: TransactionCallbackBody) {
+    return await this.rabbitmq.rpc(
+      ASTRO_PAY_REQUEST,
+      {
+        cmd: AstroPayRpcCommands.CallBackHandler,
+        data: {
+          ...data,
+        },
+      },
+      ASTRO_PAY_RESPONSE.queue,
+    );
+  }
 }

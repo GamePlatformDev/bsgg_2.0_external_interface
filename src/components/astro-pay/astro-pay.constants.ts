@@ -2,6 +2,11 @@ import { rmqConfig } from '@bsgg/config';
 
 export const ASTRO_PAY_REQUEST = {
   queue: 'astro-pay.request',
+  consumerTag: `astro-pay/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+};
+
+export const ASTRO_PAY_RESPONSE = {
+  queue: 'astro-pay.response',
 };
 
 export enum AstroPayRpcCommands {
@@ -15,10 +20,5 @@ export enum AstroPayRpcCommands {
   GetTransactionDetails = 'getTransactionDetails',
   ValidateBankAccount = 'validateBankAccount',
   GenerateReport = 'generateReport',
+  'CallBackHandler' = 'callBackHandler',
 }
-
-export const ASTRO_PAY_RESPONSE = {
-  queue: `astro-pay.response.backend/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
-  exclusive: true,
-  consumerTag: `astro-pay.response.backend/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
-};
