@@ -51,5 +51,6 @@ export default class App {
     await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
     await this.betswap.init();
     await this.vyking.init();
+    await this.astroPay.init();
   }
 }
