@@ -3,6 +3,7 @@ import { AstroPayComponent } from '@bsgg/components/astro-pay/astro-pay.componen
 import config from '@bsgg/config';
 import crypto from 'crypto';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
+import { TransactionCallbackBody } from '@bsgg/components/astro-pay/astro-pay.types';
 
 const secretKey = config.get('astroPay.secretKey');
 
@@ -72,7 +73,9 @@ export const AstroPayRouter: FastifyPluginAsync = async (
       schema: schema.callback,
     },
     async (request, reply) => {
-      const response = await (app.astroPay as AstroPayComponent).callBackHandler(request.body);
+      const response = await (app.astroPay as AstroPayComponent).callBackHandler(
+        request.body as TransactionCallbackBody,
+      );
       reply.code(200).send(response);
     },
   );
