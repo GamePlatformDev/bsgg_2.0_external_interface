@@ -1,4 +1,5 @@
 import { AppServer } from '@bsgg/app.types';
+import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
@@ -11,6 +12,7 @@ export default class App {
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
   private readonly vyking: VykingComponent;
+  private readonly astroPay: AstroPayComponent;
   private readonly logger: Logger;
 
   constructor() {
@@ -19,6 +21,7 @@ export default class App {
     this.rabbitmq = new RabbitmqComponent();
     this.betswap = new BetswapComponent(this.rabbitmq);
     this.vyking = new VykingComponent(this.rabbitmq);
+    this.astroPay = new AstroPayComponent(this.rabbitmq);
   }
 
   async init() {
@@ -40,6 +43,7 @@ export default class App {
   private async registerRouters() {
     this.logger.info('Registering routers');
     this.server.register(VykingRouter, { prefix: '/vyking' });
+    this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
   }
 
   private async initComponents() {
