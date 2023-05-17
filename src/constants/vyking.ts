@@ -3,3 +3,8 @@ export const VykingTransactionTypes = {
   casinoBet: 'CasinoBet',
   refund: 'CasinoRefund'
 }
+
+export const VykingActionTypes = {
+  debit: 'Debit',
+  credit: 'Credit'
+}

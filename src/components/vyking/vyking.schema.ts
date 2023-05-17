@@ -122,13 +122,13 @@ export const schema = {
       },
       headers: headersSchema
     },
-    processTransactions: {
+    transfer: {
       body: {
         type: 'object',
         properties: {
           id: { type: 'string' },
           userId: { type: 'number' },
-          transactions: {
+          transfers: {
             type: 'array',
             items: {
               type: 'object',
@@ -136,13 +136,13 @@ export const schema = {
                 transferId: { type: 'string' },
                 amount: { type: 'number' },
                 type: { type: 'string', enum: ['casinoWin', 'refund', 'casinoBet'] },
-                description: { type: 'string' }
+                action: { type: 'string', enum: ['credit', 'debit'] }
               },
               required: ['transferId', 'amount', 'type']
             }
           }
         },
-        required: ['id', 'userId', 'transactions']
+        required: ['id', 'userId', 'transfers']
       },
       response: {
         200: {
@@ -151,7 +151,7 @@ export const schema = {
             id: { type: 'string' },
             userId: { type: 'number' },
             balance: { type: 'number' },
-            transactions: {
+            transfers: {
               type: 'array',
               items: {
                 type: 'object',
@@ -163,7 +163,7 @@ export const schema = {
               }
             }
           },
-          required: ['id', 'userId', 'balance', 'transactions']
+          required: ['id', 'userId', 'balance', 'transfers']
         },
         ...commonErrorResponseSchema
       },

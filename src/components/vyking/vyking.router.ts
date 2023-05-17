@@ -2,7 +2,7 @@ import { AppServer } from '@bsgg/app.types';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 import config from '../../config/env';
-import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, ProcessTransactionsInput, ProcessTransactionsResponse } from '../betswap/betswap.types';
+import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, TransferInput, TransferResponse } from '../betswap/betswap.types';
 import { schema } from './vyking.schema';
 
 const authMiddleware = async (request, reply, next) => {
@@ -42,11 +42,11 @@ export const VykingRouter: FastifyPluginAsync = async (
     const response = await (app.betswap as BetswapComponent).creditUser(request.body as CreditUserInput);
     reply.code(200).send(response as CreditUserResponse);
   });
-  app.post('/user/processTransactions', {
+  app.post('/user/transfer', {
     preHandler: authMiddleware,
-    schema: schema.user.processTransactions
+    schema: schema.user.transfer
   }, async (request, reply) => {
-    const response = await (app.betswap as BetswapComponent).processTransactions(request.body as ProcessTransactionsInput);
-    reply.code(200).send(response as ProcessTransactionsResponse);
+    const response = await (app.betswap as BetswapComponent).transfer(request.body as TransferInput);
+    reply.code(200).send(response as TransferResponse);
   });
 };
