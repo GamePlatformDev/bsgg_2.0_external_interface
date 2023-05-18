@@ -26,8 +26,8 @@ export default class App {
 
   async init() {
     await this.registerComponents();
-    await this.registerRouters();
     await this.initComponents();
+    await this.registerRouters();
   }
 
   async listen(port: number) {
@@ -38,6 +38,8 @@ export default class App {
   private async registerComponents() {
     this.logger.info(`Registering components`);
     this.server.decorate('betswap', this.betswap);
+    this.server.decorate('vyking', this.vyking);
+    this.server.decorate('astroPay', this.astroPay);
   }
 
   private async registerRouters() {
