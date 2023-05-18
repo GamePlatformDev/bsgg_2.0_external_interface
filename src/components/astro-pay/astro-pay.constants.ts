@@ -5,6 +5,11 @@ export const ASTRO_PAY_REQUEST = {
   consumerTag: `astro-pay/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
 };
 
+export const ASTRO_PAY_REQUEST_WORKER = {
+  queue: `astro-pay.request.worker`,
+  consumerTag: `astro-pay.response.worker/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+};
+
 export const ASTRO_PAY_RESPONSE = {
   queue: 'astro-pay.response',
 };

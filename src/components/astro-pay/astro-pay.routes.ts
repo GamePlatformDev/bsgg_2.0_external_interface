@@ -8,7 +8,7 @@ import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 const secretKey = config.get('astroPay.secretKey');
 
 const authMiddleware = async (request, reply, next) => {
-  const signature = request.headers['Signature'];
+  const signature = request.headers['signature'];
   const payload = JSON.stringify(request.body);
 
   if (!signature) {

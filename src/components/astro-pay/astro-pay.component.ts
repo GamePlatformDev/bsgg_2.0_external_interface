@@ -17,7 +17,12 @@ import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import crypto from 'crypto';
 
-import { ASTRO_PAY_REQUEST, ASTRO_PAY_RESPONSE, AstroPayRpcCommands } from './astro-pay.constants';
+import {
+  ASTRO_PAY_REQUEST,
+  ASTRO_PAY_REQUEST_WORKER,
+  ASTRO_PAY_RESPONSE,
+  AstroPayRpcCommands,
+} from './astro-pay.constants';
 
 export class AstroPayComponent implements AstroPayInterface {
   private readonly logger: Logger;
@@ -27,6 +32,7 @@ export class AstroPayComponent implements AstroPayInterface {
   private secretKey: string;
 
   private commandHandlers = {
+    [AstroPayRpcCommands.RequestDeposit]: this.requestDeposit,
     [AstroPayRpcCommands.RequestCashoutV1]: this.requestCashoutV1,
     [AstroPayRpcCommands.RequestCashoutV2]: this.requestCashoutV2,
     [AstroPayRpcCommands.GetDepositStatus]: this.getDepositStatus,
@@ -62,10 +68,14 @@ export class AstroPayComponent implements AstroPayInterface {
 
       return config;
     });
+    Object.keys(this.commandHandlers).forEach((key) => {
+      this.commandHandlers[key] = this.commandHandlers[key].bind(this);
+    });
   }
 
   async init() {
     await this.rabbitmq.setup(ASTRO_PAY_REQUEST);
+    await this.rabbitmq.setup(ASTRO_PAY_REQUEST_WORKER);
     await this.rabbitmq.setup(ASTRO_PAY_RESPONSE);
 
     await this.rabbitmq.consume(ASTRO_PAY_REQUEST, async (message: IncomingMessage) => {
@@ -103,7 +113,7 @@ export class AstroPayComponent implements AstroPayInterface {
     const handler = this.commandHandlers[payload.cmd];
 
     if (handler) {
-      return handler(payload);
+      return handler(payload.data);
     } else {
       return { error: `Unknown command ${payload.cmd}` };
     }
@@ -164,7 +174,7 @@ export class AstroPayComponent implements AstroPayInterface {
 
   public async callBackHandler(data: TransactionCallbackBody) {
     return await this.rabbitmq.rpc(
-      ASTRO_PAY_REQUEST,
+      ASTRO_PAY_REQUEST_WORKER,
       {
         cmd: AstroPayRpcCommands.CallBackHandler,
         data: {
