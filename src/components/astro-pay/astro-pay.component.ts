@@ -125,9 +125,6 @@ export class AstroPayComponent implements AstroPayInterface {
   }
 
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
-    this.logger.info(this.apiKey);
-    this.logger.info(this.secretKey);
-    this.logger.info(config.get('astroPay.baseURL'));
     this.logger.info(depositData.merchant_deposit_id);
     this.logger.info(depositData.amount);
     this.logger.info(depositData.visual_info);
