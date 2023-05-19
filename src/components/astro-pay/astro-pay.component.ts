@@ -20,7 +20,7 @@ import crypto from 'crypto';
 import {
   ASTRO_PAY_REQUEST,
   ASTRO_PAY_REQUEST_WORKER,
-  ASTRO_PAY_RESPONSE,
+  ASTRO_PAY_RESPONSE, ASTRO_PAY_RESPONSE_INTERNAL,
   AstroPayRpcCommands,
 } from './astro-pay.constants';
 
@@ -76,8 +76,11 @@ export class AstroPayComponent implements AstroPayInterface {
   async init() {
     await this.rabbitmq.setup(ASTRO_PAY_REQUEST);
     await this.rabbitmq.setup(ASTRO_PAY_REQUEST_WORKER);
-    await this.rabbitmq.setup(ASTRO_PAY_RESPONSE);
-
+    await this.rabbitmq.setup(ASTRO_PAY_RESPONSE_INTERNAL);
+    await this.rabbitmq.consume(ASTRO_PAY_RESPONSE_INTERNAL, async (message) => {
+      const { cmd } = (message as IncomingRpcMessage).payload;
+      this.logger.debug(`[Astropay]: Response received for ${cmd}`);
+    });
     await this.rabbitmq.consume(ASTRO_PAY_REQUEST, async (message: IncomingMessage) => {
       const { payload, replyTo } = message as IncomingRpcMessage;
       const { id, cmd = '' } = payload;
@@ -101,6 +104,8 @@ export class AstroPayComponent implements AstroPayInterface {
       await this.rabbitmq.publish('', replyTo, { id, cmd, data });
       this.logger.info(this.logMessage(cmd, id, `published to ${replyTo}`));
     });
+
+
 
     this.logger.info('RPC server is up and running');
   }
@@ -181,7 +186,7 @@ export class AstroPayComponent implements AstroPayInterface {
           ...data,
         },
       },
-      ASTRO_PAY_RESPONSE.queue,
+      ASTRO_PAY_RESPONSE_INTERNAL.queue,
     );
   }
 }

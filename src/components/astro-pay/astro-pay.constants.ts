@@ -14,6 +14,12 @@ export const ASTRO_PAY_RESPONSE = {
   queue: 'astro-pay.response',
 };
 
+export const ASTRO_PAY_RESPONSE_INTERNAL = {
+  queue: `astro-pay.response.internal/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  exclusive: true,
+  consumerTag: `astro-pay.response.internal/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+};
+
 export enum AstroPayRpcCommands {
   RequestDeposit = 'requestDeposit',
   RequestCashoutV1 = 'requestCashoutV1',
