@@ -1,8 +1,8 @@
 // From vyking to platform
 export enum BetswapCommands {
+  Transfer = 'Transfer',
   GetUserBalance = 'GetUserBalance',
   UpdateUserBalance = 'UpdateUserBalance',
-  ProcessTransactions = 'ProcessTransactions',
   TerminateUserSession = 'TerminateUserSession'
 }
 
