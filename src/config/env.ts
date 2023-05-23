@@ -31,7 +31,7 @@ const config = convict({
     doc: 'APi key provided by betswap to viking',
     dormat: 'string',
     default: 'api_key',
-    env: 'API_KEY_FOR_VIKING'
+    env: 'API_KEY_FOR_VIKING',
   },
 
   rmq: {
@@ -86,18 +86,38 @@ const config = convict({
     endpoint: {
       format: String,
       default: 'http://localhost',
-      env: 'VYKING_ENDPOINT'
+      env: 'VYKING_ENDPOINT',
     },
     api_key: {
       format: String,
       default: 'api_key',
-      env: 'VYKING_API_KEY'
+      env: 'VYKING_API_KEY',
     },
     partner_id: {
       format: Number,
       default: 1234,
-      env: 'VYKING_PARTNER_ID'
-    } 
+      env: 'VYKING_PARTNER_ID',
+    },
+  },
+  astroPay: {
+    apiKey: {
+      doc: 'AstroPay ApiKey',
+      format: String,
+      default: '',
+      env: 'ASTRO_PAY_API_KEY',
+    },
+    secretKey: {
+      doc: 'AstroPay secretKey',
+      format: String,
+      default: '',
+      env: 'ASTRO_PAY_SECRET_KEY',
+    },
+    baseURL: {
+      doc: 'AstroPay baseURL',
+      format: String,
+      default: 'https://onetouch-api-sandbox.astropay.com',
+      env: 'ASTRO_PAY_BASE_URL',
+    },
   },
 
   log: {
