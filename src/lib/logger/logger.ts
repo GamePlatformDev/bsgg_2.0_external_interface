@@ -4,7 +4,6 @@ import winston, { LogEntry, Logger as WinstonLogger } from 'winston';
 import { LoggerOptions } from './logger.types';
 
 export default class Logger {
-  private static filename: string;
   private static level: string;
   private static console: boolean;
   private static colorize: boolean;
@@ -18,7 +17,6 @@ export default class Logger {
     this.console = options.console ?? true;
     this.file = options.file ?? true;
     this.level = options.level ?? 'log';
-    this.filename = options.filename ?? 'log';
     this.colorize = options.colorize ?? true;
     this.default = new Logger();
   }
@@ -45,9 +43,18 @@ export default class Logger {
     if (Logger.file) {
       this.logger.add(
         new winston.transports.File({
-          filename: `logs/${Logger.filename}.log`,
+          filename: `logs/app.log`,
           maxsize: 20 * 1024 * 1024,
           maxFiles: 5,
+        }),
+      );
+
+      this.logger.add(
+        new winston.transports.File({
+          filename: `logs/app.error.log`,
+          maxsize: 20 * 1024 * 1024,
+          maxFiles: 5,
+          level: 'error',
         }),
       );
     }
