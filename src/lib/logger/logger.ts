@@ -8,6 +8,7 @@ export default class Logger {
   private static level: string;
   private static console: boolean;
   private static colorize: boolean;
+  private static file: boolean;
 
   static default: Logger;
 
@@ -15,6 +16,7 @@ export default class Logger {
 
   static init(options: LoggerOptions) {
     this.console = options.console ?? true;
+    this.file = options.file ?? true;
     this.level = options.level ?? 'log';
     this.filename = options.filename ?? 'log';
     this.colorize = options.colorize ?? true;
@@ -27,11 +29,6 @@ export default class Logger {
 
   constructor(module = '*') {
     this.instance = winston.createLogger({
-      transports: new winston.transports.File({
-        filename: `logs/${Logger.filename}.log`,
-        maxsize: 20 * 1024 * 1024,
-        maxFiles: 5,
-      }),
       format: winston.format.combine(
         winston.format.timestamp(),
         winston.format.label({ label: module }),
@@ -44,6 +41,16 @@ export default class Logger {
       ),
       level: Logger.level,
     });
+
+    if (Logger.file) {
+      this.logger.add(
+        new winston.transports.File({
+          filename: `logs/${Logger.filename}.log`,
+          maxsize: 20 * 1024 * 1024,
+          maxFiles: 5,
+        }),
+      );
+    }
 
     if (Logger.console) {
       this.logger.add(new winston.transports.Console());
