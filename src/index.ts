@@ -6,6 +6,7 @@ Logger.init({
   filename: config.get('log.filename'),
   level: config.get('log.level'),
   console: config.get('log.console'),
+  file: config.get('log.file'),
   colorize: config.get('log.colorize'),
 });
 
