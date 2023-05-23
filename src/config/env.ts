@@ -139,6 +139,12 @@ const config = convict({
       default: true,
       env: 'LOG_CONSOLE',
     },
+    file: {
+      doc: 'flat to write to file',
+      format: Boolean,
+      default: true,
+      env: 'LOG_INTO_FILE',
+    },
     colorize: {
       doc: 'flag to colorize logs',
       format: Boolean,
