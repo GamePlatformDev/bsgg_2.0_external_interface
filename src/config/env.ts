@@ -121,12 +121,6 @@ const config = convict({
   },
 
   log: {
-    filename: {
-      doc: 'filename to write logs',
-      format: '*',
-      default: 'vyking',
-      env: 'LOG_FILE',
-    },
     level: {
       doc: 'level of logs to show',
       format: ['debug', 'info', 'log', 'warn'],
@@ -143,7 +137,7 @@ const config = convict({
       doc: 'flat to write to file',
       format: Boolean,
       default: true,
-      env: 'LOG_INTO_FILE',
+      env: 'LOG_FILE',
     },
     colorize: {
       doc: 'flag to colorize logs',
