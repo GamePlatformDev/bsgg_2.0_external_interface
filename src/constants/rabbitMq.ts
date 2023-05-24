@@ -15,7 +15,7 @@ export const BETSWAP_REQUEST = {
 };
 
 export const BETSWAP_RESPONSE = {
-  queue: `betswap.vyking.response/${rmqConfig.clientId}`,
+  queue: `betswap.vyking.response/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
   consumerTag: `betswap.vyking.response/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
   exclusive: true,
 };
