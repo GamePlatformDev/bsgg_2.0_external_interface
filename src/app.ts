@@ -46,6 +46,9 @@ export default class App {
     this.logger.info('Registering routers');
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
+    this.server.get('/health', (req, reply) => {
+      reply.send({ alive: true });
+    });
   }
 
   private async initComponents() {
