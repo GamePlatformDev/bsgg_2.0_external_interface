@@ -250,7 +250,9 @@ export class RabbitmqComponent implements RabbitmqComponentInterface {
   }
 
   async rpc(setup: SetupOptions, payload: OutcomingMessage, replyTo: string): Promise<unknown> {
-    const id = await this.publish(setup.exchange ?? '', setup.queue ?? '', payload, { replyTo });
+    const id = await this.publish(setup.exchange ?? '', setup.routingKey ?? '', payload, {
+      replyTo,
+    });
     const result = await this.expect({ id });
     const { data } = result as RpcMessagePayload;
     // this is optional and can be removed
