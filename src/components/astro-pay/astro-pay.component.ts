@@ -75,7 +75,6 @@ export class AstroPayComponent implements AstroPayInterface {
 
   async init() {
     await this.rabbitmq.setup(ASTRO_PAY_REQUEST);
-    await this.rabbitmq.setup(ASTRO_PAY_REQUEST_WORKER);
     await this.rabbitmq.setup(ASTRO_PAY_RESPONSE_INTERNAL);
     await this.rabbitmq.consume(ASTRO_PAY_RESPONSE_INTERNAL, async (message) => {
       const { cmd } = (message as IncomingRpcMessage).payload;
