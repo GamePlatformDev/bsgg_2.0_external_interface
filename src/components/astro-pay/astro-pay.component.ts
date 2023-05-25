@@ -20,7 +20,7 @@ import crypto from 'crypto';
 import {
   ASTRO_PAY_REQUEST,
   ASTRO_PAY_REQUEST_WORKER,
-  ASTRO_PAY_RESPONSE, ASTRO_PAY_RESPONSE_INTERNAL,
+  ASTRO_PAY_RESPONSE_INTERNAL,
   AstroPayRpcCommands,
 } from './astro-pay.constants';
 
@@ -104,8 +104,6 @@ export class AstroPayComponent implements AstroPayInterface {
       await this.rabbitmq.publish('', replyTo, { id, cmd, data });
       this.logger.info(this.logMessage(cmd, id, `published to ${replyTo}`));
     });
-
-
 
     this.logger.info('RPC server is up and running');
   }
