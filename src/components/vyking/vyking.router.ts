@@ -5,7 +5,7 @@ import config from '../../config/env';
 import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, TransferInput, TransferResponse } from '../betswap/betswap.types';
 import { schema } from './vyking.schema';
 
-const authMiddleware = async (request, reply, next) => {
+const authMiddleware = async (request, reply) => {
   const apiKey = request.headers['x-api-key'];
   if (!apiKey) {
     reply.code(400).send({ id: request.body.id, error: {} });
@@ -14,7 +14,6 @@ const authMiddleware = async (request, reply, next) => {
   if (apiKey !== config.get('api_key_for_viking')) {
     reply.code(401).send({ id: request.body.id, error: {} });
   }
-  next();
 };
 
 export const VykingRouter: FastifyPluginAsync = async (

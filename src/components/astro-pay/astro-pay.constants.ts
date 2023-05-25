@@ -10,10 +10,6 @@ export const ASTRO_PAY_REQUEST_WORKER = {
   consumerTag: `astro-pay.response.worker/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
 };
 
-export const ASTRO_PAY_RESPONSE = {
-  queue: 'astro-pay.response',
-};
-
 export const ASTRO_PAY_RESPONSE_INTERNAL = {
   queue: `astro-pay.response.internal/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
   exclusive: true,
