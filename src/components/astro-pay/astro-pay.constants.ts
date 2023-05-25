@@ -6,8 +6,7 @@ export const ASTRO_PAY_REQUEST = {
 };
 
 export const ASTRO_PAY_REQUEST_WORKER = {
-  queue: `astro-pay.request.worker`,
-  consumerTag: `astro-pay.response.worker/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  routingKey: `astro-pay.request.worker`,
 };
 
 export const ASTRO_PAY_RESPONSE_INTERNAL = {
