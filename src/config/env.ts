@@ -120,6 +120,33 @@ const config = convict({
     },
   },
 
+  redis: {
+    host: {
+      doc: 'Redis host',
+      format: String,
+      default: '127.0.0.1',
+      env: 'REDIS_HOST',
+    },
+    port: {
+      doc: 'Redis port',
+      format: 'port',
+      default: 6379,
+      env: 'REDIS_PORT',
+    },
+    password: {
+      doc: 'Redis password',
+      format: String,
+      default: undefined,
+      env: 'REDIS_PASSWORD'
+    },
+    lazy_connect: {
+      doc: 'If set to true, need to connect manually',
+      format: Boolean,
+      default: true,
+      env: 'REDIS_LAZY_CONNECT'
+    }
+  },
+
   log: {
     level: {
       doc: 'level of logs to show',
