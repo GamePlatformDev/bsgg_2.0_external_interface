@@ -1,11 +1,14 @@
 import { AppServer } from '@bsgg/app.types';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
+import { RedisComponent } from '@bsgg/components/common/redis';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
+import { RedisOptions } from 'ioredis';
+import { redisConnectionOptions } from './config/redis';
 
 export default class App {
   private readonly server: AppServer;
@@ -14,13 +17,15 @@ export default class App {
   private readonly vyking: VykingComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly logger: Logger;
+  private readonly redis: RedisComponent;
 
   constructor() {
     this.server = Fastify({ logger: false }) as AppServer;
     this.logger = new Logger('App');
     this.rabbitmq = new RabbitmqComponent();
+    this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
-    this.vyking = new VykingComponent(this.rabbitmq);
+    this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
   }
 
@@ -40,6 +45,7 @@ export default class App {
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
+    this.server.decorate('redis', this.redis);
   }
 
   private async registerRouters() {
