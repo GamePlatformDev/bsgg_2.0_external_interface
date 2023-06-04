@@ -43,7 +43,7 @@ export class BetswapComponent implements BetswapComponentInterface {
     const { data } = payload as { data: GetUserBalanceRpcResponse };
     return {
       id: input.id,
-      balance: times(data.balance, 100),
+      balance: parseInt(String(times(data.balance, 100))),
       timestamp: data.timestamp,
       userId: data.vykingId
     };
@@ -69,7 +69,7 @@ export class BetswapComponent implements BetswapComponentInterface {
     const { data } = payload as { data: DebitUserRpcResponse };
     return {
       id: input.id,
-      balance: times(data.balance, 100),
+      balance: parseInt(String(times(data.balance, 100))),
       userId: data.vykingId,
       transferId: data.transferId,
       transactionId: data.transactionId
@@ -97,7 +97,7 @@ export class BetswapComponent implements BetswapComponentInterface {
     return {
       id: input.id,
       userId: data.vykingId,
-      balance: times(data.balance, 100),
+      balance: parseInt(String(times(data.balance, 100))),
       transferId: data.transferId,
       transactionId: data.transactionId
     };
@@ -126,7 +126,7 @@ export class BetswapComponent implements BetswapComponentInterface {
     const { data } = payload as { data: TransferRpcResponse };
     return {
       id: input.id,
-      balance: times(data.balance, 100),
+      balance: parseInt(String(times(data.balance, 100))),
       userId: data.vykingId,
       transfers: data.transfers
     };
