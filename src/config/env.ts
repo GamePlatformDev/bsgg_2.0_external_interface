@@ -119,6 +119,26 @@ const config = convict({
       env: 'ASTRO_PAY_BASE_URL',
     },
   },
+  savvixPay: {
+    apiKey: {
+      doc: 'Savvix ApiKey',
+      format: String,
+      default: '',
+      env: 'SAVVIX_PAY_API_KEY',
+    },
+    privateKey: {
+      doc: 'Savvix secretKey',
+      format: String,
+      default: '',
+      env: 'SAVVIX_PAY_PRIVATE_KEY',
+    },
+    baseURL: {
+      doc: 'Savvix baseURL',
+      format: String,
+      default: 'https://test.savvixpay.com',
+      env: 'SAVVIX_PAY_BASE_URL',
+    },
+  },
 
   redis: {
     host: {
