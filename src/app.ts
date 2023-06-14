@@ -49,6 +49,7 @@ export default class App {
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
+    this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('redis', this.redis);
   }
 
