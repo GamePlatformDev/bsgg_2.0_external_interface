@@ -32,7 +32,7 @@ import {
 } from '@bsgg/components/savvix-pay/savvix-pay.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
-import axios, { AxiosResponse } from 'axios';
+import axios from 'axios';
 import { createHash } from 'crypto';
 import * as EC from 'elliptic';
 
@@ -74,6 +74,9 @@ export class SavvixPayComponent implements SavvixPayInterface {
         config.data['Signature'] = this.signData(config.data);
       }
       return config;
+    });
+    Object.keys(this.commandHandlers).forEach((key) => {
+      this.commandHandlers[key] = this.commandHandlers[key].bind(this);
     });
   }
 
@@ -132,27 +135,30 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return Buffer.from(key.sign(hashed).toDER(), 'hex').toString('hex');
   }
 
-  public post<T>(endpoint: string, data: SignData): Promise<AxiosResponse<T>> {
-    return this.httpClient.post<T>(endpoint, data);
+  public async post<T>(endpoint: string, data: SignData): Promise<T> {
+    const response = await this.httpClient.post<T>(endpoint, data);
+    return response.data;
   }
 
-  public get<T>(
+  public async get<T>(
     endpoint: string,
     params: { order: string; page: number; take: number },
-  ): Promise<AxiosResponse<T>> {
-    return this.httpClient.get<T>(endpoint, { params });
+  ): Promise<T> {
+    const response = await this.httpClient.get<T>(endpoint, { params });
+    return response.data;
   }
 
-  public createGenericAddress(
+  public async createGenericAddress(
     network: string,
     api_symbol: string,
     label: string[],
-  ): Promise<
-    AxiosResponse<{
-      status: string;
-      message: { data: Address[]; label: string };
-    }>
-  > {
+  ): Promise<{
+    status: string;
+    message: {
+      data: Address[];
+      label: string;
+    };
+  }> {
     const endpoint = `${network}/addresses/create`;
     const data = {
       api_symbol,
@@ -165,17 +171,15 @@ export class SavvixPayComponent implements SavvixPayInterface {
     );
   }
 
-  public getAllAddresses(
+  public async getAllAddresses(
     network: string,
     order = 'DESC',
     page = 1,
     take = 10,
-  ): Promise<
-    AxiosResponse<{
-      status: string;
-      message: { data: Address[]; meta: AddressMeta };
-    }>
-  > {
+  ): Promise<{
+    status: string;
+    message: { data: Address[]; meta: AddressMeta };
+  }> {
     const endpoint = `${network}/addresses/all-address`;
     const params = { order, page, take };
     return this.get<{ status: string; message: { data: Address[]; meta: AddressMeta } }>(
@@ -184,73 +188,67 @@ export class SavvixPayComponent implements SavvixPayInterface {
     );
   }
 
-  public getAllDepositRecords(
+  public async getAllDepositRecords(
     network: string,
     order = 'DESC',
     page = 1,
     take = 10,
-  ): Promise<
-    AxiosResponse<{
-      status: string;
-      message: { data: DepositRecord[]; meta: AddressMeta };
-    }>
-  > {
+  ): Promise<{
+    status: string;
+    message: { data: DepositRecord[]; meta: AddressMeta };
+  }> {
     const endpoint = `${network}/deposits`;
     const params = { order, page, take };
-    return this.get<{ status: string; message: { data: DepositRecord[]; meta: AddressMeta } }>(
-      endpoint,
-      params,
-    );
+    return await this.get<{
+      status: string;
+      message: { data: DepositRecord[]; meta: AddressMeta };
+    }>(endpoint, params);
   }
 
-  public submitDepositRequest(
+  public async submitDepositRequest(
     network: string,
     depositRequest: DepositRequest,
-  ): Promise<
-    AxiosResponse<{
-      status: string;
-      message: { data: DepositRequestResponseData };
-    }>
-  > {
+  ): Promise<{
+    status: string;
+    message: { data: DepositRequestResponseData };
+  }> {
     const endpoint = `${network}/deposit-request/create-request`;
     depositRequest.signature = this.signData(depositRequest);
-    return this.post<{ status: string; message: { data: DepositRequestResponseData } }>(
+    return await this.post<{ status: string; message: { data: DepositRequestResponseData } }>(
       endpoint,
       depositRequest,
     );
   }
 
-  public getAllDepositRequests(
+  public async getAllDepositRequests(
     network: string,
     order = 'DESC',
     page = 1,
     take = 10,
     api_symbol?: string,
     status?: string,
-  ): Promise<
-    AxiosResponse<{
-      status: string;
-      message: { data: DepositRequestRecord[]; meta: AddressMeta };
-    }>
-  > {
+  ): Promise<{
+    status: string;
+    message: { data: DepositRequestRecord[]; meta: AddressMeta };
+  }> {
     const endpoint = `${network}/deposit-request/get-all`;
     const params = { order, page, take, api_symbol, status };
-    return this.get<{
+    return await this.get<{
       status: string;
       message: { data: DepositRequestRecord[]; meta: AddressMeta };
     }>(endpoint, params);
   }
 
-  public createWithdrawal(
+  public async createWithdrawal(
     network: string,
     withdrawalRequest: WithdrawalRequest,
-  ): Promise<AxiosResponse<WithdrawalResponse>> {
+  ): Promise<WithdrawalResponse> {
     const endpoint = `${network}/withdrawals/create`;
     withdrawalRequest.signature = this.signData(withdrawalRequest);
-    return this.post<WithdrawalResponse>(endpoint, withdrawalRequest);
+    return await this.post<WithdrawalResponse>(endpoint, withdrawalRequest);
   }
 
-  public getAllWithdrawalOrders(
+  public async getAllWithdrawalOrders(
     network: string,
     order = 'DESC',
     page = 1,
@@ -259,58 +257,52 @@ export class SavvixPayComponent implements SavvixPayInterface {
     status?: string,
     start?: Date,
     end?: Date,
-  ): Promise<
-    AxiosResponse<{ status: string; message: { data: WithdrawalOrder[]; meta: AddressMeta } }>
-  > {
+  ): Promise<{ status: string; message: { data: WithdrawalOrder[]; meta: AddressMeta } }> {
     const endpoint = `${network}/withdrawals`;
     const params = { order, page, take, api_symbol, status, start, end };
-    return this.get<{ status: string; message: { data: WithdrawalOrder[]; meta: AddressMeta } }>(
-      endpoint,
-      params,
-    );
+    return await this.get<{
+      status: string;
+      message: { data: WithdrawalOrder[]; meta: AddressMeta };
+    }>(endpoint, params);
   }
 
   public async getAllGatheringDetails(
     order: 'DESC',
     page: 1,
     take: 1,
-  ): Promise<AxiosResponse<GatheringDetailsResponse>> {
+  ): Promise<GatheringDetailsResponse> {
     const endpoint = 'gathers';
     const params = {
       order,
       page,
       take,
     };
-    return this.get(endpoint, params);
+    return await this.get(endpoint, params);
   }
 
-  public async resendCallback(
-    requestData: ResendCallbackRequest,
-  ): Promise<AxiosResponse<ResendCallbackResponse>> {
+  public async resendCallback(requestData: ResendCallbackRequest): Promise<ResendCallbackResponse> {
     const endpoint = '/api/notifications/resend/detail';
     return this.post<ResendCallbackResponse>(endpoint, requestData);
   }
 
-  public async checkGasTankBalance(
-    network: string,
-  ): Promise<AxiosResponse<GasTankBalanceResponse>> {
+  public async checkGasTankBalance(network: string): Promise<GasTankBalanceResponse> {
     const endpoint = `${network}/${network}-gas-summary/read`;
-    return this.httpClient.get(endpoint);
+    return await this.httpClient.get(endpoint);
   }
 
-  public checkSupportNetwork(): Promise<AxiosResponse<NetworkResponse>> {
+  public async checkSupportNetwork(): Promise<NetworkResponse> {
     const endpoint = '/api/networks';
-    return this.get<NetworkResponse>(endpoint, { order: '', page: 1, take: 10 });
+    return await this.get<NetworkResponse>(endpoint, { order: '', page: 1, take: 10 });
   }
 
-  public queryBalances(): Promise<AxiosResponse<BalanceResponse>> {
+  public async queryBalances(): Promise<BalanceResponse> {
     const endpoint = '/api/deposit-summary';
-    return this.get<BalanceResponse>(endpoint, { order: '', page: 1, take: 10 });
+    return await this.get<BalanceResponse>(endpoint, { order: '', page: 1, take: 10 });
   }
 
-  public querySupportedCurrencies(): Promise<AxiosResponse<CurrencyResponse>> {
+  public async querySupportedCurrencies(): Promise<CurrencyResponse> {
     const endpoint = '/api/tokens/get-all';
-    return this.get<CurrencyResponse>(endpoint, { order: '', page: 1, take: 10 });
+    return await this.get<CurrencyResponse>(endpoint, { order: '', page: 1, take: 10 });
   }
 
   public async callBackHandler(data: TransactionCallbackBody) {}
