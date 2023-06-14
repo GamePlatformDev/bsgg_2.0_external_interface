@@ -6,6 +6,7 @@ import {
 } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import {
   SAVVIX_PAY_REQUEST,
+  SAVVIX_PAY_REQUEST_WORKER,
   SAVVIX_PAY_RESPONSE_INTERNAL,
   SavvixPayRpcCommands,
 } from '@bsgg/components/savvix-pay/savvix-pay.constants';
@@ -305,5 +306,16 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return await this.get<CurrencyResponse>(endpoint, { order: '', page: 1, take: 10 });
   }
 
-  public async callBackHandler(data: TransactionCallbackBody) {}
+  public async callBackHandler(data: TransactionCallbackBody) {
+    return await this.rabbitmq.rpc(
+      SAVVIX_PAY_REQUEST_WORKER,
+      {
+        cmd: SavvixPayRpcCommands.CallBackHandler,
+        data: {
+          ...data,
+        },
+      },
+      SAVVIX_PAY_RESPONSE_INTERNAL.queue,
+    );
+  }
 }
