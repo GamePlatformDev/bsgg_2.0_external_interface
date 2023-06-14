@@ -179,7 +179,6 @@ export interface Network {
   coin_price: string;
   decimal: number;
   explorer: string;
-  status: string;
   image: string;
 }
 
@@ -189,7 +188,6 @@ export interface Currency {
   symbol: string;
   decimal: string;
   price: string;
-  status: string;
   volume_decimal: number;
   price_decimal: number;
   api_symbol: string;

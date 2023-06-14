@@ -95,6 +95,7 @@ export interface SavvixPayInterface {
   }>;
 
   getAllGatheringDetails(
+    network: string,
     order: 'DESC',
     page?: number,
     take?: number,

@@ -72,7 +72,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     this.httpClient.interceptors.request.use((config) => {
       config.headers['X-API-KEY'] = this.apiKey;
       if (config.method === 'post') {
-        config.data['Signature'] = this.signData(config.data);
+        config.data['signature'] = this.signData(config.data);
       }
       return config;
     });
@@ -123,7 +123,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     const handler = this.commandHandlers[payload.cmd];
 
     if (handler) {
-      return handler(payload.data);
+      return handler(...Object.values(payload.data));
     } else {
       return { error: `Unknown command ${payload.cmd}` };
     }
@@ -160,11 +160,10 @@ export class SavvixPayComponent implements SavvixPayInterface {
       label: string;
     };
   }> {
-    const endpoint = `${network}/addresses/create`;
+    const endpoint = `/${network}/addresses/create`;
     const data = {
       api_symbol,
       label,
-      signature: this.signData({ api_symbol, label }),
     };
     return this.post<{ status: string; message: { data: Address[]; label: string } }>(
       endpoint,
@@ -181,7 +180,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     status: string;
     message: { data: Address[]; meta: AddressMeta };
   }> {
-    const endpoint = `${network}/addresses/all-address`;
+    const endpoint = `/${network}/addresses/all-address`;
     const params = { order, page, take };
     return this.get<{ status: string; message: { data: Address[]; meta: AddressMeta } }>(
       endpoint,
@@ -198,7 +197,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     status: string;
     message: { data: DepositRecord[]; meta: AddressMeta };
   }> {
-    const endpoint = `${network}/deposits`;
+    const endpoint = `/${network}/deposits`;
     const params = { order, page, take };
     return await this.get<{
       status: string;
@@ -213,8 +212,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     status: string;
     message: { data: DepositRequestResponseData };
   }> {
-    const endpoint = `${network}/deposit-request/create-request`;
-    depositRequest.signature = this.signData(depositRequest);
+    const endpoint = `/${network}/deposit-request/create-request`;
     return await this.post<{ status: string; message: { data: DepositRequestResponseData } }>(
       endpoint,
       depositRequest,
@@ -232,7 +230,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     status: string;
     message: { data: DepositRequestRecord[]; meta: AddressMeta };
   }> {
-    const endpoint = `${network}/deposit-request/get-all`;
+    const endpoint = `/${network}/deposit-request/get-all`;
     const params = { order, page, take, api_symbol, status };
     return await this.get<{
       status: string;
@@ -244,8 +242,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     network: string,
     withdrawalRequest: WithdrawalRequest,
   ): Promise<WithdrawalResponse> {
-    const endpoint = `${network}/withdrawals/create`;
-    withdrawalRequest.signature = this.signData(withdrawalRequest);
+    const endpoint = `/${network}/withdrawals/create`;
     return await this.post<WithdrawalResponse>(endpoint, withdrawalRequest);
   }
 
@@ -259,7 +256,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     start?: Date,
     end?: Date,
   ): Promise<{ status: string; message: { data: WithdrawalOrder[]; meta: AddressMeta } }> {
-    const endpoint = `${network}/withdrawals`;
+    const endpoint = `/${network}/withdrawals`;
     const params = { order, page, take, api_symbol, status, start, end };
     return await this.get<{
       status: string;
@@ -268,11 +265,12 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   public async getAllGatheringDetails(
+    network: string,
     order: 'DESC',
     page: 1,
     take: 1,
   ): Promise<GatheringDetailsResponse> {
-    const endpoint = 'gathers';
+    const endpoint = `/${network}/gathers`;
     const params = {
       order,
       page,
@@ -287,7 +285,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   public async checkGasTankBalance(network: string): Promise<GasTankBalanceResponse> {
-    const endpoint = `${network}/${network}-gas-summary/read`;
+    const endpoint = `/api/${network}/${network}-gas-summary/read`;
     return await this.httpClient.get(endpoint);
   }
 
