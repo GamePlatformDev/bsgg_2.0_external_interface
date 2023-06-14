@@ -68,5 +68,6 @@ export default class App {
     await this.betswap.init();
     await this.vyking.init();
     await this.astroPay.init();
+    await this.savvixPay.init();
   }
 }
