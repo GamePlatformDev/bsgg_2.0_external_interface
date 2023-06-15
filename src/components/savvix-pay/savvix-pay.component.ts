@@ -286,7 +286,8 @@ export class SavvixPayComponent implements SavvixPayInterface {
 
   public async checkGasTankBalance(network: string): Promise<GasTankBalanceResponse> {
     const endpoint = `/${network}/${network}-gas-summary/read`;
-    return await this.httpClient.get(endpoint);
+    const response = await this.httpClient.get(endpoint);
+    return response.data;
   }
 
   public async checkSupportNetwork(): Promise<NetworkResponse> {
