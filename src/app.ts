@@ -3,11 +3,13 @@ import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
 import { RedisOptions } from 'ioredis';
+
 import { redisConnectionOptions } from './config/redis';
 
 export default class App {
@@ -16,6 +18,7 @@ export default class App {
   private readonly betswap: BetswapComponent;
   private readonly vyking: VykingComponent;
   private readonly astroPay: AstroPayComponent;
+  private readonly savvixPay: SavvixPayComponent;
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
 
@@ -27,6 +30,7 @@ export default class App {
     this.betswap = new BetswapComponent(this.rabbitmq);
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
+    this.savvixPay = new SavvixPayComponent(this.rabbitmq);
   }
 
   async init() {
@@ -45,6 +49,7 @@ export default class App {
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
+    this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('redis', this.redis);
   }
 
@@ -52,6 +57,7 @@ export default class App {
     this.logger.info('Registering routers');
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
+    this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -63,5 +69,6 @@ export default class App {
     await this.betswap.init();
     await this.vyking.init();
     await this.astroPay.init();
+    await this.savvixPay.init();
   }
 }
