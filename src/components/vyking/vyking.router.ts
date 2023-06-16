@@ -1,52 +1,60 @@
 import { AppServer } from '@bsgg/app.types';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
-import config from '../../config/env';
-import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, ProcessTransactionsInput, ProcessTransactionsResponse } from '../betswap/betswap.types';
+import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, TransferInput, TransferResponse } from '../betswap/betswap.types';
+import { VykingComponent } from './vyking.component';
 import { schema } from './vyking.schema';
-
-const authMiddleware = async (request, reply, next) => {
-  const apiKey = request.headers['x-api-key'];
-  if (!apiKey) {
-    reply.code(400).send({ id: request.body.id, error: {} });
-  }
-
-  if (apiKey !== config.get('api_key_for_viking')) {
-    reply.code(401).send({ id: request.body.id, error: {} });
-  }
-  next();
-};
 
 export const VykingRouter: FastifyPluginAsync = async (
   app: AppServer,
   options: FastifyPluginOptions,
 ) => {
   app.post('/user/balance', {
-    preHandler: authMiddleware,
+    preHandler: [
+      (app.vyking as VykingComponent).authMiddleware,
+      (app.vyking as VykingComponent).preRequestValidation
+    ],
     schema: schema.user.balance
   }, async (request, reply) => {
-    const response = await (app.betswap as BetswapComponent).getUserBalance(request.body as GetUserBalanceInput);
-    reply.code(200).send(response as GetUserBalanceResponse);
+    const body = request.body as GetUserBalanceInput;
+    const response = await (app.betswap as BetswapComponent).getUserBalance(body) as GetUserBalanceResponse;
+    await app.vyking?.postRequestValidation({ body, response });
+    reply.code(200).send(response);
   });
   app.post('/user/debit', {
-    preHandler: authMiddleware,
+    preHandler: [
+      (app.vyking as VykingComponent).authMiddleware,
+      (app.vyking as VykingComponent).preRequestValidation
+    ],
     schema: schema.user.debit
   }, async (request, reply) => {
-    const response = await (app.betswap as BetswapComponent).debitUser(request.body as DebitUserInput);
-    reply.code(200).send(response as DebitUserResponse);
+    const body = request.body as DebitUserInput;
+    const response = await (app.betswap as BetswapComponent).debitUser(body) as DebitUserResponse;
+    await app.vyking?.postRequestValidation({ body, response });
+    reply.code(200).send(response);
   });
   app.post('/user/credit', {
-    preHandler: authMiddleware,
+    preHandler: [
+      (app.vyking as VykingComponent).authMiddleware,
+      (app.vyking as VykingComponent).preRequestValidation
+    ],
     schema: schema.user.credit
   }, async (request, reply) => {
-    const response = await (app.betswap as BetswapComponent).creditUser(request.body as CreditUserInput);
-    reply.code(200).send(response as CreditUserResponse);
+    const body = request.body as CreditUserInput;
+    const response = await (app.betswap as BetswapComponent).creditUser(body) as CreditUserResponse;
+    await app.vyking?.postRequestValidation({ body, response });
+    reply.code(200).send(response);
   });
-  app.post('/user/processTransactions', {
-    preHandler: authMiddleware,
-    schema: schema.user.processTransactions
+  app.post('/user/transfer', {
+    preHandler: [
+      (app.vyking as VykingComponent).authMiddleware,
+      (app.vyking as VykingComponent).preRequestValidation
+    ],
+    schema: schema.user.transfer
   }, async (request, reply) => {
-    const response = await (app.betswap as BetswapComponent).processTransactions(request.body as ProcessTransactionsInput);
-    reply.code(200).send(response as ProcessTransactionsResponse);
+    const body = request.body as TransferInput;
+    const response = await (app.betswap as BetswapComponent).transfer(body) as TransferResponse;
+    await app.vyking?.postRequestValidation({ body, response });
+    reply.code(200).send(response);
   });
 };

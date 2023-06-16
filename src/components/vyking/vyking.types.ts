@@ -1,3 +1,5 @@
+import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, TransferInput, TransferResponse } from "../betswap/betswap.types";
+
 export type CommonErrorResponse = {
   requestId: string,
   success: false,
@@ -31,3 +33,8 @@ export type PlayerTokenResponse = {
   tokenExpiresOn: number,
   success: boolean
 };
+
+export type PostrequestValidationInput = {
+  body: GetUserBalanceInput | DebitUserInput | CreditUserInput | TransferInput,
+  response: GetUserBalanceResponse | DebitUserResponse | CreditUserResponse | TransferResponse
+}

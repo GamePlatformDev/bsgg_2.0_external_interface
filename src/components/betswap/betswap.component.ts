@@ -2,11 +2,11 @@ import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { IncomingRpcMessage } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import { BetswapCommands } from '@bsgg/constants/betswap';
 import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
+import { VykingActionTypes, VykingTransactionTypes } from '@bsgg/constants/vyking';
 import { Logger } from '@bsgg/lib/logger';
-
-import { VykingTransactionTypes } from '@bsgg/constants/vyking';
+import { divide, times } from 'number-precision';
 import { BetswapComponentInterface } from './betswap.component.interface';
-import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, ProcessTransactionsInput, ProcessTransactionsResponse, ProcessTransactionsRpcResponse } from './betswap.types';
+import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, TransferInput, TransferResponse, TransferRpcResponse } from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -43,7 +43,7 @@ export class BetswapComponent implements BetswapComponentInterface {
     const { data } = payload as { data: GetUserBalanceRpcResponse };
     return {
       id: input.id,
-      balance: data.balance,
+      balance: parseInt(String(times(data.balance, 100))),
       timestamp: data.timestamp,
       userId: data.vykingId
     };
@@ -57,7 +57,7 @@ export class BetswapComponent implements BetswapComponentInterface {
         data: {
           id: input.id,
           type: 'Debit',
-          amount: input.amount,
+          amount: divide(input.amount, 100),
           transferId: input.transferId,
           description: input.description,
           vykingId: input.userId.toString(),
@@ -69,7 +69,7 @@ export class BetswapComponent implements BetswapComponentInterface {
     const { data } = payload as { data: DebitUserRpcResponse };
     return {
       id: input.id,
-      balance: data.balance,
+      balance: parseInt(String(times(data.balance, 100))),
       userId: data.vykingId,
       transferId: data.transferId,
       transactionId: data.transactionId
@@ -84,7 +84,7 @@ export class BetswapComponent implements BetswapComponentInterface {
         data: {
           id: input.id,
           type: 'Credit',
-          amount: input.amount,
+          amount: divide(input.amount, 100),
           transferId: input.transferId,
           description: input.description,
           vykingId: input.userId.toString(),
@@ -97,41 +97,38 @@ export class BetswapComponent implements BetswapComponentInterface {
     return {
       id: input.id,
       userId: data.vykingId,
-      balance: data.balance,
+      balance: parseInt(String(times(data.balance, 100))),
       transferId: data.transferId,
       transactionId: data.transactionId
     };
   }
 
-  async processTransactions(input: ProcessTransactionsInput): Promise<ProcessTransactionsResponse> {
+  async transfer(input: TransferInput): Promise<TransferResponse> {
     const payload = await this.rabbitmq.rpc(
       BETSWAP_REQUEST,
       {
-        cmd: BetswapCommands.ProcessTransactions,
+        cmd: BetswapCommands.Transfer,
         data: {
           id: input.id,
           vykingId: input.userId.toString(),
-          transactions: input.transactions.map(transaction => {
-            const purpose = VykingTransactionTypes[transaction.type]
-            const type = purpose === VykingTransactionTypes.casinoBet ? 'Debit' : 'Credit';
+          transfers: input.transfers.map(transaction => {
             return {
-              type,
-              purpose,
-              amount: transaction.amount,
+              amount: divide(transaction.amount, 100),
               transferId: transaction.transferId,
-              description: transaction.description
+              type: VykingActionTypes[transaction.action],
+              purpose: VykingTransactionTypes[transaction.type]
             }
           })
         }
       },
       BETSWAP_RESPONSE.queue,
     );
-    const { data } = payload as { data: ProcessTransactionsRpcResponse };
+    const { data } = payload as { data: TransferRpcResponse };
     return {
       id: input.id,
-      balance: data.balance,
+      balance: parseInt(String(times(data.balance, 100))),
       userId: data.vykingId,
-      transactions: data.transactions
+      transfers: data.transfers
     };
   }
 }
