@@ -119,6 +119,53 @@ const config = convict({
       env: 'ASTRO_PAY_BASE_URL',
     },
   },
+  savvixPay: {
+    apiKey: {
+      doc: 'Savvix ApiKey',
+      format: String,
+      default: '',
+      env: 'SAVVIX_PAY_API_KEY',
+    },
+    privateKey: {
+      doc: 'Savvix secretKey',
+      format: String,
+      default: '',
+      env: 'SAVVIX_PAY_PRIVATE_KEY',
+    },
+    baseURL: {
+      doc: 'Savvix baseURL',
+      format: String,
+      default: 'https://test.savvixpay.com',
+      env: 'SAVVIX_PAY_BASE_URL',
+    },
+  },
+
+  redis: {
+    host: {
+      doc: 'Redis host',
+      format: String,
+      default: '127.0.0.1',
+      env: 'REDIS_HOST',
+    },
+    port: {
+      doc: 'Redis port',
+      format: 'port',
+      default: 6379,
+      env: 'REDIS_PORT',
+    },
+    password: {
+      doc: 'Redis password',
+      format: String,
+      default: undefined,
+      env: 'REDIS_PASSWORD'
+    },
+    lazy_connect: {
+      doc: 'If set to true, need to connect manually',
+      format: Boolean,
+      default: true,
+      env: 'REDIS_LAZY_CONNECT'
+    }
+  },
 
   log: {
     level: {

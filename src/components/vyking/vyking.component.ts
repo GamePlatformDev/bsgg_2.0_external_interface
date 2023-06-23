@@ -8,18 +8,22 @@ import { VykingCommands } from '@bsgg/constants/betswap';
 import { VYKING_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 import Axios, { AxiosInstance } from 'axios';
+import { FastifyReply, FastifyRequest } from 'fastify';
 import config from '../../config';
+import { RedisComponent } from '../common/redis';
 import { VykingComponentInterface } from './vyking.component interface';
-import { CommonErrorResponse, PlayerTokenInput, PlayerTokenResponse, RegisterUserInput, RegisterUserResponse } from './vyking.types';
+import { CommonErrorResponse, PlayerTokenInput, PlayerTokenResponse, PostrequestValidationInput, RegisterUserInput, RegisterUserResponse } from './vyking.types';
 
 export class VykingComponent implements VykingComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
   private readonly logger: Logger;
   private readonly axios: AxiosInstance;
   private readonly partnerId: Number;
+  private readonly redis: RedisComponent;
 
-  constructor(rabbitmq: RabbitmqComponent) {
+  constructor(rabbitmq: RabbitmqComponent, redis: RedisComponent) {
     this.logger = new Logger('Vyking');
+    this.redis = redis;
     this.rabbitmq = rabbitmq;
     this.partnerId = config.get('vyking.partner_id')
     this.axios = Axios.create({
@@ -86,5 +90,31 @@ export class VykingComponent implements VykingComponentInterface {
     })
 
     return response.data;
+  }
+
+  async authMiddleware(request: FastifyRequest, reply: FastifyReply) {
+    const apiKey = request.headers['x-api-key'];
+    const body = ({ body: request.body } as PostrequestValidationInput).body;
+    if (!apiKey) {
+      reply.code(400).send({ id: body.id, error: {} });
+    }
+
+    if (apiKey !== config.get('api_key_for_viking')) {
+      reply.code(401).send({ id: body.id, error: {} });
+    }
+  }
+
+  async preRequestValidation(request: FastifyRequest, reply: FastifyReply) {
+    const body = ({ body: request.body } as PostrequestValidationInput).body;
+    const response = (await this.redis.get(body.id) as PostrequestValidationInput)?.response;
+    if (response) {
+      reply.code(200).send(response);
+    }
+  }
+
+  async postRequestValidation({ body, response }: PostrequestValidationInput): Promise<boolean> {
+    const requestId = body.id;
+    await this.redis.set(requestId, { body, response }, true, 86400); // key expires in 24 hours (86400 seconds).
+    return true;
   }
 }
