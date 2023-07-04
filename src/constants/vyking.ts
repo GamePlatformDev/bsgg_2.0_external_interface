@@ -2,7 +2,8 @@ export const VykingTransactionTypes = {
   casinoWin: 'CasinoWin',
   casinoBet: 'CasinoBet',
   refund: 'CasinoRefund',
-  rollback: 'CasinoRollback'
+  casinoWinRollback: 'CasinoWinRollback',
+  casinoBetRollback: 'CasinoBetRollback'
 }
 
 export const VykingActionTypes = {
