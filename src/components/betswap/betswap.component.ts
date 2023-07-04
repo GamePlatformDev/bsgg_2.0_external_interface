@@ -6,7 +6,7 @@ import { VykingActionTypes, VykingTransactionTypes } from '@bsgg/constants/vykin
 import { Logger } from '@bsgg/lib/logger';
 import { divide, times } from 'number-precision';
 import { BetswapComponentInterface } from './betswap.component.interface';
-import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, TransferInput, TransferResponse, TransferRpcResponse } from './betswap.types';
+import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, RollbackInput, RollbackResponse, TransferInput, TransferResponse, TransferRpcResponse } from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -130,5 +130,24 @@ export class BetswapComponent implements BetswapComponentInterface {
       userId: data.vykingId,
       transfers: data.transfers
     };
+  }
+
+  async rollback(input: RollbackInput): Promise<RollbackResponse> {
+    const payload = await this.rabbitmq.rpc(
+      BETSWAP_REQUEST,
+      {
+        cmd: BetswapCommands.Rollback,
+        data: {
+          id: input.id,
+          type: 'Credit',
+          transferId: input.transferId,
+          originalTransferId: input.originalTransferId,
+          vykingId: input.userId.toString(),
+          purpose: VykingTransactionTypes[input.type]
+        }
+      },
+      BETSWAP_RESPONSE.queue,
+    );
+    return payload as RollbackResponse;
   }
 }

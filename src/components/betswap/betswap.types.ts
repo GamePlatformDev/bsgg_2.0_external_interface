@@ -101,3 +101,19 @@ export interface TransferResponse {
     transactionId: string;
   }[];
 }
+
+export interface RollbackInput {
+  id: string;
+  userId: number;
+  transferId: string;
+  originalTransferId: string;
+  type: string;
+}
+
+export interface RollbackResponse {
+  id: string;
+  userId: number;
+  balance: number;
+  transferId: string;
+  transactionId: string;
+}
