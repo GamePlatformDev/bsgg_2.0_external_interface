@@ -168,6 +168,34 @@ export const schema = {
         ...commonErrorResponseSchema
       },
       headers: headersSchema
+    },
+    rollback: {
+      body: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          userId: { type: 'number' },
+          transferId: { type: 'string' },
+          originalTransferId: { type: 'string' }, 
+          type: { type: 'string', enum: ['rollback'] }
+        },
+        required: ['id', 'userId', 'transferId', 'origionaltransferId', 'type']
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            userId: { type: 'number' },
+            balance: { type: 'number' },
+            transferId: { type: 'string' },
+            transactionId: { type: 'string' }
+          },
+          required: ['id', 'userId', 'balance', 'transferId', 'transactionId']
+        },
+        ...commonErrorResponseSchema
+      },
+      headers: headersSchema
     }
   }
 }

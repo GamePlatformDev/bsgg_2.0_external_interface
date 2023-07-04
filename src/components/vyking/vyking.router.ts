@@ -57,4 +57,16 @@ export const VykingRouter: FastifyPluginAsync = async (
     await app.vyking?.postRequestValidation({ body, response });
     reply.code(200).send(response);
   });
+  app.post('/user/rollback', {
+    preHandler: [
+      (app.vyking as VykingComponent).authMiddleware,
+      (app.vyking as VykingComponent).preRequestValidation
+    ],
+    schema: schema.user.rollback
+  }, async (request, reply) => {
+    const body = request.body as TransferInput;
+    const response = await (app.betswap as BetswapComponent).transfer(body) as TransferResponse;
+    await app.vyking?.postRequestValidation({ body, response });
+    reply.code(200).send(response);
+  });
 };
