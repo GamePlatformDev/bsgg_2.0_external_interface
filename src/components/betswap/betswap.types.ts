@@ -78,6 +78,7 @@ export interface TransferInput {
     transferId: string;
     amount: number;
     type: string;
+    originalTransferId?: string,
     action: 'credit' | 'debit';
   }[];
 }
@@ -102,6 +103,7 @@ export interface TransferResponse {
   }[];
 }
 
+// Rollback interfaces
 export interface RollbackInput {
   id: string;
   userId: number;

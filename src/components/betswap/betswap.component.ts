@@ -116,7 +116,8 @@ export class BetswapComponent implements BetswapComponentInterface {
               amount: divide(transaction.amount, 100),
               transferId: transaction.transferId,
               type: VykingActionTypes[transaction.action],
-              purpose: VykingTransactionTypes[transaction.type]
+              purpose: VykingTransactionTypes[transaction.type],
+              originalTransferId: transaction.originalTransferId || null
             }
           })
         }
@@ -139,7 +140,7 @@ export class BetswapComponent implements BetswapComponentInterface {
         cmd: BetswapCommands.Rollback,
         data: {
           id: input.id,
-          type: 'Credit',
+          type: VykingTransactionTypes[input.type] === VykingTransactionTypes.casinoWinRollback ? VykingActionTypes.debit : VykingActionTypes.credit,
           transferId: input.transferId,
           originalTransferId: input.originalTransferId,
           vykingId: input.userId.toString(),

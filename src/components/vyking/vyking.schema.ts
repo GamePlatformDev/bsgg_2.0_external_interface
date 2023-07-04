@@ -135,10 +135,11 @@ export const schema = {
               properties: {
                 transferId: { type: 'string' },
                 amount: { type: 'number' },
-                type: { type: 'string', enum: ['casinoWin', 'refund', 'casinoBet'] },
+                originalTransferId: { type: 'string' },
+                type: { type: 'string', enum: ['refund', 'casinoWin', 'casinoBet', 'casinoWinRollback', 'casinoBetRollback'] },
                 action: { type: 'string', enum: ['credit', 'debit'] }
               },
-              required: ['transferId', 'amount', 'type']
+              required: ['transferId', 'amount', 'type', 'action']
             }
           }
         },
@@ -176,8 +177,8 @@ export const schema = {
           id: { type: 'string' },
           userId: { type: 'number' },
           transferId: { type: 'string' },
-          originalTransferId: { type: 'string' }, 
-          type: { type: 'string', enum: ['rollback'] }
+          originalTransferId: { type: 'string' },
+          type: { type: 'string', enum: ['casinoWinRollback', 'casinoBetRollback'] }
         },
         required: ['id', 'userId', 'transferId', 'originalTransferId', 'type']
       },
