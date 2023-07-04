@@ -179,7 +179,7 @@ export const schema = {
           originalTransferId: { type: 'string' }, 
           type: { type: 'string', enum: ['rollback'] }
         },
-        required: ['id', 'userId', 'transferId', 'origionaltransferId', 'type']
+        required: ['id', 'userId', 'transferId', 'originalTransferId', 'type']
       },
       response: {
         200: {

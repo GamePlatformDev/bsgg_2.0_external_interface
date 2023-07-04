@@ -110,9 +110,17 @@ export interface RollbackInput {
   type: string;
 }
 
+export interface RollbackRpcResponse {
+  id: string;
+  balance: number;
+  vykingId: string;
+  transferId: string;
+  transactionId: string;
+}
+
 export interface RollbackResponse {
   id: string;
-  userId: number;
+  userId: string;
   balance: number;
   transferId: string;
   transactionId: string;

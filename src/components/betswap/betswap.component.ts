@@ -6,7 +6,7 @@ import { VykingActionTypes, VykingTransactionTypes } from '@bsgg/constants/vykin
 import { Logger } from '@bsgg/lib/logger';
 import { divide, times } from 'number-precision';
 import { BetswapComponentInterface } from './betswap.component.interface';
-import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, RollbackInput, RollbackResponse, TransferInput, TransferResponse, TransferRpcResponse } from './betswap.types';
+import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, RollbackInput, RollbackResponse, RollbackRpcResponse, TransferInput, TransferResponse, TransferRpcResponse } from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -148,6 +148,14 @@ export class BetswapComponent implements BetswapComponentInterface {
       },
       BETSWAP_RESPONSE.queue,
     );
-    return payload as RollbackResponse;
+
+    const { data } = payload as { data: RollbackRpcResponse };
+    return {
+      id: input.id,
+      userId: data.vykingId,
+      transferId: data.transferId,
+      transactionId: data.transactionId,
+      balance: parseInt(String(times(data.balance, 100)))
+    } as RollbackResponse;
   }
 }

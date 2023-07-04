@@ -1,7 +1,7 @@
 import { AppServer } from '@bsgg/app.types';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
-import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, TransferInput, TransferResponse } from '../betswap/betswap.types';
+import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, RollbackInput, RollbackResponse, TransferInput, TransferResponse } from '../betswap/betswap.types';
 import { VykingComponent } from './vyking.component';
 import { schema } from './vyking.schema';
 
@@ -64,8 +64,8 @@ export const VykingRouter: FastifyPluginAsync = async (
     ],
     schema: schema.user.rollback
   }, async (request, reply) => {
-    const body = request.body as TransferInput;
-    const response = await (app.betswap as BetswapComponent).transfer(body) as TransferResponse;
+    const body = request.body as RollbackInput;
+    const response = await (app.betswap as BetswapComponent).rollback(body) as RollbackResponse;
     await app.vyking?.postRequestValidation({ body, response });
     reply.code(200).send(response);
   });
