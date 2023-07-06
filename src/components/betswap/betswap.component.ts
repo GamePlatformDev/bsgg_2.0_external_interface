@@ -6,7 +6,7 @@ import { VykingActionTypes, VykingTransactionTypes } from '@bsgg/constants/vykin
 import { Logger } from '@bsgg/lib/logger';
 import { divide, times } from 'number-precision';
 import { BetswapComponentInterface } from './betswap.component.interface';
-import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, TransferInput, TransferResponse, TransferRpcResponse } from './betswap.types';
+import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, RollbackInput, RollbackResponse, RollbackRpcResponse, TransferInput, TransferResponse, TransferRpcResponse } from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -116,7 +116,8 @@ export class BetswapComponent implements BetswapComponentInterface {
               amount: divide(transaction.amount, 100),
               transferId: transaction.transferId,
               type: VykingActionTypes[transaction.action],
-              purpose: VykingTransactionTypes[transaction.type]
+              purpose: VykingTransactionTypes[transaction.type],
+              originalTransferId: transaction.originalTransferId || null
             }
           })
         }
@@ -130,5 +131,32 @@ export class BetswapComponent implements BetswapComponentInterface {
       userId: data.vykingId,
       transfers: data.transfers
     };
+  }
+
+  async rollback(input: RollbackInput): Promise<RollbackResponse> {
+    const payload = await this.rabbitmq.rpc(
+      BETSWAP_REQUEST,
+      {
+        cmd: BetswapCommands.Rollback,
+        data: {
+          id: input.id,
+          type: VykingTransactionTypes[input.type] === VykingTransactionTypes.casinoWinRollback ? VykingActionTypes.debit : VykingActionTypes.credit,
+          transferId: input.transferId,
+          originalTransferId: input.originalTransferId,
+          vykingId: input.userId.toString(),
+          purpose: VykingTransactionTypes[input.type]
+        }
+      },
+      BETSWAP_RESPONSE.queue,
+    );
+
+    const { data } = payload as { data: RollbackRpcResponse };
+    return {
+      id: input.id,
+      userId: data.vykingId,
+      transferId: data.transferId,
+      transactionId: data.transactionId,
+      balance: parseInt(String(times(data.balance, 100)))
+    } as RollbackResponse;
   }
 }

@@ -1,4 +1,4 @@
-import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, TransferInput, TransferResponse } from "../betswap/betswap.types";
+import { CreditUserInput, CreditUserResponse, DebitUserInput, DebitUserResponse, GetUserBalanceInput, GetUserBalanceResponse, RollbackInput, RollbackResponse, TransferInput, TransferResponse } from "../betswap/betswap.types";
 
 export type CommonErrorResponse = {
   requestId: string,
@@ -35,6 +35,6 @@ export type PlayerTokenResponse = {
 };
 
 export type PostrequestValidationInput = {
-  body: GetUserBalanceInput | DebitUserInput | CreditUserInput | TransferInput,
-  response: GetUserBalanceResponse | DebitUserResponse | CreditUserResponse | TransferResponse
+  body: GetUserBalanceInput | DebitUserInput | CreditUserInput | TransferInput | RollbackInput,
+  response: GetUserBalanceResponse | DebitUserResponse | CreditUserResponse | TransferResponse | RollbackResponse
 }
