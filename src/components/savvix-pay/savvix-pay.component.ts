@@ -507,6 +507,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
+    this.logger.info(data);
     if (data.type === 'deposit') {
       data = await this.processDepositData(data);
     } else {
