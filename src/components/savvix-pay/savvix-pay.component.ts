@@ -90,6 +90,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
       this.logger.debug(`[SavvixPay]: Response received for ${cmd}`);
     });
     await this.rabbitmq.consume(SAVVIX_PAY_REQUEST, async (message: IncomingMessage) => {
+      this.logger.info(message);
       const { payload, replyTo } = message as IncomingRpcMessage;
       const { id, cmd = '' } = payload;
 
