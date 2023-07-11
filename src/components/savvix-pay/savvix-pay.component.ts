@@ -476,17 +476,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return await this.get<CurrencyResponse>(endpoint, { order: '', page: 1, take: 10 });
   }
 
-  /**
-   * This function handles a callback for a transaction and converts the amount to USDT using the current exchange rate.
-   * @param {TransactionCallbackBody} data - The parameter `data` is of type `TransactionCallbackBody`, which is an
-   * interface that defines the structure of the data object passed to the `callBackHandler` function. It contains
-   * information about a transaction callback, including the token used in the transaction, the amount of the transaction,
-   * and other relevant
-   * @returns the result of calling the `rabbitmq.rpc` method with three arguments: `SAVVIX_PAY_REQUEST_WORKER`, an object
-   * with `cmd`, `data`, and `queue` properties, and `SAVVIX_PAY_RESPONSE_INTERNAL.queue`. The return value of the
-   * `rabbitmq.rpc` method is a Promise that resolves to an unknown value.
-   */
-  public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
+  public async processDepositData(data: TransactionCallbackBody) {
     let supportedCurrencies: CurrencyResponse;
     try {
       supportedCurrencies = await this.querySupportedCurrencies();
@@ -513,6 +503,18 @@ export class SavvixPayComponent implements SavvixPayInterface {
 
     data.amount = (Number(data.amount) * conversionRate).toString();
     data.token = 'USDT';
+    return data;
+  }
+
+  public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
+    if (data.type === 'deposit') {
+      data = await this.processDepositData(data);
+    } else {
+      if (!['USDT_ETH', 'USDT_TRX', 'USDT_BNB'].includes(data.token)) {
+        this.logger.error('Wrong currency', data.token);
+        throw new Error('Wrong currency');
+      }
+    }
 
     return await this.rabbitmq.rpc(
       SAVVIX_PAY_REQUEST_WORKER,
