@@ -90,11 +90,9 @@ export class SavvixPayComponent implements SavvixPayInterface {
       this.logger.debug(`[SavvixPay]: Response received for ${cmd}`);
     });
     await this.rabbitmq.consume(SAVVIX_PAY_REQUEST, async (message: IncomingMessage) => {
-
       const { payload, replyTo } = message as IncomingRpcMessage;
       const { id, cmd = '' } = payload;
-      this.logger.info(payload);
-
+      console.log(payload);
       if (!replyTo) {
         this.logger.warn(this.logMessage(cmd, id, 'with no replyTo skipped'));
         return;
@@ -509,7 +507,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
-    this.logger.info(data);
+    console.log(data);
     if (data.type === 'deposit') {
       data = await this.processDepositData(data);
     } else {
