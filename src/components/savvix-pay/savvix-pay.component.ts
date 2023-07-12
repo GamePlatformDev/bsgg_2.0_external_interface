@@ -105,7 +105,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
         data = await this.handleMessage(payload);
         this.logger.debug(this.logMessage(cmd, id, 'handled'));
       } catch (error) {
-        console.log(error);
+        console.log(`Message handle error: ${(error as Error).message}`);
         this.logger.info(`Message handle error: ${(error as Error).message}`);
         data = { error: (error as Error).message };
       }
@@ -508,7 +508,6 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
-    console.log(data);
     if (data.type === 'deposit') {
       data = await this.processDepositData(data);
     } else {
