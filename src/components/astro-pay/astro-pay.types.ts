@@ -88,3 +88,11 @@ export interface TransactionCallbackBody {
   status: string;
   end_status_date: string;
 }
+
+export interface CashOutCallbackBody {
+  merchant_cashout_id: string;
+  cashout_user_id: string;
+  status?: string;
+  end_status_date: string;
+  cashout_id: string;
+}

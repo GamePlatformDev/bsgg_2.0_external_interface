@@ -27,4 +27,5 @@ export enum AstroPayRpcCommands {
   ValidateBankAccount = 'validateBankAccount',
   GenerateReport = 'generateReport',
   'CallBackHandler' = 'callBackHandler',
+  'CashOutCallBackHandler' = 'cashOutCallBackHandler',
 }
