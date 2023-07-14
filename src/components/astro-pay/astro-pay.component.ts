@@ -1,5 +1,6 @@
 import { AstroPayInterface } from '@bsgg/components/astro-pay/astro-pay.interface';
 import {
+  CashOutCallbackBody,
   ReportingAPI,
   RequestCashoutV1,
   RequestCashoutV2,
@@ -179,6 +180,19 @@ export class AstroPayComponent implements AstroPayInterface {
   public async generateReport(reportData: ReportingAPI): Promise<unknown> {
     const response = await this.apiClient.post('/merchant/v1/report', reportData);
     return response.data;
+  }
+
+  public async cashOutCallBackHandler(data: CashOutCallbackBody) {
+    return await this.rabbitmq.rpc(
+      ASTRO_PAY_REQUEST_WORKER,
+      {
+        cmd: AstroPayRpcCommands.CashOutCallBackHandler,
+        data: {
+          ...data,
+        },
+      },
+      ASTRO_PAY_RESPONSE_INTERNAL.queue,
+    );
   }
 
   public async callBackHandler(data: TransactionCallbackBody) {
