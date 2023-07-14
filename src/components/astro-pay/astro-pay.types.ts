@@ -31,7 +31,7 @@ export interface RequestDeposit {
 
 // Request Cashout v1 Type
 export interface RequestCashoutV1 {
-  amount: number;
+  amount: string;
   currency: string;
   country: string;
   merchant_cashout_id: string;
