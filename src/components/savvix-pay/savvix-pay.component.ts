@@ -490,15 +490,17 @@ export class SavvixPayComponent implements SavvixPayInterface {
     }
 
     const currenciesMap = this.mapCurrencies(supportedCurrencies);
-
+    const cryptoTokens = new Set(['ETH', 'TRX', 'BNB']);
+    const usdtTokens = new Set(['USDT_ETH', 'USDT_TRX', 'USDT_BNB']);
     let conversionRate: number | undefined;
-    if (['ETH', 'TRX', 'BNB'].includes(data.token)) {
-      conversionRate = +currenciesMap[data.token]?.price;
-    } else if (['USDT_ETH', 'USDT_TRX', 'USDT_BNB'].includes(data.token)) {
-      conversionRate = +currenciesMap[data.token]?.price;
+
+    if (cryptoTokens.has(data.token)) {
+      conversionRate = Number(currenciesMap[data.token]?.price);
+    } else if (usdtTokens.has(data.token)) {
+      conversionRate = 1;
     }
 
-    if (!conversionRate) {
+    if (conversionRate === undefined) {
       throw new Error(`Exchange rate for ${data.token} not found`);
     }
 
