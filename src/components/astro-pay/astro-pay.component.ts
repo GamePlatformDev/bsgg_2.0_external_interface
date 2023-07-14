@@ -183,6 +183,7 @@ export class AstroPayComponent implements AstroPayInterface {
   }
 
   public async cashOutCallBackHandler(data: CashOutCallbackBody) {
+    console.log(data);
     return await this.rabbitmq.rpc(
       ASTRO_PAY_REQUEST_WORKER,
       {
@@ -196,6 +197,7 @@ export class AstroPayComponent implements AstroPayInterface {
   }
 
   public async callBackHandler(data: TransactionCallbackBody) {
+    console.log(data);
     return await this.rabbitmq.rpc(
       ASTRO_PAY_REQUEST_WORKER,
       {
