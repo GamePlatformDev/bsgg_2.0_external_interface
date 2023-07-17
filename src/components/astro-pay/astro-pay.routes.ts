@@ -1,6 +1,9 @@
 import { AppServer } from '@bsgg/app.types';
 import { AstroPayComponent } from '@bsgg/components/astro-pay/astro-pay.component';
-import { TransactionCallbackBody } from '@bsgg/components/astro-pay/astro-pay.types';
+import {
+  CashOutCallbackBody,
+  TransactionCallbackBody,
+} from '@bsgg/components/astro-pay/astro-pay.types';
 import config from '@bsgg/config';
 import crypto from 'crypto';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
@@ -39,7 +42,7 @@ const headersSchema = {
 };
 
 const schema = {
-  callback: {
+  depositCallback: {
     body: {
       type: 'object',
       properties: {
@@ -60,6 +63,20 @@ const schema = {
     },
     headers: headersSchema,
   },
+  cashoutCallback: {
+    body: {
+      type: 'object',
+      properties: {
+        merchant_cashout_id: { type: 'string', maxLength: 128 },
+        cashout_user_id: { type: 'string', maxLength: 64 },
+        status: { type: 'string', maxLength: 32 },
+        end_status_date: { type: 'string', format: 'date-time' },
+        cashout_id: { type: 'string', maxLength: 64 },
+      },
+      required: ['merchant_cashout_id', 'status', 'cashout_id'],
+    },
+    headers: headersSchema,
+  },
 };
 
 export const AstroPayRouter: FastifyPluginAsync = async (
@@ -70,11 +87,25 @@ export const AstroPayRouter: FastifyPluginAsync = async (
     '/callback',
     {
       preHandler: authMiddleware,
-      schema: schema.callback,
+      schema: schema.depositCallback,
     },
     async (request, reply) => {
       const response = await (app.astroPay as AstroPayComponent).callBackHandler(
         request.body as TransactionCallbackBody,
+      );
+      reply.code(200).send(response);
+    },
+  );
+
+  app.post(
+    '/cashout-callback',
+    {
+      preHandler: authMiddleware,
+      schema: schema.cashoutCallback,
+    },
+    async (request, reply) => {
+      const response = await (app.astroPay as AstroPayComponent).cashOutCallBackHandler(
+        request.body as CashOutCallbackBody,
       );
       reply.code(200).send(response);
     },

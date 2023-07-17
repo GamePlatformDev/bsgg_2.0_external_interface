@@ -31,7 +31,7 @@ export interface RequestDeposit {
 
 // Request Cashout v1 Type
 export interface RequestCashoutV1 {
-  amount: number;
+  amount: string;
   currency: string;
   country: string;
   merchant_cashout_id: string;
@@ -87,4 +87,12 @@ export interface TransactionCallbackBody {
   merchant_user_id: string;
   status: string;
   end_status_date: string;
+}
+
+export interface CashOutCallbackBody {
+  merchant_cashout_id: string;
+  cashout_user_id: string;
+  status?: string;
+  end_status_date: string;
+  cashout_id: string;
 }
