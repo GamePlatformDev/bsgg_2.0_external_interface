@@ -97,6 +97,7 @@ export class AstroPayComponent implements AstroPayInterface {
         data = await this.handleMessage(payload);
         this.logger.debug(this.logMessage(cmd, id, 'handled'));
       } catch (error) {
+        console.log(error);
         this.logger.info(`Message handle error: ${(error as Error).message}`);
         data = { error: (error as Error).message };
       }
