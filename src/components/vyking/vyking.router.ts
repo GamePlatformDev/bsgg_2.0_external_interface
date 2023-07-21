@@ -18,6 +18,12 @@ export const VykingRouter: FastifyPluginAsync = async (
   }, async (request, reply) => {
     const body = request.body as GetUserBalanceInput;
     const response = await (app.betswap as BetswapComponent).getUserBalance(body) as GetUserBalanceResponse;
+
+    console.log('balance >>>>>>>> start');
+    console.log('input', body);
+    console.log('response', response);
+    console.log('balance >>>>>>>> end');
+
     await app.vyking?.postRequestValidation({ body, response });
     reply.code(200).send(response);
   });
@@ -42,6 +48,12 @@ export const VykingRouter: FastifyPluginAsync = async (
   }, async (request, reply) => {
     const body = request.body as CreditUserInput;
     const response = await (app.betswap as BetswapComponent).creditUser(body) as CreditUserResponse;
+
+    console.log('credit >>>>>>>> start');
+    console.log('input', body);
+    console.log('response', response);
+    console.log('credit >>>>>>>> end');
+
     await app.vyking?.postRequestValidation({ body, response });
     reply.code(200).send(response);
   });
@@ -54,6 +66,12 @@ export const VykingRouter: FastifyPluginAsync = async (
   }, async (request, reply) => {
     const body = request.body as TransferInput;
     const response = await (app.betswap as BetswapComponent).transfer(body) as TransferResponse;
+
+    console.log('transfer >>>>>>>> start');
+    console.log('input', body);
+    console.log('response', response);
+    console.log('transfer >>>>>>>> end');
+
     await app.vyking?.postRequestValidation({ body, response });
     reply.code(200).send(response);
   });
@@ -66,6 +84,12 @@ export const VykingRouter: FastifyPluginAsync = async (
   }, async (request, reply) => {
     const body = request.body as RollbackInput;
     const response = await (app.betswap as BetswapComponent).rollback(body) as RollbackResponse;
+    
+    console.log('rollback >>>>>>>> start');
+    console.log('input', body);
+    console.log('response', response);
+    console.log('rollback >>>>>>>> end');
+    
     await app.vyking?.postRequestValidation({ body, response });
     reply.code(200).send(response);
   });
