@@ -46,6 +46,8 @@ export class SavvixPayComponent implements SavvixPayInterface {
   private apiKey: string;
   private privateKey: string;
   private httpClient = axios.create();
+  private usdtTokens = new Set(['USDT_ETH', 'USDT_TRX', 'USDT_BNB']);
+  private cryptoTokens = new Set(['ETH', 'TRX', 'BNB']);
 
   private commandHandlers = {
     [SavvixPayRpcCommands.CreateGenericAddress]: this.createGenericAddress,
@@ -182,6 +184,13 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return response.data;
   }
 
+  private createSignature(api_symbol: string): string {
+    const message = JSON.stringify({ api_symbol });
+    const hashed = createHash('sha256').update(message).digest('hex');
+    const key = ec.keyFromPrivate(this.privateKey);
+    return Buffer.from(key.sign(hashed).toDER(), 'hex').toString('hex');
+  }
+
   /**
    * This function creates a generic address with a specified label on a given network using an API symbol.
    * @param {string} network - a string representing the network on which the address will be created (e.g. "mainnet",
@@ -295,6 +304,8 @@ export class SavvixPayComponent implements SavvixPayInterface {
     status: string;
     message: { data: DepositRequestResponseData };
   }> {
+    const signature = this.createSignature(depositRequest.api_symbol);
+    depositRequest.deposit_id += `_sign_${signature}`;
     const endpoint = `/${network}/deposit-request/create-request`;
     return await this.post<{ status: string; message: { data: DepositRequestResponseData } }>(
       endpoint,
@@ -348,6 +359,8 @@ export class SavvixPayComponent implements SavvixPayInterface {
     network: string,
     withdrawalRequest: WithdrawalRequest,
   ): Promise<WithdrawalResponse> {
+    const signature = this.createSignature(withdrawalRequest.api_symbol);
+    withdrawalRequest.request_id += `_sign_${signature}`;
     const endpoint = `/${network}/withdrawals/create`;
     return await this.post<WithdrawalResponse>(endpoint, withdrawalRequest);
   }
@@ -482,41 +495,50 @@ export class SavvixPayComponent implements SavvixPayInterface {
     try {
       supportedCurrencies = await this.querySupportedCurrencies();
     } catch (error) {
-      throw new Error('Error while fetching supported currencies: ' + (error as Error).message);
+      throw new Error(`Error while fetching supported currencies: ${(error as Error).message}`);
     }
 
     if (supportedCurrencies.status !== 'success') {
-      throw new Error('Could not fetch supported currencies');
+      return { error: 'Could not fetch supported currencies' };
     }
 
     const currenciesMap = this.mapCurrencies(supportedCurrencies);
-    const cryptoTokens = new Set(['ETH', 'TRX', 'BNB']);
-    const usdtTokens = new Set(['USDT_ETH', 'USDT_TRX', 'USDT_BNB']);
-    let conversionRate: number | undefined;
-
-    if (cryptoTokens.has(data.token)) {
-      conversionRate = Number(currenciesMap[data.token]?.price);
-    } else if (usdtTokens.has(data.token)) {
-      conversionRate = 1;
-    }
+    const conversionRate = this.getConversionRate(data.token, currenciesMap);
 
     if (conversionRate === undefined) {
-      throw new Error(`Exchange rate for ${data.token} not found`);
+      return { error: `Exchange rate for ${data.token} not found` };
     }
 
-    data.amount = (Number(data.amount) * conversionRate).toString();
-    data.token = 'USDT';
-    return data;
+    return { ...data, amount: (Number(data.amount) * conversionRate).toString(), token: 'USDT' };
+  }
+
+  private getConversionRate(token: string, currenciesMap: { [key: string]: Currency }) {
+    if (this.cryptoTokens.has(token)) {
+      return Number(currenciesMap[token]?.price);
+    } else if (this.usdtTokens.has(token)) {
+      return 1;
+    }
   }
 
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
     console.log(data);
+
+    const signature = data.request_id.split('_sign_')[1];
+    const expectedSignature = this.createSignature(data.token);
+    if (signature !== expectedSignature) {
+      return { error: 'Signature verification failed' };
+    }
+
     if (data.type === 'deposit') {
-      data = await this.processDepositData(data);
+      const processedData = await this.processDepositData(data);
+      if ('error' in processedData) {
+        return processedData;
+      }
+      data = processedData;
     } else {
-      if (!['USDT_ETH', 'USDT_TRX', 'USDT_BNB'].includes(data.token)) {
+      if (!this.usdtTokens.has(data.token)) {
         this.logger.error('Wrong currency', data.token);
-        throw new Error('Wrong currency');
+        return { error: 'Wrong currency' };
       }
     }
 
@@ -524,24 +546,12 @@ export class SavvixPayComponent implements SavvixPayInterface {
       SAVVIX_PAY_REQUEST_WORKER,
       {
         cmd: SavvixPayRpcCommands.CallBackHandler,
-        data: {
-          ...data,
-        },
+        data: { ...data },
       },
       SAVVIX_PAY_RESPONSE_INTERNAL.queue,
     );
   }
 
-  /**
-   * This function maps supported currencies to their symbols and API symbols.
-   * @param {CurrencyResponse} supportedCurrencies - The parameter `supportedCurrencies` is of type `CurrencyResponse`,
-   * which is an object containing an array of `Currency` objects. It is likely used to map the currencies in the array to
-   * a dictionary object with the currency symbols and API symbols as keys.
-   * @returns The function `mapCurrencies` is returning an object with key-value pairs where the keys are the symbols and
-   * API symbols of the currencies and the values are the corresponding currency objects. The `supportedCurrencies`
-   * parameter is an object that contains an array of currency objects with properties such as `symbol`, `api_symbol`,
-   * `name`, `status`, etc. The `reduce` method is used to
-   */
   private mapCurrencies(supportedCurrencies: CurrencyResponse): { [key: string]: Currency } {
     return supportedCurrencies.message.reduce((map, currency) => {
       map[currency.symbol] = currency;
