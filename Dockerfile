@@ -2,6 +2,7 @@ FROM node:18-alpine AS builder
 WORKDIR /app
 COPY ./package.json ./
 COPY ./yarn.lock ./
+RUN apk update && apk add --no-cache python3 make g++
 RUN yarn install
 COPY . .
 
