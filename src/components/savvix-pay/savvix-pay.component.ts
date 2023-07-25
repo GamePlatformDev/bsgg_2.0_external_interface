@@ -35,6 +35,7 @@ import {
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
+import { hash } from 'blake3';
 import { createHash } from 'crypto';
 import * as EC from 'elliptic';
 
@@ -123,6 +124,14 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return `Message ${cmd}(${id}) ${msg}`;
   }
 
+  /**
+   * The function `handleMessage` handles incoming RPC messages by executing the corresponding command handler or returning
+   * an error if the command is unknown.
+   * @param {RpcMessagePayload} payload - The `payload` parameter is an object that represents a message payload for a
+   * remote procedure call (RPC). It contains the following properties:
+   * @returns The function `handleMessage` returns either the result of calling the command handler function corresponding
+   * to the given payload command, or an object with an error message if there is no handler for the command.
+   */
   private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
     const handler = this.commandHandlers[payload.cmd];
 
@@ -184,11 +193,26 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return response.data;
   }
 
-  private createSignature(api_symbol: string): string {
-    const message = JSON.stringify({ api_symbol });
-    const hashed = createHash('sha256').update(message).digest('hex');
-    const key = ec.keyFromPrivate(this.privateKey);
-    return Buffer.from(key.sign(hashed).toDER(), 'hex').toString('hex');
+  /**
+   * The function creates a Blake3 hash of a given input string and returns it as a base64 encoded string.
+   * @param {string} input - The `input` parameter is a string that represents the input data that you want to hash using
+   * the Blake3 algorithm.
+   * @returns a string value in base64 format.
+   */
+  private createBlake3HashToBase64(input: string): string {
+    if (!input) {
+      this.logger.error('Input must not be null or undefined');
+      throw new Error('Input must not be null or undefined');
+    }
+    const message = JSON.stringify({ input, privateKey: this.privateKey });
+
+    try {
+      const hashed = hash(Buffer.from(message), { length: 16 });
+      return hashed.toString('base64');
+    } catch (error) {
+      this.logger.error(`Failed to hash input: ${error}`);
+      throw new Error((error as Error).message);
+    }
   }
 
   /**
@@ -304,8 +328,8 @@ export class SavvixPayComponent implements SavvixPayInterface {
     status: string;
     message: { data: DepositRequestResponseData };
   }> {
-    const signature = this.createSignature(depositRequest.api_symbol);
-    depositRequest.deposit_id += `_sign_${signature}`;
+    const hash = this.createBlake3HashToBase64(depositRequest.deposit_id);
+    depositRequest.label = [hash];
     const endpoint = `/${network}/deposit-request/create-request`;
     return await this.post<{ status: string; message: { data: DepositRequestResponseData } }>(
       endpoint,
@@ -359,8 +383,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     network: string,
     withdrawalRequest: WithdrawalRequest,
   ): Promise<WithdrawalResponse> {
-    const signature = this.createSignature(withdrawalRequest.api_symbol);
-    withdrawalRequest.request_id += `_sign_${signature}`;
+    withdrawalRequest.remarks = this.createBlake3HashToBase64(withdrawalRequest.request_id);
     const endpoint = `/${network}/withdrawals/create`;
     return await this.post<WithdrawalResponse>(endpoint, withdrawalRequest);
   }
@@ -523,10 +546,45 @@ export class SavvixPayComponent implements SavvixPayInterface {
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
     console.log(data);
 
-    const signature = data.request_id.split('_sign_')[1];
-    const expectedSignature = this.createSignature(data.token);
-    if (signature !== expectedSignature) {
-      return { error: 'Signature verification failed' };
+    const request_id = data.request_id;
+
+    // Determine network type based on the token
+    let network: string;
+    if (data.token.includes('ETH')) {
+      network = 'eth';
+    } else if (data.token.includes('BNB')) {
+      network = 'bsc';
+    } else if (data.token.includes('TRX')) {
+      network = 'trx';
+    } else {
+      return { error: 'Invalid token type' };
+    }
+
+    // Fetch the Deposit or Withdrawal based on request_id and network
+    let depositOrWithdrawal;
+    if (data.type === 'deposit') {
+      depositOrWithdrawal = await this.getDepositById(network, request_id);
+    } else {
+      depositOrWithdrawal = await this.getWithdrawalByRequestId(network, request_id);
+    }
+
+    // Exit if no record is found
+    if (!depositOrWithdrawal) {
+      return { error: 'No record found for the provided request_id' };
+    }
+
+    // Extract hash from deposit or withdrawal record
+    let recordHash;
+    if (data.type === 'deposit') {
+      recordHash = depositOrWithdrawal.label[0]; // Assuming label is an array
+    } else {
+      recordHash = depositOrWithdrawal.remark; // Assuming remark is a string
+    }
+
+    // Generate and compare the hashes
+    const expectedHash = this.createBlake3HashToBase64(recordHash);
+    if (this.createBlake3HashToBase64(request_id) !== expectedHash) {
+      return { error: 'Hash comparison failed' };
     }
 
     if (data.type === 'deposit') {
@@ -558,5 +616,81 @@ export class SavvixPayComponent implements SavvixPayInterface {
       map[currency.api_symbol] = currency;
       return map;
     }, {} as { [key: string]: Currency });
+  }
+
+  private async delay(milliseconds: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, milliseconds));
+  }
+
+  private async fetchAndDelay<T>(fetchFunction: () => Promise<T>, delayInMs: number): Promise<T> {
+    const result = await fetchFunction();
+    await this.delay(delayInMs);
+    return result;
+  }
+
+  public async getRecordBy<T>(
+    network: string,
+    id: string,
+    fetchFunction: (network: string, sort: string, page: number, limit: number) => Promise<unknown>,
+    findPredicate: (record: T) => boolean,
+  ): Promise<T | null> {
+    let page = 1;
+    const whileCondition = true;
+
+    while (whileCondition) {
+      let response;
+
+      try {
+        response = await this.fetchAndDelay(() => fetchFunction(network, 'DESC', page, 20), 300);
+      } catch (error) {
+        this.logger.error(`An error occurred while fetching records: ${(error as Error).message}`);
+        throw error;
+      }
+
+      const { status, message } = response;
+
+      if (status !== 'success') {
+        throw new Error(`Failed to fetch records: ${status}`);
+      }
+
+      const record = message.data.find(findPredicate);
+
+      if (record) {
+        return record;
+      }
+
+      // If there are no more pages, break the loop.
+      if (message.data.length < 20) {
+        break;
+      }
+
+      page++;
+    }
+
+    return null;
+  }
+
+  public async getDepositById(
+    network: string,
+    deposit_id: string,
+  ): Promise<DepositRequestRecord | null> {
+    return this.getRecordBy(
+      network,
+      deposit_id,
+      this.getAllDepositRequests,
+      (deposit: DepositRequestRecord) => deposit.deposit_id === deposit_id,
+    );
+  }
+
+  public async getWithdrawalByRequestId(
+    network: string,
+    request_id: string,
+  ): Promise<WithdrawalOrder | null> {
+    return this.getRecordBy(
+      network,
+      request_id,
+      this.getAllWithdrawalOrders,
+      (order: WithdrawalOrder) => order.request_id === request_id,
+    );
   }
 }
