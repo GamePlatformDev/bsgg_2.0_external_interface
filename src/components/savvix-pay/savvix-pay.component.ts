@@ -35,7 +35,6 @@ import {
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
-import { hash } from 'blake3';
 import { createHash } from 'crypto';
 import * as EC from 'elliptic';
 
@@ -194,28 +193,6 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   /**
-   * The function creates a Blake3 hash of a given input string and returns it as a base64 encoded string.
-   * @param {string} input - The `input` parameter is a string that represents the input data that you want to hash using
-   * the Blake3 algorithm.
-   * @returns a string value in base64 format.
-   */
-  private createBlake3HashToBase64(input: string): string {
-    if (!input) {
-      this.logger.error('Input must not be null or undefined');
-      throw new Error('Input must not be null or undefined');
-    }
-    const message = JSON.stringify({ input, privateKey: this.privateKey });
-
-    try {
-      const hashed = hash(Buffer.from(message), { length: 16 });
-      return hashed.toString('base64');
-    } catch (error) {
-      this.logger.error(`Failed to hash input: ${error}`);
-      throw new Error((error as Error).message);
-    }
-  }
-
-  /**
    * This function creates a generic address with a specified label on a given network using an API symbol.
    * @param {string} network - a string representing the network on which the address will be created (e.g. "mainnet",
    * "testnet", etc.)
@@ -328,8 +305,6 @@ export class SavvixPayComponent implements SavvixPayInterface {
     status: string;
     message: { data: DepositRequestResponseData };
   }> {
-    const hash = this.createBlake3HashToBase64(depositRequest.deposit_id);
-    depositRequest.label = [hash];
     const endpoint = `/${network}/deposit-request/create-request`;
     return await this.post<{ status: string; message: { data: DepositRequestResponseData } }>(
       endpoint,
@@ -383,7 +358,6 @@ export class SavvixPayComponent implements SavvixPayInterface {
     network: string,
     withdrawalRequest: WithdrawalRequest,
   ): Promise<WithdrawalResponse> {
-    withdrawalRequest.remarks = this.createBlake3HashToBase64(withdrawalRequest.request_id);
     const endpoint = `/${network}/withdrawals/create`;
     return await this.post<WithdrawalResponse>(endpoint, withdrawalRequest);
   }
@@ -573,20 +547,6 @@ export class SavvixPayComponent implements SavvixPayInterface {
       return { error: 'No record found for the provided request_id' };
     }
 
-    // Extract hash from deposit or withdrawal record
-    let recordHash;
-    if (data.type === 'deposit') {
-      recordHash = depositOrWithdrawal.label[0]; // Assuming label is an array
-    } else {
-      recordHash = depositOrWithdrawal.remark; // Assuming remark is a string
-    }
-
-    // Generate and compare the hashes
-    const expectedHash = this.createBlake3HashToBase64(recordHash);
-    if (this.createBlake3HashToBase64(request_id) !== expectedHash) {
-      return { error: 'Hash comparison failed' };
-    }
-
     if (data.type === 'deposit') {
       const processedData = await this.processDepositData(data);
       if ('error' in processedData) {
@@ -628,12 +588,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return result;
   }
 
-  public async getRecordBy<T>(
-    network: string,
-    id: string,
-    fetchFunction: (network: string, sort: string, page: number, limit: number) => Promise<unknown>,
-    findPredicate: (record: T) => boolean,
-  ): Promise<T | null> {
+  public async getRecordBy<T>(type: string, network: string, id: string): Promise<T | null> {
     let page = 1;
     const whileCondition = true;
 
@@ -641,7 +596,10 @@ export class SavvixPayComponent implements SavvixPayInterface {
       let response;
 
       try {
-        response = await this.fetchAndDelay(() => fetchFunction(network, 'DESC', page, 20), 300);
+        response = await this.fetchAndDelay(
+          () => this.fetchFunction(type, network, 'DESC', page, 20),
+          300,
+        );
       } catch (error) {
         this.logger.error(`An error occurred while fetching records: ${(error as Error).message}`);
         throw error;
@@ -653,7 +611,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
         throw new Error(`Failed to fetch records: ${status}`);
       }
 
-      const record = message.data.find(findPredicate);
+      const record = message.data.find((record: T) => this.findPredicate(type, record, id));
 
       if (record) {
         return record;
@@ -670,27 +628,45 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return null;
   }
 
+  private fetchFunction(
+    type: string,
+    network: string,
+    sort: string,
+    page: number,
+    limit: number,
+  ): Promise<unknown> {
+    switch (type) {
+      case 'deposit':
+        return this.getAllDepositRequests(network, sort, page, limit);
+      case 'withdrawal':
+        return this.getAllWithdrawalOrders(network, sort, page, limit);
+      default:
+        throw new Error('Invalid type');
+    }
+  }
+
+  private findPredicate<T>(type: string, record: T, id: string): boolean {
+    switch (type) {
+      case 'deposit':
+        return (record as DepositRequestRecord).deposit_id === id;
+      case 'withdrawal':
+        return (record as WithdrawalOrder).request_id === id;
+      default:
+        throw new Error('Invalid type');
+    }
+  }
+
   public async getDepositById(
     network: string,
     deposit_id: string,
   ): Promise<DepositRequestRecord | null> {
-    return this.getRecordBy(
-      network,
-      deposit_id,
-      this.getAllDepositRequests,
-      (deposit: DepositRequestRecord) => deposit.deposit_id === deposit_id,
-    );
+    return this.getRecordBy('deposit', network, deposit_id);
   }
 
   public async getWithdrawalByRequestId(
     network: string,
     request_id: string,
   ): Promise<WithdrawalOrder | null> {
-    return this.getRecordBy(
-      network,
-      request_id,
-      this.getAllWithdrawalOrders,
-      (order: WithdrawalOrder) => order.request_id === request_id,
-    );
+    return this.getRecordBy('withdrawal', network, request_id);
   }
 }
