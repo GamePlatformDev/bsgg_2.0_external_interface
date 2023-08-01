@@ -46,6 +46,8 @@ export class SavvixPayComponent implements SavvixPayInterface {
   private apiKey: string;
   private privateKey: string;
   private httpClient = axios.create();
+  private usdtTokens = new Set(['USDT_ETH', 'USDT_TRX', 'USDT_BNB']);
+  private cryptoTokens = new Set(['ETH', 'TRX', 'BNB']);
 
   private commandHandlers = {
     [SavvixPayRpcCommands.CreateGenericAddress]: this.createGenericAddress,
@@ -121,6 +123,14 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return `Message ${cmd}(${id}) ${msg}`;
   }
 
+  /**
+   * The function `handleMessage` handles incoming RPC messages by executing the corresponding command handler or returning
+   * an error if the command is unknown.
+   * @param {RpcMessagePayload} payload - The `payload` parameter is an object that represents a message payload for a
+   * remote procedure call (RPC). It contains the following properties:
+   * @returns The function `handleMessage` returns either the result of calling the command handler function corresponding
+   * to the given payload command, or an object with an error message if there is no handler for the command.
+   */
   private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
     const handler = this.commandHandlers[payload.cmd];
 
@@ -482,41 +492,71 @@ export class SavvixPayComponent implements SavvixPayInterface {
     try {
       supportedCurrencies = await this.querySupportedCurrencies();
     } catch (error) {
-      throw new Error('Error while fetching supported currencies: ' + (error as Error).message);
+      throw new Error(`Error while fetching supported currencies: ${(error as Error).message}`);
     }
 
     if (supportedCurrencies.status !== 'success') {
-      throw new Error('Could not fetch supported currencies');
+      return { error: 'Could not fetch supported currencies' };
     }
 
     const currenciesMap = this.mapCurrencies(supportedCurrencies);
-    const cryptoTokens = new Set(['ETH', 'TRX', 'BNB']);
-    const usdtTokens = new Set(['USDT_ETH', 'USDT_TRX', 'USDT_BNB']);
-    let conversionRate: number | undefined;
-
-    if (cryptoTokens.has(data.token)) {
-      conversionRate = Number(currenciesMap[data.token]?.price);
-    } else if (usdtTokens.has(data.token)) {
-      conversionRate = 1;
-    }
+    const conversionRate = this.getConversionRate(data.token, currenciesMap);
 
     if (conversionRate === undefined) {
-      throw new Error(`Exchange rate for ${data.token} not found`);
+      return { error: `Exchange rate for ${data.token} not found` };
     }
 
-    data.amount = (Number(data.amount) * conversionRate).toString();
-    data.token = 'USDT';
-    return data;
+    return { ...data, amount: (Number(data.amount) * conversionRate).toString(), token: 'USDT' };
+  }
+
+  private getConversionRate(token: string, currenciesMap: { [key: string]: Currency }) {
+    if (this.cryptoTokens.has(token)) {
+      return Number(currenciesMap[token]?.price);
+    } else if (this.usdtTokens.has(token)) {
+      return 1;
+    }
   }
 
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
     console.log(data);
-    if (data.type === 'deposit') {
-      data = await this.processDepositData(data);
+
+    const request_id = data.request_id;
+
+    // Determine network type based on the token
+    let network: string;
+    if (data.token.includes('ETH')) {
+      network = 'eth';
+    } else if (data.token.includes('BNB')) {
+      network = 'bsc';
+    } else if (data.token.includes('TRX')) {
+      network = 'trx';
     } else {
-      if (!['USDT_ETH', 'USDT_TRX', 'USDT_BNB'].includes(data.token)) {
+      return { error: 'Invalid token type' };
+    }
+
+    // Fetch the Deposit or Withdrawal based on request_id and network
+    let depositOrWithdrawal;
+    if (data.type === 'deposit') {
+      depositOrWithdrawal = await this.getDepositById(network, request_id);
+    } else {
+      depositOrWithdrawal = await this.getWithdrawalByRequestId(network, request_id);
+    }
+
+    // Exit if no record is found
+    if (!depositOrWithdrawal) {
+      return { error: 'No record found for the provided request_id' };
+    }
+
+    if (data.type === 'deposit') {
+      const processedData = await this.processDepositData(data);
+      if ('error' in processedData) {
+        return processedData;
+      }
+      data = processedData;
+    } else {
+      if (!this.usdtTokens.has(data.token)) {
         this.logger.error('Wrong currency', data.token);
-        throw new Error('Wrong currency');
+        return { error: 'Wrong currency' };
       }
     }
 
@@ -524,29 +564,109 @@ export class SavvixPayComponent implements SavvixPayInterface {
       SAVVIX_PAY_REQUEST_WORKER,
       {
         cmd: SavvixPayRpcCommands.CallBackHandler,
-        data: {
-          ...data,
-        },
+        data: { ...data },
       },
       SAVVIX_PAY_RESPONSE_INTERNAL.queue,
     );
   }
 
-  /**
-   * This function maps supported currencies to their symbols and API symbols.
-   * @param {CurrencyResponse} supportedCurrencies - The parameter `supportedCurrencies` is of type `CurrencyResponse`,
-   * which is an object containing an array of `Currency` objects. It is likely used to map the currencies in the array to
-   * a dictionary object with the currency symbols and API symbols as keys.
-   * @returns The function `mapCurrencies` is returning an object with key-value pairs where the keys are the symbols and
-   * API symbols of the currencies and the values are the corresponding currency objects. The `supportedCurrencies`
-   * parameter is an object that contains an array of currency objects with properties such as `symbol`, `api_symbol`,
-   * `name`, `status`, etc. The `reduce` method is used to
-   */
   private mapCurrencies(supportedCurrencies: CurrencyResponse): { [key: string]: Currency } {
     return supportedCurrencies.message.reduce((map, currency) => {
       map[currency.symbol] = currency;
       map[currency.api_symbol] = currency;
       return map;
     }, {} as { [key: string]: Currency });
+  }
+
+  private async delay(milliseconds: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, milliseconds));
+  }
+
+  private async fetchAndDelay<T>(fetchFunction: () => Promise<T>, delayInMs: number): Promise<T> {
+    const result = await fetchFunction();
+    await this.delay(delayInMs);
+    return result;
+  }
+
+  public async getRecordBy<T>(type: string, network: string, id: string): Promise<T | null> {
+    let page = 1;
+    const whileCondition = true;
+
+    while (whileCondition) {
+      let response;
+
+      try {
+        response = await this.fetchAndDelay(
+          () => this.fetchFunction(type, network, 'DESC', page, 20),
+          300,
+        );
+      } catch (error) {
+        this.logger.error(`An error occurred while fetching records: ${(error as Error).message}`);
+        throw error;
+      }
+
+      const { status, message } = response;
+
+      if (status !== 'success') {
+        throw new Error(`Failed to fetch records: ${status}`);
+      }
+
+      const record = message.data.find((record: T) => this.findPredicate(type, record, id));
+
+      if (record) {
+        return record;
+      }
+
+      // If there are no more pages, break the loop.
+      if (message.data.length < 20) {
+        break;
+      }
+
+      page++;
+    }
+
+    return null;
+  }
+
+  private fetchFunction(
+    type: string,
+    network: string,
+    sort: string,
+    page: number,
+    limit: number,
+  ): Promise<unknown> {
+    switch (type) {
+      case 'deposit':
+        return this.getAllDepositRequests(network, sort, page, limit);
+      case 'withdrawal':
+        return this.getAllWithdrawalOrders(network, sort, page, limit);
+      default:
+        throw new Error('Invalid type');
+    }
+  }
+
+  private findPredicate<T>(type: string, record: T, id: string): boolean {
+    switch (type) {
+      case 'deposit':
+        return (record as DepositRequestRecord).deposit_id === id;
+      case 'withdrawal':
+        return (record as WithdrawalOrder).request_id === id;
+      default:
+        throw new Error('Invalid type');
+    }
+  }
+
+  public async getDepositById(
+    network: string,
+    deposit_id: string,
+  ): Promise<DepositRequestRecord | null> {
+    return this.getRecordBy('deposit', network, deposit_id);
+  }
+
+  public async getWithdrawalByRequestId(
+    network: string,
+    request_id: string,
+  ): Promise<WithdrawalOrder | null> {
+    return this.getRecordBy('withdrawal', network, request_id);
   }
 }
