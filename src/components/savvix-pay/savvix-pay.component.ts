@@ -429,17 +429,48 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   /**
-   * This function sends a request to resend a callback notification and returns a promise of the response.
-   * @param {ResendCallbackRequest} requestData - requestData is an object of type ResendCallbackRequest which contains the
-   * necessary data to resend a callback. The specific properties of this object depend on the implementation of the
-   * ResendCallbackRequest interface.
-   * @returns The `resendCallback` function is returning a Promise that resolves to a `ResendCallbackResponse` object. The
-   * `ResendCallbackResponse` type is not provided in the code snippet, but it is likely an interface or type that defines
-   * the structure of the response data that the function expects to receive from the server.
+   * Resends a callback using the provided request data.
+   *
+   * If the hash is absent, it attempts to retrieve it using the provided network and requestId.
+   * The method then sends a post request, excluding `network` and `requestId`.
+   *
+   * @param {ResendCallbackRequest} requestData - Details required for resending callback.
+   *
+   * @throws {Error} If withdrawal isn't found or hash information is insufficient.
+   *
+   * @returns {Promise<ResendCallbackResponse>} Response of the post request.
    */
   public async resendCallback(requestData: ResendCallbackRequest): Promise<ResendCallbackResponse> {
+    const { hash, network, requestId, type } = requestData;
+    let { address } = requestData;
+
+    let hashValue = hash;
+    let withdrawal: WithdrawalOrder | null;
+
+    if (!hashValue && network && requestId) {
+      withdrawal = await this.getWithdrawalByRequestId(network, requestId);
+      if (!withdrawal) {
+        throw new Error('Withdrawal not found for the provided network and requestId');
+      }
+      hashValue = withdrawal.hash;
+      address = withdrawal.from;
+    }
+
+    if (!hashValue) {
+      throw new Error(
+        'Unable to process the request due to missing hash and insufficient data to fetch it.',
+      );
+    }
+
+    // Construct the payload with only the necessary properties.
+    const dataToSend = {
+      hash: hashValue,
+      type,
+      address: address,
+    } as ResendCallbackRequest;
+
     const endpoint = '/api/notifications/resend/detail';
-    return this.post<ResendCallbackResponse>(endpoint, requestData);
+    return this.post<ResendCallbackResponse>(endpoint, dataToSend);
   }
 
   /**
@@ -535,7 +566,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
     }
 
     // Fetch the Deposit or Withdrawal based on request_id and network
-    let depositOrWithdrawal;
+    let depositOrWithdrawal: DepositRequestRecord | WithdrawalOrder | null;
     if (data.type === 'deposit') {
       depositOrWithdrawal = await this.getDepositById(network, request_id);
     } else {
