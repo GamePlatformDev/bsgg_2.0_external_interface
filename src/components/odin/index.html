@@ -1,0 +1,19 @@
+<script type="text/javascript">
+  window["OddinConfig"] = {
+    token: "3d3eb5f0-5e9d-498f-9306-527524e9c15a",
+    brandToken: "9d08190d-f89b-4f50-bb9e-62d2962eb845",
+    baseUrl: "https://bifrost.oddin.gg",
+    // baseUrl: "https://dev20.betswap.gg",
+    language: "en",
+    currency: "EUR",
+    height: ".header",
+    contentElement: "#bifrost",
+    eventHandler: (e) => {
+      if (e.type === "REQUEST_REFRESH_BALANCE") {
+        // call balance refresh
+      }
+    },
+  }
+</script>
+<script src="https://bifrost.oddin.gg/script.js" type="text/javascript"></script>
+<div id="bifrost"></div>
