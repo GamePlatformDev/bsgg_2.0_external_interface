@@ -4,6 +4,7 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 convict.addFormat(convictValidator.url);
+convict.addFormat(convictValidator.ipaddress);
 
 const config = convict({
   app: {
@@ -99,7 +100,7 @@ const config = convict({
       env: 'VYKING_PARTNER_ID',
     },
     ip_address: {
-      format: ipaddress,
+      format: 'ipaddress',
       default: '127.0.0.1',
       env: 'VYKING_IP_ADDRESS'
     }
