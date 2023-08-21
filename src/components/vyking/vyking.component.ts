@@ -27,7 +27,6 @@ export class VykingComponent implements VykingComponentInterface {
     this.redis = redis;
     this.rabbitmq = rabbitmq;
     this.partnerId = config.get('vyking.partner_id');
-    this.ipAddress = config.get('vyking.ip_address');
     this.axios = Axios.create({
       baseURL: config.get('vyking.endpoint'),
       headers: {
@@ -97,7 +96,7 @@ export class VykingComponent implements VykingComponentInterface {
   async authMiddleware(request: FastifyRequest, reply: FastifyReply) {
     const apiKey = request.headers['x-api-key'];
     const body = ({ body: request.body } as PostrequestValidationInput).body;
-    if (this.ipAddress !== request.ip) {
+    if (config.get('vyking.ip_address') !== request.ip) {
       reply.code(401).send({ id: body.id, error: {} })
     }
     if (!apiKey) {
