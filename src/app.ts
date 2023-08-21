@@ -23,7 +23,10 @@ export default class App {
   private readonly redis: RedisComponent;
 
   constructor() {
-    this.server = Fastify({ logger: false }) as AppServer;
+    this.server = Fastify({
+      logger: false,
+      trustProxy: true
+    }) as AppServer;
     this.logger = new Logger('App');
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
