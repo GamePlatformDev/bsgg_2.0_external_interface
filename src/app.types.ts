@@ -5,6 +5,7 @@ import { FastifyInstance } from 'fastify';
 
 import { RedisComponent } from './components/common/redis';
 import { VykingComponent } from './components/vyking';
+import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 
 export type AppServer = FastifyInstance & {
   redis?: RedisComponent;
@@ -12,4 +13,5 @@ export type AppServer = FastifyInstance & {
   betswap?: BetswapComponent;
   astroPay?: AstroPayComponent;
   savvixPay?: SavvixPayComponent;
+  oddin?: OddinComponent;
 };
