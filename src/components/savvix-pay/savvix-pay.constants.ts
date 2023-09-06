@@ -1,3 +1,4 @@
+import { RpcConfig } from '@bsgg/components/savvix-pay/savvix-pay.types';
 import { rmqConfig } from '@bsgg/config';
 
 export const SAVVIX_PAY_REQUEST = {
@@ -30,4 +31,67 @@ export enum SavvixPayRpcCommands {
   QueryBalances = 'queryBalances',
   QuerySupportedCurrencies = 'querySupportedCurrencies',
   CallBackHandler = 'callBackHandler',
+}
+
+export const RPC_URLS: RpcConfig = {
+  eth: {
+    mainnet: 'https://ethereum.publicnode.com',
+    testnet: 'https://ethereum-sepolia.blockpi.network/v1/rpc/public',
+  },
+  bsc: {
+    mainnet: 'https://bsc-dataseed.binance.org',
+    testnet: 'https://data-seed-prebsc-1-s1.binance.org:8545',
+  },
+  trx: {
+    mainnet: 'https://api.trongrid.io',
+    testnet: 'https://api.shasta.trongrid.io',
+  },
+};
+
+export const ERC20_ABI = [
+  {
+    constant: true,
+    inputs: [],
+    name: 'decimals',
+    outputs: [{ name: '', type: 'uint8' }],
+    type: 'function',
+  },
+  {
+    constant: true,
+    inputs: [{ name: 'owner', type: 'address' }],
+    name: 'balanceOf',
+    outputs: [{ name: 'balance', type: 'uint256' }],
+    type: 'function',
+  },
+  {
+    anonymous: false,
+    inputs: [
+      {
+        indexed: true,
+        internalType: 'address',
+        name: 'from',
+        type: 'address',
+      },
+      {
+        indexed: true,
+        internalType: 'address',
+        name: 'to',
+        type: 'address',
+      },
+      {
+        indexed: false,
+        internalType: 'uint256',
+        name: 'value',
+        type: 'uint256',
+      },
+    ],
+    name: 'Transfer',
+    type: 'event',
+  },
+];
+
+export enum SavvixPayNetwork {
+  trx = 'trx',
+  eth = 'eth',
+  bsc = 'bsc',
 }
