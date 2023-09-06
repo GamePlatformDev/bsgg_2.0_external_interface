@@ -5,9 +5,12 @@ import {
   RpcMessagePayload,
 } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import {
+  ERC20_ABI,
+  RPC_URLS,
   SAVVIX_PAY_REQUEST,
   SAVVIX_PAY_REQUEST_WORKER,
   SAVVIX_PAY_RESPONSE_INTERNAL,
+  SavvixPayNetwork,
   SavvixPayRpcCommands,
 } from '@bsgg/components/savvix-pay/savvix-pay.constants';
 import { SavvixPayInterface } from '@bsgg/components/savvix-pay/savvix-pay.interface';
@@ -23,6 +26,7 @@ import {
   DepositRequestResponseData,
   GasTankBalanceResponse,
   GatheringDetailsResponse,
+  Mode,
   NetworkResponse,
   ResendCallbackRequest,
   ResendCallbackResponse,
@@ -37,6 +41,8 @@ import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
 import { createHash } from 'crypto';
 import * as EC from 'elliptic';
+import { ethers } from 'ethers';
+import TronWeb from 'tronweb';
 
 const ec = new EC.ec('secp256k1');
 
@@ -429,34 +435,17 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   /**
-   * Resends a callback using the provided request data.
-   *
-   * If the hash is absent, it attempts to retrieve it using the provided network and requestId.
-   * The method then sends a post request, excluding `network` and `requestId`.
-   *
-   * @param {ResendCallbackRequest} requestData - Details required for resending callback.
-   *
-   * @throws {Error} If withdrawal isn't found or hash information is insufficient.
-   *
-   * @returns {Promise<ResendCallbackResponse>} Response of the post request.
+   * The `resendCallback` function takes in a `ResendCallbackRequest` object, constructs a payload with necessary
+   * properties, and sends a POST request to a specific endpoint.
+   * @param {ResendCallbackRequest} requestData - The requestData parameter is an object that contains the necessary data
+   * for the resendCallback function. It has the following properties:
+   * @returns a Promise of type ResendCallbackResponse.
    */
   public async resendCallback(requestData: ResendCallbackRequest): Promise<ResendCallbackResponse> {
-    const { hash, network, requestId, type } = requestData;
-    let { address } = requestData;
+    const { hash, type } = requestData;
+    const { address } = requestData;
 
-    let hashValue = hash;
-    let withdrawal: WithdrawalOrder | null;
-
-    if (!hashValue && network && requestId) {
-      withdrawal = await this.getWithdrawalByRequestId(network, requestId);
-      if (!withdrawal) {
-        throw new Error('Withdrawal not found for the provided network and requestId');
-      }
-      hashValue = withdrawal.hash;
-      address = withdrawal.from;
-    }
-
-    if (!hashValue) {
+    if (!hash) {
       throw new Error(
         'Unable to process the request due to missing hash and insufficient data to fetch it.',
       );
@@ -464,7 +453,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
 
     // Construct the payload with only the necessary properties.
     const dataToSend = {
-      hash: hashValue,
+      hash: hash,
       type,
       address: address,
     } as ResendCallbackRequest;
@@ -551,31 +540,32 @@ export class SavvixPayComponent implements SavvixPayInterface {
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
     console.log(data);
 
-    const request_id = data.request_id;
+    const mode =
+      config.get('env') === 'development' || config.get('env') === 'staging'
+        ? 'testnet'
+        : 'mainnet';
 
     // Determine network type based on the token
-    let network: string;
+    let network: SavvixPayNetwork;
     if (data.token.includes('ETH')) {
-      network = 'eth';
+      network = SavvixPayNetwork.eth;
     } else if (data.token.includes('BNB')) {
-      network = 'bsc';
+      network = SavvixPayNetwork.bsc;
     } else if (data.token.includes('TRX')) {
-      network = 'trx';
+      network = SavvixPayNetwork.trx;
     } else {
       return { error: 'Invalid token type' };
     }
 
-    // Fetch the Deposit or Withdrawal based on request_id and network
-    let depositOrWithdrawal: DepositRequestRecord | WithdrawalOrder | null;
-    if (data.type === 'deposit') {
-      depositOrWithdrawal = await this.getDepositById(network, request_id);
-    } else {
-      depositOrWithdrawal = await this.getWithdrawalByRequestId(network, request_id);
-    }
-
-    // Exit if no record is found
-    if (!depositOrWithdrawal) {
-      return { error: 'No record found for the provided request_id' };
+    const checkTransaction = await this.checkTransactionExistence(
+      network,
+      data.tx_id,
+      data.to_address,
+      Number(data.amount),
+      mode,
+    );
+    if (!checkTransaction) {
+      throw new Error(`Transaction is not exist`);
     }
 
     if (data.type === 'deposit') {
@@ -613,91 +603,187 @@ export class SavvixPayComponent implements SavvixPayInterface {
     return new Promise((resolve) => setTimeout(resolve, milliseconds));
   }
 
-  private async fetchAndDelay<T>(fetchFunction: () => Promise<T>, delayInMs: number): Promise<T> {
-    const result = await fetchFunction();
-    await this.delay(delayInMs);
-    return result;
-  }
+  private getRpcUrl = (network: SavvixPayNetwork, mode: Mode): string => {
+    return RPC_URLS[network][mode];
+  };
 
-  public async getRecordBy<T>(type: string, network: string, id: string): Promise<T | null> {
-    let page = 1;
-    const whileCondition = true;
-
-    while (whileCondition) {
-      let response;
-
-      try {
-        response = await this.fetchAndDelay(
-          () => this.fetchFunction(type, network, 'DESC', page, 20),
-          300,
-        );
-      } catch (error) {
-        this.logger.error(`An error occurred while fetching records: ${(error as Error).message}`);
-        throw error;
-      }
-
-      const { status, message } = response;
-
-      if (status !== 'success') {
-        throw new Error(`Failed to fetch records: ${status}`);
-      }
-
-      const record = message.data.find((record: T) => this.findPredicate(type, record, id));
-
-      if (record) {
-        return record;
-      }
-
-      // If there are no more pages, break the loop.
-      if (message.data.length < 20) {
-        break;
-      }
-
-      page++;
-    }
-
-    return null;
-  }
-
-  private fetchFunction(
-    type: string,
-    network: string,
-    sort: string,
-    page: number,
-    limit: number,
-  ): Promise<unknown> {
-    switch (type) {
-      case 'deposit':
-        return this.getAllDepositRequests(network, sort, page, limit);
-      case 'withdrawal':
-        return this.getAllWithdrawalOrders(network, sort, page, limit);
-      default:
-        throw new Error('Invalid type');
+  public async isContractAddress(
+    address: string,
+    provider: ethers.providers.JsonRpcProvider,
+  ): Promise<boolean> {
+    try {
+      const code = await provider.getCode(address);
+      return code !== '0x';
+    } catch (error) {
+      console.error(`Error checking if address is a contract: ${(error as Error).message}`);
+      return false;
     }
   }
 
-  private findPredicate<T>(type: string, record: T, id: string): boolean {
-    switch (type) {
-      case 'deposit':
-        return (record as DepositRequestRecord).deposit_id === id;
-      case 'withdrawal':
-        return (record as WithdrawalOrder).request_id === id;
-      default:
-        throw new Error('Invalid type');
+  // Check Transaction
+
+  /**
+   * The function `checkTRXTransactionExistence` checks the existence of a TRX transaction and retrieves the transaction
+   * amount and whether the transaction address matches the expected address.
+   * @param {string} txHash - The `txHash` parameter is the hash of the transaction you want to check for existence.
+   * @param {string} expectedAddress - The `expectedAddress` parameter is the address that you expect to receive the
+   * transaction.
+   * @param {string} rpcUrl - The `rpcUrl` parameter is the URL of the TRON blockchain node that you want to connect to. It
+   * is used to initialize the `TronWeb` instance.
+   * @returns an object with two properties: "isAddressMatched" and "transactionAmount".
+   */
+  private async checkTRXTransactionExistence(
+    txHash: string,
+    expectedAddress: string,
+    rpcUrl: string,
+  ): Promise<{
+    isAddressMatched: boolean;
+    transactionAmount: number;
+  }> {
+    const tronWeb = new TronWeb(rpcUrl);
+    const txInfo = await tronWeb.trx.getTransactionInfo(txHash);
+    if (!txInfo) return { isAddressMatched: false, transactionAmount: 0 };
+
+    let isAddressMatched = false;
+    let transactionAmount: number;
+
+    const isTokenTransfer = txInfo.contractType === tronWeb.trx.ContractType.TRIGGER_SMART_CONTRACT;
+    if (isTokenTransfer) {
+      const contract = await tronWeb.contract().at(txInfo.contractAddress);
+      const decimal = await contract.decimals();
+      const transferEvent = await contract.getPastEvents('Transfer', {
+        filter: { transaction_id: txHash },
+        fromBlock: 1,
+        toBlock: 'latest',
+      });
+
+      const event = transferEvent[0];
+      const to = event.result.to;
+      const amount = event.result.value;
+
+      isAddressMatched = to === expectedAddress;
+      transactionAmount = Number(amount) / 10 ** decimal;
+    } else {
+      transactionAmount = txInfo.amount;
     }
+
+    return { isAddressMatched, transactionAmount };
   }
 
-  public async getDepositById(
-    network: string,
-    deposit_id: string,
-  ): Promise<DepositRequestRecord | null> {
-    return this.getRecordBy('deposit', network, deposit_id);
+  /**
+   * The function `checkETHTransactionExistence` checks the existence of an Ethereum transaction, verifies if the
+   * transaction is a token transfer or a regular ETH transfer, and returns the matched address and transaction amount.
+   * @param {string} txHash - The `txHash` parameter is the hash of the Ethereum transaction that you want to check for
+   * existence.
+   * @param {string} expectedAddress - The `expectedAddress` parameter is the address that you expect the transaction to be
+   * sent to.
+   * @param {string} rpcUrl - The `rpcUrl` parameter is the URL of the Ethereum JSON-RPC endpoint. It is used to connect to
+   * the Ethereum network and retrieve transaction information.
+   * @returns an object with two properties: "isAddressMatched" and "transactionAmount".
+   */
+  private async checkETHTransactionExistence(
+    txHash: string,
+    expectedAddress: string,
+    rpcUrl: string,
+  ): Promise<{
+    isAddressMatched: boolean;
+    transactionAmount: number;
+  }> {
+    const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+    const ethTx = await provider.getTransactionReceipt(txHash);
+
+    if (!ethTx) return { isAddressMatched: false, transactionAmount: 0 };
+
+    let isAddressMatched = false;
+    let transactionAmount: number;
+
+    const isTokenTransfer = await this.isContractAddress(ethTx.to, provider);
+    if (isTokenTransfer) {
+      const contract = new ethers.Contract(ethTx.to, ERC20_ABI, provider);
+      const decimal = await contract.decimals();
+      const {
+        args: [, to, amount],
+      } = contract.interface.parseLog(ethTx.logs[0]);
+
+      isAddressMatched = to === expectedAddress;
+      transactionAmount = Number(amount) / 10 ** decimal;
+    } else {
+      const tx = await provider.getTransaction(txHash);
+      transactionAmount = Number(ethers.utils.formatEther(tx.value));
+    }
+
+    return { isAddressMatched, transactionAmount };
   }
 
-  public async getWithdrawalByRequestId(
-    network: string,
-    request_id: string,
-  ): Promise<WithdrawalOrder | null> {
-    return this.getRecordBy('withdrawal', network, request_id);
+  /**
+   * The function `checkTransactionExistence` checks if a transaction exists on a given network with a specific transaction
+   * hash, expected address, and expected amount, with an optional tolerance for the amount.
+   * @param {SavvixPayNetwork} network - The `network` parameter is an enum that represents the network type. It can have
+   * one of the following values:
+   * @param {string} txHash - The `txHash` parameter is a string that represents the transaction hash of the transaction
+   * you want to check for existence. This hash uniquely identifies a transaction on the blockchain network.
+   * @param {string} expectedAddress - The `expectedAddress` parameter is the address that you expect the transaction to be
+   * sent to.
+   * @param {number} expectedAmount - The `expectedAmount` parameter is the amount of the transaction that you expect to
+   * find. It is of type `number`.
+   * @param {Mode} [mode=mainnet] - The `mode` parameter is an optional parameter that specifies the network mode. It has a
+   * default value of `'mainnet'`. This parameter is used to determine the RPC URL for fetching transaction data.
+   * @param [tolerance=0.02] - The `tolerance` parameter is used to specify the acceptable percentage difference between
+   * the expected amount and the actual transaction amount. It is expressed as a decimal value, where 0.02 represents a 2%
+   * tolerance.
+   * @returns a Promise that resolves to a boolean value.
+   */
+  public async checkTransactionExistence(
+    network: SavvixPayNetwork,
+    txHash: string,
+    expectedAddress: string,
+    expectedAmount: number,
+    mode: Mode = 'mainnet',
+    tolerance = 0.02, // Default 2% tolerance
+  ): Promise<boolean> {
+    if (!ethers.utils.isAddress(expectedAddress)) {
+      console.error('Invalid expected address');
+      return false;
+    }
+
+    let transactionData: {
+      isAddressMatched: boolean;
+      transactionAmount: number;
+    };
+    const rpcUrl = this.getRpcUrl(network, mode);
+
+    try {
+      switch (network) {
+        case SavvixPayNetwork.trx:
+          transactionData = await this.checkTRXTransactionExistence(
+            txHash,
+            expectedAddress,
+            rpcUrl,
+          );
+          break;
+        case SavvixPayNetwork.eth:
+        case SavvixPayNetwork.bsc:
+          transactionData = await this.checkETHTransactionExistence(
+            txHash,
+            expectedAddress,
+            rpcUrl,
+          );
+          break;
+        default:
+          console.error('Unsupported network type');
+          return false;
+      }
+
+      const isAmountMatched =
+        transactionData.transactionAmount >= (1 - tolerance) * expectedAmount &&
+        transactionData.transactionAmount <= (1 + tolerance) * expectedAmount;
+
+      return transactionData.isAddressMatched && isAmountMatched;
+    } catch (error) {
+      console.error(
+        `Error fetching transaction from ${network.toUpperCase()}: ${(error as Error).message}`,
+      );
+      return false;
+    }
   }
 }
