@@ -27,8 +27,8 @@ export default class App {
 
   constructor() {
     this.server = Fastify({
-      logger: false,
-      trustProxy: true
+      logger: true,
+      trustProxy: true,
     }) as AppServer;
     this.logger = new Logger('App');
     this.rabbitmq = new RabbitmqComponent();
@@ -38,6 +38,12 @@ export default class App {
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
+
+    this.server.addHook('onSend', function (request, reply, payload, next) {
+      console.log(`Request: ${request.url}-${JSON.stringify(request.body)}`);
+      console.log(`Response: ${payload}`);
+      next();
+    });
   }
 
   async init() {

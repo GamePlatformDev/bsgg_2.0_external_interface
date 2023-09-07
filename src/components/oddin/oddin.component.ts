@@ -5,7 +5,7 @@ import {
   OddinRpcCommands
 } from '@bsgg/components/oddin/oddin.constants';
 import { OddinInterface } from '@bsgg/components/oddin/oddin.interface';
-import { UserDetails } from '@bsgg/components/oddin/oddin.types';
+import {CreditUserResponse, DebitUserResponse, UserDetails} from '@bsgg/components/oddin/oddin.types';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import {
   IncomingMessage,
@@ -18,6 +18,7 @@ import axios from 'axios';
 import { createHash } from 'crypto';
 import * as EC from 'elliptic';
 import console from "console";
+import { v4 as uuid } from 'uuid';
 
 const ec = new EC.ec('secp256k1');
 
@@ -181,6 +182,20 @@ export class OddinComponent implements OddinInterface {
       language: 'ru',
       nickname: 'MaxTest',
       userId: '43',
+    };
+  }
+
+  public async creditUser(token: string): Promise<CreditUserResponse> {
+    return {
+      operatorTransactionId: uuid(),
+      errorCode: 0,
+    };
+  }
+
+  public async debitUser(token: string): Promise<DebitUserResponse> {
+    return {
+      operatorTransactionId: uuid(),
+      errorCode: 0,
     };
   }
 }

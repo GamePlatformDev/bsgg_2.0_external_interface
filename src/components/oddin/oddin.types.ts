@@ -7,3 +7,15 @@ export interface UserDetails {
   errorCode: number;
   errorMessage?: string;
 }
+
+export interface DebitUserResponse {
+  operatorTransactionId: string;
+  errorCode: number;
+  errorMessage?: string;
+}
+
+export interface CreditUserResponse {
+  operatorTransactionId: string;
+  errorCode: number;
+  errorMessage?: string;
+}
