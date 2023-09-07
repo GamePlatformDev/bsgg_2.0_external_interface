@@ -197,7 +197,7 @@ const config = convict({
       testnet: {
         doc: 'Binance testnet URL',
         format: String,
-        default: 'https://ethereum-sepolia.blockpi.network/v1/rpc/public',
+        default: 'https://data-seed-prebsc-1-s1.binance.org:8545',
         env: 'BSC_TESTNET_URL',
       },
     },
