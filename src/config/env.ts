@@ -211,7 +211,7 @@ const config = convict({
       testnet: {
         doc: 'Tron testnet URL',
         format: String,
-        default: 'https://api.shasta.trongrid.io',
+        default: 'https://api.nileex.io',
         env: 'TRX_TESTNET_URL',
       },
       privateKey: {
