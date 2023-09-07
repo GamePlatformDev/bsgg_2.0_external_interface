@@ -1,5 +1,3 @@
-import { TransactionReceipt } from '@ethersproject/abstract-provider';
-
 export interface Address {
   address: string;
   label: string;
@@ -227,12 +225,3 @@ export type TransactionCallbackBody = {
   required_confirmation: number;
   block_timestamp: number;
 };
-
-export type Mode = 'mainnet' | 'testnet';
-
-export interface RpcConfig {
-  [key: string]: {
-    mainnet: string;
-    testnet: string;
-  };
-}
