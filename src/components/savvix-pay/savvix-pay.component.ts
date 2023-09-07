@@ -5,12 +5,9 @@ import {
   RpcMessagePayload,
 } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import {
-  ERC20_ABI,
-  RPC_URLS,
   SAVVIX_PAY_REQUEST,
   SAVVIX_PAY_REQUEST_WORKER,
   SAVVIX_PAY_RESPONSE_INTERNAL,
-  SavvixPayNetwork,
   SavvixPayRpcCommands,
 } from '@bsgg/components/savvix-pay/savvix-pay.constants';
 import { SavvixPayInterface } from '@bsgg/components/savvix-pay/savvix-pay.interface';
@@ -26,7 +23,6 @@ import {
   DepositRequestResponseData,
   GasTankBalanceResponse,
   GatheringDetailsResponse,
-  Mode,
   NetworkResponse,
   ResendCallbackRequest,
   ResendCallbackResponse,
@@ -37,12 +33,12 @@ import {
   WithdrawalResponse,
 } from '@bsgg/components/savvix-pay/savvix-pay.types';
 import config from '@bsgg/config';
+import { SavvixPayNetwork } from '@bsgg/lib/blockchain';
+import CheckTransactions from '@bsgg/lib/blockchain/check-transactions';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
 import { createHash } from 'crypto';
 import * as EC from 'elliptic';
-import { ethers } from 'ethers';
-import TronWeb from 'tronweb';
 
 const ec = new EC.ec('secp256k1');
 
@@ -54,6 +50,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
   private httpClient = axios.create();
   private usdtTokens = new Set(['USDT_ETH', 'USDT_TRX', 'USDT_BNB']);
   private cryptoTokens = new Set(['ETH', 'TRX', 'BNB']);
+  private checkTransactions: CheckTransactions;
 
   private commandHandlers = {
     [SavvixPayRpcCommands.CreateGenericAddress]: this.createGenericAddress,
@@ -73,6 +70,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
 
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('SavvixPay');
+    this.checkTransactions = new CheckTransactions();
     this.rabbitmq = rabbitmq;
     this.apiKey = config.get('savvixPay.apiKey');
     this.privateKey = config.get('savvixPay.privateKey');
@@ -557,7 +555,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
       return { error: 'Invalid token type' };
     }
 
-    const checkTransaction = await this.checkTransactionExistence(
+    const checkTransaction = await this.checkTransactions.checkTransactionExistence(
       network,
       data.tx_id,
       data.to_address,
@@ -601,189 +599,5 @@ export class SavvixPayComponent implements SavvixPayInterface {
 
   private async delay(milliseconds: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, milliseconds));
-  }
-
-  private getRpcUrl = (network: SavvixPayNetwork, mode: Mode): string => {
-    return RPC_URLS[network][mode];
-  };
-
-  public async isContractAddress(
-    address: string,
-    provider: ethers.providers.JsonRpcProvider,
-  ): Promise<boolean> {
-    try {
-      const code = await provider.getCode(address);
-      return code !== '0x';
-    } catch (error) {
-      console.error(`Error checking if address is a contract: ${(error as Error).message}`);
-      return false;
-    }
-  }
-
-  // Check Transaction
-
-  /**
-   * The function `checkTRXTransactionExistence` checks the existence of a TRX transaction and retrieves the transaction
-   * amount and whether the transaction address matches the expected address.
-   * @param {string} txHash - The `txHash` parameter is the hash of the transaction you want to check for existence.
-   * @param {string} expectedAddress - The `expectedAddress` parameter is the address that you expect to receive the
-   * transaction.
-   * @param {string} rpcUrl - The `rpcUrl` parameter is the URL of the TRON blockchain node that you want to connect to. It
-   * is used to initialize the `TronWeb` instance.
-   * @returns an object with two properties: "isAddressMatched" and "transactionAmount".
-   */
-  private async checkTRXTransactionExistence(
-    txHash: string,
-    expectedAddress: string,
-    rpcUrl: string,
-  ): Promise<{
-    isAddressMatched: boolean;
-    transactionAmount: number;
-  }> {
-    const tronWeb = new TronWeb(rpcUrl);
-    const txInfo = await tronWeb.trx.getTransactionInfo(txHash);
-    if (!txInfo) return { isAddressMatched: false, transactionAmount: 0 };
-
-    let isAddressMatched = false;
-    let transactionAmount: number;
-
-    const isTokenTransfer = txInfo.contractType === tronWeb.trx.ContractType.TRIGGER_SMART_CONTRACT;
-    if (isTokenTransfer) {
-      const contract = await tronWeb.contract().at(txInfo.contractAddress);
-      const decimal = await contract.decimals();
-      const transferEvent = await contract.getPastEvents('Transfer', {
-        filter: { transaction_id: txHash },
-        fromBlock: 1,
-        toBlock: 'latest',
-      });
-
-      const event = transferEvent[0];
-      const to = event.result.to;
-      const amount = event.result.value;
-
-      isAddressMatched = to === expectedAddress;
-      transactionAmount = Number(amount) / 10 ** decimal;
-    } else {
-      transactionAmount = txInfo.amount;
-    }
-
-    return { isAddressMatched, transactionAmount };
-  }
-
-  /**
-   * The function `checkETHTransactionExistence` checks the existence of an Ethereum transaction, verifies if the
-   * transaction is a token transfer or a regular ETH transfer, and returns the matched address and transaction amount.
-   * @param {string} txHash - The `txHash` parameter is the hash of the Ethereum transaction that you want to check for
-   * existence.
-   * @param {string} expectedAddress - The `expectedAddress` parameter is the address that you expect the transaction to be
-   * sent to.
-   * @param {string} rpcUrl - The `rpcUrl` parameter is the URL of the Ethereum JSON-RPC endpoint. It is used to connect to
-   * the Ethereum network and retrieve transaction information.
-   * @returns an object with two properties: "isAddressMatched" and "transactionAmount".
-   */
-  private async checkETHTransactionExistence(
-    txHash: string,
-    expectedAddress: string,
-    rpcUrl: string,
-  ): Promise<{
-    isAddressMatched: boolean;
-    transactionAmount: number;
-  }> {
-    const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
-    const ethTx = await provider.getTransactionReceipt(txHash);
-
-    if (!ethTx) return { isAddressMatched: false, transactionAmount: 0 };
-
-    let isAddressMatched = false;
-    let transactionAmount: number;
-
-    const isTokenTransfer = await this.isContractAddress(ethTx.to, provider);
-    if (isTokenTransfer) {
-      const contract = new ethers.Contract(ethTx.to, ERC20_ABI, provider);
-      const decimal = await contract.decimals();
-      const {
-        args: [, to, amount],
-      } = contract.interface.parseLog(ethTx.logs[0]);
-
-      isAddressMatched = to === expectedAddress;
-      transactionAmount = Number(amount) / 10 ** decimal;
-    } else {
-      const tx = await provider.getTransaction(txHash);
-      transactionAmount = Number(ethers.utils.formatEther(tx.value));
-    }
-
-    return { isAddressMatched, transactionAmount };
-  }
-
-  /**
-   * The function `checkTransactionExistence` checks if a transaction exists on a given network with a specific transaction
-   * hash, expected address, and expected amount, with an optional tolerance for the amount.
-   * @param {SavvixPayNetwork} network - The `network` parameter is an enum that represents the network type. It can have
-   * one of the following values:
-   * @param {string} txHash - The `txHash` parameter is a string that represents the transaction hash of the transaction
-   * you want to check for existence. This hash uniquely identifies a transaction on the blockchain network.
-   * @param {string} expectedAddress - The `expectedAddress` parameter is the address that you expect the transaction to be
-   * sent to.
-   * @param {number} expectedAmount - The `expectedAmount` parameter is the amount of the transaction that you expect to
-   * find. It is of type `number`.
-   * @param {Mode} [mode=mainnet] - The `mode` parameter is an optional parameter that specifies the network mode. It has a
-   * default value of `'mainnet'`. This parameter is used to determine the RPC URL for fetching transaction data.
-   * @param [tolerance=0.02] - The `tolerance` parameter is used to specify the acceptable percentage difference between
-   * the expected amount and the actual transaction amount. It is expressed as a decimal value, where 0.02 represents a 2%
-   * tolerance.
-   * @returns a Promise that resolves to a boolean value.
-   */
-  public async checkTransactionExistence(
-    network: SavvixPayNetwork,
-    txHash: string,
-    expectedAddress: string,
-    expectedAmount: number,
-    mode: Mode = 'mainnet',
-    tolerance = 0.02, // Default 2% tolerance
-  ): Promise<boolean> {
-    if (!ethers.utils.isAddress(expectedAddress)) {
-      console.error('Invalid expected address');
-      return false;
-    }
-
-    let transactionData: {
-      isAddressMatched: boolean;
-      transactionAmount: number;
-    };
-    const rpcUrl = this.getRpcUrl(network, mode);
-
-    try {
-      switch (network) {
-        case SavvixPayNetwork.trx:
-          transactionData = await this.checkTRXTransactionExistence(
-            txHash,
-            expectedAddress,
-            rpcUrl,
-          );
-          break;
-        case SavvixPayNetwork.eth:
-        case SavvixPayNetwork.bsc:
-          transactionData = await this.checkETHTransactionExistence(
-            txHash,
-            expectedAddress,
-            rpcUrl,
-          );
-          break;
-        default:
-          console.error('Unsupported network type');
-          return false;
-      }
-
-      const isAmountMatched =
-        transactionData.transactionAmount >= (1 - tolerance) * expectedAmount &&
-        transactionData.transactionAmount <= (1 + tolerance) * expectedAmount;
-
-      return transactionData.isAddressMatched && isAmountMatched;
-    } catch (error) {
-      console.error(
-        `Error fetching transaction from ${network.toUpperCase()}: ${(error as Error).message}`,
-      );
-      return false;
-    }
   }
 }
