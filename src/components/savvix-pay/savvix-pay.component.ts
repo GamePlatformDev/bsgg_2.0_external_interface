@@ -538,10 +538,11 @@ export class SavvixPayComponent implements SavvixPayInterface {
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
     console.log(data);
 
-    const mode =
-      config.get('env') === 'development' || config.get('env') === 'staging'
-        ? 'testnet'
-        : 'mainnet';
+    // Ignoring the autogather type
+    if (data.type === 'autogather') return { notice: 'Ignoring the autogather type' };
+
+    const env = config.get('env');
+    const mode = env === 'development' || env === 'staging' ? 'testnet' : 'mainnet';
 
     // Determine network type based on the token
     let network: SavvixPayNetwork;
@@ -562,15 +563,11 @@ export class SavvixPayComponent implements SavvixPayInterface {
       Number(data.amount),
       mode,
     );
-    if (!checkTransaction) {
-      throw new Error(`Transaction is not exist`);
-    }
+    if (!checkTransaction) throw new Error('Transaction does not exist');
 
     if (data.type === 'deposit') {
       const processedData = await this.processDepositData(data);
-      if ('error' in processedData) {
-        return processedData;
-      }
+      if ('error' in processedData) return processedData;
       data = processedData;
     } else {
       if (!this.usdtTokens.has(data.token)) {
