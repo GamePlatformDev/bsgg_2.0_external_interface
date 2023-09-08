@@ -6,8 +6,6 @@ import {
   CreditUserResponse,
   DebitUserInput,
   DebitUserResponse,
-  GetUserBalanceInput,
-  GetUserBalanceResponse,
   RollbackInput,
   RollbackResponse,
   TransferInput,
@@ -28,7 +26,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
         (app.adapter as AdapterComponent).authMiddleware,
         (app.adapter as AdapterComponent).preRequestValidation,
       ],
-      schema: schema.user.balance,
+      schema: schema.original.balance,
     },
     async (request, reply) => {
       const body = request.body as GetUserBalanceOriginalInput;
@@ -50,7 +48,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
         (app.adapter as AdapterComponent).authMiddleware,
         (app.adapter as AdapterComponent).preRequestValidation,
       ],
-      schema: schema.user.debit,
+      schema: schema.original.debit,
     },
     async (request, reply) => {
       const body = request.body as DebitUserInput;
@@ -68,7 +66,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
         (app.adapter as AdapterComponent).authMiddleware,
         (app.adapter as AdapterComponent).preRequestValidation,
       ],
-      schema: schema.user.credit,
+      schema: schema.original.credit,
     },
     async (request, reply) => {
       const body = request.body as CreditUserInput;
@@ -86,7 +84,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
         (app.adapter as AdapterComponent).authMiddleware,
         (app.adapter as AdapterComponent).preRequestValidation,
       ],
-      schema: schema.user.transfer,
+      schema: schema.original.transfer,
     },
     async (request, reply) => {
       const body = request.body as TransferInput;
@@ -102,7 +100,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
         (app.adapter as AdapterComponent).authMiddleware,
         (app.adapter as AdapterComponent).preRequestValidation,
       ],
-      schema: schema.user.rollback,
+      schema: schema.original.rollback,
     },
     async (request, reply) => {
       const body = request.body as RollbackInput;
