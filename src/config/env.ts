@@ -34,6 +34,17 @@ const config = convict({
     env: 'API_KEY_FOR_VIKING',
   },
 
+  adapter: {
+    original: {
+      apiKey: {
+        doc: 'APi key provided by betswap to original games',
+        dormat: 'string',
+        default: 'api_key',
+        env: 'API_KEY_FOR_ORIGINAL',
+      },
+    },
+  },
+
   rmq: {
     hostname: {
       doc: 'Rabbit MQ server endpoint',
@@ -157,14 +168,14 @@ const config = convict({
       doc: 'Redis password',
       format: String,
       default: undefined,
-      env: 'REDIS_PASSWORD'
+      env: 'REDIS_PASSWORD',
     },
     lazy_connect: {
       doc: 'If set to true, need to connect manually',
       format: Boolean,
       default: true,
-      env: 'REDIS_LAZY_CONNECT'
-    }
+      env: 'REDIS_LAZY_CONNECT',
+    },
   },
 
   log: {
