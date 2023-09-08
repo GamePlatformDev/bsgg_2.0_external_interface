@@ -148,7 +148,7 @@ export const schema = {
                 },
                 action: { type: 'string', enum: ['credit', 'debit'] },
               },
-              required: ['transferId', 'amount', 'type', 'action'],
+              // required: ['transferId', 'amount', 'type', 'action'],
             },
           },
         },

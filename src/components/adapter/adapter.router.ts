@@ -30,6 +30,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
     },
     async (request, reply) => {
       const body = request.body as GetUserBalanceOriginalInput;
+      console.log('/original/balance', JSON.stringify(body, null, 2));
       // const response = (await (app.betswap as BetswapComponent).getUserBalance(
       //   body,
       // )) as GetUserBalanceResponse;
@@ -42,7 +43,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
     },
   );
   app.post(
-    '/user/debit',
+    '/original/debit',
     {
       preHandler: [
         (app.adapter as AdapterComponent).authMiddleware,
@@ -52,6 +53,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
     },
     async (request, reply) => {
       const body = request.body as DebitUserInput;
+      console.log('/original/debit', JSON.stringify(body, null, 2));
       const response = (await (app.betswap as BetswapComponent).debitUser(
         body,
       )) as DebitUserResponse;
@@ -60,7 +62,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
     },
   );
   app.post(
-    '/user/credit',
+    '/original/credit',
     {
       preHandler: [
         (app.adapter as AdapterComponent).authMiddleware,
@@ -70,6 +72,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
     },
     async (request, reply) => {
       const body = request.body as CreditUserInput;
+      console.log('/original/credit', JSON.stringify(body, null, 2));
       const response = (await (app.betswap as BetswapComponent).creditUser(
         body,
       )) as CreditUserResponse;
@@ -78,7 +81,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
     },
   );
   app.post(
-    '/user/transfer',
+    '/original/transfer',
     {
       preHandler: [
         (app.adapter as AdapterComponent).authMiddleware,
@@ -88,13 +91,14 @@ export const AdapterRouter: FastifyPluginAsync = async (
     },
     async (request, reply) => {
       const body = request.body as TransferInput;
+      console.log('/original/transfer', JSON.stringify(body, null, 2));
       const response = (await (app.betswap as BetswapComponent).transfer(body)) as TransferResponse;
       await app.adapter?.postRequestValidation({ body, response });
       reply.code(200).send(response);
     },
   );
   app.post(
-    '/user/rollback',
+    '/original/rollback',
     {
       preHandler: [
         (app.adapter as AdapterComponent).authMiddleware,
@@ -104,6 +108,7 @@ export const AdapterRouter: FastifyPluginAsync = async (
     },
     async (request, reply) => {
       const body = request.body as RollbackInput;
+      console.log('/original/rollback', JSON.stringify(body, null, 2));
       const response = (await (app.betswap as BetswapComponent).rollback(body)) as RollbackResponse;
       await app.adapter?.postRequestValidation({ body, response });
       reply.code(200).send(response);
