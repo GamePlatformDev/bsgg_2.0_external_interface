@@ -7,56 +7,10 @@ import {
   FastifySchema,
   RequestGenericInterface,
 } from 'fastify';
+import { CreditUserBody, DebitUserBody } from '@bsgg/components/oddin/oddin.types';
 
 interface UserDetailsBody {
   token: string;
-}
-
-interface TicketAmount {
-  amount: number;
-  tax: number;
-  totalAmount: number;
-}
-
-interface Ticket {
-  stake: TicketAmount;
-  wonAmount: TicketAmount;
-  possibleWinAmount: TicketAmount;
-  status: string;
-}
-
-interface Amount {
-  amount: number;
-  tax: number;
-  totalAmount: number;
-}
-
-interface DebitUserBody {
-  token: string;
-  userId: string;
-  currency: string;
-  amount: Amount;
-  description: string;
-  transactionId: string;
-  ticketId: string;
-  transactionType: number;
-  creditOperatorTransactionId: string;
-  creditTransactionId: string;
-  ticket: Ticket;
-}
-
-interface CreditUserBody {
-  token: string;
-  userId: string;
-  currency: string;
-  amount: Amount;
-  description: string;
-  transactionId: string;
-  debitOperatorTransactionId: string;
-  debitTransactionId: string;
-  ticketId: string;
-  transactionType: number;
-  ticket: Ticket;
 }
 
 interface UserDetailsRequest extends RequestGenericInterface {
@@ -213,7 +167,7 @@ export const OddinRouter: FastifyPluginAsync = async (
       schema: debitUserSchema,
     },
     async (request: FastifyRequest<DebitUserRequest>, reply) => {
-      const response = await (app.oddin as OddinComponent).debitUser(request.body.token);
+      const response = await (app.oddin as OddinComponent).debitUser(request.body);
       reply.code(200).send(response);
     },
   );

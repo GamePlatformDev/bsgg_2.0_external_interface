@@ -1,15 +1,15 @@
 import {
   ODDIN_REQUEST,
-  ODDIN_REQUEST_BACKEND,
+  ODDIN_REQUEST_BACKEND, ODDIN_RESPONSE,
   ODDIN_RESPONSE_INTERNAL,
   OddinRpcCommands
 } from '@bsgg/components/oddin/oddin.constants';
 import { OddinInterface } from '@bsgg/components/oddin/oddin.interface';
-import {CreditUserResponse, DebitUserResponse, UserDetails} from '@bsgg/components/oddin/oddin.types';
+import {CreditUserResponse, DebitUserBody, DebitUserResponse, UserDetails} from '@bsgg/components/oddin/oddin.types';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import {
   IncomingMessage,
-  IncomingRpcMessage,
+  IncomingRpcMessage, MessagePayload,
   RpcMessagePayload,
 } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import { SignData } from '@bsgg/components/savvix-pay/savvix-pay.types';
@@ -66,7 +66,12 @@ export class OddinComponent implements OddinInterface {
     await this.rabbitmq.setup(ODDIN_REQUEST);
     await this.rabbitmq.setup(ODDIN_RESPONSE_INTERNAL);
     await this.rabbitmq.setup(ODDIN_REQUEST_BACKEND);
+    await this.rabbitmq.setup(ODDIN_RESPONSE);
     await this.rabbitmq.consume(ODDIN_RESPONSE_INTERNAL, async (message) => {
+      const { cmd } = (message as IncomingRpcMessage).payload;
+      this.logger.debug(`[Oddin]: Response received for ${cmd}`);
+    });
+    await this.rabbitmq.consume(ODDIN_RESPONSE, async (message) => {
       const { cmd } = (message as IncomingRpcMessage).payload;
       this.logger.debug(`[Oddin]: Response received for ${cmd}`);
     });
@@ -163,26 +168,32 @@ export class OddinComponent implements OddinInterface {
   }
 
   public async getUserDetails(token: string): Promise<UserDetails> {
-    // try {
-    //   const data = await this.rabbitmq.rpc(
-    //     ODDIN_REQUEST_BACKEND,
-    //     { cmd: OddinRpcCommands.GetUserByJWT, data: token },
-    //     ODDIN_RESPONSE_INTERNAL.queue,
-    //   );
-    //   // return data as unknown;
-    //   console.info(JSON.stringify(data));
-    // } catch (e) {
-    //   console.error(e);
-    // }
+    try {
+      const response = (await this.rabbitmq.rpc(
+        ODDIN_REQUEST_BACKEND,
+        { cmd: OddinRpcCommands.GetUserByJWT, data: token },
+        ODDIN_RESPONSE.queue,
+      )) as MessagePayload;
+      const data = response.data as { userName: string; id: string };
+      // return data as unknown;
+      console.info(JSON.stringify(data));
 
-    return {
-      currency: 'USD',
-      errorCode: 0,
-      expirationSeconds: 0,
-      language: 'ru',
-      nickname: 'MaxTest',
-      userId: '43',
-    };
+      return {
+        currency: 'USD',
+        errorCode: 0,
+        expirationSeconds: 0,
+        language: 'en',
+        nickname: data.userName,
+        userId: data.id,
+      };
+    } catch (e) {
+      console.error(e);
+      return {
+        currency: 'USD',
+        errorCode: 1,
+        errorMessage: 'User not found or token is invalid',
+      };
+    }
   }
 
   public async creditUser(token: string): Promise<CreditUserResponse> {
@@ -192,10 +203,28 @@ export class OddinComponent implements OddinInterface {
     };
   }
 
-  public async debitUser(token: string): Promise<DebitUserResponse> {
-    return {
-      operatorTransactionId: uuid(),
-      errorCode: 0,
-    };
+  public async debitUser(request: DebitUserBody): Promise<DebitUserResponse> {
+    try {
+      const response = (await this.rabbitmq.rpc(
+        ODDIN_REQUEST_BACKEND,
+        { cmd: OddinRpcCommands.DebitUser, data: request },
+        ODDIN_RESPONSE.queue,
+      )) as MessagePayload;
+      const data = response.data as unknown as DebitUserResponse;
+      // return data as unknown;
+      console.info(JSON.stringify(data));
+
+      return {
+        errorCode: data.errorCode,
+        errorMessage: data.errorMessage,
+        operatorTransactionId: data.operatorTransactionId,
+      };
+    } catch (e) {
+      console.error(e);
+      return {
+        errorCode: -1,
+        errorMessage: 'Backend unavailable',
+      };
+    }
   }
 }
