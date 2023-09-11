@@ -1,23 +1,29 @@
 import {
   ODDIN_REQUEST,
-  ODDIN_REQUEST_BACKEND, ODDIN_RESPONSE,
-  ODDIN_RESPONSE_INTERNAL,
-  OddinRpcCommands
+  ODDIN_REQUEST_BACKEND,
+  ODDIN_RESPONSE,
+  OddinRpcCommands,
 } from '@bsgg/components/oddin/oddin.constants';
 import { OddinInterface } from '@bsgg/components/oddin/oddin.interface';
-import {CreditUserResponse, DebitUserBody, DebitUserResponse, UserDetails} from '@bsgg/components/oddin/oddin.types';
+import {
+  CreditUserResponse,
+  DebitUserBody,
+  DebitUserResponse,
+  UserDetails,
+} from '@bsgg/components/oddin/oddin.types';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import {
-  IncomingMessage,
-  IncomingRpcMessage, MessagePayload,
+  IncomingRpcMessage,
+  MessagePayload,
   RpcMessagePayload,
 } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import { SignData } from '@bsgg/components/savvix-pay/savvix-pay.types';
+import { BETSWAP_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
+import console from 'console';
 import { createHash } from 'crypto';
 import * as EC from 'elliptic';
-import console from "console";
 import { v4 as uuid } from 'uuid';
 
 const ec = new EC.ec('secp256k1');
@@ -25,78 +31,21 @@ const ec = new EC.ec('secp256k1');
 export class OddinComponent implements OddinInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
-  private apiKey: string;
   private privateKey: string;
   private httpClient = axios.create();
-  //
-  // private commandHandlers = {
-  //   [SavvixPayRpcCommands.CreateGenericAddress]: this.createGenericAddress,
-  //   [SavvixPayRpcCommands.GetAllAddresses]: this.getAllAddresses,
-  //   [SavvixPayRpcCommands.GetAllDepositRecords]: this.getAllDepositRecords,
-  //   [SavvixPayRpcCommands.SubmitDepositRequest]: this.submitDepositRequest,
-  //   [SavvixPayRpcCommands.GetAllDepositRequests]: this.getAllDepositRequests,
-  //   [SavvixPayRpcCommands.CreateWithdrawal]: this.createWithdrawal,
-  //   [SavvixPayRpcCommands.GetAllWithdrawalOrders]: this.getAllWithdrawalOrders,
-  //   [SavvixPayRpcCommands.GetAllGatheringDetails]: this.getAllGatheringDetails,
-  //   [SavvixPayRpcCommands.ResendCallback]: this.resendCallback,
-  //   [SavvixPayRpcCommands.CheckGasTankBalance]: this.checkGasTankBalance,
-  //   [SavvixPayRpcCommands.CheckSupportNetwork]: this.checkSupportNetwork,
-  //   [SavvixPayRpcCommands.QueryBalances]: this.queryBalances,
-  //   [SavvixPayRpcCommands.QuerySupportedCurrencies]: this.querySupportedCurrencies,
-  // };
 
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('Oddin');
     this.rabbitmq = rabbitmq;
-    // this.httpClient.defaults.baseURL = config.get('oddin.baseURL');
-
-    this.httpClient.interceptors.request.use((config) => {
-      config.headers['X-API-KEY'] = this.apiKey;
-      if (config.method === 'post') {
-        config.data['signature'] = this.signData(config.data);
-      }
-      return config;
-    });
-    // Object.keys(this.commandHandlers).forEach((key) => {
-    //   this.commandHandlers[key] = this.commandHandlers[key].bind(this);
-    // });
   }
 
   async init() {
     await this.rabbitmq.setup(ODDIN_REQUEST);
-    await this.rabbitmq.setup(ODDIN_RESPONSE_INTERNAL);
     await this.rabbitmq.setup(ODDIN_REQUEST_BACKEND);
     await this.rabbitmq.setup(ODDIN_RESPONSE);
-    await this.rabbitmq.consume(ODDIN_RESPONSE_INTERNAL, async (message) => {
-      const { cmd } = (message as IncomingRpcMessage).payload;
-      this.logger.debug(`[Oddin]: Response received for ${cmd}`);
-    });
     await this.rabbitmq.consume(ODDIN_RESPONSE, async (message) => {
       const { cmd } = (message as IncomingRpcMessage).payload;
       this.logger.debug(`[Oddin]: Response received for ${cmd}`);
-    });
-    await this.rabbitmq.consume(ODDIN_REQUEST, async (message: IncomingMessage) => {
-      const { payload, replyTo } = message as IncomingRpcMessage;
-      const { id, cmd = '' } = payload;
-
-      if (!replyTo) {
-        this.logger.warn(this.logMessage(cmd, id, 'with no replyTo skipped'));
-        return;
-      }
-
-      this.logger.info(this.logMessage(cmd, id, 'Incoming rpc call'));
-
-      let data: unknown | Error;
-      try {
-        data = await this.handleMessage(payload);
-        this.logger.debug(this.logMessage(cmd, id, 'handled'));
-      } catch (error) {
-        this.logger.info(`Message handle error: ${(error as Error).message}`);
-        data = { error: (error as Error).message };
-      }
-
-      await this.rabbitmq.publish('', replyTo, { id, cmd, data });
-      this.logger.info(this.logMessage(cmd, id, `published to ${replyTo}`));
     });
 
     this.logger.info('RPC server is up and running');
@@ -206,8 +155,8 @@ export class OddinComponent implements OddinInterface {
   public async debitUser(request: DebitUserBody): Promise<DebitUserResponse> {
     try {
       const response = (await this.rabbitmq.rpc(
-        ODDIN_REQUEST_BACKEND,
-        { cmd: OddinRpcCommands.DebitUser, data: request },
+        BETSWAP_REQUEST,
+        { cmd: OddinRpcCommands.OddinDebitUser, data: request },
         ODDIN_RESPONSE.queue,
       )) as MessagePayload;
       const data = response.data as unknown as DebitUserResponse;
