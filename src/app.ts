@@ -7,7 +7,7 @@ import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
-import { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
+import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
 import { RedisOptions } from 'ioredis';
@@ -25,6 +25,9 @@ export default class App {
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
 
+  private oddinWhitelistedUrls = config.get('oddin.whitelistedUrls').split(',');
+  private oddinApiKey = config.get('oddin.apiKey');
+
   constructor() {
     this.server = Fastify({
       logger: true,
@@ -39,8 +42,28 @@ export default class App {
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
 
+    this.server.addHook('onRequest', (request, reply, done) => {
+      if (request.url.startsWith('/oddin')) {
+        if (
+          this.oddinWhitelistedUrls.includes(request.ip) &&
+          request.headers['x-api-key'] === this.oddinApiKey
+        ) {
+          done();
+        } else {
+          this.logger.warn('Forbidden call to oddin');
+          reply.code(403);
+          done(new Error('Forbidden'));
+        }
+      }
+      done();
+    });
+
     this.server.addHook('onSend', function (request, reply, payload, next) {
-      console.log(`Request: ${request.url}-${JSON.stringify(request.body)}`);
+      console.log(
+        `Request: ${request.url}\n${JSON.stringify(request.body)}\nHeaders: ${JSON.stringify(
+          request.headers,
+        )}`,
+      );
       console.log(`Response: ${payload}`);
       next();
     });

@@ -177,7 +177,7 @@ export const OddinRouter: FastifyPluginAsync = async (
       schema: creditUserSchema,
     },
     async (request: FastifyRequest<CreditUserRequest>, reply) => {
-      const response = await (app.oddin as OddinComponent).creditUser(request.body.token);
+      const response = await (app.oddin as OddinComponent).creditUser(request.body);
       reply.code(200).send(response);
     },
   );
