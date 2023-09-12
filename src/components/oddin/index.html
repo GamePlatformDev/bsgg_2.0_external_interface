@@ -1,0 +1,19 @@
+<script type="text/javascript">
+  window["OddinConfig"] = {
+    token: "XXX",
+    brandToken: "aa33cdc2-72ac-4d41-97c1-7b6df0b9ecf8",
+    baseUrl: "https://bifrost.integration.oddin.gg",
+    language: "en",
+    currency: "EUR",
+    height: ".header",
+    contentElement: "#bifrost",
+    eventHandler: (e) => {
+      if (e.type === "REQUEST_REFRESH_BALANCE") {
+        // call balance refresh
+      }
+    },
+  }
+</script>
+<!--<script src="https://bifrost.oddin.gg/script.js" type="text/javascript"></script>-->
+<script src="https://bifrost.integration.oddin.gg/script.js" type="text/javascript"></script>
+<div id="bifrost"></div>
