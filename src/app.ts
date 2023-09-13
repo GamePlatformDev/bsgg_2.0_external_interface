@@ -1,4 +1,5 @@
 import { AppServer } from '@bsgg/app.types';
+import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RedisComponent } from '@bsgg/components/common/redis';
@@ -22,6 +23,7 @@ export default class App {
   private readonly astroPay: AstroPayComponent;
   private readonly savvixPay: SavvixPayComponent;
   private readonly oddin: OddinComponent;
+  private readonly affilka: AffilkaComponent;
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
 
@@ -41,6 +43,7 @@ export default class App {
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
+    this.affilka = new AffilkaComponent(this.rabbitmq);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {
@@ -88,6 +91,7 @@ export default class App {
     this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('redis', this.redis);
+    this.server.decorate('affilka', this.affilka);
   }
 
   private async registerRouters() {
@@ -109,5 +113,6 @@ export default class App {
     await this.astroPay.init();
     await this.savvixPay.init();
     await this.oddin.init();
+    await this.affilka.init();
   }
 }

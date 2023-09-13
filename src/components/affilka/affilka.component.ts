@@ -1,4 +1,5 @@
 import { AffilkaInterface } from '@bsgg/components/affilka/affilka.interface';
+import { AffilkaUser, User } from '@bsgg/components/affilka/affilka.types';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import {
   IncomingMessage,
@@ -12,7 +13,6 @@ import crypto from 'crypto';
 
 import {
   AFFILKA_REQUEST,
-  AFFILKA_REQUEST_WORKER,
   AFFILKA_RESPONSE_INTERNAL,
   AffilkaRpcCommands,
 } from './affilka.constants';
@@ -24,33 +24,46 @@ export class AffilkaComponent implements AffilkaInterface {
   private apiKey: string;
   private secretKey: string;
 
+  private commandHandlers = {
+    [AffilkaRpcCommands.AffilkaExportPlayers]: this.exportPlayers,
+    [AffilkaRpcCommands.AffilkaExportPlayerActivities]: this.exportPlayers,
+  };
+
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('Affilka');
     this.rabbitmq = rabbitmq;
     this.apiKey = config.get('affilka.apiKey');
-    this.secretKey = config.get('affilka.secretKey');
+    this.secretKey = config.get('affilka.privateKey');
 
     this.apiClient = axios.create({
-      baseURL: config.get('astroPay.baseURL'),
+      baseURL: config.get('affilka.baseURL'),
     });
+
+    // this.apiClient.interceptors.request.use((request) => {
+    //   console.log('Starting Request', JSON.stringify(request, null, 2));
+    //   return request;
+    // });
+    // this.apiClient.interceptors.response.use((response) => {
+    //   console.log('Response:', JSON.stringify(response, null, 2));
+    //   return response;
+    // });
 
     // Add a request interceptor
     this.apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
       if (config.data) {
-        // Add the calculated value as a header
-        config.headers['Signature'] = crypto
+        config.headers['Content-Type'] = 'application/json';
+        config.headers['X-Authorization-Sign'] = crypto
           .createHmac('sha512', this.secretKey)
-          .update(JSON.stringify(config.data))
+          .update(config.data)
           .digest('hex');
-        // Add the API-KEY as a header
-        config.headers['Merchant-Gateway-Api-Key'] = this.apiKey;
+        config.headers['X-Authorization-Key'] = this.apiKey;
       }
 
       return config;
     });
-    // Object.keys(this.commandHandlers).forEach((key) => {
-    //   this.commandHandlers[key] = this.commandHandlers[key].bind(this);
-    // });
+    Object.keys(this.commandHandlers).forEach((key) => {
+      this.commandHandlers[key] = this.commandHandlers[key].bind(this);
+    });
   }
 
   async init() {
@@ -87,17 +100,43 @@ export class AffilkaComponent implements AffilkaInterface {
     this.logger.info('RPC server is up and running');
   }
 
+  private async exportPlayers(users: User[]) {
+    const affilkaUsers: AffilkaUser[] = Object.keys(users)
+      .map((id) => users[id] as User)
+      .map((u) => {
+        return {
+          tag: u.affiliateSlug,
+          email: u.email || `${u.id}@betswap.fake.gg`,
+          user_id: u.id,
+          first_name: u.firstName || '',
+          last_name: u.lastName || '',
+          nickname: u.userName || '',
+          gender: 'm',
+          country: 'US',
+          language: 'en-US',
+          sign_up_at: u.createdAt.toString(),
+          duplicate: false,
+        };
+      });
+
+    try {
+      const payload = {
+        players: affilkaUsers,
+      };
+      const response = await this.apiClient.post('v1/players', JSON.stringify(payload));
+      return response.data;
+    } catch (e) {
+      this.logger.info(e);
+      throw new Error((e as Error).message);
+    }
+  }
+
   private logMessage(cmd: string, id: string, msg: string) {
     return `Message ${cmd}(${id}) ${msg}`;
   }
 
-  private handlerFunction(data) {
-    this.logger.info(`Handling: ${data}`);
-  }
-
   private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
-    // const handler = this.commandHandlers[payload.cmd];
-    const handler = this.handlerFunction;
+    const handler = this.commandHandlers[payload.cmd];
 
     if (handler) {
       return handler(payload.data);

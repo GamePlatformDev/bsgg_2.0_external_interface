@@ -277,7 +277,7 @@ const config = convict({
     baseURL: {
       doc: 'Affilka baseURL',
       format: String,
-      default: 'https://betswap.devaff.affilka.net/casino/',
+      default: 'https://devaff.affilka.net/api/',
       env: 'AFFILKA_BASE_URL',
     },
   },
