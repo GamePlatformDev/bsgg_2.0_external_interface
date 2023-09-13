@@ -124,10 +124,12 @@ export class AffilkaComponent implements AffilkaInterface {
         players: affilkaUsers,
       };
       const response = await this.apiClient.post('v1/players', JSON.stringify(payload));
-      return response.data;
+      this.logger.info(JSON.stringify(response));
+      return affilkaUsers.length;
     } catch (e) {
       this.logger.info(e);
-      throw new Error((e as Error).message);
+      // throw new Error((e as Error).message);
+      return 0;
     }
   }
 
