@@ -261,6 +261,26 @@ const config = convict({
       env: 'LOG_COLORIZE',
     },
   },
+  affilka: {
+    apiKey: {
+      doc: 'Affilka ApiKey',
+      format: String,
+      default: '',
+      env: 'AFFILKA_API_KEY',
+    },
+    privateKey: {
+      doc: 'Affilka secretKey',
+      format: String,
+      default: '',
+      env: 'AFFILKA_PRIVATE_KEY',
+    },
+    baseURL: {
+      doc: 'Affilka baseURL',
+      format: String,
+      default: 'https://devaff.affilka.net/api/',
+      env: 'AFFILKA_BASE_URL',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });
