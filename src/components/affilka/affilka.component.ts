@@ -26,7 +26,7 @@ export class AffilkaComponent implements AffilkaInterface {
 
   private commandHandlers = {
     [AffilkaRpcCommands.AffilkaExportPlayers]: this.exportPlayers,
-    [AffilkaRpcCommands.AffilkaExportPlayerActivities]: this.exportPlayers,
+    [AffilkaRpcCommands.AffilkaExportPlayerActivities]: this.exportPlayerActivities,
   };
 
   constructor(rabbitmq: RabbitmqComponent) {
@@ -126,6 +126,18 @@ export class AffilkaComponent implements AffilkaInterface {
       const response = await this.apiClient.post('v1/players', JSON.stringify(payload));
       this.logger.info(JSON.stringify(response));
       return affilkaUsers.length;
+    } catch (e) {
+      this.logger.info(e);
+      // throw new Error((e as Error).message);
+      return 0;
+    }
+  }
+
+  private async exportPlayerActivities(payload: any) {
+    try {
+      const response = await this.apiClient.post('v1/activity', JSON.stringify(payload));
+      this.logger.info(JSON.stringify(response));
+      return 1;
     } catch (e) {
       this.logger.info(e);
       // throw new Error((e as Error).message);
