@@ -48,7 +48,8 @@ export default class App {
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {
         if (
-          this.oddinWhitelistedUrls.includes(request.ip) &&
+          // UNCOMMENT ON PROD DEPLOY
+          // this.oddinWhitelistedUrls.includes(request.ip) &&
           request.headers['x-api-key'] === this.oddinApiKey
         ) {
           done();
