@@ -556,6 +556,9 @@ export class SavvixPayComponent implements SavvixPayInterface {
       return { error: 'Invalid token type' };
     }
 
+    console.log(` Network ${network} - Mode - ${mode}`);
+    console.log(` tx_id ${data.tx_id} - Mode - ${data.to_address}`);
+
     const checkTransaction = await this.checkTransactions.checkTransactionExistence(
       network,
       data.tx_id,
@@ -575,6 +578,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
         return { error: 'Wrong currency' };
       }
     }
+    console.log(data);
 
     return await this.rabbitmq.rpc(
       SAVVIX_PAY_REQUEST_WORKER,
