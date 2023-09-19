@@ -96,9 +96,9 @@ export class VykingComponent implements VykingComponentInterface {
   async authMiddleware(request: FastifyRequest, reply: FastifyReply) {
     const apiKey = request.headers['x-api-key'];
     const body = ({ body: request.body } as PostrequestValidationInput).body;
-    if (config.get('vyking.ip_address') !== request.ip) {
-      reply.code(401).send({ id: body.id, error: {} })
-    }
+    // if (config.get('vyking.ip_address') !== request.ip) {
+    //   reply.code(401).send({ id: body.id, error: {} })
+    // }
     if (!apiKey) {
       reply.code(400).send({ id: body.id, error: {} });
     }
