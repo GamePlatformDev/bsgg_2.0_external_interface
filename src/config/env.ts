@@ -1,9 +1,10 @@
 import convict from 'convict';
-import convictValidator from 'convict-format-with-validator';
+import convictValidator, { ipaddress } from 'convict-format-with-validator';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
 convict.addFormat(convictValidator.url);
+convict.addFormat(convictValidator.ipaddress);
 
 const config = convict({
   app: {
@@ -98,6 +99,11 @@ const config = convict({
       default: 1234,
       env: 'VYKING_PARTNER_ID',
     },
+    ip_address: {
+      format: 'ipaddress',
+      default: '127.0.0.1',
+      env: 'VYKING_IP_ADDRESS',
+    },
   },
   astroPay: {
     apiKey: {
@@ -139,7 +145,20 @@ const config = convict({
       env: 'SAVVIX_PAY_BASE_URL',
     },
   },
-
+  oddin: {
+    whitelistedUrls: {
+      doc: 'Oddin whitelisted urls',
+      format: String,
+      default: '108.128.47.233,3.1.190.49,127.0.0.1',
+      env: 'ODDIN_WHITELISTED_URLS',
+    },
+    apiKey: {
+      doc: 'Oddin API Key header',
+      format: String,
+      default: 'BetswapApiKey',
+      env: 'ODDIN_API_KEY',
+    },
+  },
   redis: {
     host: {
       doc: 'Redis host',
@@ -157,16 +176,65 @@ const config = convict({
       doc: 'Redis password',
       format: String,
       default: undefined,
-      env: 'REDIS_PASSWORD'
+      env: 'REDIS_PASSWORD',
     },
     lazy_connect: {
       doc: 'If set to true, need to connect manually',
       format: Boolean,
       default: true,
-      env: 'REDIS_LAZY_CONNECT'
-    }
+      env: 'REDIS_LAZY_CONNECT',
+    },
   },
-
+  blockchain: {
+    eth: {
+      mainnet: {
+        doc: 'Ethereum mainnet URL',
+        format: String,
+        default: 'https://ethereum.publicnode.com',
+        env: 'ETH_MAINNET_URL',
+      },
+      testnet: {
+        doc: 'Ethereum testnet URL',
+        format: String,
+        default: 'https://ethereum-sepolia.blockpi.network/v1/rpc/public',
+        env: 'ETH_TESTNET_URL',
+      },
+    },
+    bsc: {
+      mainnet: {
+        doc: 'Binance mainnet URL',
+        format: String,
+        default: 'https://bsc-dataseed.binance.org',
+        env: 'BSC_MAINNET_URL',
+      },
+      testnet: {
+        doc: 'Binance testnet URL',
+        format: String,
+        default: 'https://data-seed-prebsc-1-s1.binance.org:8545',
+        env: 'BSC_TESTNET_URL',
+      },
+    },
+    trx: {
+      mainnet: {
+        doc: 'Tron mainnet URL',
+        format: String,
+        default: 'https://api.trongrid.io',
+        env: 'TRX_MAINNET_URL',
+      },
+      testnet: {
+        doc: 'Tron testnet URL',
+        format: String,
+        default: 'https://api.nileex.io',
+        env: 'TRX_TESTNET_URL',
+      },
+      privateKey: {
+        doc: 'Tron private key',
+        format: String,
+        default: '03F521CD44F5E3F11956C8360A72F1544C39AF6670D37205F5DCF8BC759ECDDE',
+        env: 'TRX_PRIVATE_KEY',
+      },
+    },
+  },
   log: {
     level: {
       doc: 'level of logs to show',
@@ -191,6 +259,26 @@ const config = convict({
       format: Boolean,
       default: true,
       env: 'LOG_COLORIZE',
+    },
+  },
+  affilka: {
+    apiKey: {
+      doc: 'Affilka ApiKey',
+      format: String,
+      default: '',
+      env: 'AFFILKA_API_KEY',
+    },
+    privateKey: {
+      doc: 'Affilka secretKey',
+      format: String,
+      default: '',
+      env: 'AFFILKA_PRIVATE_KEY',
+    },
+    baseURL: {
+      doc: 'Affilka baseURL',
+      format: String,
+      default: 'https://devaff.affilka.net/api/',
+      env: 'AFFILKA_BASE_URL',
     },
   },
 });

@@ -33,6 +33,8 @@ import {
   WithdrawalResponse,
 } from '@bsgg/components/savvix-pay/savvix-pay.types';
 import config from '@bsgg/config';
+import { SavvixPayNetwork } from '@bsgg/lib/blockchain';
+import CheckTransactions from '@bsgg/lib/blockchain/check-transactions';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
 import { createHash } from 'crypto';
@@ -48,6 +50,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
   private httpClient = axios.create();
   private usdtTokens = new Set(['USDT_ETH', 'USDT_TRX', 'USDT_BNB']);
   private cryptoTokens = new Set(['ETH', 'TRX', 'BNB']);
+  private checkTransactions: CheckTransactions;
 
   private commandHandlers = {
     [SavvixPayRpcCommands.CreateGenericAddress]: this.createGenericAddress,
@@ -67,6 +70,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
 
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('SavvixPay');
+    this.checkTransactions = new CheckTransactions();
     this.rabbitmq = rabbitmq;
     this.apiKey = config.get('savvixPay.apiKey');
     this.privateKey = config.get('savvixPay.privateKey');
@@ -429,17 +433,31 @@ export class SavvixPayComponent implements SavvixPayInterface {
   }
 
   /**
-   * This function sends a request to resend a callback notification and returns a promise of the response.
-   * @param {ResendCallbackRequest} requestData - requestData is an object of type ResendCallbackRequest which contains the
-   * necessary data to resend a callback. The specific properties of this object depend on the implementation of the
-   * ResendCallbackRequest interface.
-   * @returns The `resendCallback` function is returning a Promise that resolves to a `ResendCallbackResponse` object. The
-   * `ResendCallbackResponse` type is not provided in the code snippet, but it is likely an interface or type that defines
-   * the structure of the response data that the function expects to receive from the server.
+   * The `resendCallback` function takes in a `ResendCallbackRequest` object, constructs a payload with necessary
+   * properties, and sends a POST request to a specific endpoint.
+   * @param {ResendCallbackRequest} requestData - The requestData parameter is an object that contains the necessary data
+   * for the resendCallback function. It has the following properties:
+   * @returns a Promise of type ResendCallbackResponse.
    */
   public async resendCallback(requestData: ResendCallbackRequest): Promise<ResendCallbackResponse> {
+    const { hash, type } = requestData;
+    const { address } = requestData;
+
+    if (!hash) {
+      throw new Error(
+        'Unable to process the request due to missing hash and insufficient data to fetch it.',
+      );
+    }
+
+    // Construct the payload with only the necessary properties.
+    const dataToSend = {
+      hash: hash,
+      type,
+      address: address,
+    } as ResendCallbackRequest;
+
     const endpoint = '/api/notifications/resend/detail';
-    return this.post<ResendCallbackResponse>(endpoint, requestData);
+    return this.post<ResendCallbackResponse>(endpoint, dataToSend);
   }
 
   /**
@@ -520,38 +538,36 @@ export class SavvixPayComponent implements SavvixPayInterface {
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
     console.log(data);
 
-    const request_id = data.request_id;
+    // Ignoring the autogather type
+    if (data.type === 'autogather') return { notice: 'Ignoring the autogather type' };
+
+    const env = config.get('env');
+    const mode = env === 'development' || env === 'staging' ? 'testnet' : 'mainnet';
 
     // Determine network type based on the token
-    let network: string;
+    let network: SavvixPayNetwork;
     if (data.token.includes('ETH')) {
-      network = 'eth';
+      network = SavvixPayNetwork.eth;
     } else if (data.token.includes('BNB')) {
-      network = 'bsc';
+      network = SavvixPayNetwork.bsc;
     } else if (data.token.includes('TRX')) {
-      network = 'trx';
+      network = SavvixPayNetwork.trx;
     } else {
       return { error: 'Invalid token type' };
     }
 
-    // Fetch the Deposit or Withdrawal based on request_id and network
-    let depositOrWithdrawal;
-    if (data.type === 'deposit') {
-      depositOrWithdrawal = await this.getDepositById(network, request_id);
-    } else {
-      depositOrWithdrawal = await this.getWithdrawalByRequestId(network, request_id);
-    }
-
-    // Exit if no record is found
-    if (!depositOrWithdrawal) {
-      return { error: 'No record found for the provided request_id' };
-    }
+    const checkTransaction = await this.checkTransactions.checkTransactionExistence(
+      network,
+      data.tx_id,
+      data.to_address,
+      Number(data.amount),
+      mode,
+    );
+    if (!checkTransaction) throw new Error('Transaction does not exist');
 
     if (data.type === 'deposit') {
       const processedData = await this.processDepositData(data);
-      if ('error' in processedData) {
-        return processedData;
-      }
+      if ('error' in processedData) return processedData;
       data = processedData;
     } else {
       if (!this.usdtTokens.has(data.token)) {
@@ -580,93 +596,5 @@ export class SavvixPayComponent implements SavvixPayInterface {
 
   private async delay(milliseconds: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, milliseconds));
-  }
-
-  private async fetchAndDelay<T>(fetchFunction: () => Promise<T>, delayInMs: number): Promise<T> {
-    const result = await fetchFunction();
-    await this.delay(delayInMs);
-    return result;
-  }
-
-  public async getRecordBy<T>(type: string, network: string, id: string): Promise<T | null> {
-    let page = 1;
-    const whileCondition = true;
-
-    while (whileCondition) {
-      let response;
-
-      try {
-        response = await this.fetchAndDelay(
-          () => this.fetchFunction(type, network, 'DESC', page, 20),
-          300,
-        );
-      } catch (error) {
-        this.logger.error(`An error occurred while fetching records: ${(error as Error).message}`);
-        throw error;
-      }
-
-      const { status, message } = response;
-
-      if (status !== 'success') {
-        throw new Error(`Failed to fetch records: ${status}`);
-      }
-
-      const record = message.data.find((record: T) => this.findPredicate(type, record, id));
-
-      if (record) {
-        return record;
-      }
-
-      // If there are no more pages, break the loop.
-      if (message.data.length < 20) {
-        break;
-      }
-
-      page++;
-    }
-
-    return null;
-  }
-
-  private fetchFunction(
-    type: string,
-    network: string,
-    sort: string,
-    page: number,
-    limit: number,
-  ): Promise<unknown> {
-    switch (type) {
-      case 'deposit':
-        return this.getAllDepositRequests(network, sort, page, limit);
-      case 'withdrawal':
-        return this.getAllWithdrawalOrders(network, sort, page, limit);
-      default:
-        throw new Error('Invalid type');
-    }
-  }
-
-  private findPredicate<T>(type: string, record: T, id: string): boolean {
-    switch (type) {
-      case 'deposit':
-        return (record as DepositRequestRecord).deposit_id === id;
-      case 'withdrawal':
-        return (record as WithdrawalOrder).request_id === id;
-      default:
-        throw new Error('Invalid type');
-    }
-  }
-
-  public async getDepositById(
-    network: string,
-    deposit_id: string,
-  ): Promise<DepositRequestRecord | null> {
-    return this.getRecordBy('deposit', network, deposit_id);
-  }
-
-  public async getWithdrawalByRequestId(
-    network: string,
-    request_id: string,
-  ): Promise<WithdrawalOrder | null> {
-    return this.getRecordBy('withdrawal', network, request_id);
   }
 }

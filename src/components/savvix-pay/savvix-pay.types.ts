@@ -127,6 +127,8 @@ export interface ResendCallbackRequest extends SignData {
   type: string;
   address: string;
   signature: string;
+  requestId?: string;
+  network?: string;
 }
 
 export interface ResendCallbackResponse {
