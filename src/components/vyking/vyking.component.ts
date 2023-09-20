@@ -9,18 +9,27 @@ import { VYKING_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 import Axios, { AxiosInstance } from 'axios';
 import { FastifyReply, FastifyRequest } from 'fastify';
+
 import config from '../../config';
 import { RedisComponent } from '../common/redis';
 import { VykingComponentInterface } from './vyking.component interface';
-import { CommonErrorResponse, PlayerTokenInput, PlayerTokenResponse, PostrequestValidationInput, RegisterUserInput, RegisterUserResponse } from './vyking.types';
+import {
+  CommonErrorResponse,
+  PlayerTokenInput,
+  PlayerTokenResponse,
+  PostrequestValidationInput,
+  RegisterUserInput,
+  RegisterUserResponse,
+} from './vyking.types';
 
 export class VykingComponent implements VykingComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
   private readonly logger: Logger;
   private readonly axios: AxiosInstance;
-  private readonly partnerId: Number;
+  private readonly partnerId: number;
   private readonly redis: RedisComponent;
-  private readonly ipAddress: String;
+
+  private vykingWhitelistedUrls = config.get('vyking.whitelisted_ips').split(',');
 
   constructor(rabbitmq: RabbitmqComponent, redis: RedisComponent) {
     this.logger = new Logger('Vyking');
@@ -30,8 +39,8 @@ export class VykingComponent implements VykingComponentInterface {
     this.axios = Axios.create({
       baseURL: config.get('vyking.endpoint'),
       headers: {
-        'X-API-KEY': config.get('vyking.api_key')
-      }
+        'X-API-KEY': config.get('vyking.api_key'),
+      },
     });
   }
 
@@ -71,24 +80,28 @@ export class VykingComponent implements VykingComponentInterface {
     }
   }
 
-  async registerUser(payload: RpcMessagePayload): Promise<RegisterUserResponse | CommonErrorResponse> {
-    const data = payload.data as RegisterUserInput
+  async registerUser(
+    payload: RpcMessagePayload,
+  ): Promise<RegisterUserResponse | CommonErrorResponse> {
+    const data = payload.data as RegisterUserInput;
     const response = await this.axios.post('/player/add', {
       requestId: payload.id,
       partnerId: this.partnerId,
       screenName: data.screenName,
-      playerTypeId: data.playerTypeId
-    })
+      playerTypeId: data.playerTypeId,
+    });
 
     return response.data;
   }
 
-  async playerToken(payload: RpcMessagePayload): Promise<PlayerTokenResponse | CommonErrorResponse> {
-    const data = payload.data as PlayerTokenInput
+  async playerToken(
+    payload: RpcMessagePayload,
+  ): Promise<PlayerTokenResponse | CommonErrorResponse> {
+    const data = payload.data as PlayerTokenInput;
     const response = await this.axios.post('/player/token ', {
       requestId: payload.id,
-      playerId: +data.playerId
-    })
+      playerId: +data.playerId,
+    });
 
     return response.data;
   }
@@ -96,9 +109,9 @@ export class VykingComponent implements VykingComponentInterface {
   async authMiddleware(request: FastifyRequest, reply: FastifyReply) {
     const apiKey = request.headers['x-api-key'];
     const body = ({ body: request.body } as PostrequestValidationInput).body;
-    // if (config.get('vyking.ip_address') !== request.ip) {
-    //   reply.code(401).send({ id: body.id, error: {} })
-    // }
+    if (!this.vykingWhitelistedUrls.includes(request.ip)) {
+      reply.code(401).send({ id: body.id, error: {} });
+    }
     if (!apiKey) {
       reply.code(400).send({ id: body.id, error: {} });
     }
@@ -110,7 +123,7 @@ export class VykingComponent implements VykingComponentInterface {
 
   async preRequestValidation(request: FastifyRequest, reply: FastifyReply) {
     const body = ({ body: request.body } as PostrequestValidationInput).body;
-    const response = (await this.redis.get(body.id) as PostrequestValidationInput)?.response;
+    const response = ((await this.redis.get(body.id)) as PostrequestValidationInput)?.response;
     if (response) {
       reply.code(200).send(response);
     }
