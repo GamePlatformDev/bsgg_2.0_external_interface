@@ -104,6 +104,11 @@ const config = convict({
       default: '127.0.0.1',
       env: 'VYKING_IP_ADDRESS',
     },
+    whitelisted_ips: {
+      format: String,
+      default: '127.0.0.1',
+      env: 'VYKING_IP_WHITELIST',
+    },
   },
   astroPay: {
     apiKey: {
