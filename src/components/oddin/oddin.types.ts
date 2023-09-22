@@ -66,3 +66,9 @@ export interface CreditUserBody {
   transactionType: number;
   ticket: Ticket;
 }
+
+export type FindUserInput = {
+  id?: string | null;
+  email?: string | null;
+  address?: string | null;
+};

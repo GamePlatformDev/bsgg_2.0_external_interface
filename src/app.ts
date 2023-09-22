@@ -52,10 +52,12 @@ export default class App {
           request.headers['x-api-key'] === this.oddinApiKey
         ) {
           done();
+          return;
         } else {
           this.logger.warn('Forbidden call to oddin');
           reply.code(403);
           done(new Error('Forbidden'));
+          return;
         }
       }
       done();
