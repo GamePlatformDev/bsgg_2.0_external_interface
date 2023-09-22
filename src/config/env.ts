@@ -163,6 +163,12 @@ const config = convict({
       default: 'BetswapApiKey',
       env: 'ODDIN_API_KEY',
     },
+    secret: {
+      doc: 'Secret key for oddin.',
+      format: String,
+      default: 'oddinKey',
+      env: 'ODDIN_SECRET',
+    },
   },
   redis: {
     host: {
