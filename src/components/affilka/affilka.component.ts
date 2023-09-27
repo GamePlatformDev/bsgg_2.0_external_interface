@@ -16,6 +16,7 @@ import {
   AFFILKA_RESPONSE_INTERNAL,
   AffilkaRpcCommands,
 } from './affilka.constants';
+import {res} from "pino-std-serializers";
 
 export class AffilkaComponent implements AffilkaInterface {
   private readonly logger: Logger;
@@ -71,7 +72,7 @@ export class AffilkaComponent implements AffilkaInterface {
     await this.rabbitmq.setup(AFFILKA_RESPONSE_INTERNAL);
     await this.rabbitmq.consume(AFFILKA_RESPONSE_INTERNAL, async (message) => {
       const { cmd } = (message as IncomingRpcMessage).payload;
-      this.logger.debug(`[Affilka]: Response received for ${cmd}`);
+      this.logger.debug(`Response received for ${cmd}`);
     });
     await this.rabbitmq.consume(AFFILKA_REQUEST, async (message: IncomingMessage) => {
       const { payload, replyTo } = message as IncomingRpcMessage;
@@ -124,11 +125,14 @@ export class AffilkaComponent implements AffilkaInterface {
         players: affilkaUsers,
       };
       const response = await this.apiClient.post('v1/players', JSON.stringify(payload));
-      this.logger.info(response);
+      this.logger.info(
+        `Response[${response.status}-${response.statusText}], data: ${JSON.stringify(
+          response.data,
+        )}`,
+      );
       return 1;
     } catch (e) {
       this.logger.info(e);
-      // throw new Error((e as Error).message);
       return 0;
     }
   }
@@ -137,11 +141,14 @@ export class AffilkaComponent implements AffilkaInterface {
     try {
       const data = JSON.stringify(payload.userActivity);
       const response = await this.apiClient.post('v1/activity', data);
-      this.logger.info(response);
+      this.logger.info(
+        `Response[${response.status}-${response.statusText}], data: ${JSON.stringify(
+          response.data,
+        )}`,
+      );
       return 1;
     } catch (e) {
       this.logger.info(e);
-      // throw new Error((e as Error).message);
       return 0;
     }
   }

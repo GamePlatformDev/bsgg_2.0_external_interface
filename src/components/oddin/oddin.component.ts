@@ -130,7 +130,6 @@ export class OddinComponent implements OddinInterface {
   }
 
   private oddinTokenDecode(token: string): { userId: string } {
-    return { userId: '1' };
     if (!token) {
       this.logger.error('Empty token');
       throw new Error('Token is absent');
