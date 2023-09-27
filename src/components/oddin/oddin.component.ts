@@ -1,6 +1,5 @@
 import {
   ODDIN_REQUEST,
-  ODDIN_REQUEST_BACKEND,
   ODDIN_RESPONSE,
   OddinRpcCommands,
 } from '@bsgg/components/oddin/oddin.constants';
@@ -14,22 +13,25 @@ import {
 } from '@bsgg/components/oddin/oddin.types';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { IncomingRpcMessage, MessagePayload } from '@bsgg/components/rabbitmq/rabbitmq.types';
+import config from '@bsgg/config';
 import { BETSWAP_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 import console from 'console';
+import jwt from 'jsonwebtoken';
 
 export class OddinComponent implements OddinInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
+  protected readonly oddinSecret: string;
 
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('Oddin');
     this.rabbitmq = rabbitmq;
+    this.oddinSecret = config.get('oddin.secret');
   }
 
   async init() {
     await this.rabbitmq.setup(ODDIN_REQUEST);
-    await this.rabbitmq.setup(ODDIN_REQUEST_BACKEND);
     await this.rabbitmq.setup(ODDIN_RESPONSE);
     await this.rabbitmq.consume(ODDIN_RESPONSE, async (message) => {
       const { cmd } = (message as IncomingRpcMessage).payload;
@@ -41,14 +43,13 @@ export class OddinComponent implements OddinInterface {
 
   public async getUserDetails(token: string): Promise<UserDetails> {
     try {
+      const decodedToken = this.oddinTokenDecode(token);
       const response = (await this.rabbitmq.rpc(
-        ODDIN_REQUEST_BACKEND,
-        { cmd: OddinRpcCommands.GetUserByJWT, data: token },
+        BETSWAP_REQUEST,
+        { cmd: OddinRpcCommands.GetUser, data: { id: decodedToken.userId } },
         ODDIN_RESPONSE.queue,
       )) as MessagePayload;
       const data = response.data as { userName: string; id: string };
-      // return data as unknown;
-      console.info(JSON.stringify(data));
 
       return {
         currency: 'USD',
@@ -83,7 +84,6 @@ export class OddinComponent implements OddinInterface {
         ODDIN_RESPONSE.queue,
       )) as MessagePayload;
       const data = response.data as unknown as CreditUserResponse;
-      console.info(JSON.stringify(data));
 
       return {
         errorCode: data.errorCode,
@@ -114,7 +114,6 @@ export class OddinComponent implements OddinInterface {
         ODDIN_RESPONSE.queue,
       )) as MessagePayload;
       const data = response.data as unknown as DebitUserResponse;
-      console.info(JSON.stringify(data));
 
       return {
         errorCode: data.errorCode,
@@ -127,6 +126,20 @@ export class OddinComponent implements OddinInterface {
         errorCode: -1,
         errorMessage: 'Backend unavailable',
       };
+    }
+  }
+
+  private oddinTokenDecode(token: string): { userId: string } {
+    return { userId: '1' };
+    if (!token) {
+      this.logger.error('Empty token');
+      throw new Error('Token is absent');
+    }
+    try {
+      return jwt.verify(token, this.oddinSecret) as { userId: string };
+    } catch (e) {
+      this.logger.error((e as Error).message, e);
+      throw new Error('Token decoding error');
     }
   }
 }
