@@ -140,6 +140,7 @@ export class AffilkaComponent implements AffilkaInterface {
   private async exportPlayerActivities(payload: any) {
     try {
       const data = JSON.stringify(payload.userActivity);
+      this.logger.debug(data);
       const response = await this.apiClient.post('v1/activity', data);
       this.logger.info(
         `Response[${response.status}-${response.statusText}], data: ${JSON.stringify(
