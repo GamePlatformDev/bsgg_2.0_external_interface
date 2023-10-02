@@ -29,7 +29,7 @@ export class VykingComponent implements VykingComponentInterface {
   private readonly partnerId: number;
   private readonly redis: RedisComponent;
 
-  private vykingWhitelistedUrls = config.get('vyking.whitelisted_ips').split(',');
+  private vykingWhitelistedUrls = config.get('vyking.ip_address');
 
   constructor(rabbitmq: RabbitmqComponent, redis: RedisComponent) {
     this.logger = new Logger('Vyking');
@@ -109,9 +109,9 @@ export class VykingComponent implements VykingComponentInterface {
   async authMiddleware(request: FastifyRequest, reply: FastifyReply) {
     const apiKey = request.headers['x-api-key'];
     const body = ({ body: request.body } as PostrequestValidationInput).body;
-    //if (!this.vykingWhitelistedUrls.includes(request.ip)) {
-    //  reply.code(401).send({ id: body.id, error: {} });
-    //}
+    if (!(this.vykingWhitelistedUrls === request.ip)) {
+      reply.code(401).send({ id: body.id, error: {} });
+    }
     if (!apiKey) {
       reply.code(400).send({ id: body.id, error: {} });
     }
