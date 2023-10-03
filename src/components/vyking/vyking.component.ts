@@ -29,8 +29,6 @@ export class VykingComponent implements VykingComponentInterface {
   private readonly partnerId: number;
   private readonly redis: RedisComponent;
 
-  private vykingWhitelistedUrls = config.get('vyking.ip_address');
-
   constructor(rabbitmq: RabbitmqComponent, redis: RedisComponent) {
     this.logger = new Logger('Vyking');
     this.redis = redis;
@@ -114,7 +112,7 @@ export class VykingComponent implements VykingComponentInterface {
     if (request.ip !== vykingUrl) {
       reply.code(401).send({ id: body.id, error: {} });
     }
-  
+
     if (!apiKey) {
       reply.code(400).send({ id: body.id, error: {} });
     }
