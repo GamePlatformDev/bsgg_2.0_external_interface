@@ -122,16 +122,18 @@ export class VykingComponent implements VykingComponentInterface {
   }
 
   async preRequestValidation(request: FastifyRequest, reply: FastifyReply) {
-    const body = ({ body: request.body } as PostrequestValidationInput).body;
-    const response = ((await this.redis.get(body.id)) as PostrequestValidationInput)?.response;
-    if (response) {
-      reply.code(200).send(response);
-    }
+    // TODO: Disabled cause of clustering error (MOVED)
+    // const body = ({ body: request.body } as PostrequestValidationInput).body;
+    // const response = ((await this.redis.get(body.id)) as PostrequestValidationInput)?.response;
+    // if (response) {
+    //   reply.code(200).send(response);
+    // }
   }
 
   async postRequestValidation({ body, response }: PostrequestValidationInput): Promise<boolean> {
-    const requestId = body.id;
-    await this.redis.set(requestId, { body, response }, true, 86400); // key expires in 24 hours (86400 seconds).
+    // TODO: Disabled cause of clustering error (MOVED)
+    // const requestId = body.id;
+    // await this.redis.set(requestId, { body, response }, true, 86400); // key expires in 24 hours (86400 seconds).
     return true;
   }
 }

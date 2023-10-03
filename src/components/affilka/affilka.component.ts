@@ -16,7 +16,6 @@ import {
   AFFILKA_RESPONSE_INTERNAL,
   AffilkaRpcCommands,
 } from './affilka.constants';
-import {res} from "pino-std-serializers";
 
 export class AffilkaComponent implements AffilkaInterface {
   private readonly logger: Logger;
@@ -102,6 +101,9 @@ export class AffilkaComponent implements AffilkaInterface {
   }
 
   private async exportPlayers(users: User[]) {
+    if (users.length == 0) {
+      return 0;
+    }
     const affilkaUsers: AffilkaUser[] = Object.keys(users)
       .map((id) => users[id] as User)
       .map((u) => {
@@ -113,7 +115,7 @@ export class AffilkaComponent implements AffilkaInterface {
           last_name: u.lastName || '',
           nickname: u.userName || '',
           gender: 'm',
-          country: 'US',
+          country: u.country,
           language: 'en-US',
           sign_up_at: u.createdAt.toString(),
           duplicate: false,

@@ -8,6 +8,7 @@ export interface User {
   dateOfBirth: Date;
   affiliateSlug: string;
   createdAt: Date;
+  country: string;
 }
 
 export interface AffilkaUser {
