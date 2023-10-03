@@ -92,7 +92,7 @@ export class AstroPayComponent implements AstroPayInterface {
 
       this.logger.info(this.logMessage(cmd, id, 'Incoming rpc call'));
 
-      let data: unknown | Error;
+      let data: unknown;
       try {
         data = await this.handleMessage(payload);
         this.logger.debug(this.logMessage(cmd, id, 'handled'));
@@ -113,7 +113,7 @@ export class AstroPayComponent implements AstroPayInterface {
     return `Message ${cmd}(${id}) ${msg}`;
   }
 
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
+  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
     const handler = this.commandHandlers[payload.cmd];
 
     if (handler) {

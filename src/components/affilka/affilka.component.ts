@@ -39,15 +39,6 @@ export class AffilkaComponent implements AffilkaInterface {
       baseURL: config.get('affilka.baseURL'),
     });
 
-    // this.apiClient.interceptors.request.use((request) => {
-    //   console.log('Starting Request', JSON.stringify(request, null, 2));
-    //   return request;
-    // });
-    // this.apiClient.interceptors.response.use((response) => {
-    //   console.log('Response:', JSON.stringify(response, null, 2));
-    //   return response;
-    // });
-
     // Add a request interceptor
     this.apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
       if (config.data) {
@@ -84,7 +75,7 @@ export class AffilkaComponent implements AffilkaInterface {
 
       this.logger.info(this.logMessage(cmd, id, 'Incoming rpc call'));
 
-      let data: unknown | Error;
+      let data: unknown;
       try {
         data = await this.handleMessage(payload);
         this.logger.debug(this.logMessage(cmd, id, 'handled'));
@@ -160,7 +151,7 @@ export class AffilkaComponent implements AffilkaInterface {
     return `Message ${cmd}(${id}) ${msg}`;
   }
 
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
+  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
     const handler = this.commandHandlers[payload.cmd];
 
     if (handler) {

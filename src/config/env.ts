@@ -1,5 +1,5 @@
 import convict from 'convict';
-import convictValidator, { ipaddress } from 'convict-format-with-validator';
+import convictValidator from 'convict-format-with-validator';
 import * as dotenv from 'dotenv';
 
 dotenv.config();

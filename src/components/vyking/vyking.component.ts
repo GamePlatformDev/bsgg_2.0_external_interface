@@ -67,7 +67,7 @@ export class VykingComponent implements VykingComponentInterface {
     this.logger.info('RPC server is up and running');
   }
 
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
+  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
     switch (payload.cmd) {
       case VykingCommands.RegisterUser:
         return await this.registerUser(payload);

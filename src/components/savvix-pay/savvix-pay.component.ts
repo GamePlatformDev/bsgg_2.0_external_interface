@@ -106,7 +106,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
 
       this.logger.info(this.logMessage(cmd, id, 'Incoming rpc call'));
 
-      let data: unknown | Error;
+      let data: unknown;
       try {
         data = await this.handleMessage(payload);
         this.logger.debug(this.logMessage(cmd, id, 'handled'));
@@ -135,7 +135,7 @@ export class SavvixPayComponent implements SavvixPayInterface {
    * @returns The function `handleMessage` returns either the result of calling the command handler function corresponding
    * to the given payload command, or an object with an error message if there is no handler for the command.
    */
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
+  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
     const handler = this.commandHandlers[payload.cmd];
 
     if (handler) {
@@ -572,11 +572,9 @@ export class SavvixPayComponent implements SavvixPayInterface {
       const processedData = await this.processDepositData(data);
       if ('error' in processedData) return processedData;
       data = processedData;
-    } else {
-      if (!this.usdtTokens.has(data.token)) {
-        this.logger.error('Wrong currency', data.token);
-        return { error: 'Wrong currency' };
-      }
+    } else if (!this.usdtTokens.has(data.token)) {
+      this.logger.error('Wrong currency', data.token);
+      return { error: 'Wrong currency' };
     }
     console.log(data);
 

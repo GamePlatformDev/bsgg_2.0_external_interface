@@ -7,7 +7,7 @@ export class Watcher {
     this.timeout = timeout;
   }
 
-  start(watchFn: () => void) {
+  start(watchFn: () => void | Promise<void>) {
     this.watchFn = watchFn;
     if (this.interval) return;
     this.interval = setInterval(async () => {

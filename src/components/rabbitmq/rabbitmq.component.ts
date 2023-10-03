@@ -201,7 +201,7 @@ export class RabbitmqComponent implements RabbitmqComponentInterface {
   async publish(
     exchange = '',
     routingKey = '',
-    message: OutcomingMessage,
+    message: OutcomingMessage = {},
     options?: Options.Publish | undefined,
   ): Promise<string> {
     if (!this.channel) throw new Error("Channel doesn't exist");
@@ -257,7 +257,7 @@ export class RabbitmqComponent implements RabbitmqComponentInterface {
     const { data } = result as RpcMessagePayload;
     // this is optional and can be removed
     if (data.error) {
-      throw new Error(`Rpc Error ${payload.cmd}: ${data.error}`);
+      throw new Error(`Rpc Error ${payload.cmd}: ${JSON.stringify(data.error)}`);
     }
     return result;
   }

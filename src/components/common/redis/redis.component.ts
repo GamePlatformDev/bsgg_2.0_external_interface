@@ -1,5 +1,6 @@
 import { Logger } from '@bsgg/lib/logger';
 import Redis, { RedisOptions } from 'ioredis';
+
 import { RedisComponentInterface } from './redis.component.interface';
 
 export class RedisComponent implements RedisComponentInterface {
@@ -30,7 +31,7 @@ export class RedisComponent implements RedisComponentInterface {
     return JSON.parse(data as string);
   }
 
-  async set(key: string = Date.now().toString(), data: unknown, expirable: boolean = false, expireInSeconds: number = 60): Promise<boolean> {
+  async set(key: string, data: unknown, expirable = false, expireInSeconds = 60): Promise<boolean> {
     await this.redisClient.set(key, JSON.stringify(data));
     if (expirable) {
       await this.redisClient.expire(key, expireInSeconds);

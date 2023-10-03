@@ -5,8 +5,25 @@ import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { VykingActionTypes, VykingTransactionTypes } from '@bsgg/constants/vyking';
 import { Logger } from '@bsgg/lib/logger';
 import { divide, times } from 'number-precision';
+
 import { BetswapComponentInterface } from './betswap.component.interface';
-import { CreditUserInput, CreditUserResponse, CreditUserRpcResponse, DebitUserInput, DebitUserResponse, DebitUserRpcResponse, GetUserBalanceInput, GetUserBalanceResponse, GetUserBalanceRpcResponse, RollbackInput, RollbackResponse, RollbackRpcResponse, TransferInput, TransferResponse, TransferRpcResponse } from './betswap.types';
+import {
+  CreditUserInput,
+  CreditUserResponse,
+  CreditUserRpcResponse,
+  DebitUserInput,
+  DebitUserResponse,
+  DebitUserRpcResponse,
+  GetUserBalanceInput,
+  GetUserBalanceResponse,
+  GetUserBalanceRpcResponse,
+  RollbackInput,
+  RollbackResponse,
+  RollbackRpcResponse,
+  TransferInput,
+  TransferResponse,
+  TransferRpcResponse,
+} from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -35,8 +52,8 @@ export class BetswapComponent implements BetswapComponentInterface {
         cmd: BetswapCommands.GetUserBalance,
         data: {
           id: input.id,
-          vykingId: input.userId.toString()
-        }
+          vykingId: input.userId.toString(),
+        },
       },
       BETSWAP_RESPONSE.queue,
     );
@@ -45,7 +62,7 @@ export class BetswapComponent implements BetswapComponentInterface {
       id: input.id,
       balance: parseInt(String(times(data.balance, 100))),
       timestamp: data.timestamp,
-      userId: data.vykingId
+      userId: data.vykingId,
     };
   }
 
@@ -61,8 +78,8 @@ export class BetswapComponent implements BetswapComponentInterface {
           transferId: input.transferId,
           description: input.description,
           vykingId: input.userId.toString(),
-          purpose: VykingTransactionTypes[input.type]
-        }
+          purpose: VykingTransactionTypes[input.type],
+        },
       },
       BETSWAP_RESPONSE.queue,
     );
@@ -72,7 +89,7 @@ export class BetswapComponent implements BetswapComponentInterface {
       balance: parseInt(String(times(data.balance, 100))),
       userId: data.vykingId,
       transferId: data.transferId,
-      transactionId: data.transactionId
+      transactionId: data.transactionId,
     };
   }
 
@@ -88,8 +105,8 @@ export class BetswapComponent implements BetswapComponentInterface {
           transferId: input.transferId,
           description: input.description,
           vykingId: input.userId.toString(),
-          purpose: VykingTransactionTypes[input.type]
-        }
+          purpose: VykingTransactionTypes[input.type],
+        },
       },
       BETSWAP_RESPONSE.queue,
     );
@@ -99,7 +116,7 @@ export class BetswapComponent implements BetswapComponentInterface {
       userId: data.vykingId,
       balance: parseInt(String(times(data.balance, 100))),
       transferId: data.transferId,
-      transactionId: data.transactionId
+      transactionId: data.transactionId,
     };
   }
 
@@ -111,16 +128,16 @@ export class BetswapComponent implements BetswapComponentInterface {
         data: {
           id: input.id,
           vykingId: input.userId.toString(),
-          transfers: input.transfers.map(transaction => {
+          transfers: input.transfers.map((transaction) => {
             return {
               amount: divide(transaction.amount, 100),
               transferId: transaction.transferId,
               type: VykingActionTypes[transaction.action],
               purpose: VykingTransactionTypes[transaction.type],
-              originalTransferId: transaction.originalTransferId || null
-            }
-          })
-        }
+              originalTransferId: transaction.originalTransferId ?? null,
+            };
+          }),
+        },
       },
       BETSWAP_RESPONSE.queue,
     );
@@ -129,7 +146,7 @@ export class BetswapComponent implements BetswapComponentInterface {
       id: input.id,
       balance: parseInt(String(times(data.balance, 100))),
       userId: data.vykingId,
-      transfers: data.transfers
+      transfers: data.transfers,
     };
   }
 
@@ -140,12 +157,15 @@ export class BetswapComponent implements BetswapComponentInterface {
         cmd: BetswapCommands.Rollback,
         data: {
           id: input.id,
-          type: VykingTransactionTypes[input.type] === VykingTransactionTypes.casinoWinRollback ? VykingActionTypes.debit : VykingActionTypes.credit,
+          type:
+            VykingTransactionTypes[input.type] === VykingTransactionTypes.casinoWinRollback
+              ? VykingActionTypes.debit
+              : VykingActionTypes.credit,
           transferId: input.transferId,
           originalTransferId: input.originalTransferId,
           vykingId: input.userId.toString(),
-          purpose: VykingTransactionTypes[input.type]
-        }
+          purpose: VykingTransactionTypes[input.type],
+        },
       },
       BETSWAP_RESPONSE.queue,
     );
@@ -156,7 +176,7 @@ export class BetswapComponent implements BetswapComponentInterface {
       userId: data.vykingId,
       transferId: data.transferId,
       transactionId: data.transactionId,
-      balance: parseInt(String(times(data.balance, 100)))
+      balance: parseInt(String(times(data.balance, 100))),
     } as RollbackResponse;
   }
 }
