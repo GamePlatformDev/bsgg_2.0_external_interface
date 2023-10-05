@@ -137,6 +137,7 @@ export default class CheckTransactions {
         transactionAmount = Number(amount) / 10 ** decimal;
       } else {
         const tx = await provider.getTransaction(txHash);
+        isAddressMatched = tx.to === expectedAddress;
         transactionAmount = Number(ethers.utils.formatEther(tx.value));
       }
     } catch (error) {
