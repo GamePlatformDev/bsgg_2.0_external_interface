@@ -1,0 +1,105 @@
+import { AppServer } from '@bsgg/app.types';
+import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
+import {
+  PAYKASSMA_PRIVATE_KEY,
+  PAYKASSMA_PUBLIC_KEY,
+} from '@bsgg/components/paykassma/paykassma.constants';
+import { PostbackBody } from '@bsgg/components/paykassma/paykassma.types';
+import crypto from 'crypto';
+import { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
+
+// Constant time comparison to prevent timing attacks
+const timingSafeCompare = (a: string, b: string): boolean => {
+  return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+};
+
+const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
+  const requestBody = request.body as PostbackBody;
+  const { signature: receivedSignature, access_key, additional_data } = requestBody;
+
+  // Check if keys match before proceeding
+  if (!timingSafeCompare(access_key, PAYKASSMA_PUBLIC_KEY)) {
+    reply.code(403).send({ error: 'Not authorized' });
+    return;
+  }
+
+  // Prepare the data for hashing
+  const additionalDataJson = JSON.stringify(additional_data, undefined, 0);
+  const md5Hash = crypto.createHash('md5').update(additionalDataJson).digest('hex');
+  const stringToHash = access_key + PAYKASSMA_PRIVATE_KEY + md5Hash;
+
+  // Generate the signature
+  const calculatedSignature = crypto.createHash('sha1').update(stringToHash).digest('hex');
+
+  // Compare the signatures in a timing-safe manner
+  if (!timingSafeCompare(calculatedSignature, receivedSignature)) {
+    reply.code(403).send({ error: 'Signature verification failed' });
+    return;
+  }
+};
+
+const schema = {
+  headers: {
+    type: 'object',
+    properties: {
+      signature: { type: 'string' },
+    },
+    required: ['signature'],
+  },
+  body: {
+    type: 'object',
+    properties: {
+      wallet_type: { type: 'string' },
+      amount: { type: 'number' },
+      currency_code: { type: 'string' },
+      label: { type: 'string' },
+      converted_amount: {
+        type: 'object',
+        additionalProperties: { type: 'number' },
+      },
+      direction: { type: 'string', enum: ['ingoing', 'outgoing'] },
+      created_datetime: { type: 'string', format: 'date-time' },
+      access_key: { type: 'string' },
+      additional_data: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            activated_datetime: { type: 'string', format: 'date-time' },
+            exchanger_identifier: { type: 'string' },
+            comment: { type: 'string' },
+            amount: { type: 'string' }, // Number as string based on given example
+            currency_code: { type: 'string' },
+            wallet_type: { type: 'string' },
+            stockpiling_id: { type: ['integer', 'null'] },
+            transaction_id: { type: 'string' },
+            transaction_type: { type: ['integer', 'null'] },
+            plugin_custom_order_id: { type: 'string' },
+            withdrawal_id: { type: ['string', 'null'] },
+            withdrawal_status: { type: ['integer', 'null'] },
+            account_number: { type: 'string' },
+            account_name: { type: 'string' },
+            account_email: { type: 'string' },
+            bank_details: {
+              type: 'object',
+              properties: {
+                bank_code: { type: ['string', 'null'] },
+                branch_code: { type: ['string', 'null'] },
+              },
+            },
+          },
+        },
+      },
+    },
+    required: ['wallet_type', 'amount', 'currency_code', 'direction', 'access_key'],
+  },
+};
+
+export const PaykassmaRouter: FastifyPluginAsync = async (app: AppServer) => {
+  app.post('/postback', { preHandler: authMiddleware, schema: schema }, async (request, reply) => {
+    const response = await (app.payKassma as PaykassmaComponent).callBackHandler(
+      request.body as PostbackBody,
+    );
+    reply.code(200).send(response);
+  });
+};
