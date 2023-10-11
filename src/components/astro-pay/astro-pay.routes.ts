@@ -15,7 +15,7 @@ const authMiddleware = async (request, reply, next) => {
   const payload = JSON.stringify(request.body);
 
   if (!signature) {
-    reply.code(403);
+    reply.code(403).send({ error: 'Not authorized' });
     throw new Error('Not authorized');
   }
 
@@ -26,7 +26,7 @@ const authMiddleware = async (request, reply, next) => {
 
   // Compare the generated signature with the signature from request headers
   if (generatedSignature !== signature) {
-    reply.code(403);
+    reply.code(403).send({ error: 'Signature verification failed' });
     throw new Error('Signature verification failed');
   }
 
@@ -90,10 +90,19 @@ export const AstroPayRouter: FastifyPluginAsync = async (
       schema: schema.depositCallback,
     },
     async (request, reply) => {
-      const response = await (app.astroPay as AstroPayComponent).callBackHandler(
-        request.body as TransactionCallbackBody,
-      );
-      reply.code(200).send(response);
+      try {
+        const response = await (app.astroPay as AstroPayComponent).callBackHandler(
+          request.body as TransactionCallbackBody,
+        );
+        if (!reply.sent) {
+          reply.code(200).send(response);
+        }
+      } catch (err) {
+        console.error('Error in  /astro-pay/callback:', err);
+        if (!reply.sent) {
+          reply.code(500).send({ error: 'Internal Server Error' });
+        }
+      }
     },
   );
 
@@ -104,10 +113,19 @@ export const AstroPayRouter: FastifyPluginAsync = async (
       schema: schema.cashoutCallback,
     },
     async (request, reply) => {
-      const response = await (app.astroPay as AstroPayComponent).cashOutCallBackHandler(
-        request.body as CashOutCallbackBody,
-      );
-      reply.code(200).send(response);
+      try {
+        const response = await (app.astroPay as AstroPayComponent).cashOutCallBackHandler(
+          request.body as CashOutCallbackBody,
+        );
+        if (!reply.sent) {
+          reply.code(200).send(response);
+        }
+      } catch (err) {
+        console.error('Error in /astro-pay/cashout-callback:', err);
+        if (!reply.sent) {
+          reply.code(500).send({ error: 'Internal Server Error' });
+        }
+      }
     },
   );
 };
