@@ -3,7 +3,7 @@ module.exports = {
     '^.+\\.tsx?$': [
       'ts-jest',
       {
-        compiler: 'ttypescript',
+        compiler: 'ts-patch/compiler',
       },
     ],
   },

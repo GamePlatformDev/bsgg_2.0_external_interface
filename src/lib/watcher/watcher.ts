@@ -1,6 +1,6 @@
 export class Watcher {
   private readonly timeout: number;
-  private interval: NodeJS.Timer | null;
+  private interval: NodeJS.Timeout | null;
   private watchFn: () => void | Promise<void>;
 
   constructor(timeout: number) {
