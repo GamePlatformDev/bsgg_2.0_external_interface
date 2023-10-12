@@ -90,6 +90,7 @@ export const AstroPayRouter: FastifyPluginAsync = async (
       schema: schema.depositCallback,
     },
     async (request, reply) => {
+      console.log('AstroPay Request body callback: ', request.body);
       try {
         const response = await (app.astroPay as AstroPayComponent).callBackHandler(
           request.body as TransactionCallbackBody,
@@ -113,6 +114,7 @@ export const AstroPayRouter: FastifyPluginAsync = async (
       schema: schema.cashoutCallback,
     },
     async (request, reply) => {
+      console.log('AstroPay Request body cashout-callback: ', request.body);
       try {
         const response = await (app.astroPay as AstroPayComponent).cashOutCallBackHandler(
           request.body as CashOutCallbackBody,
