@@ -10,7 +10,7 @@ import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 
 const secretKey = config.get('astroPay.secretKey');
 
-const authMiddleware = async (request, reply, next) => {
+const authMiddleware = async (request, reply) => {
   const signature = request.headers['signature'];
   const payload = JSON.stringify(request.body);
 
@@ -29,8 +29,6 @@ const authMiddleware = async (request, reply, next) => {
     reply.code(403).send({ error: 'Signature verification failed' });
     throw new Error('Signature verification failed');
   }
-
-  next();
 };
 
 const headersSchema = {
