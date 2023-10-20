@@ -253,7 +253,7 @@ export class RabbitmqComponent implements RabbitmqComponentInterface {
     const id = await this.publish(setup.exchange ?? '', setup.routingKey ?? '', payload, {
       replyTo,
     });
-    const result = await this.expect({ id });
+    const result = await this.expect({ id: `${id}-dev` });
     const { data } = result as RpcMessagePayload;
     // this is optional and can be removed
     if (data.error) {

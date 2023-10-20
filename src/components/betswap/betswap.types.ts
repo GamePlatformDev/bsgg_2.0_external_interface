@@ -1,12 +1,16 @@
 // Get user balance interfaces
+import { VykingTransactionTypes } from '@bsgg/constants/vyking';
+
 export interface GetUserBalanceInput {
   id: string;
-  userId: number;
+  userId?: number;
+  vykingId?: number;
 }
 
 export interface GetUserBalanceRpcResponse {
   id: string;
-  vykingId: string;
+  userId: string;
+  vykingId?: string;
   balance: number;
   timestamp: number;
 }
@@ -14,31 +18,37 @@ export interface GetUserBalanceRpcResponse {
 export interface GetUserBalanceResponse {
   id: string;
   userId: string;
+  vykingId?: string;
   balance: number;
   timestamp: number;
 }
 
 // Debit user interfaces
-export interface DebitUserInput {
+export interface UpdateBalanceInput {
   id: string;
-  userId: number;
+  userId?: number;
+  vykingId?: number;
+  operation: string;
   transferId: string;
   amount: number;
-  type: string;
-  description: string;
+  type?: VykingTransactionTypes;
+  purpose: string;
+  description?: string;
 }
 
 export interface DebitUserRpcResponse {
   id: string;
   balance: number;
-  vykingId: string;
+  userId: string;
+  vykingId?: string;
   transferId: string;
   transactionId: string;
 }
 
-export interface DebitUserResponse {
+export interface UpdateBalanceResponse {
   id: string;
   userId: string;
+  vykingId?: string;
   balance: number;
   transferId: string;
   transactionId: string;
@@ -78,7 +88,7 @@ export interface TransferInput {
     transferId: string;
     amount: number;
     type: string;
-    originalTransferId?: string,
+    originalTransferId?: string;
     action: 'credit' | 'debit';
   }[];
 }

@@ -1,8 +1,8 @@
 import {
   CreditUserInput,
   CreditUserResponse,
-  DebitUserInput,
-  DebitUserResponse,
+  UpdateBalanceInput,
+  UpdateBalanceResponse,
   GetUserBalanceInput,
   GetUserBalanceResponse,
   RollbackInput,
@@ -53,10 +53,10 @@ export type PlayerTokenResponse = {
 };
 
 export type PostrequestValidationInput = {
-  body: GetUserBalanceInput | DebitUserInput | CreditUserInput | TransferInput | RollbackInput;
+  body: GetUserBalanceInput | UpdateBalanceInput | CreditUserInput | TransferInput | RollbackInput;
   response:
     | GetUserBalanceResponse
-    | DebitUserResponse
+    | UpdateBalanceResponse
     | CreditUserResponse
     | TransferResponse
     | RollbackResponse;

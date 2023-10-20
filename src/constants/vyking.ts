@@ -1,12 +1,19 @@
-export const VykingTransactionTypes = {
+export type VykingTransactionTypes =
+  | 'casinoWin'
+  | 'casinoBet'
+  | 'refund'
+  | 'casinoWinRollback'
+  | 'casinoBetRollback';
+
+export const VykingTransactionTypesMap = {
   casinoWin: 'CasinoWin',
   casinoBet: 'CasinoBet',
   refund: 'CasinoRefund',
   casinoWinRollback: 'CasinoWinRollback',
-  casinoBetRollback: 'CasinoBetRollback'
-}
+  casinoBetRollback: 'CasinoBetRollback',
+};
 
 export const VykingActionTypes = {
   debit: 'Debit',
-  credit: 'Credit'
-}
+  credit: 'Credit',
+};

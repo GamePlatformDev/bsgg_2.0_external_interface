@@ -39,6 +39,58 @@ const commonErrorResponseSchema = {
 };
 
 export const schema = {
+  softswiss: {
+    play: {
+      body: {
+        type: 'object',
+        properties: {
+          user_id: {type: 'string'},
+          currency: {type: 'string'},
+          game: {type: 'string'},
+          game_id: {type: 'string'}, // round id
+          finished: {type: 'boolean'},
+          actions: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                action: {type: 'string'},
+                amount: {type: 'number'},
+                action_id: {type: 'string'},
+                jackpot_contribution: {type: 'number'},
+                jackpot_win: {type: 'number'},
+              }
+            }
+          }
+        },
+        required: [],
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            game_id: {type: 'string'},
+            balance: {type: 'number'},
+              transactions: {
+                  type: 'array',
+                  items: {
+                      type: 'object',
+                      properties: {
+                          action_id: {type: 'string'},
+                          tx_id: {type: 'string'},
+                          processed_at: {type: 'string'},
+                          bonus_amount: {type: 'number'},
+                      }
+                  }
+              }
+          },
+          required: [],
+        },
+        // ...commonErrorResponseSchema,
+      },
+      // headers: headersSchema,
+    },
+  },
   original: {
     balance: {
       body: {
@@ -152,7 +204,7 @@ export const schema = {
             },
           },
         },
-        required: ['id', 'userId', 'transfers'],
+        // required: ['id', 'userId', 'transfers'],
       },
       response: {
         200: {
@@ -173,7 +225,7 @@ export const schema = {
               },
             },
           },
-          required: ['id', 'userId', 'balance', 'transfers'],
+          // required: ['id', 'userId', 'balance', 'transfers'],
         },
         ...commonErrorResponseSchema,
       },
