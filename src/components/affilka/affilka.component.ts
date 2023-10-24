@@ -1,5 +1,5 @@
 import { AffilkaInterface } from '@bsgg/components/affilka/affilka.interface';
-import { AffilkaUser, User } from '@bsgg/components/affilka/affilka.types';
+import { ActivityReport, AffilkaUser, User } from '@bsgg/components/affilka/affilka.types';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import {
   IncomingMessage,
@@ -91,62 +91,6 @@ export class AffilkaComponent implements AffilkaInterface {
     this.logger.info('RPC server is up and running');
   }
 
-  private async exportPlayers(users: User[]) {
-    if (users.length == 0) {
-      return 0;
-    }
-    const affilkaUsers: AffilkaUser[] = Object.keys(users)
-      .map((id) => users[id] as User)
-      .map((u) => {
-        return {
-          tag: u.affiliateSlug,
-          email: u.email || `${u.id}@betswap.fake.gg`,
-          user_id: u.id,
-          first_name: u.firstName || '',
-          last_name: u.lastName || '',
-          nickname: u.userName || '',
-          gender: 'm',
-          country: u.country,
-          language: 'en-US',
-          sign_up_at: u.createdAt.toString(),
-          duplicate: false,
-        };
-      });
-
-    try {
-      const payload = {
-        players: affilkaUsers,
-      };
-      const response = await this.apiClient.post('v1/players', JSON.stringify(payload));
-      this.logger.info(
-        `Response[${response.status}-${response.statusText}], data: ${JSON.stringify(
-          response.data,
-        )}`,
-      );
-      return 1;
-    } catch (e) {
-      this.logger.info(e);
-      return 0;
-    }
-  }
-
-  private async exportPlayerActivities(payload: any) {
-    try {
-      const data = JSON.stringify(payload.userActivity);
-      this.logger.debug(data);
-      const response = await this.apiClient.post('v1/activity', data);
-      this.logger.info(
-        `Response[${response.status}-${response.statusText}], data: ${JSON.stringify(
-          response.data,
-        )}`,
-      );
-      return 1;
-    } catch (e) {
-      this.logger.info(e);
-      return 0;
-    }
-  }
-
   private logMessage(cmd: string, id: string, msg: string) {
     return `Message ${cmd}(${id}) ${msg}`;
   }
@@ -158,6 +102,81 @@ export class AffilkaComponent implements AffilkaInterface {
       return handler(payload.data);
     } else {
       return { error: `Unknown command ${payload.cmd}` };
+    }
+  }
+
+  /**
+   * The function `exportPlayers` exports a list of users to an API in a specific format and returns a boolean indicating
+   * whether the export was successful or not.
+   * @param {User[]} users - An array of User objects. Each User object represents a player and contains the following
+   * properties:
+   * @returns The function `exportPlayers` returns a Promise that resolves to a boolean value.
+   */
+  public async exportPlayers(users: User[]): Promise<number> {
+    if (!users.length) {
+      return 0;
+    }
+
+    // Map users to the format expected by the API.
+    const affilkaUsers: AffilkaUser[] = users.map((user) => ({
+      tag: user.affiliateSlug,
+      email: user.email || `${user.id}@betswap.fake.gg`,
+      user_id: user.id,
+      first_name: user.firstName || '',
+      last_name: user.lastName || '',
+      nickname: user.userName || '',
+      gender: 'm',
+      country: user.country,
+      language: 'en-US',
+      sign_up_at: user.createdAt.toString(),
+      duplicate: false,
+    }));
+
+    try {
+      const payload = { players: affilkaUsers };
+      const response = await this.apiClient.post('v1/players', JSON.stringify(payload));
+
+      if (response.status === 200) {
+        this.logger.info(
+          `Successfully exported players. Response: ${JSON.stringify(response.data)}`,
+        );
+        return 1;
+      } else {
+        this.logger.error(
+          `Failed to export players. Response: ${response.status}-${response.statusText}`,
+        );
+        return 0;
+      }
+    } catch (error) {
+      this.logger.error(
+        `An error occurred while exporting players: ${(error as Error).toString()}`,
+      );
+      return 0;
+    }
+  }
+
+  /**
+   * The function exports player activities by sending a POST request to the 'v1/activity' endpoint with the provided
+   * payload, and logs the response and any errors.
+   * @param {ActivityReport} payload - The `payload` parameter is of type `ActivityReport`. It is an object that contains
+   * the data to be exported.
+   * @returns a number. If the try block is successful, it will return 1. If there is an error (caught in the catch block),
+   * it will return 0.
+   */
+  private async exportPlayerActivities(payload: ActivityReport) {
+    try {
+      const data = JSON.stringify(payload);
+      this.logger.debug(data);
+      const response = await this.apiClient.post('v1/activity', data);
+      this.logger.info(
+        `Response[${response.status}-${response.statusText}], data: ${JSON.stringify(
+          response.data,
+        )}`,
+      );
+      return 1;
+    } catch (e) {
+      this.logger.info(e);
+      return 0;
     }
   }
 }

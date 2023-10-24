@@ -5,6 +5,8 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
+import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
+import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
@@ -22,6 +24,7 @@ export default class App {
   private readonly vyking: VykingComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly savvixPay: SavvixPayComponent;
+  private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
   private readonly affilka: AffilkaComponent;
   private readonly logger: Logger;
@@ -42,6 +45,7 @@ export default class App {
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
+    this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
     this.affilka = new AffilkaComponent(this.rabbitmq);
 
@@ -91,6 +95,7 @@ export default class App {
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
     this.server.decorate('savvixPay', this.savvixPay);
+    this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('redis', this.redis);
     this.server.decorate('affilka', this.affilka);
@@ -101,6 +106,7 @@ export default class App {
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
+    this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
@@ -114,6 +120,7 @@ export default class App {
     await this.vyking.init();
     await this.astroPay.init();
     await this.savvixPay.init();
+    await this.payKassma.init();
     await this.oddin.init();
     await this.affilka.init();
   }

@@ -292,6 +292,26 @@ const config = convict({
       env: 'AFFILKA_BASE_URL',
     },
   },
+  payKassma: {
+    apiKey: {
+      doc: 'Paykassma ApiKey',
+      format: String,
+      default: '',
+      env: 'PAYKASSMA_API_KEY',
+    },
+    privateKey: {
+      doc: 'Paykassma secretKey',
+      format: String,
+      default: '',
+      env: 'PAYKASSMA_PRIVATE_KEY',
+    },
+    baseURL: {
+      doc: 'Paykassma baseURL',
+      format: String,
+      default: 'https://wapet-pay.com',
+      env: 'PAYKASSMA_BASE_URL',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });
