@@ -132,25 +132,20 @@ export class AffilkaComponent implements AffilkaInterface {
       duplicate: false,
     }));
 
+    console.log(affilkaUsers);
     try {
-      const payload = { players: affilkaUsers };
+      const payload = {
+        players: affilkaUsers,
+      };
       const response = await this.apiClient.post('v1/players', JSON.stringify(payload));
-
-      if (response.status === 200) {
-        this.logger.info(
-          `Successfully exported players. Response: ${JSON.stringify(response.data)}`,
-        );
-        return 1;
-      } else {
-        this.logger.error(
-          `Failed to export players. Response: ${response.status}-${response.statusText}`,
-        );
-        return 0;
-      }
-    } catch (error) {
-      this.logger.error(
-        `An error occurred while exporting players: ${(error as Error).toString()}`,
+      this.logger.info(
+        `Response[${response.status}-${response.statusText}], data: ${JSON.stringify(
+          response.data,
+        )}`,
       );
+      return 1;
+    } catch (e) {
+      this.logger.info(e);
       return 0;
     }
   }
