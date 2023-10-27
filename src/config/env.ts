@@ -104,6 +104,11 @@ const config = convict({
       default: '127.0.0.1',
       env: 'VYKING_IP_ADDRESS',
     },
+    disable_whitelisting: {
+      format: Boolean,
+      default: false,
+      env: 'VYKING_DISABLE_WHITELISTING',
+    },
     whitelisted_ips: {
       format: String,
       default: '127.0.0.1',
