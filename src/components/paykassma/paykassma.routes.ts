@@ -15,6 +15,7 @@ const timingSafeCompare = (a: string, b: string): boolean => {
 
 const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
   const requestBody = request.body as PostbackBody;
+  console.log('Paykassma PostbackBody - ', requestBody);
   const { signature: receivedSignature, access_key, additional_data } = requestBody;
 
   // Check if keys match before proceeding
