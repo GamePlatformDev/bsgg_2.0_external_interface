@@ -15,12 +15,14 @@ const timingSafeCompare = (a: string, b: string): boolean => {
 
 const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
   const requestBody = request.body as PostbackBody;
-  console.log('Paykassma PostbackBody - ', requestBody);
+  console.log('Paykassma PostbackBody headers- ', request.headers);
+  console.log('Paykassma PostbackBody body - ', requestBody);
   const { signature: receivedSignature, access_key, additional_data } = requestBody;
 
   // Check if keys match before proceeding
   if (!timingSafeCompare(access_key, PAYKASSMA_PUBLIC_KEY)) {
-    reply.code(403).send({ error: 'Not authorized' });
+    console.log('Pakassma error - Not authorized');
+    reply.code(200).send({ status: 'ok' });
     return;
   }
 
@@ -34,7 +36,8 @@ const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Pro
 
   // Compare the signatures in a timing-safe manner
   if (!timingSafeCompare(calculatedSignature, receivedSignature)) {
-    reply.code(403).send({ error: 'Signature verification failed' });
+    console.log('Pakassma error - Signature verification failed');
+    reply.code(200).send({ status: 'ok' });
     return;
   }
 };
