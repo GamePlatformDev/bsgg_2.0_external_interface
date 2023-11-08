@@ -43,13 +43,6 @@ const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Pro
 };
 
 const schema = {
-  headers: {
-    type: 'object',
-    properties: {
-      signature: { type: 'string' },
-    },
-    required: ['signature'],
-  },
   body: {
     type: 'object',
     properties: {
@@ -101,9 +94,7 @@ const schema = {
 
 export const PaykassmaRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post('/postback', { preHandler: authMiddleware, schema: schema }, async (request, reply) => {
-    const response = await (app.payKassma as PaykassmaComponent).callBackHandler(
-      request.body as PostbackBody,
-    );
-    reply.code(200).send(response);
+    await (app.payKassma as PaykassmaComponent).callBackHandler(request.body as PostbackBody);
+    reply.code(200).send({ status: 'ok' });
   });
 };
