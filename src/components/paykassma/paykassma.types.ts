@@ -143,7 +143,7 @@ export interface BankDetails {
 
 export interface AdditionalDataItem {
   activated_datetime: string;
-  exchanger_identifier: string;
+  exchanger_identifier: string | null;
   comment: string;
   amount: string;
   currency_code: string;
@@ -151,7 +151,7 @@ export interface AdditionalDataItem {
   stockpiling_id: number | null;
   transaction_id: string;
   transaction_type: number | null;
-  plugin_custom_order_id: string;
+  plugin_custom_order_id: string | null;
   withdrawal_id: string | null;
   withdrawal_status: number | null;
   account_number: string;

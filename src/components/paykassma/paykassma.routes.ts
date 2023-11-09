@@ -15,6 +15,20 @@ const timingSafeCompare = (a: string, b: string): boolean => {
 
 const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
   const requestBody = request.body as PostbackBody;
+
+  // Preprocess the additional_data field in the request.
+  // Iterate over the additional_data array, if it exists.
+  if (Array.isArray(requestBody.additional_data)) {
+    // Map each item in the array to a new object.
+    requestBody.additional_data = requestBody.additional_data.map((dataItem) => {
+      // If exchanger_identifier is an empty string, replace it with null.
+      if (dataItem.exchanger_identifier === '') {
+        return { ...dataItem, exchanger_identifier: null };
+      }
+      // If exchanger_identifier is not empty, leave the item unchanged.
+      return dataItem;
+    });
+  }
   console.log('Paykassma PostbackBody headers- ', request.headers);
   console.log('Paykassma PostbackBody body - ', requestBody);
   const { signature: receivedSignature, access_key, additional_data } = requestBody;
@@ -36,7 +50,7 @@ const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Pro
 
   // Compare the signatures in a timing-safe manner
   if (!timingSafeCompare(calculatedSignature, receivedSignature)) {
-    console.log('Pakassma error - Signature verification failed');
+    console.log('Paykassma error - Signature verification failed');
     reply.code(200).send({ status: 'ok' });
     return;
   }
@@ -63,7 +77,7 @@ const schema = {
           type: 'object',
           properties: {
             activated_datetime: { type: 'string', format: 'date-time' },
-            exchanger_identifier: { type: 'string' },
+            exchanger_identifier: { type: ['string', 'null'] },
             comment: { type: 'string' },
             amount: { type: 'string' }, // Number as string based on given example
             currency_code: { type: 'string' },
