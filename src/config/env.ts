@@ -292,6 +292,26 @@ const config = convict({
       env: 'AFFILKA_BASE_URL',
     },
   },
+  bitgo: {
+    apiKey: {
+      doc: 'Bitgo ApiKey',
+      format: String,
+      default: '',
+      env: 'BITGO_API_KEY',
+    },
+    baseURL: {
+      doc: 'Bitgo baseURL',
+      format: String,
+      default: 'https://app.bitgo-test.com/api/v2/',
+      env: 'BITGO_BASE_URL',
+    },
+    tbtcWalletId: {
+      doc: 'Bitgo Wallet ID',
+      format: String,
+      default: '',
+      env: 'BITGO_TBTC_WALLET_ID',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });

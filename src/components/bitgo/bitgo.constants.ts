@@ -1,0 +1,22 @@
+import { rmqConfig } from '@bsgg/config';
+
+export const BITGO_PAY_REQUEST = {
+  queue: 'bitgo.request',
+  consumerTag: `bitgo/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+};
+
+export const BITGO_PAY_REQUEST_WORKER = {
+  routingKey: `bitgo.request.worker`,
+};
+
+export const BITGO_PAY_RESPONSE_INTERNAL = {
+  queue: `bitgo.response.internal/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  exclusive: true,
+  consumerTag: `bitgo.response.internal/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+};
+
+export enum BitgoPayRpcCommands {
+  CreateAddress = 'createAddress',
+  ResendCallback = 'resendCallback',
+  CallBackHandler = 'callBackHandler',
+}

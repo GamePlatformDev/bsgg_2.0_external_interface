@@ -13,6 +13,8 @@ import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
 import { RedisOptions } from 'ioredis';
 
+import { BitgoComponent } from './components/bitgo/bitgo.component';
+import { BitgoRouter } from './components/bitgo/bitgo.routes';
 import { redisConnectionOptions } from './config/redis';
 
 export default class App {
@@ -26,6 +28,7 @@ export default class App {
   private readonly affilka: AffilkaComponent;
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
+  private readonly bitgo: BitgoComponent;
 
   private oddinWhitelistedUrls = config.get('oddin.whitelistedUrls').split(',');
   private oddinApiKey = config.get('oddin.apiKey');
@@ -41,9 +44,10 @@ export default class App {
     this.betswap = new BetswapComponent(this.rabbitmq);
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
-    this.savvixPay = new SavvixPayComponent(this.rabbitmq);
+    // this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
     this.affilka = new AffilkaComponent(this.rabbitmq);
+    this.bitgo = new BitgoComponent(this.rabbitmq);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {
@@ -90,18 +94,20 @@ export default class App {
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
-    this.server.decorate('savvixPay', this.savvixPay);
+    // this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('redis', this.redis);
     this.server.decorate('affilka', this.affilka);
+    this.server.decorate('bitgo', this.bitgo);
   }
 
   private async registerRouters() {
     this.logger.info('Registering routers');
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
-    this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
+    // this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
+    this.server.register(BitgoRouter, { prefix: '/bitgo' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -113,8 +119,9 @@ export default class App {
     await this.betswap.init();
     await this.vyking.init();
     await this.astroPay.init();
-    await this.savvixPay.init();
+    // await this.savvixPay.init();
     await this.oddin.init();
     await this.affilka.init();
+    await this.bitgo.init();
   }
 }
