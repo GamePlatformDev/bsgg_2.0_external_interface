@@ -13,7 +13,6 @@ import Fastify from 'fastify';
 import { RedisOptions } from 'ioredis';
 
 import { redisConnectionOptions } from './config/redis';
-import { AdapterComponent, AdapterRouter } from '@bsgg/components/adapter';
 
 export default class App {
   private readonly server: AppServer;
