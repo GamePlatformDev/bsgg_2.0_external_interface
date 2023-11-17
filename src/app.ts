@@ -4,7 +4,6 @@ import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
