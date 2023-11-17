@@ -1,4 +1,5 @@
 import { AppServer } from '@bsgg/app.types';
+import { AdapterComponent, AdapterRouter } from '@bsgg/components/adapter';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
@@ -31,7 +32,7 @@ export default class App {
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
-    this.adapter = new AdapterComponent(this.rabbitmq, this.redis);
+    this.adapter = new AdapterComponent(this.betswap, this.redis);
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
