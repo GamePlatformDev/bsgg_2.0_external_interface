@@ -16,3 +16,11 @@ export const BETSWAP_RESPONSE = {
   consumerTag: `betswap.vyking.response/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
   exclusive: true,
 };
+
+export const EXT_INTERFACE_REQUEST = {
+  exchange: 'ext.interface.request',
+  routingKey: 'ext.interface.request',
+  queue: `ext.interface.request/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  consumerTag: `ext.interface.request/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  exclusive: true,
+};

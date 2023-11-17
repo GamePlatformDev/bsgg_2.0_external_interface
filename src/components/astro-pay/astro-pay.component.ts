@@ -7,12 +7,12 @@ import {
   RequestDeposit,
   TransactionCallbackBody,
 } from '@bsgg/components/astro-pay/astro-pay.types';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import {
   IncomingMessage,
   IncomingRpcMessage,
   RpcMessagePayload,
-} from '@bsgg/components/rabbitmq/rabbitmq.types';
+} from '@bsgg/components/common/rabbitmq/rabbitmq.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';

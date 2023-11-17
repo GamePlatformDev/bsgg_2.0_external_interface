@@ -1,5 +1,5 @@
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
-import { IncomingRpcMessage } from '@bsgg/components/rabbitmq/rabbitmq.types';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
+import { IncomingRpcMessage } from '@bsgg/components/common/rabbitmq/rabbitmq.types';
 import { BetswapCommands } from '@bsgg/constants/betswap';
 import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { VykingActionTypes, VykingTransactionTypesMap } from '@bsgg/constants/vyking';
@@ -164,5 +164,17 @@ export class BetswapComponent implements BetswapComponentInterface {
       transactionId: data.transactionId,
       balance: parseInt(String(times(data.balance, 100))),
     } as RollbackResponse;
+  }
+
+  async processCasinoRequest(request: CasinoRequest): Promise<CasinoResponse> {
+    const response = await this.rabbitmq.rpc(
+      BETSWAP_REQUEST,
+      {
+        cmd: BetswapCommands.ProcessCasinoRequest,
+        data: request,
+      },
+      BETSWAP_RESPONSE.queue,
+    );
+    return (response as { data: CasinoResponse }).data;
   }
 }

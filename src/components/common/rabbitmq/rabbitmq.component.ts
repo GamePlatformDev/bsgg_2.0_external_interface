@@ -14,6 +14,7 @@ import {
   ExpectOptions,
   MessagePayload,
   OutcomingMessage,
+  RpcError,
   RpcMessagePayload,
   SetupOptions,
 } from './rabbitmq.types';
@@ -253,11 +254,11 @@ export class RabbitmqComponent implements RabbitmqComponentInterface {
     const id = await this.publish(setup.exchange ?? '', setup.routingKey ?? '', payload, {
       replyTo,
     });
-    const result = await this.expect({ id: `${id}-dev` });
+    const result = await this.expect({ id });
     const { data } = result as RpcMessagePayload;
     // this is optional and can be removed
     if (data.error) {
-      throw new Error(`Rpc Error ${payload.cmd}: ${data.error}`);
+      throw new RpcError(`Rpc Error ${payload.cmd}: ${data.error}`, data.details);
     }
     return result;
   }

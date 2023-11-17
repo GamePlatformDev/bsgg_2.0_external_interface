@@ -1,6 +1,11 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { RpcMessagePayload } from '../rabbitmq/rabbitmq.types';
-import { CommonErrorResponse, PlayerTokenResponse, PostrequestValidationInput, RegisterUserResponse } from './vyking.types';
+import { RpcMessagePayload } from '../common/rabbitmq/rabbitmq.types';
+import {
+  CommonErrorResponse,
+  PlayerTokenResponse,
+  PostrequestValidationInput,
+  RegisterUserResponse,
+} from './vyking.types';
 
 export interface VykingComponentInterface {
   init(): Promise<void>;
