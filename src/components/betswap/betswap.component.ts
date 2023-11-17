@@ -5,13 +5,11 @@ import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { VykingActionTypes, VykingTransactionTypesMap } from '@bsgg/constants/vyking';
 import { Logger } from '@bsgg/lib/logger';
 import { divide, times } from 'number-precision';
+
 import { BetswapComponentInterface } from './betswap.component.interface';
 import {
-  CreditUserInput,
-  CreditUserResponse,
-  CreditUserRpcResponse,
-  UpdateBalanceInput,
-  UpdateBalanceResponse,
+  CasinoRequest,
+  CasinoResponse,
   DebitUserRpcResponse,
   GetUserBalanceInput,
   GetUserBalanceResponse,
@@ -22,6 +20,8 @@ import {
   TransferInput,
   TransferResponse,
   TransferRpcResponse,
+  UpdateBalanceInput,
+  UpdateBalanceResponse,
 } from './betswap.types';
 
 export class BetswapComponent implements BetswapComponentInterface {

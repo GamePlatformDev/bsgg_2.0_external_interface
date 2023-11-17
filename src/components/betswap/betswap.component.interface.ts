@@ -1,10 +1,12 @@
 import {
-  UpdateBalanceInput,
-  UpdateBalanceResponse,
+  CasinoRequest,
+  CasinoResponse,
   GetUserBalanceInput,
   GetUserBalanceResponse,
   TransferInput,
   TransferResponse,
+  UpdateBalanceInput,
+  UpdateBalanceResponse,
 } from './betswap.types';
 
 export interface BetswapComponentInterface {
@@ -15,4 +17,6 @@ export interface BetswapComponentInterface {
   creditUser(input: UpdateBalanceInput): Promise<UpdateBalanceResponse>;
 
   transfer(input: TransferInput): Promise<TransferResponse>;
+
+  processCasinoRequest(request: CasinoRequest): Promise<CasinoResponse>;
 }
