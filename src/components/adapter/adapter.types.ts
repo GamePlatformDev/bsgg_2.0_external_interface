@@ -1,63 +1,47 @@
-import {
-  CreditUserInput,
-  CreditUserResponse,
-  UpdateBalanceInput,
-  UpdateBalanceResponse,
-  GetUserBalanceInput,
-  GetUserBalanceResponse,
-  RollbackInput,
-  RollbackResponse,
-  TransferInput,
-  TransferResponse,
-} from '../betswap/betswap.types';
+export type PostRequestValidationInput = {
+  body: SoftswissRequest;
+  response: SoftswissResponse | SoftswissErrorBody;
+};
 
-export interface GetUserBalanceOriginalInput {
-  playerId: string;
-  casinogameId: string;
+export type SoftswissRequest = {
+  user_id: string;
+  game: string;
+  game_id: string;
   currency: string;
-  bonusTypeId: string;
+  finished: boolean;
+  actions: SoftswissAction[];
+};
+
+type SoftswissAction = {
+  action: 'bet' | 'win' | 'rollback';
+  amount: number;
+  action_id: string;
+  original_action_id: string;
+  jackpot_contribution: number;
+  jackpot_win: number;
+};
+
+export type SoftswissResponse = {
+  balance: number;
+  game_id: string;
+  transactions: SoftswissTransaction[];
+};
+
+type SoftswissTransaction = {
+  action_id: string;
+  tx_id: string;
+  processed_at: string;
+  bonus_amount?: number;
+};
+
+export type SoftswissErrorBody = {
+  code: number;
+  message: string;
+  description: string;
+  balance?: number;
+};
+
+export interface SoftswissError {
+  status: number;
+  body: SoftswissErrorBody;
 }
-
-export type CommonErrorResponse = {
-  requestId: string;
-  success: false;
-  error: {
-    code: number;
-    message: string;
-  };
-};
-
-export type RegisterUserInput = {
-  playerTypeId: string;
-  screenName: number;
-};
-
-export type RegisterUserResponse = {
-  requestId: string;
-  screenName: string;
-  playerId: string;
-  success: true;
-};
-
-export type PlayerTokenInput = {
-  playerId: string;
-};
-
-export type PlayerTokenResponse = {
-  requestId: string;
-  playerId: string;
-  token: string;
-  tokenExpiresIn: number;
-  tokenExpiresOn: number;
-  success: boolean;
-};
-
-export type PostrequestValidationInput = {
-  body: GetUserBalanceInput | UpdateBalanceInput | CreditUserInput | TransferInput | RollbackInput;
-  response:
-    | GetUserBalanceResponse
-    | UpdateBalanceResponse
-    | CreditUserResponse
-    | TransferResponse
-    | RollbackResponse;
-};
