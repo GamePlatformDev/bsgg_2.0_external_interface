@@ -1,4 +1,4 @@
-import { ConsumeOptions, MockConsumeHandler } from './rabbitMQ.types';
+import { ConsumeOptions, MockConsumeHandler } from './rabbitmq.types';
 
 export class MockRabbitMQComponent {
   private consumers: {
