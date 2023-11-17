@@ -5,7 +5,7 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { RabbitmqComponent } from '@bsgg/components/oddin';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';

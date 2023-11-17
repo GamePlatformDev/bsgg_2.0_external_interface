@@ -1,6 +1,6 @@
 import { AffilkaInterface } from '@bsgg/components/affilka/affilka.interface';
 import { AffilkaUser, User } from '@bsgg/components/affilka/affilka.types';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { RabbitmqComponent } from '@bsgg/components/oddin';
 import {
   IncomingMessage,
   IncomingRpcMessage,

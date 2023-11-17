@@ -222,19 +222,10 @@ export interface NetworkResponse {
 }
 
 export type TransactionCallbackBody = {
-  tx_id: string;
+  hash: string;
+  transfer: string;
+  coin: string;
   type: string;
-  from_address: string;
-  to_address: string;
-  token: string;
-  amount: string;
-  status: string;
-  block_num: number;
-  gasUsed: string;
-  gas_fee: string;
-  retries: number;
-  request_id: string;
-  confirmed_at_block: number;
-  required_confirmation: number;
-  block_timestamp: number;
+  state: string;
+  wallet: string;
 };

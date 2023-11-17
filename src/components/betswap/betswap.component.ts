@@ -1,4 +1,4 @@
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { RabbitmqComponent } from '@bsgg/components/oddin';
 import { IncomingRpcMessage } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import { BetswapCommands } from '@bsgg/constants/betswap';
 import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';

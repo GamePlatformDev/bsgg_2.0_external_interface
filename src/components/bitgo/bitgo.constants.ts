@@ -1,11 +1,11 @@
 import { rmqConfig } from '@bsgg/config';
 
-export const BITGO_PAY_REQUEST = {
+export const BITGO_REQUEST = {
   queue: 'bitgo.request',
   consumerTag: `bitgo/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
 };
 
-export const BITGO_PAY_REQUEST_WORKER = {
+export const BITGO_REQUEST_WORKER = {
   routingKey: `bitgo.request.worker`,
 };
 

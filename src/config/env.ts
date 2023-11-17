@@ -306,10 +306,16 @@ const config = convict({
       env: 'BITGO_BASE_URL',
     },
     tbtcWalletId: {
-      doc: 'Bitgo Wallet ID',
+      doc: 'Bitgo BTC Wallet ID',
       format: String,
       default: '',
       env: 'BITGO_TBTC_WALLET_ID',
+    },
+    gtethWalletID: {
+      doc: 'Bitgo ETH Wallet ID',
+      format: String,
+      default: '',
+      env: 'BITGO_GTETH_WALLET_ID',
     },
   },
 });

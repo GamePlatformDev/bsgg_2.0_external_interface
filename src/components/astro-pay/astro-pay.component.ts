@@ -7,7 +7,7 @@ import {
   RequestDeposit,
   TransactionCallbackBody,
 } from '@bsgg/components/astro-pay/astro-pay.types';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { RabbitmqComponent } from '@bsgg/components/oddin';
 import {
   IncomingMessage,
   IncomingRpcMessage,

@@ -1,34 +1,31 @@
 import {
-  BITGO_PAY_REQUEST,
-  BITGO_PAY_REQUEST_WORKER,
   BITGO_PAY_RESPONSE_INTERNAL,
+  BITGO_REQUEST,
   BitgoPayRpcCommands,
 } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import { CreateAddressResponse, TransactionCallbackBody } from '@bsgg/components/bitgo/bitgo.types';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { RabbitmqComponent } from '@bsgg/components/oddin';
 import {
   IncomingMessage,
   IncomingRpcMessage,
   RpcMessagePayload,
 } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import config from '@bsgg/config';
-import CheckTransactions from '@bsgg/lib/blockchain/check-transactions';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
-import * as EC from 'elliptic';
-
-const ec = new EC.ec('secp256k1');
 
 export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly tbtcWalletId: string;
+  private readonly gtethWalletID: string;
   private apiKey: string;
   private httpClient = axios.create();
 
   private commandHandlers = {
     [BitgoPayRpcCommands.CreateAddress]: this.createAddress,
+    [BitgoPayRpcCommands.CallBackHandler]: this.callBackHandler,
   };
 
   constructor(rabbitmq: RabbitmqComponent) {
@@ -36,6 +33,7 @@ export class BitgoComponent implements BitgoInterface {
     this.rabbitmq = rabbitmq;
     this.apiKey = config.get('bitgo.apiKey');
     this.tbtcWalletId = config.get('bitgo.tbtcWalletId');
+    this.gtethWalletID = config.get('bitgo.gtethWalletID');
     this.httpClient.defaults.baseURL = config.get('bitgo.baseURL');
 
     console.log(config.get('bitgo.baseURL'));
@@ -51,22 +49,34 @@ export class BitgoComponent implements BitgoInterface {
     });
   }
 
+  async removeWebhooks() {
+    const endpoint = `/gteth/wallet/${this.gtethWalletID}/webhooks`;
+    await this.httpClient.delete(endpoint, {
+      data: {
+        type: 'transfer',
+        url: 'https://b7ce-24-135-169-95.ngrok-free.app/bitgo/webhook',
+      },
+    });
+  }
+
   async createWebhooks() {
-    const endpoint = `/tbtc/wallet/${this.tbtcWalletId}/webhooks`;
-    this.httpClient.post(endpoint, {
+    const endpoint = `/gteth/wallet/${this.gtethWalletID}/webhooks`;
+    await this.httpClient.post(endpoint, {
       type: 'transfer',
-      url: 'http://localhost:5001/bitgo/callback',
+      url: 'https://b7ce-24-135-169-95.ngrok-free.app/bitgo/webhook',
+      numConfirmations: 6,
+      listenToFailureStates: true,
     });
   }
 
   async init() {
-    await this.rabbitmq.setup(BITGO_PAY_REQUEST);
+    await this.rabbitmq.setup(BITGO_REQUEST);
     await this.rabbitmq.setup(BITGO_PAY_RESPONSE_INTERNAL);
     await this.rabbitmq.consume(BITGO_PAY_RESPONSE_INTERNAL, async (message) => {
       const { cmd } = (message as IncomingRpcMessage).payload;
       this.logger.debug(`[Bitgo]: Response received for ${cmd}`);
     });
-    await this.rabbitmq.consume(BITGO_PAY_REQUEST, async (message: IncomingMessage) => {
+    await this.rabbitmq.consume(BITGO_REQUEST, async (message: IncomingMessage) => {
       const { payload, replyTo } = message as IncomingRpcMessage;
       const { id, cmd = '' } = payload;
       console.log(payload);
@@ -93,6 +103,7 @@ export class BitgoComponent implements BitgoInterface {
 
     this.logger.info('RPC server is up and running');
     try {
+      await this.removeWebhooks();
       await this.createWebhooks();
     } catch (error) {
       console.log(`Webhook error: ${(error as Error).message}`);
@@ -150,11 +161,8 @@ export class BitgoComponent implements BitgoInterface {
    * the `data` property of the `response` object obtained from making an HTTP GET request to the specified `endpoint` with
    * the given `params`.
    */
-  public async get<T>(
-    endpoint: string,
-    params: { order: string; page: number; take: number },
-  ): Promise<T> {
-    const response = await this.httpClient.get<T>(endpoint, { params });
+  public async get<T>(endpoint: string): Promise<T> {
+    const response = await this.httpClient.get<T>(endpoint);
     return response.data;
   }
 
@@ -192,15 +200,23 @@ export class BitgoComponent implements BitgoInterface {
   }
 
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
-    console.log(data);
+    console.log(data, 'callbackHandler data');
 
-    return await this.rabbitmq.rpc(
-      BITGO_PAY_REQUEST_WORKER,
-      {
-        cmd: BitgoPayRpcCommands.CallBackHandler,
-        data: { ...data },
-      },
-      BITGO_PAY_RESPONSE_INTERNAL.queue,
-    );
+    const endpoint = `/${data.coin}/wallet/${data.wallet}/transfer/${data.hash}`;
+    const res: any = await this.get(endpoint);
+
+    const { entries, coin, wallet, state, txid } = res;
+    // console.log(res.data.entries[1]);
+
+    const responseData = {
+      amount: entries[1].value,
+      address: entries[1].address,
+      coin,
+      wallet,
+      hash: txid,
+      status: state,
+    };
+
+    return await this.rabbitmq.publish('', 'bitgo.webhook', responseData, {});
   }
 }
