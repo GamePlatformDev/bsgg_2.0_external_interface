@@ -10,6 +10,7 @@ import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
+import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
@@ -31,6 +32,7 @@ export default class App {
   private readonly rpc: RpcComponent;
   private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
+  private readonly payaza: PayazaComponent;
   private readonly savvixPay: SavvixPayComponent;
   private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
@@ -61,6 +63,7 @@ export default class App {
     );
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, bitgoConfig);
+    this.payaza = new PayazaComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
@@ -114,6 +117,8 @@ export default class App {
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('astroPay', this.astroPay);
     this.server.decorate('bitgo', this.bitgo);
+    this.server.decorate('payaza', this.payaza);
+
     this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
@@ -126,6 +131,7 @@ export default class App {
     this.logger.info('Registering routers');
     this.server.register(SoftswissRouter, { prefix: '/softswiss' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
+    this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
@@ -144,6 +150,7 @@ export default class App {
     await this.rpc.init();
     await this.astroPay.init();
     await this.bitgo.init();
+    await this.payaza.init();
     await this.savvixPay.init();
     await this.payKassma.init();
     await this.oddin.init();

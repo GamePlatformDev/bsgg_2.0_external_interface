@@ -105,6 +105,7 @@ const config = convict({
       env: 'SOFTSWISS_CMS_TOKEN',
     },
   },
+
   astroPay: {
     apiKey: {
       doc: 'AstroPay ApiKey',
@@ -125,6 +126,51 @@ const config = convict({
       env: 'ASTRO_PAY_BASE_URL',
     },
   },
+
+  payaza: {
+    apiKey: {
+      doc: 'Payaza ApiKey',
+      format: String,
+      default: '',
+      env: 'PAYAZA_LIVE_API_KEY',
+    },
+
+    testApiKey: {
+      doc: 'Payaza Test ApiKey',
+      format: String,
+      default: '',
+      env: 'PAYAZA_TEST_API_KEY',
+    },
+
+    environment: {
+      doc: 'Payaza Environment',
+      format: String,
+      default: 'test',
+      env: 'PAYAZA_TEST_API_KEY',
+    },
+
+    secretKey: {
+      doc: 'Payaza secretKey',
+      format: String,
+      default: '',
+      env: 'PAYAZA_SECRET_KEY',
+    },
+
+    tenantID: {
+      doc: 'Payaza TenantID',
+      format: String,
+      default: 'test',
+      env: 'PAYAZA_TENANT_ID',
+    },
+
+    baseURL: {
+      doc: 'Payaza baseURL',
+      format: String,
+      default: '',
+      env: 'PAYAZA_BASE_URL',
+    },
+  },
+
   savvixPay: {
     apiKey: {
       doc: 'Savvix ApiKey',
