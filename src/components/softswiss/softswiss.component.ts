@@ -1,57 +1,61 @@
-import { SoftswissErrorsMap } from '@bsgg/components/adapter/adapter.constants';
+import crypto from 'node:crypto';
+
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { CasinoRequest, CasinoResponse } from '@bsgg/components/betswap/betswap.types';
 import { RpcError, RpcErrorDetails } from '@bsgg/components/common/rabbitmq';
+import { SoftswissErrorsMap } from '@bsgg/components/softswiss/softswiss.constants';
 import { Logger } from '@bsgg/lib/logger';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { camelCase, mapKeys, snakeCase } from 'lodash';
 
-import config from '../../config';
 import { RedisComponent } from '../common/redis';
-import { AdapterComponentInterface } from './adapter.component interface';
+import { SoftswissComponentInterface } from './softswiss.component interface';
 import {
   PostRequestValidationInput,
+  SoftswissComponentConfig,
   SoftswissError,
   SoftswissErrorBody,
   SoftswissRequest,
   SoftswissResponse,
-} from './adapter.types';
+} from './softswiss.types';
 
-export class AdapterComponent implements AdapterComponentInterface {
+export class SoftswissComponent implements SoftswissComponentInterface {
   private readonly logger: Logger;
+  private readonly secretKey: string;
   private readonly redis: RedisComponent;
   private readonly betswap: BetswapComponent;
 
-  constructor(betswap: BetswapComponent, redis: RedisComponent) {
+  constructor(config: SoftswissComponentConfig, betswap: BetswapComponent, redis: RedisComponent) {
     this.logger = new Logger('SoftswissAdapter');
     this.redis = redis;
     this.betswap = betswap;
+
+    this.secretKey = config.secretKey;
   }
 
   async processPlay(request: SoftswissRequest): Promise<SoftswissResponse | SoftswissError> {
-    console.log('process request', request);
-    const casinoRequest = AdapterComponent.convertRequest(request);
-    console.log('converted', casinoRequest);
+    const casinoRequest = SoftswissComponent.convertRequest(request);
+    console.log('request', casinoRequest);
     try {
       const response = await this.betswap.processCasinoRequest(casinoRequest);
       console.log('response', response);
-      return AdapterComponent.convertResponse(response);
+      return SoftswissComponent.convertResponse(response);
     } catch (err) {
       console.log(err);
-      return AdapterComponent.convertError(err);
+      return SoftswissComponent.convertError(err);
     }
   }
 
-  async authMiddleware(request: FastifyRequest, reply: FastifyReply) {
-    const apiKey = request.headers['x-api-key'];
-    const body = ({ body: request.body } as PostRequestValidationInput).body;
-    if (!apiKey) {
-      // reply.code(400).send({ id: body.id, error: {} });
-    }
+  checkSignature(payload: Buffer, signature: string): boolean {
+    if (!this.secretKey) return true;
+    const hmac = this.generateSignature(payload);
+    return hmac === signature;
+  }
 
-    if (apiKey !== config.get('adapter.original.apiKey')) {
-      // reply.code(401).send({ id: body.id, error: {} });
-    }
+  private generateSignature(payload: Buffer): string {
+    if (!this.secretKey) return '';
+    const hmac = crypto.createHmac('sha256', this.secretKey);
+    return hmac.update(payload).digest('hex');
   }
 
   async preRequestValidation(request: FastifyRequest, reply: FastifyReply) {

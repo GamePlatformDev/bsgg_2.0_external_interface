@@ -5,14 +5,14 @@ import {
   SoftswissError,
   SoftswissRequest,
   SoftswissResponse,
-} from './adapter.types';
+} from './softswiss.types';
 
-export interface AdapterComponentInterface {
+export interface SoftswissComponentInterface {
   processPlay(request: SoftswissRequest): Promise<SoftswissResponse | SoftswissError>;
 
   preRequestValidation(request: FastifyRequest, reply: FastifyReply);
 
-  authMiddleware(request: FastifyRequest, reply: FastifyReply);
-
   postRequestValidation({ body, response }: PostRequestValidationInput): Promise<boolean>;
+
+  checkSignature(payload: Buffer, signature: string): boolean;
 }

@@ -1,3 +1,7 @@
+export type SoftswissComponentConfig = {
+  secretKey: string;
+};
+
 export type PostRequestValidationInput = {
   body: SoftswissRequest;
   response: SoftswissResponse | SoftswissErrorBody;

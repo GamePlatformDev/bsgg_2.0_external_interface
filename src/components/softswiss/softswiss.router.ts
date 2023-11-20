@@ -1,17 +1,30 @@
 import { AppServer } from '@bsgg/app.types';
-import { SoftswissError, SoftswissRequest, SoftswissResponse } from '@bsgg/components/adapter';
-import { FastifyPluginAsync } from 'fastify';
+import { SoftswissError, SoftswissRequest, SoftswissResponse } from '@bsgg/components/softswiss';
+import { FastifyPluginAsync, FastifyReply, FastifyRequest, HookHandlerDoneFunction } from 'fastify';
 
-import { schema } from './adapter.schema';
+import { schema } from './softswiss.schema';
 
-export const AdapterRouter: FastifyPluginAsync = async (app: AppServer) => {
+function authMiddleware(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  done: HookHandlerDoneFunction,
+) {
+  const { softswiss } = request.server as AppServer;
+  const signHeader = request.headers['x-request-sign'];
+  const signature = Array.isArray(signHeader) ? signHeader[0] : signHeader ?? '';
+  const signatureValid = softswiss?.checkSignature(request.rawBody as Buffer, signature);
+  if (!signatureValid) {
+    reply.code(403).send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
+    return;
+  }
+  done();
+}
+
+export const SoftswissRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post(
     '/softswiss/play',
     {
-      preHandler: [
-        // (app.adapter as AdapterComponent).authMiddleware,
-        // (app.adapter as AdapterComponent).preRequestValidation,
-      ],
+      preHandler: [authMiddleware],
       schema: schema.softswiss.play,
       config: { rawBody: true },
     },
@@ -20,12 +33,12 @@ export const AdapterRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log(request.rawBody);
       console.log(request.rawBody?.toString('utf-8'));
       console.log(request.headers);
-      if (!app.adapter) {
+      if (!app.softswiss) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       const body = request.body as SoftswissRequest;
       console.log('/softswiss/play', JSON.stringify(body, null, 2));
-      const response = await app.adapter.processPlay(body);
+      const response = await app.softswiss.processPlay(body);
       // handle error
       if ((response as SoftswissError).status) {
         const error = response as SoftswissError;
@@ -48,12 +61,12 @@ export const AdapterRouter: FastifyPluginAsync = async (app: AppServer) => {
     },
     async (request, reply) => {
       console.log(request.body);
-      if (!app.adapter) {
+      if (!app.softswiss) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       const body = request.body as SoftswissRequest;
       console.log('/softswiss/play', JSON.stringify(body, null, 2));
-      const response = await app.adapter.processPlay(body);
+      const response = await app.softswiss.processPlay(body);
       // handle error
       if ((response as SoftswissError).status) {
         const error = response as SoftswissError;

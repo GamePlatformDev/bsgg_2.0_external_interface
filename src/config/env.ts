@@ -93,6 +93,14 @@ const config = convict({
     },
   },
 
+  softswiss: {
+    secretKey: {
+      format: String,
+      default: '',
+      env: 'SOFTSWISS_SECRET_KEY',
+    },
+  },
+
   vyking: {
     endpoint: {
       format: String,

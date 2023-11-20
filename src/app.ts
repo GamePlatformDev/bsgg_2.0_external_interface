@@ -1,12 +1,12 @@
 import { AppServer } from '@bsgg/app.types';
-import { AdapterComponent, AdapterRouter } from '@bsgg/components/adapter';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
+import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
-import { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
+import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
 import fastifyRawBody from 'fastify-raw-body';
@@ -19,7 +19,7 @@ export default class App {
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
   private readonly vyking: VykingComponent;
-  private readonly adapter: AdapterComponent;
+  private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly savvixPay: SavvixPayComponent;
   private readonly logger: Logger;
@@ -31,7 +31,11 @@ export default class App {
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
-    this.adapter = new AdapterComponent(this.betswap, this.redis);
+    this.softswiss = new SoftswissComponent(
+      { secretKey: config.get('softswiss.secretKey') },
+      this.betswap,
+      this.redis,
+    );
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
@@ -51,7 +55,7 @@ export default class App {
 
   private async registerComponents() {
     this.logger.info(`Registering components`);
-    this.server.decorate('adapter', this.adapter);
+    this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
@@ -61,7 +65,7 @@ export default class App {
 
   private async registerRouters() {
     this.logger.info('Registering routers');
-    this.server.register(AdapterRouter, { prefix: '/adapter' });
+    this.server.register(SoftswissRouter, { prefix: '/adapter' });
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
