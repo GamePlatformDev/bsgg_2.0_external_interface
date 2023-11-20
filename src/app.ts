@@ -14,6 +14,7 @@ import Fastify from 'fastify';
 import { RedisOptions } from 'ioredis';
 
 import { redisConnectionOptions } from './config/redis';
+import {PayazaComponent, PayazaRouter} from "@bsgg/components/payaza";
 
 export default class App {
   private readonly server: AppServer;
@@ -21,6 +22,7 @@ export default class App {
   private readonly betswap: BetswapComponent;
   private readonly vyking: VykingComponent;
   private readonly astroPay: AstroPayComponent;
+  private readonly payaza:   PayazaComponent;
   private readonly savvixPay: SavvixPayComponent;
   private readonly oddin: OddinComponent;
   private readonly affilka: AffilkaComponent;
@@ -41,6 +43,7 @@ export default class App {
     this.betswap = new BetswapComponent(this.rabbitmq);
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
+    this.payaza = new PayazaComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
     this.affilka = new AffilkaComponent(this.rabbitmq);
@@ -90,6 +93,7 @@ export default class App {
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
+    this.server.decorate('payaza', this.payaza);
     this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('redis', this.redis);
@@ -100,6 +104,7 @@ export default class App {
     this.logger.info('Registering routers');
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
+    this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.get('/health', (req, reply) => {
@@ -113,6 +118,7 @@ export default class App {
     await this.betswap.init();
     await this.vyking.init();
     await this.astroPay.init();
+    await this.payaza.init();
     await this.savvixPay.init();
     await this.oddin.init();
     await this.affilka.init();
