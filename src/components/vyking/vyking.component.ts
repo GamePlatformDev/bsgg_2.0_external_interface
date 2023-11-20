@@ -144,15 +144,4 @@ export class VykingComponent implements VykingComponentInterface {
     // await this.redis.set(requestId, { body, response }, true, 86400); // key expires in 24 hours (86400 seconds).
     return true;
   }
-
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
-    switch (payload.cmd) {
-      case VykingCommands.RegisterUser:
-        return await this.registerUser(payload);
-      case VykingCommands.playerToken:
-        return await this.playerToken(payload);
-      default:
-        throw new Error(`Unknown command ${payload.cmd}`);
-    }
-  }
 }
