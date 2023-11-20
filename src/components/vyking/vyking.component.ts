@@ -1,9 +1,9 @@
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import {
   IncomingMessage,
   IncomingRpcMessage,
   RpcMessagePayload,
-} from '@bsgg/components/rabbitmq/rabbitmq.types';
+} from '@bsgg/components/common/rabbitmq/rabbitmq.types';
 import { VykingCommands } from '@bsgg/constants/betswap';
 import { VYKING_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
@@ -65,6 +65,17 @@ export class VykingComponent implements VykingComponentInterface {
       this.logger.info(`Response on ${cmd}(${id}) published to ${replyTo}`);
     });
     this.logger.info('RPC server is up and running');
+  }
+
+  private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
+    switch (payload.cmd) {
+      case VykingCommands.RegisterUser:
+        return await this.registerUser(payload);
+      case VykingCommands.playerToken:
+        return await this.playerToken(payload);
+      default:
+        throw new Error(`Unknown command ${payload.cmd}`);
+    }
   }
 
   async registerUser(

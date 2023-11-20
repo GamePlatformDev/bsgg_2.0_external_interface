@@ -1,11 +1,11 @@
 import { AffilkaInterface } from '@bsgg/components/affilka/affilka.interface';
 import { ActivityReport, AffilkaUser, User } from '@bsgg/components/affilka/affilka.types';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import {
   IncomingMessage,
   IncomingRpcMessage,
+  RabbitmqComponent,
   RpcMessagePayload,
-} from '@bsgg/components/rabbitmq/rabbitmq.types';
+} from '@bsgg/components/common/rabbitmq';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';

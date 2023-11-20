@@ -1,7 +1,7 @@
 import { BetswapComponent } from '@bsgg/components/betswap/betswap.component';
-import { MockRabbitmqComponent, RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { MockRabbitMQComponent, RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 
-const mockRabbitmq = new MockRabbitmqComponent();
+const mockRabbitmq = new MockRabbitMQComponent();
 const rabbitmq = mockRabbitmq as unknown as RabbitmqComponent;
 
 describe('Betswap', () => {

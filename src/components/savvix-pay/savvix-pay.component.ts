@@ -1,9 +1,9 @@
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import {
   IncomingMessage,
   IncomingRpcMessage,
   RpcMessagePayload,
-} from '@bsgg/components/rabbitmq/rabbitmq.types';
+} from '@bsgg/components/common/rabbitmq/rabbitmq.types';
 import {
   SAVVIX_PAY_REQUEST,
   SAVVIX_PAY_REQUEST_WORKER,
