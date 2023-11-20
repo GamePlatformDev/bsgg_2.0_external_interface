@@ -13,9 +13,13 @@ export const AdapterRouter: FastifyPluginAsync = async (app: AppServer) => {
         // (app.adapter as AdapterComponent).preRequestValidation,
       ],
       schema: schema.softswiss.play,
+      config: { rawBody: true },
     },
     async (request, reply) => {
       console.log(request.body);
+      console.log(request.rawBody);
+      console.log(request.rawBody?.toString('utf-8'));
+      console.log(request.headers);
       if (!app.adapter) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }

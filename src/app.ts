@@ -9,6 +9,7 @@ import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
+import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
 import { redisConnectionOptions } from './config/redis';
@@ -39,6 +40,7 @@ export default class App {
   async init() {
     await this.registerComponents();
     await this.initComponents();
+    await this.registerMiddlewares();
     await this.registerRouters();
   }
 
@@ -75,5 +77,18 @@ export default class App {
     await this.vyking.init();
     await this.astroPay.init();
     await this.savvixPay.init();
+  }
+
+  /**
+   * This method registeres global middlewares
+   * IMPORTANT! Do not use it for local component-specific middlewares
+   * @private
+   */
+  private async registerMiddlewares() {
+    this.server.register(fastifyRawBody, {
+      field: 'rawBody',
+      global: false,
+      encoding: false,
+    });
   }
 }
