@@ -16,6 +16,7 @@ export interface CreateAddressResponse {
     witnessScript: string;
   };
 }
+
 export interface DepositRecord {
   id: number;
   hash: string;

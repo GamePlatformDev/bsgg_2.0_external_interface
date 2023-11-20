@@ -1,6 +1,6 @@
 import {
   BITGO_PAY_RESPONSE_INTERNAL,
-  BITGO_REQUEST,
+  BITGO_REQUEST, BITGO_WITHDRAWAL_RESPONSE_INTERNAL,
   BitgoPayRpcCommands,
 } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
@@ -18,27 +18,24 @@ import axios from 'axios';
 export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
-  private readonly tbtcWalletId: string;
-  private readonly gtethWalletID: string;
+  private readonly bitgoWebhookBaseUrl: string;
+  private readonly bitgoWallets: {COIN: string; WALLET_ID: string; WALLET_PASSPHRASE: string;}[];
   private apiKey: string;
   private httpClient = axios.create();
 
   private commandHandlers = {
-    [BitgoPayRpcCommands.CreateAddress]: this.createAddress,
     [BitgoPayRpcCommands.CallBackHandler]: this.callBackHandler,
+    [BitgoPayRpcCommands.CreateAddress]: this.createAddress,
+    [BitgoPayRpcCommands.Withdrawal]: this.withdrawFromWallet,
   };
 
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('Bitgo');
     this.rabbitmq = rabbitmq;
     this.apiKey = config.get('bitgo.apiKey');
-    this.tbtcWalletId = config.get('bitgo.tbtcWalletId');
-    this.gtethWalletID = config.get('bitgo.gtethWalletID');
+    this.bitgoWebhookBaseUrl = config.get('bitgo.webhookBaseUrl');
+    this.bitgoWallets = JSON.parse(config.get('bitgo.bitgoWallets'));
     this.httpClient.defaults.baseURL = config.get('bitgo.baseURL');
-
-    console.log(config.get('bitgo.baseURL'));
-    console.log(config.get('bitgo.tbtcWalletId'));
-    console.log(config.get('bitgo.apiKey'));
 
     this.httpClient.interceptors.request.use((config) => {
       config.headers['Authorization'] = `Bearer ${this.apiKey}`;
@@ -50,36 +47,44 @@ export class BitgoComponent implements BitgoInterface {
   }
 
   async removeWebhooks() {
-    const endpoint = `/gteth/wallet/${this.gtethWalletID}/webhooks`;
-    await this.httpClient.delete(endpoint, {
-      data: {
-        type: 'transfer',
-        url: 'https://b7ce-24-135-169-95.ngrok-free.app/bitgo/webhook',
-      },
-    });
+    for (const wallet of this.bitgoWallets) {
+      const endpoint = `/${wallet.COIN}/wallet/${wallet.WALLET_ID}/webhooks`;
+      await this.httpClient.delete(endpoint, {
+        data: {
+          type: 'transfer',
+          url: `${this.bitgoWebhookBaseUrl}/bitgo/webhook`,
+        },
+      });
+    }
   }
 
   async createWebhooks() {
-    const endpoint = `/gteth/wallet/${this.gtethWalletID}/webhooks`;
-    await this.httpClient.post(endpoint, {
-      type: 'transfer',
-      url: 'https://b7ce-24-135-169-95.ngrok-free.app/bitgo/webhook',
-      numConfirmations: 6,
-      listenToFailureStates: true,
-    });
+    for (const wallet of this.bitgoWallets) {
+      const endpoint = `/${wallet.COIN}/wallet/${wallet.WALLET_ID}/webhooks`;
+      await this.httpClient.post(endpoint, {
+        type: 'transfer',
+        url: `${this.bitgoWebhookBaseUrl}/bitgo/webhook`,
+        numConfirmations: 6,
+        listenToFailureStates: true,
+      });
+    }
   }
 
   async init() {
     await this.rabbitmq.setup(BITGO_REQUEST);
     await this.rabbitmq.setup(BITGO_PAY_RESPONSE_INTERNAL);
+    await this.rabbitmq.setup(BITGO_WITHDRAWAL_RESPONSE_INTERNAL);
     await this.rabbitmq.consume(BITGO_PAY_RESPONSE_INTERNAL, async (message) => {
+      const { cmd } = (message as IncomingRpcMessage).payload;
+      this.logger.debug(`[Bitgo]: Response received for ${cmd}`);
+    });
+    await this.rabbitmq.consume(BITGO_WITHDRAWAL_RESPONSE_INTERNAL, async (message) => {
       const { cmd } = (message as IncomingRpcMessage).payload;
       this.logger.debug(`[Bitgo]: Response received for ${cmd}`);
     });
     await this.rabbitmq.consume(BITGO_REQUEST, async (message: IncomingMessage) => {
       const { payload, replyTo } = message as IncomingRpcMessage;
       const { id, cmd = '' } = payload;
-      console.log(payload);
       if (!replyTo) {
         this.logger.warn(this.logMessage(cmd, id, 'with no replyTo skipped'));
         return;
@@ -168,12 +173,11 @@ export class BitgoComponent implements BitgoInterface {
 
   /**
    * This function creates a generic address with a specified label on a given network using an API symbol.
-   * @param {string} network - a string representing the network on which the address will be created (e.g. "mainnet",
    * "testnet", etc.)
-   * @param {string} api_symbol - The `api_symbol` parameter is a string that represents the symbol or abbreviation of the
    * cryptocurrency network for which the address is being created. For example, "BTC" for Bitcoin or "ETH" for Ethereum.
-   * @param {string[]} label - The `label` parameter is an array of strings that represents the label or name of the
    * address being created. It can contain one or more labels.
+   * @param coin
+   * @param label
    * @returns a Promise that resolves to an object with a "status" property and a "message" property. The "message"
    * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
    * string.
@@ -187,10 +191,70 @@ export class BitgoComponent implements BitgoInterface {
       data: CreateAddressResponse;
     };
   }> {
-    const endpoint = `/${coin}/wallet/${this.tbtcWalletId}/address`;
+    const wallet = this.bitgoWallets.find((wallet) => wallet.COIN === coin);
+    const endpoint = `/${coin}/wallet/${wallet?.WALLET_ID}/address`;
     const res = await this.post<CreateAddressResponse>(endpoint, {
       label,
     });
+    return {
+      status: 'success',
+      message: {
+        data: res,
+      },
+    };
+  }
+
+  /**
+   * This function creates a withdraw transaction from a wallet to a specified address.
+   * @param coin
+   * @param amount
+   * @param receivingAddress
+   * @returns a Promise that resolves to an object with a "status" property and a "message" property. The "message"
+   * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
+   * string.
+   */
+  public async withdrawFromWallet(
+    coin: string,
+    amount: number,
+    receivingAddress: string,
+  ): Promise<{
+    status: string;
+    message: {
+      data: CreateAddressResponse;
+    };
+  }> {
+    const wallet = this.bitgoWallets.find((wallet) => wallet.COIN === coin);
+    const endpoint = `/${coin}/wallet/${wallet?.WALLET_ID}/sendcoins`;
+    const res = await this.post<CreateAddressResponse>(endpoint, {
+      address: receivingAddress,
+      amount: `${amount * 1e8}`,
+      walletPassphrase: wallet?.WALLET_PASSPHRASE,
+    });
+    return {
+      status: 'success',
+      message: {
+        data: res,
+      },
+    };
+  }
+
+  /**
+   * This function creates a gas estimate for a transaction.
+   * @param coin
+   * @returns a Promise that resolves to an object with a "status" property and a "message" property. The "message"
+   * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
+   * string.
+   */
+  public async getFeeEstimate(
+    coin: string,
+  ): Promise<{
+    status: string;
+    message: {
+      data: CreateAddressResponse;
+    };
+  }> {
+    const endpoint = `/${coin}/tx/fee`;
+    const res = await this.get<CreateAddressResponse>(endpoint);
     return {
       status: 'success',
       message: {
@@ -206,7 +270,6 @@ export class BitgoComponent implements BitgoInterface {
     const res: any = await this.get(endpoint);
 
     const { entries, coin, wallet, state, txid } = res;
-    // console.log(res.data.entries[1]);
 
     const responseData = {
       amount: entries[1].value,

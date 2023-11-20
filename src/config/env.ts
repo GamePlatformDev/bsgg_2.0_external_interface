@@ -302,20 +302,20 @@ const config = convict({
     baseURL: {
       doc: 'Bitgo baseURL',
       format: String,
-      default: 'https://app.bitgo-test.com/api/v2/',
+      default: 'https://localhost:3080',
       env: 'BITGO_BASE_URL',
     },
-    tbtcWalletId: {
-      doc: 'Bitgo BTC Wallet ID',
+    webhookBaseUrl: {
+      doc: 'Bitgo webhook base url',
       format: String,
-      default: '',
-      env: 'BITGO_TBTC_WALLET_ID',
+      default: 'https://localhost:8080',
+      env: 'BITGO_WEBHOOK_BASE_URL',
     },
-    gtethWalletID: {
-      doc: 'Bitgo ETH Wallet ID',
+    bitgoWallets: {
+      doc: 'Bitgo wallets',
       format: String,
       default: '',
-      env: 'BITGO_GTETH_WALLET_ID',
+      env: 'BITGO_WALLETS',
     },
   },
 });
