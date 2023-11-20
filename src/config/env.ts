@@ -35,6 +35,17 @@ const config = convict({
     env: 'API_KEY_FOR_VIKING',
   },
 
+  adapter: {
+    original: {
+      apiKey: {
+        doc: 'APi key provided by betswap to original games',
+        dormat: 'string',
+        default: 'api_key',
+        env: 'API_KEY_FOR_ORIGINAL',
+      },
+    },
+  },
+
   rmq: {
     hostname: {
       doc: 'Rabbit MQ server endpoint',
@@ -80,6 +91,14 @@ const config = convict({
       format: String,
       default: Math.floor(Math.random() * 9999).toString(),
       env: 'RABBITMQ_CLIENT_SEED',
+    },
+  },
+
+  softswiss: {
+    secretKey: {
+      format: String,
+      default: '',
+      env: 'SOFTSWISS_SECRET_KEY',
     },
   },
 

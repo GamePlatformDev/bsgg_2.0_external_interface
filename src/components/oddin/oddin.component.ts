@@ -1,4 +1,9 @@
 import {
+  IncomingRpcMessage,
+  MessagePayload,
+  RabbitmqComponent,
+} from '@bsgg/components/common/rabbitmq';
+import {
   ODDIN_REQUEST,
   ODDIN_RESPONSE,
   OddinRpcCommands,
@@ -11,8 +16,6 @@ import {
   DebitUserResponse,
   UserDetails,
 } from '@bsgg/components/oddin/oddin.types';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
-import { IncomingRpcMessage, MessagePayload } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import config from '@bsgg/config';
 import { BETSWAP_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';

@@ -2,17 +2,19 @@ import { AppServer } from '@bsgg/app.types';
 import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
+import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
+import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
 import { redisConnectionOptions } from './config/redis';
@@ -22,6 +24,7 @@ export default class App {
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
   private readonly vyking: VykingComponent;
+  private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly savvixPay: SavvixPayComponent;
   private readonly payKassma: PaykassmaComponent;
@@ -42,6 +45,11 @@ export default class App {
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
+    this.softswiss = new SoftswissComponent(
+      { secretKey: config.get('softswiss.secretKey') },
+      this.betswap,
+      this.redis,
+    );
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
@@ -81,6 +89,7 @@ export default class App {
   async init() {
     await this.registerComponents();
     await this.initComponents();
+    await this.registerMiddlewares();
     await this.registerRouters();
   }
 
@@ -91,6 +100,7 @@ export default class App {
 
   private async registerComponents() {
     this.logger.info(`Registering components`);
+    this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
@@ -103,6 +113,7 @@ export default class App {
 
   private async registerRouters() {
     this.logger.info('Registering routers');
+    this.server.register(SoftswissRouter, { prefix: '/adapter' });
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
@@ -123,5 +134,18 @@ export default class App {
     await this.payKassma.init();
     await this.oddin.init();
     await this.affilka.init();
+  }
+
+  /**
+   * This method registeres global middlewares
+   * IMPORTANT! Do not use it for local component-specific middlewares
+   * @private
+   */
+  private async registerMiddlewares() {
+    this.server.register(fastifyRawBody, {
+      field: 'rawBody',
+      global: false,
+      encoding: false,
+    });
   }
 }
