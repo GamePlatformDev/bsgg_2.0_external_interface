@@ -5,6 +5,7 @@ import {
   ResendCallbackRequest,
   ResendCallbackResponse,
   SignData,
+  TxResponse,
   TransactionCallbackBody,
 } from '@bsgg/components/bitgo/bitgo.types';
 

@@ -222,6 +222,140 @@ export interface NetworkResponse {
   message: Network[];
 }
 
+export interface TxFeeResponse1 {
+  feePerKb: number;
+  cpfpFeePerKb: number;
+  numBlocks: number;
+  confidence: number;
+  multiplier: number;
+  feeByBlockTarget: { [key: string]: number };
+}
+
+export interface TxFeeResponse2 {
+  feeRate: number;
+}
+
+export interface TxFeeResponse3 {
+  feeRate: number;
+  minimumFee: number;
+}
+
+export interface TxFeeResponse4 {
+  feeEstimate: string;
+  gasLimitEstimate: string;
+  minGasPrice: string;
+  minGasLimit: string;
+  maxGasLimit: string;
+  minGasIncreaseBy: string;
+  eip1559: Eip1559;
+}
+
+export interface Eip1559 {
+  baseFee: string;
+  gasUsedRatio: string;
+  safeLowMinerTip: string;
+  normalMinerTip: string;
+  standardMinerTip: string;
+  fastestMinerTip: string;
+  ludicrousMinerTip: string;
+}
+
+export interface TxFeeResponse5 {
+  fee: number;
+  newAccountFee: number;
+  netFee: number;
+}
+
+export interface TxResponse {
+  data: TxFeeResponse1 | TxFeeResponse2 | TxFeeResponse3 | TxFeeResponse4 | TxFeeResponse5;
+}
+
+export interface WithdrawFromWalletResponse {
+  address: string;
+  amount: string;
+  walletPassphrase: string;
+  prv: string;
+  type: string;
+  numBlocks: number;
+  feeRate: number;
+  maxFeeRate: number;
+  feeMultiplier: number;
+  minConfirms: number;
+  enforceMinConfirmsForChange: boolean;
+  gasPrice: string;
+  eip1559: MaxFeePerGas;
+  gasLimit: string;
+  targetWalletUnspents: number;
+  minValue: string;
+  maxValue: string;
+  sequenceId: string;
+  nonce: string;
+  noSplitChange: boolean;
+  unspents: string[];
+  changeAddress: string;
+  instant: boolean;
+  memo: Memo;
+  comment: string;
+  destinationChain: string;
+  sourceChain: string;
+  addressType: string;
+  changeAddressType: string;
+  startTime: string;
+  consolidateId: string;
+  lastLedgerSequence: number;
+  ledgerSequenceDelta: number;
+  cpfpTxIds: string[];
+  cpfpFeeRate: number;
+  maxFee: number;
+  strategy: string;
+  validFromBlock: number;
+  validToBlock: number;
+  trustlines: Trustline[];
+  stakingOptions: StakingOptions;
+  unstakingOptions: UnstakingOptions;
+  refundOptions: RefundOptions;
+  messageKey: string;
+  reservation: Reservation;
+  data: string;
+  hop: boolean;
+}
+
+export interface MaxFeePerGas {
+  maxPriorityFeePerGas: string;
+  maxFeePerGas: string;
+}
+
+export interface Memo {
+  type: string;
+  value: string;
+}
+
+export interface RefundOptions {
+  address: string;
+}
+
+export interface Reservation {
+  expireTime: Date;
+}
+
+export interface StakingOptions {
+  amount: string;
+  validator: string;
+}
+
+export interface Trustline {
+  token: string;
+  action: string;
+  limit: string;
+}
+
+export interface UnstakingOptions {
+  from: string;
+  receiver: string;
+  unstakeCpuQuantity: string;
+  unstakeNetQuantity: string;
+}
+
 export type TransactionCallbackBody = {
   hash: string;
   transfer: string;

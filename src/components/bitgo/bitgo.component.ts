@@ -1,10 +1,16 @@
 import {
   BITGO_PAY_RESPONSE_INTERNAL,
-  BITGO_REQUEST, BITGO_WITHDRAWAL_RESPONSE_INTERNAL,
+  BITGO_REQUEST,
+  BITGO_WITHDRAWAL_RESPONSE_INTERNAL,
   BitgoPayRpcCommands,
 } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
-import { CreateAddressResponse, TransactionCallbackBody } from '@bsgg/components/bitgo/bitgo.types';
+import {
+  CreateAddressResponse,
+  TransactionCallbackBody,
+  TxResponse,
+  WithdrawFromWalletResponse,
+} from '@bsgg/components/bitgo/bitgo.types';
 import { RabbitmqComponent } from '@bsgg/components/oddin';
 import {
   IncomingMessage,
@@ -19,7 +25,7 @@ export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly bitgoWebhookBaseUrl: string;
-  private readonly bitgoWallets: {COIN: string; WALLET_ID: string; WALLET_PASSPHRASE: string;}[];
+  private readonly bitgoWallets: { COIN: string; WALLET_ID: string; WALLET_PASSPHRASE: string }[];
   private apiKey: string;
   private httpClient = axios.create();
 
@@ -193,9 +199,11 @@ export class BitgoComponent implements BitgoInterface {
   }> {
     const wallet = this.bitgoWallets.find((wallet) => wallet.COIN === coin);
     const endpoint = `/${coin}/wallet/${wallet?.WALLET_ID}/address`;
+    console.log(endpoint, 'endpoint');
     const res = await this.post<CreateAddressResponse>(endpoint, {
       label,
     });
+    console.log(res, 'res');
     return {
       status: 'success',
       message: {
@@ -220,12 +228,12 @@ export class BitgoComponent implements BitgoInterface {
   ): Promise<{
     status: string;
     message: {
-      data: CreateAddressResponse;
+      data: WithdrawFromWalletResponse;
     };
   }> {
     const wallet = this.bitgoWallets.find((wallet) => wallet.COIN === coin);
     const endpoint = `/${coin}/wallet/${wallet?.WALLET_ID}/sendcoins`;
-    const res = await this.post<CreateAddressResponse>(endpoint, {
+    const res = await this.post<WithdrawFromWalletResponse>(endpoint, {
       address: receivingAddress,
       amount: `${amount * 1e8}`,
       walletPassphrase: wallet?.WALLET_PASSPHRASE,
@@ -245,16 +253,14 @@ export class BitgoComponent implements BitgoInterface {
    * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
    * string.
    */
-  public async getFeeEstimate(
-    coin: string,
-  ): Promise<{
+  public async getFeeEstimate(coin: string): Promise<{
     status: string;
     message: {
-      data: CreateAddressResponse;
+      data: TxResponse;
     };
   }> {
     const endpoint = `/${coin}/tx/fee`;
-    const res = await this.get<CreateAddressResponse>(endpoint);
+    const res = await this.get<TxResponse>(endpoint);
     return {
       status: 'success',
       message: {
