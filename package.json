@@ -24,7 +24,6 @@
     "@types/convict-format-with-validator": "6.0.3",
     "amqplib": "0.10.3",
     "axios": "1.5.1",
-    "blake3": "^3.0.0",
     "concurrently": "8.2.1",
     "convict": "6.2.4",
     "convict-format-with-validator": "6.2.0",
