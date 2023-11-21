@@ -113,7 +113,7 @@ export default class App {
 
   private async registerRouters() {
     this.logger.info('Registering routers');
-    this.server.register(SoftswissRouter, { prefix: '/adapter' });
+    this.server.register(SoftswissRouter, { prefix: '/softswiss' });
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });

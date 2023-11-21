@@ -22,7 +22,7 @@ function authMiddleware(
 
 export const SoftswissRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post(
-    '/softswiss/play',
+    '/play',
     {
       preHandler: [authMiddleware],
       schema: schema.softswiss.play,
@@ -51,7 +51,7 @@ export const SoftswissRouter: FastifyPluginAsync = async (app: AppServer) => {
   );
 
   app.post(
-    '/softswiss/rollback',
+    '/rollback',
     {
       preHandler: [
         // (app.adapter as AdapterComponent).authMiddleware,
