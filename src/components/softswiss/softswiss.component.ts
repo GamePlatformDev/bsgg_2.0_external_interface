@@ -3,18 +3,21 @@ import crypto from 'node:crypto';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { CasinoRequest, CasinoResponse } from '@bsgg/components/betswap/betswap.types';
 import { RpcError, RpcErrorDetails } from '@bsgg/components/common/rabbitmq';
+import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { SoftswissErrorsMap } from '@bsgg/components/softswiss/softswiss.constants';
 import { Logger } from '@bsgg/lib/logger';
+import axios, { AxiosInstance } from 'axios';
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { camelCase, mapKeys, snakeCase } from 'lodash';
+import { camelCase, isNil, mapKeys, snakeCase } from 'lodash';
 
-import { RedisComponent } from '../common/redis';
 import { SoftswissComponentInterface } from './softswiss.component interface';
 import {
   PostRequestValidationInput,
+  SoftswissCmsResponse,
   SoftswissComponentConfig,
   SoftswissError,
   SoftswissErrorBody,
+  SoftswissGame,
   SoftswissRequest,
   SoftswissResponse,
 } from './softswiss.types';
@@ -22,15 +25,23 @@ import {
 export class SoftswissComponent implements SoftswissComponentInterface {
   private readonly logger: Logger;
   private readonly secretKey: string;
-  private readonly redis: RedisComponent;
   private readonly betswap: BetswapComponent;
+  private readonly cmsClient: AxiosInstance;
 
-  constructor(config: SoftswissComponentConfig, betswap: BetswapComponent, redis: RedisComponent) {
+  constructor(config: SoftswissComponentConfig, betswap: BetswapComponent, rpc: RpcComponent) {
     this.logger = new Logger('SoftswissAdapter');
-    this.redis = redis;
     this.betswap = betswap;
 
     this.secretKey = config.secretKey;
+
+    this.cmsClient = axios.create({
+      baseURL: 'https://api.storyblok.com/v2',
+      params: { token: config.cmsToken },
+    });
+
+    rpc.registerHandler(RpcCommand.GetCasinoGames, () => {
+      return this.getCasinoGames();
+    });
   }
 
   async processPlay(request: SoftswissRequest): Promise<SoftswissResponse | SoftswissError> {
@@ -56,6 +67,15 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     if (!this.secretKey) return '';
     const hmac = crypto.createHmac('sha256', this.secretKey);
     return hmac.update(payload).digest('hex');
+  }
+
+  async getCasinoGames() {
+    const response = await this.cmsClient.get('/cdn/stories', {
+      params: { content_type: 'game', version: 'published' },
+    });
+    const { data } = response as { data: SoftswissCmsResponse };
+    const casinoGames = SoftswissComponent.convertCmsResponse(data);
+    return casinoGames;
   }
 
   async preRequestValidation(request: FastifyRequest, reply: FastifyReply) {
@@ -105,12 +125,24 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       message: errorDetails.message,
       description: errorDetails.description,
     };
-    if (errorDetails.balance) {
+    if (!isNil(errorDetails.balance)) {
       body.balance = errorDetails.balance;
     }
     return {
       status: error.status,
       body,
     };
+  }
+
+  static convertCmsResponse(response: SoftswissCmsResponse): SoftswissGame[] {
+    return response.stories.map(
+      (cmsGame) =>
+        ({
+          slug: cmsGame.slug,
+          name: cmsGame.name,
+          enabled: cmsGame.content.enabled,
+          bonusEnabled: cmsGame.content.bonusEnabled ?? false,
+        }) as SoftswissGame,
+    );
   }
 }

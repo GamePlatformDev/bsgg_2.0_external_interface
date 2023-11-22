@@ -1,5 +1,6 @@
 export type SoftswissComponentConfig = {
   secretKey: string;
+  cmsToken: string;
 };
 
 export type PostRequestValidationInput = {
@@ -49,3 +50,25 @@ export interface SoftswissError {
   status: number;
   body: SoftswissErrorBody;
 }
+
+export type SoftswissCmsGameContent = {
+  enabled: boolean;
+  bonusEnabled: boolean;
+};
+
+export type SoftswissCmsGame = {
+  name: string;
+  slug: string;
+  content: SoftswissCmsGameContent;
+};
+
+export type SoftswissCmsResponse = {
+  stories: SoftswissCmsGame[];
+};
+
+export type SoftswissGame = {
+  slug: string;
+  name: string;
+  enabled: boolean;
+  bonusEnabled: boolean;
+};

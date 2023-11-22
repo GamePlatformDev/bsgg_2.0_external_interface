@@ -100,6 +100,11 @@ const config = convict({
       default: '',
       env: 'SOFTSWISS_SECRET_KEY',
     },
+    cmsToken: {
+      format: String,
+      default: '',
+      env: 'SOFTSWISS_CMS_TOKEN',
+    },
   },
 
   vyking: {

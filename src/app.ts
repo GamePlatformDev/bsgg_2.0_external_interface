@@ -18,11 +18,13 @@ import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
 import { redisConnectionOptions } from './config/redis';
+import { RpcComponent } from '@bsgg/components/common/rpc';
 
 export default class App {
   private readonly server: AppServer;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
+  private readonly rpc: RpcComponent;
   private readonly vyking: VykingComponent;
   private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
@@ -45,10 +47,11 @@ export default class App {
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
+    this.rpc = new RpcComponent(this.rabbitmq);
     this.softswiss = new SoftswissComponent(
-      { secretKey: config.get('softswiss.secretKey') },
+      { secretKey: config.get('softswiss.secretKey'), cmsToken: config.get('softswiss.cmsToken') },
       this.betswap,
-      this.redis,
+      this.rpc,
     );
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
@@ -128,6 +131,7 @@ export default class App {
     this.logger.info('Initializing components');
     await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
     await this.betswap.init();
+    await this.rpc.init();
     await this.vyking.init();
     await this.astroPay.init();
     await this.savvixPay.init();

@@ -17,10 +17,10 @@ export const BETSWAP_RESPONSE = {
   exclusive: true,
 };
 
-export const EXT_INTERFACE_REQUEST = {
-  exchange: 'ext.interface.request',
-  routingKey: 'ext.interface.request',
-  queue: `ext.interface.request/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
-  consumerTag: `ext.interface.request/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+export const EXTERNAL_REQUEST = {
+  exchange: 'external.request',
+  routingKey: 'external.request',
+  queue: `external.request/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  consumerTag: `external.request/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
   exclusive: true,
 };
