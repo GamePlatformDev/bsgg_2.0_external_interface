@@ -10,10 +10,10 @@ export type PostRequestValidationInput = {
 export type SoftswissRequest = {
   user_id: string;
   game: string;
-  game_id: string;
+  game_id?: string;
   currency: string;
-  finished: boolean;
-  actions: SoftswissAction[];
+  finished?: boolean;
+  actions?: SoftswissAction[];
 };
 
 type SoftswissAction = {
