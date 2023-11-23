@@ -69,14 +69,14 @@ const schema = {
         additionalProperties: { type: 'number' },
       },
       direction: { type: 'string', enum: ['ingoing', 'outgoing'] },
-      created_datetime: { type: 'string', format: 'date-time' },
+      created_datetime: { type: ['string', 'null'] },
       access_key: { type: 'string' },
       additional_data: {
         type: 'array',
         items: {
           type: 'object',
           properties: {
-            activated_datetime: { type: 'string', format: 'date-time' },
+            activated_datetime: { type: ['string', 'null'] },
             exchanger_identifier: { type: ['string', 'null'] },
             comment: { type: 'string' },
             amount: { type: 'string' }, // Number as string based on given example
