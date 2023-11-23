@@ -337,7 +337,7 @@ const config = convict({
     baseURL: {
       doc: 'Paykassma baseURL',
       format: String,
-      default: 'https://wapet-pay.com',
+      default: 'wapet-pay.com',
       env: 'PAYKASSMA_BASE_URL',
     },
   },
