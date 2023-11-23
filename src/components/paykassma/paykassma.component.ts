@@ -35,15 +35,15 @@ export default class PaykassmaComponent {
   private secret: string;
 
   private commandHandlers = {
-    [PaykassmaRpcCommands.GetAvailablePaymentSystems]: this.getAvailablePaymentSystems,
-    [PaykassmaRpcCommands.CreatePayment]: this.createPayment,
-    [PaykassmaRpcCommands.ActivateAutomaticPayment]: this.activateAutomaticPayment,
-    [PaykassmaRpcCommands.ActivateManualPayment]: this.activateManualPayment,
-    [PaykassmaRpcCommands.GetDepositInfo]: this.getDepositInfo,
-    [PaykassmaRpcCommands.GetBalance]: this.getBalance,
-    [PaykassmaRpcCommands.GetTransactionStatus]: this.getTransactionStatus,
-    [PaykassmaRpcCommands.HashRedirectURLs]: this.hashRedirectURLs,
-    [PaykassmaRpcCommands.CreateWithdrawal]: this.createWithdrawal,
+    [PaykassmaRpcCommands.GetAvailablePaymentSystems]: this.getAvailablePaymentSystems.bind(this),
+    [PaykassmaRpcCommands.CreatePayment]: this.createPayment.bind(this),
+    [PaykassmaRpcCommands.ActivateAutomaticPayment]: this.activateAutomaticPayment.bind(this),
+    [PaykassmaRpcCommands.ActivateManualPayment]: this.activateManualPayment.bind(this),
+    [PaykassmaRpcCommands.GetDepositInfo]: this.getDepositInfo.bind(this),
+    [PaykassmaRpcCommands.GetBalance]: this.getBalance.bind(this),
+    [PaykassmaRpcCommands.GetTransactionStatus]: this.getTransactionStatus.bind(this),
+    [PaykassmaRpcCommands.HashRedirectURLs]: this.hashRedirectURLs.bind(this),
+    [PaykassmaRpcCommands.CreateWithdrawal]: this.createWithdrawal.bind(this),
   };
 
   constructor(rabbitmq: RabbitmqComponent) {
@@ -101,20 +101,38 @@ export default class PaykassmaComponent {
     }
   }
 
-  private generateSignature(data: Record<string, unknown>): string {
-    // Sorting data
-    const sortedData = new Map(Object.entries(data).sort());
+  generateSignature(data: Record<string, string | number>): string {
+    const sortedData = Object.keys(data)
+      .sort()
+      .reduce((result: object, key: string) => {
+        result[key] = data[key];
+        return result;
+      }, {});
 
-    // Converting data to string
-    let concatenated = '';
-    for (const [key, value] of sortedData) {
-      concatenated += `${key}:${value}`;
+    function multiImplode(glue: string, data: unknown): string {
+      // Helper function to convert boolean to number
+      function convertBoolean(value: unknown): unknown {
+        if (typeof value === 'boolean') {
+          return value ? 1 : 0;
+        }
+        return value;
+      }
+
+      if (Array.isArray(data)) {
+        return data.map((item) => multiImplode(glue, convertBoolean(item))).join(glue);
+      } else if (typeof data === 'object' && data !== null) {
+        return multiImplode(
+          glue,
+          Object.values(data as Record<string, unknown>).map(convertBoolean),
+        );
+      } else {
+        return String(convertBoolean(data));
+      }
     }
 
-    // Hashing
-
-    return createHash('sha256')
-      .update(this.secret + concatenated)
+    const implodedData = multiImplode(':', sortedData);
+    return createHash('sha1')
+      .update(this.secret + createHash('md5').update(implodedData).digest('hex'))
       .digest('hex');
   }
 
@@ -122,16 +140,20 @@ export default class PaykassmaComponent {
     endpoint: string,
     method: 'GET' | 'POST',
     data?: unknown,
+    type = 'base',
   ): Promise<T> {
     try {
-      const response = await axios({
-        url: `${this.baseURL}${endpoint}`,
+      const requestData: { url: string; method: string; data: unknown; params?: unknown } = {
+        url: `https://api.${this.baseURL}${endpoint}`,
         method,
         data,
-        params: {
+      };
+      if (type === 'base') {
+        requestData.params = {
           secret: this.secret,
-        },
-      });
+        };
+      }
+      const response = await axios(requestData);
       return response.data;
     } catch (error) {
       throw new Error(`Failed to send request: ${(error as Error).message}`);
@@ -255,7 +277,8 @@ export default class PaykassmaComponent {
   }
 
   public async createWithdrawal(requestData: WithdrawalRequest): Promise<WithdrawalResponse> {
-    const signature = this.generateSignature(requestData);
+    console.log(requestData);
+    const signature = this.generateSignature(requestData as Record<string, string | number>);
     const apiRequestData: WithdrawalRequest & {
       signature: string;
     } = {
@@ -265,7 +288,12 @@ export default class PaykassmaComponent {
 
     const endpoint = '/v2/withdrawal/create';
     try {
-      return await this.sendRequest<WithdrawalResponse>(endpoint, 'POST', apiRequestData);
+      return await this.sendRequest<WithdrawalResponse>(
+        endpoint,
+        'POST',
+        apiRequestData,
+        'withdrawal',
+      );
     } catch (error) {
       throw new Error(`Failed to create withdrawal: ${(error as Error).message}`);
     }
