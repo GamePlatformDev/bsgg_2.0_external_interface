@@ -16,7 +16,6 @@ const timingSafeCompare = (a: string, b: string): boolean => {
 const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
   const requestBody = JSON.parse(request.rawBody as string) as PostbackBody;
 
-  console.log('Paykassma PostbackBody headers- ', request.headers);
   console.log('Paykassma PostbackBody body - ', requestBody);
   const { signature: receivedSignature, access_key, additional_data } = requestBody;
 
@@ -35,9 +34,6 @@ const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Pro
   // Generate the signature
   const calculatedSignature = crypto.createHash('sha1').update(stringToHash).digest('hex');
 
-  console.log(calculatedSignature);
-  console.log(receivedSignature);
-  console.log(timingSafeCompare(calculatedSignature, receivedSignature));
   // Compare the signatures in a timing-safe manner
   if (!timingSafeCompare(calculatedSignature, receivedSignature)) {
     console.log('Paykassma error - Signature verification failed');
@@ -98,8 +94,16 @@ const schema = {
 };
 
 export const PaykassmaRouter: FastifyPluginAsync = async (app: AppServer) => {
-  app.post('/postback', { preHandler: authMiddleware, schema: schema }, async (request, reply) => {
-    await (app.payKassma as PaykassmaComponent).callBackHandler(request.body as PostbackBody);
-    reply.code(200).send({ status: 'ok' });
-  });
+  app.post(
+    '/postback',
+    {
+      preHandler: authMiddleware,
+      schema: schema,
+      config: { rawBody: true },
+    },
+    async (request, reply) => {
+      await (app.payKassma as PaykassmaComponent).callBackHandler(request.body as PostbackBody);
+      reply.code(200).send({ status: 'ok' });
+    },
+  );
 };
