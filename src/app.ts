@@ -4,6 +4,7 @@ import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
+import { RpcComponent } from '@bsgg/components/common/rpc';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
@@ -18,7 +19,6 @@ import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
 import { redisConnectionOptions } from './config/redis';
-import { RpcComponent } from '@bsgg/components/common/rpc';
 
 export default class App {
   private readonly server: AppServer;
@@ -148,7 +148,8 @@ export default class App {
   private async registerMiddlewares() {
     this.server.register(fastifyRawBody, {
       field: 'rawBody',
-      global: false,
+      global: true,
+      runFirst: true,
       encoding: false,
     });
   }
