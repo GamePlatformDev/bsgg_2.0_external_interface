@@ -148,8 +148,7 @@ export default class App {
   private async registerMiddlewares() {
     this.server.register(fastifyRawBody, {
       field: 'rawBody',
-      global: true,
-      runFirst: true,
+      global: false,
       encoding: false,
     });
   }
