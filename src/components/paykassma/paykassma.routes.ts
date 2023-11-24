@@ -14,28 +14,28 @@ const timingSafeCompare = (a: string, b: string): boolean => {
 };
 
 const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
-  const requestBody = request.body as PostbackBody;
+  const requestBody = JSON.parse(request.rawBody as string) as PostbackBody;
 
   // Preprocess the additional_data field in the request.
   // Iterate over the additional_data array, if it exists.
-  if (Array.isArray(requestBody.additional_data)) {
-    // Map each item in the array to a new object.
-    requestBody.additional_data = requestBody.additional_data.map((dataItem) => {
-      // If exchanger_identifier is an empty string, replace it with null.
-      if (dataItem.exchanger_identifier === '') {
-        return { ...dataItem, exchanger_identifier: null };
-      }
-      // If exchanger_identifier is not empty, leave the item unchanged.
-      return dataItem;
-    });
-  }
+  // if (Array.isArray(requestBody.additional_data)) {
+  //   // Map each item in the array to a new object.
+  //   requestBody.additional_data = requestBody.additional_data.map((dataItem) => {
+  //     // If exchanger_identifier is an empty string, replace it with null.
+  //     if (dataItem.exchanger_identifier === '') {
+  //       return { ...dataItem, exchanger_identifier: null };
+  //     }
+  //     // If exchanger_identifier is not empty, leave the item unchanged.
+  //     return dataItem;
+  //   });
+  // }
   console.log('Paykassma PostbackBody headers- ', request.headers);
   console.log('Paykassma PostbackBody body - ', requestBody);
   const { signature: receivedSignature, access_key, additional_data } = requestBody;
 
   // Check if keys match before proceeding
   if (!timingSafeCompare(access_key, PAYKASSMA_PUBLIC_KEY)) {
-    console.log('Pakassma error - Not authorized');
+    console.log('Paykassma error - Not authorized');
     reply.code(200).send({ status: 'ok' });
     return;
   }
@@ -48,12 +48,17 @@ const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Pro
   // Generate the signature
   const calculatedSignature = crypto.createHash('sha1').update(stringToHash).digest('hex');
 
+  console.log(calculatedSignature);
+  console.log(receivedSignature);
+  console.log(timingSafeCompare(calculatedSignature, receivedSignature));
   // Compare the signatures in a timing-safe manner
   if (!timingSafeCompare(calculatedSignature, receivedSignature)) {
     console.log('Paykassma error - Signature verification failed');
     reply.code(200).send({ status: 'ok' });
     return;
   }
+  reply.code(200).send({ status: 'ok' });
+  return;
 };
 
 const schema = {
