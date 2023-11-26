@@ -26,5 +26,9 @@ export interface BitgoInterface {
     };
   }>;
 
+  queryBitgoAvailableNetworks(): Promise<string[]>;
+
+  queryBitgoAvailableCurrencies(): Promise<string[]>;
+
   callBackHandler(data: TransactionCallbackBody): Promise<unknown>;
 }

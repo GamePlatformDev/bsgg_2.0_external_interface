@@ -22,4 +22,6 @@ export enum BitgoPayRpcCommands {
   ResendCallback = 'resendCallback',
   CallBackHandler = 'callBackHandler',
   Withdrawal = 'withdrawal',
+  QueryBitgoAvailableCurrencies = 'queryBitgoAvailableCurrencies',
+  QueryBitgoAvailableNetworks = 'queryBitgoAvailableNetworks',
 }

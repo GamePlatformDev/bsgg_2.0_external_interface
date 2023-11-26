@@ -25,10 +25,15 @@ export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly bitgoWebhookBaseUrl: string;
-  private readonly bitgoDepositWallets: { COIN: string; WALLET_ID: string; WALLET_PASSPHRASE: string }[];
+  private readonly bitgoDepositWallets: {
+    COIN: string;
+    WALLET_ID: string;
+    WALLET_PASSPHRASE: string;
+  }[];
   private readonly bitgoWallet: string;
   private readonly bitgoWalletPassphrase: string;
   private readonly bitgoEnabledCoins: string[];
+  private readonly bitgoEnabledNetworks: string[];
   private apiKey: string;
   private httpClient = axios.create();
 
@@ -36,6 +41,8 @@ export class BitgoComponent implements BitgoInterface {
     [BitgoPayRpcCommands.CallBackHandler]: this.callBackHandler,
     [BitgoPayRpcCommands.CreateAddress]: this.createAddress,
     [BitgoPayRpcCommands.Withdrawal]: this.withdrawFromWallet,
+    [BitgoPayRpcCommands.QueryBitgoAvailableCurrencies]: this.queryBitgoAvailableCurrencies,
+    [BitgoPayRpcCommands.QueryBitgoAvailableNetworks]: this.queryBitgoAvailableNetworks,
   };
 
   constructor(rabbitmq: RabbitmqComponent) {
@@ -48,6 +55,7 @@ export class BitgoComponent implements BitgoInterface {
     this.bitgoWallet = config.get('bitgo.bitgoWallet');
     this.bitgoWalletPassphrase = config.get('bitgo.bitgoWalletPassphrase');
     this.bitgoEnabledCoins = JSON.parse(config.get('bitgo.bitgoEnabledCoins'));
+    this.bitgoEnabledNetworks = JSON.parse(config.get('bitgo.bitgoEnabledNetworks'));
 
     this.httpClient.interceptors.request.use((config) => {
       config.headers['Authorization'] = `Bearer ${this.apiKey}`;
@@ -279,11 +287,11 @@ export class BitgoComponent implements BitgoInterface {
     const endpoint = `api/prime/trading/v1/accounts/${this.bitgoWallet}/orders`;
     try {
       const res = await this.post(endpoint, {
-        type: "market",
+        type: 'market',
         product: `${coin}-TUSD*`,
-        side: "sell",
+        side: 'sell',
         quantity: amount,
-        quantityCurrency: coin
+        quantityCurrency: coin,
       });
       console.log(res);
       return true;
@@ -301,7 +309,7 @@ export class BitgoComponent implements BitgoInterface {
         const res: {
           status: string;
         } = await this.get(endpoint);
-        if (res.status === "completed") {
+        if (res.status === 'completed') {
           orderStatus = true;
         } else {
           await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -312,6 +320,14 @@ export class BitgoComponent implements BitgoInterface {
       console.log(e);
       return false;
     }
+  }
+
+  public async queryBitgoAvailableCurrencies(): Promise<string[]> {
+    return this.bitgoEnabledCoins;
+  }
+
+  public async queryBitgoAvailableNetworks(): Promise<string[]> {
+    return this.bitgoEnabledNetworks;
   }
 
   public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {

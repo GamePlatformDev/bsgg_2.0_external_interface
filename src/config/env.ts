@@ -335,6 +335,12 @@ const config = convict({
       default: '[]',
       env: 'BITGO_ENABLED_COINS',
     },
+    bitgoEnabledNetworks: {
+      doc: 'Bitgo enabled networks',
+      format: String,
+      default: '[]',
+      env: 'BITGO_ENABLED_NETWORKS',
+    },
   },
 });
 
