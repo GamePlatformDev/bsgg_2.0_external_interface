@@ -25,7 +25,10 @@ export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly bitgoWebhookBaseUrl: string;
-  private readonly bitgoWallets: { COIN: string; WALLET_ID: string; WALLET_PASSPHRASE: string }[];
+  private readonly bitgoDepositWallets: { COIN: string; WALLET_ID: string; WALLET_PASSPHRASE: string }[];
+  private readonly bitgoWallet: string;
+  private readonly bitgoWalletPassphrase: string;
+  private readonly bitgoEnabledCoins: string[];
   private apiKey: string;
   private httpClient = axios.create();
 
@@ -40,8 +43,11 @@ export class BitgoComponent implements BitgoInterface {
     this.rabbitmq = rabbitmq;
     this.apiKey = config.get('bitgo.apiKey');
     this.bitgoWebhookBaseUrl = config.get('bitgo.webhookBaseUrl');
-    this.bitgoWallets = JSON.parse(config.get('bitgo.bitgoWallets'));
     this.httpClient.defaults.baseURL = config.get('bitgo.baseURL');
+    this.bitgoDepositWallets = JSON.parse(config.get('bitgo.bitgoDepositWallets'));
+    this.bitgoWallet = config.get('bitgo.bitgoWallet');
+    this.bitgoWalletPassphrase = config.get('bitgo.bitgoWalletPassphrase');
+    this.bitgoEnabledCoins = JSON.parse(config.get('bitgo.bitgoEnabledCoins'));
 
     this.httpClient.interceptors.request.use((config) => {
       config.headers['Authorization'] = `Bearer ${this.apiKey}`;
@@ -53,7 +59,7 @@ export class BitgoComponent implements BitgoInterface {
   }
 
   async removeWebhooks() {
-    for (const wallet of this.bitgoWallets) {
+    for (const wallet of this.bitgoDepositWallets) {
       const endpoint = `/${wallet.COIN}/wallet/${wallet.WALLET_ID}/webhooks`;
       await this.httpClient.delete(endpoint, {
         data: {
@@ -65,12 +71,12 @@ export class BitgoComponent implements BitgoInterface {
   }
 
   async createWebhooks() {
-    for (const wallet of this.bitgoWallets) {
+    for (const wallet of this.bitgoDepositWallets) {
       const endpoint = `/${wallet.COIN}/wallet/${wallet.WALLET_ID}/webhooks`;
       await this.httpClient.post(endpoint, {
         type: 'transfer',
         url: `${this.bitgoWebhookBaseUrl}/bitgo/webhook`,
-        numConfirmations: 6,
+        numConfirmations: 5,
         listenToFailureStates: true,
       });
     }
@@ -116,11 +122,11 @@ export class BitgoComponent implements BitgoInterface {
     try {
       await this.removeWebhooks();
       await this.createWebhooks();
+      this.logger.info('Webhooks initialized');
     } catch (error) {
       console.log(`Webhook error: ${(error as Error).message}`);
       this.logger.info(`Webhook error: ${(error as Error).message}`);
     }
-    this.logger.info('Webhooks initialized');
   }
 
   private logMessage(cmd: string, id: string, msg: string) {
@@ -197,8 +203,8 @@ export class BitgoComponent implements BitgoInterface {
       data: CreateAddressResponse;
     };
   }> {
-    const wallet = this.bitgoWallets.find((wallet) => wallet.COIN === coin);
-    const endpoint = `/${coin}/wallet/${wallet?.WALLET_ID}/address`;
+    const WALLET_ID = this.bitgoDepositWallets.find((wallet) => wallet.COIN === coin)?.WALLET_ID;
+    const endpoint = `/${coin}/wallet/${WALLET_ID}/address`;
     console.log(endpoint, 'endpoint');
     const res = await this.post<CreateAddressResponse>(endpoint, {
       label,
@@ -231,12 +237,12 @@ export class BitgoComponent implements BitgoInterface {
       data: WithdrawFromWalletResponse;
     };
   }> {
-    const wallet = this.bitgoWallets.find((wallet) => wallet.COIN === coin);
-    const endpoint = `/${coin}/wallet/${wallet?.WALLET_ID}/sendcoins`;
+    const WALLET_ID = this.bitgoDepositWallets.find((wallet) => wallet.COIN === coin)?.WALLET_ID;
+    const endpoint = `/${coin}/wallet/${WALLET_ID}/sendcoins`;
     const res = await this.post<WithdrawFromWalletResponse>(endpoint, {
       address: receivingAddress,
       amount: `${amount * 1e8}`,
-      walletPassphrase: wallet?.WALLET_PASSPHRASE,
+      walletPassphrase: this.bitgoWalletPassphrase,
     });
     return {
       status: 'success',
@@ -269,9 +275,47 @@ export class BitgoComponent implements BitgoInterface {
     };
   }
 
-  public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
-    console.log(data, 'callbackHandler data');
+  public async sendTrade(coin: string, amount: string): Promise<boolean> {
+    const endpoint = `api/prime/trading/v1/accounts/${this.bitgoWallet}/orders`;
+    try {
+      const res = await this.post(endpoint, {
+        type: "market",
+        product: `${coin}-TUSD*`,
+        side: "sell",
+        quantity: amount,
+        quantityCurrency: coin
+      });
+      console.log(res);
+      return true;
+    } catch (e) {
+      console.log(e);
+      return false;
+    }
+  }
 
+  public async checkTradeStatus(coin: string, orderId: string): Promise<boolean> {
+    const endpoint = `/api/prime/trading/v1/accounts/${this.bitgoWallet}/orders/${orderId}`;
+    try {
+      let orderStatus = false;
+      while (!orderStatus) {
+        const res: {
+          status: string;
+        } = await this.get(endpoint);
+        if (res.status === "completed") {
+          orderStatus = true;
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+      }
+      return true;
+    } catch (e) {
+      console.log(e);
+      return false;
+    }
+  }
+
+  public async callBackHandler(data: TransactionCallbackBody): Promise<unknown> {
+    this.logger.info(`[Bitgo]: Callback received for ${data.hash}`);
     const endpoint = `/${data.coin}/wallet/${data.wallet}/transfer/${data.hash}`;
     const res: any = await this.get(endpoint);
 

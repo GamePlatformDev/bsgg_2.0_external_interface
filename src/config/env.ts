@@ -311,11 +311,29 @@ const config = convict({
       default: 'https://localhost:8080',
       env: 'BITGO_WEBHOOK_BASE_URL',
     },
-    bitgoWallets: {
-      doc: 'Bitgo wallets',
+    bitgoDepositWallets: {
+      doc: 'Bitgo deposit wallets',
+      format: String,
+      default: '[]',
+      env: 'BITGO_DEPOSIT_WALLETS',
+    },
+    bitgoWallet: {
+      doc: 'Bitgo wallet',
       format: String,
       default: '',
-      env: 'BITGO_WALLETS',
+      env: 'BITGO_WALLET',
+    },
+    bitgoWalletPassphrase: {
+      doc: 'Bitgo wallet passphrase',
+      format: String,
+      default: '',
+      env: 'BITGO_WALLET_PASSPHRASE',
+    },
+    bitgoEnabledCoins: {
+      doc: 'Bitgo enabled coins',
+      format: String,
+      default: '[]',
+      env: 'BITGO_ENABLED_COINS',
     },
   },
 });
