@@ -138,7 +138,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     return response.stories.map(
       (cmsGame) =>
         ({
-          slug: cmsGame.slug,
+          id: cmsGame.content.identifier,
           name: cmsGame.name,
           enabled: cmsGame.content.enabled,
           bonusEnabled: cmsGame.content.bonusEnabled ?? false,

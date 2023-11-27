@@ -54,6 +54,7 @@ export interface SoftswissError {
 export type SoftswissCmsGameContent = {
   enabled: boolean;
   bonusEnabled: boolean;
+  identifier: string;
 };
 
 export type SoftswissCmsGame = {
@@ -67,7 +68,7 @@ export type SoftswissCmsResponse = {
 };
 
 export type SoftswissGame = {
-  slug: string;
+  id: string;
   name: string;
   enabled: boolean;
   bonusEnabled: boolean;
