@@ -99,7 +99,6 @@ export const PaykassmaRouter: FastifyPluginAsync = async (app: AppServer) => {
     {
       preHandler: authMiddleware,
       schema: schema,
-      config: { rawBody: true },
     },
     async (request, reply) => {
       await (app.payKassma as PaykassmaComponent).callBackHandler(request.body as PostbackBody);
