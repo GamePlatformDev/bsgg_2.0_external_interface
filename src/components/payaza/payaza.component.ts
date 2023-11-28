@@ -31,6 +31,7 @@ export class PayazaComponent implements PayazaInterface {
   private apiKey: string;
   private tenantID: string
   private secretKey: string;
+  private depositBaseURL: string;
 
   private commandHandlers = {
     [PayazaRpcCommands.RequestCashout]:        this.requestCashout,
@@ -38,8 +39,7 @@ export class PayazaComponent implements PayazaInterface {
     [PayazaRpcCommands.RequestDeposit]:        this.requestDeposit,
     [PayazaRpcCommands.GetDepositStatus]:      this.getDepositStatus,
     [PayazaRpcCommands.GetMerchantBalance]:    this.getMerchantBalance,
-    [PayazaRpcCommands.GetTransactionDetails]: this.getTransactionDetails,
-    [PayazaRpcCommands.GenerateReport]:        this.generateReport,
+    [PayazaRpcCommands.GetTransactionDetails]: this.getTransactionDetails
   };
 
   constructor(rabbitmq: RabbitmqComponent) {
@@ -47,7 +47,7 @@ export class PayazaComponent implements PayazaInterface {
     this.rabbitmq = rabbitmq;
     this.apiKey = config.get('payaza.testApiKey');
     this.tenantID = config.get('payaza.tenantID')
-
+    this.depositBaseURL = config.get('payaza.depositBaseURL')
     this.apiClient = axios.create({
       baseURL: config.get('payaza.baseURL'),
     });
@@ -65,6 +65,7 @@ export class PayazaComponent implements PayazaInterface {
     Object.keys(this.commandHandlers).forEach((key) => {
       this.commandHandlers[key] = this.commandHandlers[key].bind(this);
     });
+
   }
 
   async init() {
@@ -77,6 +78,7 @@ export class PayazaComponent implements PayazaInterface {
     await this.rabbitmq.consume(PAYAZA_REQUEST, async (message: IncomingMessage) => {
       const { payload, replyTo } = message as IncomingRpcMessage;
       const { id, cmd = '' } = payload;
+      this.logger.info(this.logMessage(cmd, id, JSON.stringify(payload)));
 
       if (!replyTo) {
         this.logger.warn(this.logMessage(cmd, id, 'with no replyTo skipped'));
@@ -90,7 +92,6 @@ export class PayazaComponent implements PayazaInterface {
         data = await this.handleMessage(payload);
         this.logger.debug(this.logMessage(cmd, id, 'handled'));
       } catch (error) {
-        console.log(error);
         this.logger.info(`Message handle error: ${(error as Error).message}`);
         data = { error: (error as Error).message };
       }
@@ -126,29 +127,29 @@ export class PayazaComponent implements PayazaInterface {
     return response.data;
   }
 
+
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
 
-    const { service_payload } = depositData;
-    const { first_name, last_name, email_address, phone_number, amount,
-      transaction_reference, currency, description, card, callback_url } = service_payload;
+    const params = {
+        merchant_key:     this.apiKey,
+        connection_mode:  this.tenantID,
+        checkout_amount:  depositData.amount,
+        currency_code:    depositData.currency,
+        email_address:    depositData.email,
+        first_name:       depositData.firstName,
+        last_name:        depositData.lastName,
+        phone_number:     depositData.phone,
+        transaction_reference: depositData.transactionReference
+    };
 
-    const loggableProperties = [
-      first_name, last_name, email_address, phone_number, amount,
-      transaction_reference, currency, description, card, callback_url
-    ];
+    const queryParams = Object.entries(params)
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+      .join('&');
 
-    loggableProperties.forEach(prop => this.logger.info(prop));
-
-    try {
-
-      const response = await this.apiClient.post(`/card_charge/`, depositData);
-      return response.data;
-    } catch (e) {
-      this.logger.info(e);
-      throw new Error((e as Error).message);
+    return {
+      url: `${this.depositBaseURL}/payment-page?${queryParams}`
     }
   }
-
 
   public async getDepositStatus(depositStatusData: DepositStatus): Promise<unknown> {
     const response = await this.apiClient.post(`/card_charge/transaction_status`, depositStatusData);
@@ -161,20 +162,16 @@ export class PayazaComponent implements PayazaInterface {
   }
 
   public async getTransactionDetails(transactionId: string): Promise<unknown> {
-    const response = await this.apiClient.get(`/merchant/v1/transaction/${transactionId}/details`);
+    const response = await this.apiClient.get(`/live/payaza-account/api/v1/mainaccounts/merchant/transaction/${transactionId}`);
     return response.data;
   }
 
-
-  public async generateReport(reportData: ReportingAPI): Promise<unknown> {
-    const response = await this.apiClient.post('/merchant/v1/report', reportData);
-    return response.data;
-  }
 
   public async cashOutCallBackHandler(data: CashOutCallbackBody) {
-    console.log(data);
+    this.logger.info(`${PayazaRpcCommands.CashOutCallBackHandler} ${JSON.stringify(PAYAZA_REQUEST)} ${JSON.stringify(PAYAZA_RESPONSE_INTERNAL.queue)}`)
+
     return await this.rabbitmq.rpc(
-      PAYAZA_REQUEST,
+      PAYAZA_REQUEST_WORKER,
       {
         cmd: PayazaRpcCommands.CashOutCallBackHandler,
         data: {
@@ -186,7 +183,6 @@ export class PayazaComponent implements PayazaInterface {
   }
 
   public async callBackHandler(data: TransactionCallbackBody) {
-    console.log(data);
     return await this.rabbitmq.rpc(
       PAYAZA_REQUEST_WORKER,
       {

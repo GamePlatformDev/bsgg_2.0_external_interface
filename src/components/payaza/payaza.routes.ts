@@ -46,19 +46,30 @@ const schema = {
     body: {
       type: 'object',
       properties: {
-        deposit_external_id: { type: 'string', maxLength: 128 },
-        merchant_deposit_id: { type: 'string', maxLength: 256 },
-        deposit_user_id: { type: 'string', maxLength: 32 },
-        merchant_user_id: { type: 'string', maxLength: 64 },
-        status: { type: 'string', maxLength: 32 },
-        end_status_date: { type: 'string', format: 'date-time' },
+        statusOk: { type: 'boolean' },
+        message: { type: 'string' },
+        debugMessage: { type: 'string' },
+        description: { type: 'string' },
+        waitForNotification: { type: 'boolean' },
+        transactionReference: { type: 'string', maxLength: 128 },
+        customerReference: { type: 'string', maxLength: 128 },
+        do3dsAuth: { type: 'boolean' },
+        paymentCompleted: { type: 'boolean' },
+        amountPaid: { type: 'number' },
+        valueAmount: { type: 'number' }
       },
       required: [
-        'deposit_external_id',
-        'merchant_deposit_id',
-        'merchant_user_id',
-        'status',
-        'end_status_date',
+        'statusOk',
+        'message',
+        'debugMessage',
+        'description',
+        'waitForNotification',
+        'transactionReference',
+        'customerReference',
+        'do3dsAuth',
+        'paymentCompleted',
+        'amountPaid',
+        'valueAmount'
       ],
     },
     headers: headersSchema,
@@ -90,8 +101,6 @@ const schema = {
   },
 
 };
-
-
 
 export const PayazaRouter: FastifyPluginAsync = async (
   app: AppServer,

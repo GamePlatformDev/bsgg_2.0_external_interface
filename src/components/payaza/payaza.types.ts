@@ -1,28 +1,17 @@
 
 // Request Deposit Type
 export interface RequestDeposit {
-  service_payload: depositServicePayload
+    merchant_key: string;
+    connection_mode: string;
+    amount: number;
+    currency: string;
+    email: string;
+    firstName: string;
+    lastName:  string;
+    phone: string;
+    transactionReference: string;
 }
 
-interface depositServicePayload {
-  first_name: string;
-  last_name: string;
-  email_address: string;
-  phone_number: string;
-  amount: number;
-  transaction_reference: string;
-  currency: string;
-  description: string;
-  card: CardDetails;
-  callback_url: string;
-}
-
-interface CardDetails {
-  expiryMonth: string;
-  expiryYear: string;
-  securityCode: string;
-  cardNumber: string;
-}
 
 export interface DepositStatus {
   service_payload: DepositStatusServicePayload
