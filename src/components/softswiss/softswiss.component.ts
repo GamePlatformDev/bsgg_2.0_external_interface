@@ -71,7 +71,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
   async getCasinoGames() {
     const response = await this.cmsClient.get('/cdn/stories', {
-      params: { content_type: 'game', version: 'published', sort_by: 'position:asc' },
+      params: { content_type: 'game', version: 'published', sort_by: 'position:desc' },
     });
     const { data } = response as { data: SoftswissCmsResponse };
     const casinoGames = SoftswissComponent.convertCmsResponse(data);
