@@ -169,6 +169,13 @@ const config = convict({
       default: '',
       env: 'PAYAZA_BASE_URL',
     },
+
+    depositBaseURL: {
+      doc: 'Payaza deposit baseURL',
+      format: String,
+      default: '',
+      env: 'PAYAZA_DEPOSIT_BASE_URL',
+    },
   },
 
   savvixPay: {
