@@ -82,6 +82,7 @@ export default class App {
   async init() {
     await this.registerComponents();
     await this.initComponents();
+    await this.registerMiddlewares();
     await this.registerRouters();
   }
 
