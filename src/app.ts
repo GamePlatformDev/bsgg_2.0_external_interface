@@ -2,13 +2,15 @@ import { AppServer } from '@bsgg/app.types';
 import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
+import { RpcComponent } from '@bsgg/components/common/rpc';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
+import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
@@ -22,7 +24,9 @@ export default class App {
   private readonly server: AppServer;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
+  private readonly rpc: RpcComponent;
   private readonly vyking: VykingComponent;
+  private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly savvixPay: SavvixPayComponent;
   private readonly payKassma: PaykassmaComponent;
@@ -43,6 +47,12 @@ export default class App {
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
+    this.rpc = new RpcComponent(this.rabbitmq);
+    this.softswiss = new SoftswissComponent(
+      { secretKey: config.get('softswiss.secretKey'), cmsToken: config.get('softswiss.cmsToken') },
+      this.betswap,
+      this.rpc,
+    );
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
@@ -93,6 +103,7 @@ export default class App {
 
   private async registerComponents() {
     this.logger.info(`Registering components`);
+    this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
@@ -105,6 +116,7 @@ export default class App {
 
   private async registerRouters() {
     this.logger.info('Registering routers');
+    this.server.register(SoftswissRouter, { prefix: '/softswiss' });
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
@@ -119,6 +131,7 @@ export default class App {
     this.logger.info('Initializing components');
     await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
     await this.betswap.init();
+    await this.rpc.init();
     await this.vyking.init();
     await this.astroPay.init();
     await this.savvixPay.init();

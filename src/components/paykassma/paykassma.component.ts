@@ -1,4 +1,10 @@
 import {
+  IncomingMessage,
+  IncomingRpcMessage,
+  RabbitmqComponent,
+  RpcMessagePayload,
+} from '@bsgg/components/common/rabbitmq';
+import {
   PAYKASSMA_REQUEST,
   PAYKASSMA_REQUEST_WORKER,
   PAYKASSMA_RESPONSE_INTERNAL,
@@ -17,12 +23,6 @@ import {
   WithdrawalRequest,
   WithdrawalResponse,
 } from '@bsgg/components/paykassma/paykassma.types';
-import { RabbitmqComponent } from '@bsgg/components/rabbitmq';
-import {
-  IncomingMessage,
-  IncomingRpcMessage,
-  RpcMessagePayload,
-} from '@bsgg/components/rabbitmq/rabbitmq.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
