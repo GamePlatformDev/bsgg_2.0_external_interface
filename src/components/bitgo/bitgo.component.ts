@@ -7,6 +7,7 @@ import {
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
   CreateAddressResponse,
+  SingleTransaction,
   TransactionCallbackBody,
   TxResponse,
   WithdrawFromWalletResponse,
@@ -42,7 +43,6 @@ export class BitgoComponent implements BitgoInterface {
     [BitgoPayRpcCommands.CallBackHandler]: this.callBackHandler,
     [BitgoPayRpcCommands.CreateAddress]: this.createAddress,
     [BitgoPayRpcCommands.Withdrawal]: this.withdrawFromWallet,
-    [BitgoPayRpcCommands.QueryBitgoAvailableCurrencies]: this.queryBitgoAvailableCurrencies,
     [BitgoPayRpcCommands.QueryBitgoAvailableNetworks]: this.queryBitgoAvailableNetworks,
   };
 
@@ -55,7 +55,6 @@ export class BitgoComponent implements BitgoInterface {
     this.bitgoDepositWallets = JSON.parse(config.get('bitgo.bitgoDepositWallets'));
     this.bitgoWallet = config.get('bitgo.bitgoWallet');
     this.bitgoWalletPassphrase = config.get('bitgo.bitgoWalletPassphrase');
-    this.bitgoEnabledCoins = JSON.parse(config.get('bitgo.bitgoEnabledCoins'));
     this.bitgoEnabledNetworks = JSON.parse(config.get('bitgo.bitgoEnabledNetworks'));
 
     this.httpClient.interceptors.request.use((config) => {
@@ -283,10 +282,6 @@ export class BitgoComponent implements BitgoInterface {
     };
   }
 
-  public async queryBitgoAvailableCurrencies(): Promise<string[]> {
-    return this.bitgoEnabledCoins;
-  }
-
   public async queryBitgoAvailableNetworks(): Promise<string[]> {
     return this.bitgoEnabledNetworks;
   }
@@ -298,11 +293,15 @@ export class BitgoComponent implements BitgoInterface {
 
     const { entries, coin, wallet, state, txid } = res;
 
+    const transaction = entries.filter((entry: SingleTransaction) => entry.label);
+    const depositWallet = this.bitgoDepositWallets.filter((wall) => wall.WALLET_ID === wallet)
+
     const responseData = {
-      amount: entries[0].value,
-      address: entries[0].address,
+      amount: transaction[0].value,
+      address: transaction[0].address,
       coin,
       wallet,
+      network: depositWallet[0].NETWORK,
       hash: txid,
       status: state,
     };

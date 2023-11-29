@@ -364,3 +364,14 @@ export type TransactionCallbackBody = {
   state: string;
   wallet: string;
 };
+
+export interface SingleTransaction {
+  address: string;
+  wallet: string;
+  value: number;
+  valueString: string;
+  isPayGo: boolean;
+  token: string;
+  tokenContractHash: string;
+  label: string;
+}
