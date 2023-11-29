@@ -17,7 +17,7 @@ export interface BitgoInterface {
   get<T>(endpoint: string, params: { order: string; page: number; take: number }): Promise<T>;
 
   createAddress(
-    coin: string,
+    network: string,
     label: string,
   ): Promise<{
     status: string;

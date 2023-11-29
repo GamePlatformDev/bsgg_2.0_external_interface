@@ -29,6 +29,7 @@ export class BitgoComponent implements BitgoInterface {
     COIN: string;
     WALLET_ID: string;
     WALLET_PASSPHRASE: string;
+    NETWORK: string;
   }[];
   private readonly bitgoWallet: string;
   private readonly bitgoWalletPassphrase: string;
@@ -86,6 +87,7 @@ export class BitgoComponent implements BitgoInterface {
         url: `${this.bitgoWebhookBaseUrl}/bitgo/webhook`,
         numConfirmations: 5,
         listenToFailureStates: true,
+        allToken: true,
       });
     }
   }
@@ -196,14 +198,14 @@ export class BitgoComponent implements BitgoInterface {
    * "testnet", etc.)
    * cryptocurrency network for which the address is being created. For example, "BTC" for Bitcoin or "ETH" for Ethereum.
    * address being created. It can contain one or more labels.
-   * @param coin
+   * @param network
    * @param label
    * @returns a Promise that resolves to an object with a "status" property and a "message" property. The "message"
    * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
    * string.
    */
   public async createAddress(
-    coin: string,
+    network: string,
     label: string,
   ): Promise<{
     status: string;
@@ -211,13 +213,11 @@ export class BitgoComponent implements BitgoInterface {
       data: CreateAddressResponse;
     };
   }> {
-    const WALLET_ID = this.bitgoDepositWallets.find((wallet) => wallet.COIN === coin)?.WALLET_ID;
-    const endpoint = `/${coin}/wallet/${WALLET_ID}/address`;
-    console.log(endpoint, 'endpoint');
+    const WALLET = this.bitgoDepositWallets.find((wallet) => wallet.NETWORK === network);
+    const endpoint = `/${WALLET?.COIN}/wallet/${WALLET?.WALLET_ID}/address`;
     const res = await this.post<CreateAddressResponse>(endpoint, {
       label,
     });
-    console.log(res, 'res');
     return {
       status: 'success',
       message: {
@@ -283,45 +283,6 @@ export class BitgoComponent implements BitgoInterface {
     };
   }
 
-  public async sendTrade(coin: string, amount: string): Promise<boolean> {
-    const endpoint = `api/prime/trading/v1/accounts/${this.bitgoWallet}/orders`;
-    try {
-      const res = await this.post(endpoint, {
-        type: 'market',
-        product: `${coin}-TUSD*`,
-        side: 'sell',
-        quantity: amount,
-        quantityCurrency: coin,
-      });
-      console.log(res);
-      return true;
-    } catch (e) {
-      console.log(e);
-      return false;
-    }
-  }
-
-  public async checkTradeStatus(coin: string, orderId: string): Promise<boolean> {
-    const endpoint = `/api/prime/trading/v1/accounts/${this.bitgoWallet}/orders/${orderId}`;
-    try {
-      let orderStatus = false;
-      while (!orderStatus) {
-        const res: {
-          status: string;
-        } = await this.get(endpoint);
-        if (res.status === 'completed') {
-          orderStatus = true;
-        } else {
-          await new Promise((resolve) => setTimeout(resolve, 2000));
-        }
-      }
-      return true;
-    } catch (e) {
-      console.log(e);
-      return false;
-    }
-  }
-
   public async queryBitgoAvailableCurrencies(): Promise<string[]> {
     return this.bitgoEnabledCoins;
   }
@@ -338,8 +299,8 @@ export class BitgoComponent implements BitgoInterface {
     const { entries, coin, wallet, state, txid } = res;
 
     const responseData = {
-      amount: entries[1].value,
-      address: entries[1].address,
+      amount: entries[0].value,
+      address: entries[0].address,
       coin,
       wallet,
       hash: txid,
