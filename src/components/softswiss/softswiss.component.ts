@@ -6,6 +6,7 @@ import { RpcError, RpcErrorDetails } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { SoftswissErrorsMap } from '@bsgg/components/softswiss/softswiss.constants';
 import { Logger } from '@bsgg/lib/logger';
+import { doWhilst } from 'async';
 import axios, { AxiosInstance } from 'axios';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { camelCase, isNil, mapKeys, snakeCase } from 'lodash';
@@ -40,7 +41,10 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     });
 
     rpc.registerHandler(RpcCommand.GetCasinoGames, () => {
-      return this.getCasinoGames();
+      return this.getCasinoGames().catch((err) => {
+        console.log(err);
+        throw err;
+      });
     });
   }
 
@@ -70,11 +74,39 @@ export class SoftswissComponent implements SoftswissComponentInterface {
   }
 
   async getCasinoGames() {
-    const response = await this.cmsClient.get('/cdn/stories', {
-      params: { content_type: 'game', version: 'published', sort_by: 'position:desc' },
+    const perPage = 100;
+    const initial = await this.cmsClient.get('/cdn/stories', {
+      params: { content_type: 'game', version: 'published', per_page: 1 },
     });
-    const { data } = response as { data: SoftswissCmsResponse };
-    const casinoGames = SoftswissComponent.convertCmsResponse(data);
+
+    const total = +(initial.headers.total ?? 0);
+    if (!total) throw new Error('Total header is missing from response');
+    const totalPages = Math.ceil(total / perPage);
+
+    let page = 0;
+    let casinoGames: SoftswissGame[] = [];
+    await doWhilst(
+      async () => {
+        this.logger.debug(`Fetching casino games page #${page}`);
+        const response = await this.cmsClient.get('/cdn/stories', {
+          params: {
+            content_type: 'game',
+            version: 'published',
+            sort_by: 'position:desc',
+            page,
+            per_page: perPage,
+          },
+        });
+        const { data } = response as { data: SoftswissCmsResponse };
+        const pageGames = SoftswissComponent.convertCmsResponse(data);
+        casinoGames = casinoGames.concat(pageGames);
+        page++;
+        return page;
+      },
+      (p: number, cb) => {
+        cb(null, p < totalPages);
+      },
+    );
     return casinoGames;
   }
 

@@ -23,6 +23,7 @@
     "@fastify/middie": "8.3.0",
     "@types/convict-format-with-validator": "6.0.3",
     "amqplib": "0.10.3",
+    "async": "^3.2.5",
     "axios": "1.5.1",
     "concurrently": "8.2.1",
     "convict": "6.2.4",
