@@ -27,3 +27,5 @@ export enum PayazaRpcCommands {
   'CallBackHandler' = 'callBackHandler',
   'CashOutCallBackHandler' = 'cashOutCallBackHandler',
 }
+
+export const PayazaWithdrawalTransactionType = "nuban"
