@@ -294,7 +294,7 @@ export class BitgoComponent implements BitgoInterface {
     const { entries, coin, wallet, state, txid } = res;
 
     const transaction = entries.filter((entry: SingleTransaction) => entry.label);
-    const depositWallet = this.bitgoDepositWallets.filter((wall) => wall.WALLET_ID === wallet)
+    const depositWallet = this.bitgoDepositWallets.filter((wall) => wall.WALLET_ID === wallet);
 
     const responseData = {
       amount: transaction[0].value,
