@@ -135,6 +135,13 @@ const config = convict({
       env: 'PAYAZA_LIVE_API_KEY',
     },
 
+    encodedApiKey: {
+      doc: 'Encoded ApiKey',
+      format: String,
+      default: 'UFo3OC1QS0xJVkUtNjgwOTY4NTktMDY0Ny00RDFCLThCQjItRTM5RTRFQUEwNDhE',
+      env: 'PAYAZA_ENCODED_TEST_API_KEY',
+    },
+
     testApiKey: {
       doc: 'Payaza Test ApiKey',
       format: String,
@@ -166,15 +173,22 @@ const config = convict({
     baseURL: {
       doc: 'Payaza baseURL',
       format: String,
-      default: '',
+      default: 'https://api.payaza.africa',
       env: 'PAYAZA_BASE_URL',
     },
 
     depositBaseURL: {
       doc: 'Payaza deposit baseURL',
       format: String,
-      default: '',
+      default: 'https://payaza.africa',
       env: 'PAYAZA_DEPOSIT_BASE_URL',
+    },
+
+    accountReference: {
+      doc: 'Payaza account reference',
+      format: String,
+      default: '1010000502',
+      env: 'PAYAZA_ACCOUNT_REFERENCE',
     },
   },
 

@@ -13,25 +13,28 @@ import {
 } from '@bsgg/components/rabbitmq/rabbitmq.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
-import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
-import crypto from 'crypto';
+import axios, {AxiosError, AxiosInstance, InternalAxiosRequestConfig} from 'axios';
+
 
 import {
   PAYAZA_REQUEST,
   PAYAZA_REQUEST_WORKER,
   PAYAZA_RESPONSE_INTERNAL,
-  PayazaRpcCommands,
+  PayazaRpcCommands, PayazaWithdrawalTransactionType,
 } from './payaza.constants';
 import {RequestCashout} from "@bsgg/components/payaza/payaza.types";
+
 
 export class PayazaComponent implements PayazaInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
   private apiClient: AxiosInstance;
   private apiKey: string;
+  private encodedApiKey: string;
   private tenantID: string
   private secretKey: string;
   private depositBaseURL: string;
+  private payazaAccountReference: string;
 
   private commandHandlers = {
     [PayazaRpcCommands.RequestCashout]:        this.requestCashout,
@@ -46,18 +49,19 @@ export class PayazaComponent implements PayazaInterface {
     this.logger = new Logger('payaza');
     this.rabbitmq = rabbitmq;
     this.apiKey = config.get('payaza.testApiKey');
+    this.encodedApiKey = config.get('payaza.encodedApiKey');
     this.tenantID = config.get('payaza.tenantID')
     this.depositBaseURL = config.get('payaza.depositBaseURL')
+    this.payazaAccountReference = config.get('payaza.accountReference')
     this.apiClient = axios.create({
-      baseURL: config.get('payaza.baseURL'),
+      baseURL: config.get('payaza.baseURL')
     });
 
-    // Add a request interceptor
     this.apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
       if (config.data) {
-
-        config.headers['Authorization'] = this.apiKey;
-        config.headers['x-TenantID'] = this.tenantID
+        config.headers['Content-Type']  = 'application/json'
+        config.headers['Authorization'] = `Payaza ${this.encodedApiKey}`;
+        config.headers['x-TenantID']    = this.tenantID
       }
 
       return config;
@@ -118,8 +122,18 @@ export class PayazaComponent implements PayazaInterface {
   }
 
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
-    const response = await this.apiClient.post('/live/payout-receptor/payout', cashoutData);
-    return response.data;
+
+    cashoutData.transaction_type = PayazaWithdrawalTransactionType
+    cashoutData.service_payload.account_reference = this.payazaAccountReference
+    cashoutData.service_payload.transaction_pin = "6294"
+
+    try{
+      const response = await this.apiClient.post('/live/payout-receptor/payout',(cashoutData));
+      return response.data;
+    }catch (e) {
+      this.logger.error(JSON.stringify(e))
+    }
+
   }
 
   public async getCashoutStatus(cashoutId: string): Promise<unknown> {
