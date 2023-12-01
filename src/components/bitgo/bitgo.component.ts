@@ -1,8 +1,9 @@
 import {
   BITGO_PAY_RESPONSE_INTERNAL,
   BITGO_REQUEST,
+  BITGO_REQUEST_WORKER,
   BITGO_WITHDRAWAL_RESPONSE_INTERNAL,
-  BitgoPayRpcCommands,
+  BitgoRpcCommands,
 } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
@@ -40,10 +41,10 @@ export class BitgoComponent implements BitgoInterface {
   private httpClient = axios.create();
 
   private commandHandlers = {
-    [BitgoPayRpcCommands.CallBackHandler]: this.callBackHandler,
-    [BitgoPayRpcCommands.CreateAddress]: this.createAddress,
-    [BitgoPayRpcCommands.Withdrawal]: this.withdrawFromWallet,
-    [BitgoPayRpcCommands.QueryBitgoAvailableNetworks]: this.queryBitgoAvailableNetworks,
+    [BitgoRpcCommands.CallBackHandler]: this.callBackHandler,
+    [BitgoRpcCommands.CreateAddress]: this.createAddress,
+    [BitgoRpcCommands.Withdrawal]: this.withdrawFromWallet,
+    [BitgoRpcCommands.QueryBitgoAvailableNetworks]: this.queryBitgoAvailableNetworks,
   };
 
   constructor(rabbitmq: RabbitmqComponent) {
@@ -298,14 +299,21 @@ export class BitgoComponent implements BitgoInterface {
 
     const responseData = {
       amount: transaction[0].value,
-      toAddress: transaction[0].address,
+      to_address: transaction[0].address,
       token: coin,
-      // wallet,
       network: depositWallet[0].NETWORK,
-      hash: txid,
+      tx_id: txid,
       status: state,
+      type: 'deposit',
     };
 
-    return await this.rabbitmq.publish('', 'bitgo.webhook', responseData, {});
+    return await this.rabbitmq.rpc(
+      BITGO_REQUEST_WORKER,
+      {
+        cmd: BitgoRpcCommands.CallBackHandler,
+        data: { ...responseData },
+      },
+      BITGO_PAY_RESPONSE_INTERNAL.queue,
+    );
   }
 }
