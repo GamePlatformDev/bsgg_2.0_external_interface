@@ -298,9 +298,9 @@ export class BitgoComponent implements BitgoInterface {
 
     const responseData = {
       amount: transaction[0].value,
-      address: transaction[0].address,
-      coin,
-      wallet,
+      toAddress: transaction[0].address,
+      token: coin,
+      // wallet,
       network: depositWallet[0].NETWORK,
       hash: txid,
       status: state,
