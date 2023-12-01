@@ -35,6 +35,7 @@ export class PayazaComponent implements PayazaInterface {
   private secretKey: string;
   private depositBaseURL: string;
   private payazaAccountReference: string;
+  private payazaAccountBusinessPin: string;
 
   private commandHandlers = {
     [PayazaRpcCommands.RequestCashout]:        this.requestCashout,
@@ -53,6 +54,7 @@ export class PayazaComponent implements PayazaInterface {
     this.tenantID = config.get('payaza.tenantID')
     this.depositBaseURL = config.get('payaza.depositBaseURL')
     this.payazaAccountReference = config.get('payaza.accountReference')
+    this.payazaAccountBusinessPin = config.get('payaza.businessPin')
     this.apiClient = axios.create({
       baseURL: config.get('payaza.baseURL')
     });
@@ -125,7 +127,7 @@ export class PayazaComponent implements PayazaInterface {
 
     cashoutData.transaction_type = PayazaWithdrawalTransactionType
     cashoutData.service_payload.account_reference = this.payazaAccountReference
-    cashoutData.service_payload.transaction_pin = "6294"
+    cashoutData.service_payload.transaction_pin = this.payazaAccountBusinessPin
 
     try{
       const response = await this.apiClient.post('/live/payout-receptor/payout',(cashoutData));

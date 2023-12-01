@@ -195,6 +195,13 @@ const config = convict({
       default: '1010000502',
       env: 'PAYAZA_ACCOUNT_REFERENCE',
     },
+
+    businessPin: {
+      doc: 'Payaza account business pin',
+      format: String,
+      default: '6294',
+      env: 'PAYAZA_ACCOUNT_BUSINESS_PIN',
+    },
   },
 
   savvixPay: {
