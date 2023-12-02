@@ -32,6 +32,7 @@ export class BitgoComponent implements BitgoInterface {
     WALLET_ID: string;
     WALLET_PASSPHRASE: string;
     NETWORK: string;
+    DECIMALS: number;
   }[];
   private readonly bitgoWallet: string;
   private readonly bitgoWalletPassphrase: string;
@@ -298,7 +299,7 @@ export class BitgoComponent implements BitgoInterface {
     const depositWallet = this.bitgoDepositWallets.filter((wall) => wall.WALLET_ID === wallet);
 
     const responseData = {
-      amount: transaction[0].value,
+      amount: transaction[0].value / Math.pow(10, depositWallet[0].DECIMALS),
       to_address: transaction[0].address,
       token: coin,
       network: depositWallet[0].NETWORK,
