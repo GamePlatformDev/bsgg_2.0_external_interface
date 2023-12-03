@@ -215,7 +215,7 @@ const config = convict({
     password: {
       doc: 'Redis password',
       format: String,
-      default: undefined,
+      default: '',
       env: 'REDIS_PASSWORD',
     },
     lazy_connect: {
@@ -340,6 +340,48 @@ const config = convict({
       default: 'wapet-pay.com',
       env: 'PAYKASSMA_BASE_URL',
     },
+  },
+  openExchangeApiUrl: {
+    doc: 'Open Exchange Rates API URL',
+    format: String,
+    default: 'https://openexchangerates.org/api/',
+    env: 'OPEN_EXCHANGE_RATES_API_URL',
+  },
+  openExchangeRatesApiKey: {
+    doc: 'Open Exchange Rates API Key',
+    format: String,
+    default: '',
+    env: 'OPEN_EXCHANGE_RATES_API_KEY',
+  },
+  coinApiWsUrl: {
+    doc: 'Coin API WS url',
+    format: String,
+    default: 'wss://ws.coinapi.io/v1/',
+    env: 'COIN_API_WS_URL',
+  },
+  coinApiRestUrl: {
+    doc: 'Coin API REST url',
+    format: String,
+    default: 'https://rest.coinapi.io/v1/',
+    env: 'COIN_API_RES_URL',
+  },
+  coinAPI: {
+    doc: 'Coin API Rates API Key',
+    format: String,
+    default: '',
+    env: 'COIN_API_RATES_API_KEY',
+  },
+  coinApiRealtime: {
+    doc: 'Coin API Rates API Key',
+    format: Boolean,
+    default: false,
+    env: 'COIN_API_RATES_REALTIME',
+  },
+  currencyRatesTTL: {
+    doc: 'Currency rates TTL',
+    format: Number,
+    default: 600,
+    env: 'CURRENCY_RATES_TTL',
   },
 });
 
