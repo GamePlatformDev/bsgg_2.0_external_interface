@@ -335,6 +335,12 @@ const config = convict({
       default: '[]',
       env: 'BITGO_ENABLED_NETWORKS',
     },
+    bitgoWithdrawWallets: {
+      doc: 'Bitgo withdraw wallets',
+      format: String,
+      default: '[]',
+      env: 'BITGO_WITHDRAW_WALLETS',
+    },
   },
 });
 

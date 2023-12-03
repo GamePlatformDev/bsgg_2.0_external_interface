@@ -34,9 +34,14 @@ export class BitgoComponent implements BitgoInterface {
     NETWORK: string;
     DECIMALS: number;
   }[];
+  private readonly bitgoWithdrawWallets: {
+    COIN: string;
+    WALLET_ID: string;
+    WALLET_PASSPHRASE: string;
+    NETWORK: string;
+  }[];
   private readonly bitgoWallet: string;
   private readonly bitgoWalletPassphrase: string;
-  private readonly bitgoEnabledCoins: string[];
   private readonly bitgoEnabledNetworks: string[];
   private apiKey: string;
   private httpClient = axios.create();
@@ -44,8 +49,8 @@ export class BitgoComponent implements BitgoInterface {
   private commandHandlers = {
     [BitgoRpcCommands.CallBackHandler]: this.callBackHandler,
     [BitgoRpcCommands.CreateAddress]: this.createAddress,
-    [BitgoRpcCommands.Withdrawal]: this.withdrawFromWallet,
     [BitgoRpcCommands.QueryBitgoAvailableNetworks]: this.queryBitgoAvailableNetworks,
+    [BitgoRpcCommands.CreateWithdrawal]: this.createWithdrawal,
   };
 
   constructor(rabbitmq: RabbitmqComponent) {
@@ -58,6 +63,7 @@ export class BitgoComponent implements BitgoInterface {
     this.bitgoWallet = config.get('bitgo.bitgoWallet');
     this.bitgoWalletPassphrase = config.get('bitgo.bitgoWalletPassphrase');
     this.bitgoEnabledNetworks = JSON.parse(config.get('bitgo.bitgoEnabledNetworks'));
+    this.bitgoWithdrawWallets = JSON.parse(config.get('bitgo.bitgoWithdrawWallets'));
 
     this.httpClient.interceptors.request.use((config) => {
       config.headers['Authorization'] = `Bearer ${this.apiKey}`;
@@ -153,7 +159,10 @@ export class BitgoComponent implements BitgoInterface {
    * to the given payload command, or an object with an error message if there is no handler for the command.
    */
   private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
+    console.log(payload, 'payload');
     const handler = this.commandHandlers[payload.cmd];
+
+    console.log(handler, 'handler');
 
     if (handler) {
       return handler(...Object.values(payload.data));
@@ -236,21 +245,35 @@ export class BitgoComponent implements BitgoInterface {
    * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
    * string.
    */
-  public async withdrawFromWallet(
-    coin: string,
-    amount: number,
-    receivingAddress: string,
+  public async createWithdrawal(
+    network: string,
+    withdrawalRequest: {
+      to: string;
+      api_symbol: string;
+      amount: number;
+      request_id: string;
+    },
   ): Promise<{
     status: string;
     message: {
-      data: WithdrawFromWalletResponse;
+      data: WithdrawFromWalletResponse | string;
     };
   }> {
-    const WALLET_ID = this.bitgoDepositWallets.find((wallet) => wallet.COIN === coin)?.WALLET_ID;
-    const endpoint = `/${coin}/wallet/${WALLET_ID}/sendcoins`;
+    const wallet = this.bitgoWithdrawWallets.find((wallet) => wallet.NETWORK === network);
+    console.log(wallet);
+    if (!wallet)
+      return {
+        status: 'failed',
+        message: {
+          data: 'Cannot find wallet!',
+        },
+      };
+
+    console.log(withdrawalRequest, 'coin');
+    const endpoint = `/gteth/wallet/${wallet.WALLET_ID}/sendcoins`;
     const res = await this.post<WithdrawFromWalletResponse>(endpoint, {
-      address: receivingAddress,
-      amount: `${amount * 1e8}`,
+      address: withdrawalRequest.to,
+      amount: `${withdrawalRequest.amount}`,
       walletPassphrase: this.bitgoWalletPassphrase,
     });
     return {

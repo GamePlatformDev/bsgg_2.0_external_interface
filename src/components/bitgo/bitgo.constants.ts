@@ -26,7 +26,7 @@ export enum BitgoRpcCommands {
   CreateDeposit = 'createDeposit',
   ResendCallback = 'resendCallback',
   CallBackHandler = 'callBackHandler',
-  Withdrawal = 'withdrawal',
+  CreateWithdrawal = 'createWithdrawal',
   QueryBitgoAvailableCurrencies = 'queryBitgoAvailableCurrencies',
   QueryBitgoAvailableNetworks = 'queryBitgoAvailableNetworks',
 }
