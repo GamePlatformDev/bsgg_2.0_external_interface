@@ -5,6 +5,7 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
+import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
@@ -32,6 +33,7 @@ export default class App {
   private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
   private readonly affilka: AffilkaComponent;
+  private readonly currencyExchange: CurrencyExchangeComponent;
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
 
@@ -59,6 +61,7 @@ export default class App {
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
     this.affilka = new AffilkaComponent(this.rabbitmq);
+    this.currencyExchange = new CurrencyExchangeComponent(this.rabbitmq, this.redis);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {
@@ -112,6 +115,7 @@ export default class App {
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('redis', this.redis);
     this.server.decorate('affilka', this.affilka);
+    this.server.decorate('currencyExchange', this.currencyExchange);
   }
 
   private async registerRouters() {
@@ -130,6 +134,7 @@ export default class App {
   private async initComponents() {
     this.logger.info('Initializing components');
     await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
+    await this.redis.connect();
     await this.betswap.init();
     await this.rpc.init();
     await this.vyking.init();
@@ -138,6 +143,7 @@ export default class App {
     await this.payKassma.init();
     await this.oddin.init();
     await this.affilka.init();
+    await this.currencyExchange.init();
   }
 
   /**
