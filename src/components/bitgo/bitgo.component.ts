@@ -270,7 +270,7 @@ export class BitgoComponent implements BitgoInterface {
       };
 
     console.log(withdrawalRequest, 'coin');
-    const endpoint = `/gteth/wallet/${wallet.WALLET_ID}/sendcoins`;
+    const endpoint = `/${withdrawalRequest.api_symbol}/wallet/${wallet.WALLET_ID}/sendcoins`;
     const res = await this.post<WithdrawFromWalletResponse>(endpoint, {
       address: withdrawalRequest.to,
       amount: `${withdrawalRequest.amount}`,
