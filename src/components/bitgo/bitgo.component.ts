@@ -18,7 +18,7 @@ import {
   IncomingMessage,
   IncomingRpcMessage,
   RpcMessagePayload,
-} from '@bsgg/components/rabbitmq/rabbitmq.types';
+} from '@bsgg/components/common/rabbitmq/rabbitmq.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
