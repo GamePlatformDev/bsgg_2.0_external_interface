@@ -2,15 +2,22 @@ import { AppServer } from '@bsgg/app.types';
 import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
+import { RpcComponent } from '@bsgg/components/common/rpc';
+import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { RabbitmqComponent } from '@bsgg/components/oddin';
+import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
+import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
+import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import { VykingComponent, VykingRouter } from '@bsgg/components/vyking';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
+import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
 import { BitgoComponent } from './components/bitgo/bitgo.component';
@@ -21,11 +28,15 @@ export default class App {
   private readonly server: AppServer;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
+  private readonly rpc: RpcComponent;
   private readonly vyking: VykingComponent;
+  private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly savvixPay: SavvixPayComponent;
+  private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
   private readonly affilka: AffilkaComponent;
+  private readonly currencyExchange: CurrencyExchangeComponent;
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
   private readonly bitgo: BitgoComponent;
@@ -42,12 +53,20 @@ export default class App {
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
+    this.rpc = new RpcComponent(this.rabbitmq);
+    this.softswiss = new SoftswissComponent(
+      { secretKey: config.get('softswiss.secretKey'), cmsToken: config.get('softswiss.cmsToken') },
+      this.betswap,
+      this.rpc,
+    );
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
-    // this.savvixPay = new SavvixPayComponent(this.rabbitmq);
+    this.bitgo = new BitgoComponent(this.rabbitmq);
+    this.savvixPay = new SavvixPayComponent(this.rabbitmq);
+    this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
     this.affilka = new AffilkaComponent(this.rabbitmq);
-    this.bitgo = new BitgoComponent(this.rabbitmq);
+    this.currencyExchange = new CurrencyExchangeComponent(this.rabbitmq, this.redis);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {
@@ -81,6 +100,7 @@ export default class App {
   async init() {
     await this.registerComponents();
     await this.initComponents();
+    await this.registerMiddlewares();
     await this.registerRouters();
   }
 
@@ -91,21 +111,26 @@ export default class App {
 
   private async registerComponents() {
     this.logger.info(`Registering components`);
+    this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
-    // this.server.decorate('savvixPay', this.savvixPay);
+    this.server.decorate('bitgo', this.bitgo);
+    this.server.decorate('savvixPay', this.savvixPay);
+    this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('redis', this.redis);
     this.server.decorate('affilka', this.affilka);
-    this.server.decorate('bitgo', this.bitgo);
+    this.server.decorate('currencyExchange', this.currencyExchange);
   }
 
   private async registerRouters() {
     this.logger.info('Registering routers');
+    this.server.register(SoftswissRouter, { prefix: '/softswiss' });
     this.server.register(VykingRouter, { prefix: '/vyking' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
-    // this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
+    this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
+    this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
     this.server.get('/health', (req, reply) => {
@@ -116,12 +141,30 @@ export default class App {
   private async initComponents() {
     this.logger.info('Initializing components');
     await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
+    await this.redis.connect();
     await this.betswap.init();
+    await this.rpc.init();
     await this.vyking.init();
     await this.astroPay.init();
-    // await this.savvixPay.init();
+    await this.bitgo.init();
+    await this.savvixPay.init();
+    await this.payKassma.init();
     await this.oddin.init();
     await this.affilka.init();
-    await this.bitgo.init();
+    await this.currencyExchange.init();
+  }
+
+  /**
+   * This method registeres global middlewares
+   * IMPORTANT! Do not use it for local component-specific middlewares
+   * @private
+   */
+  private async registerMiddlewares() {
+    this.server.register(fastifyRawBody, {
+      field: 'rawBody',
+      global: true,
+      runFirst: true,
+      encoding: false,
+    });
   }
 }

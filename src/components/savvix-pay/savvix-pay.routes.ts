@@ -57,6 +57,7 @@ export const SavvixPayRouter: FastifyPluginAsync = async (
       schema: schema,
     },
     async (request: FastifyRequest<CallbackRequest>, reply) => {
+      console.log('SavvixPay Request body callback: ', request.body);
       const response = await (app.savvixPay as SavvixPayComponent).callBackHandler(
         request.body.message,
       );

@@ -9,8 +9,8 @@ import { RabbitmqComponent } from './rabbitmq.component';
 const mockWatcher = new MockWatcher();
 
 jest.mock('amqplib');
-jest.mock('../../lib/logger');
-jest.mock('../../lib/watcher', () => ({
+jest.mock('../../../lib/logger');
+jest.mock('../../../lib/watcher', () => ({
   __esModule: true,
   Watcher: jest.fn().mockImplementation(() => mockWatcher),
 }));

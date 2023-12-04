@@ -1,9 +1,9 @@
-import { RabbitmqComponent } from '@bsgg/components/oddin';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import {
   IncomingMessage,
   IncomingRpcMessage,
   RpcMessagePayload,
-} from '@bsgg/components/rabbitmq/rabbitmq.types';
+} from '@bsgg/components/common/rabbitmq/rabbitmq.types';
 import { VykingCommands } from '@bsgg/constants/betswap';
 import { VYKING_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
@@ -67,7 +67,7 @@ export class VykingComponent implements VykingComponentInterface {
     this.logger.info('RPC server is up and running');
   }
 
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
+  private async handleMessage(payload: RpcMessagePayload): Promise<unknown | Error> {
     switch (payload.cmd) {
       case VykingCommands.RegisterUser:
         return await this.registerUser(payload);
@@ -105,20 +105,27 @@ export class VykingComponent implements VykingComponentInterface {
   }
 
   async authMiddleware(request: FastifyRequest, reply: FastifyReply) {
+    const logger = new Logger('Vyking.authMiddleware');
     const apiKey = request.headers['x-api-key'];
     const body = ({ body: request.body } as PostrequestValidationInput).body;
     const vykingUrl = config.get('vyking.ip_address');
+    const disableWhitelisting = config.get('vyking.disable_whitelisting');
 
-    if (request.ip !== vykingUrl) {
+    if (!disableWhitelisting && request.ip !== vykingUrl) {
       reply.code(401).send({ id: body.id, error: {} });
+      logger.warn(`Request [id: ${body.id}] from ip: ${request.ip} blocked. IP not in whitelist.`);
     }
 
     if (!apiKey) {
       reply.code(400).send({ id: body.id, error: {} });
+      logger.warn(`Request [id: ${body.id}] from ip: ${request.ip} blocked. Empty api-key.`);
     }
 
     if (apiKey !== config.get('api_key_for_viking')) {
       reply.code(401).send({ id: body.id, error: {} });
+      logger.warn(
+        `Request [id: ${body.id}] from ip: ${request.ip} blocked. Incorrect api-key (${apiKey}).`,
+      );
     }
   }
 

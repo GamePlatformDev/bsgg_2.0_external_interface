@@ -1,9 +1,9 @@
 const headersSchema = {
   type: 'object',
   properties: {
-    'X-API-KEY': { type: 'string' }
-  }
-}
+    'X-API-KEY': { type: 'string' },
+  },
+};
 
 const commonErrorResponseSchema = {
   400: {
@@ -15,11 +15,11 @@ const commonErrorResponseSchema = {
         type: 'object',
         properties: {
           code: { type: 'number', default: 400 },
-          message: { type: 'string', default: 'Bad Request' }
-        }
-      }
+          message: { type: 'string', default: 'Bad Request' },
+        },
+      },
     },
-    required: ['id', 'success', 'error']
+    required: ['id', 'success', 'error'],
   },
   401: {
     type: 'object',
@@ -30,13 +30,13 @@ const commonErrorResponseSchema = {
         type: 'object',
         properties: {
           code: { type: 'number', default: 401 },
-          message: { type: 'string', default: 'Unauthorized' }
-        }
-      }
+          message: { type: 'string', default: 'Unauthorized' },
+        },
+      },
     },
-    required: ['id', 'success', 'error']
-  }
-}
+    required: ['id', 'success', 'error'],
+  },
+};
 
 export const schema = {
   user: {
@@ -45,9 +45,9 @@ export const schema = {
         type: 'object',
         properties: {
           id: { type: 'string' },
-          userId: { type: 'number' }
+          userId: { type: 'number' },
         },
-        required: ['id', 'userId']
+        required: ['id', 'userId'],
       },
       response: {
         200: {
@@ -56,13 +56,13 @@ export const schema = {
             id: { type: 'string' },
             userId: { type: 'number' },
             balance: { type: 'number' },
-            timestamp: { type: 'number' }
+            timestamp: { type: 'number' },
           },
-          required: ['id', 'userId', 'balance', 'timestamp']
+          required: ['id', 'userId', 'balance', 'timestamp'],
         },
-        ...commonErrorResponseSchema
+        ...commonErrorResponseSchema,
       },
-      headers: headersSchema
+      headers: headersSchema,
     },
     debit: {
       body: {
@@ -73,9 +73,9 @@ export const schema = {
           amount: { type: 'number' },
           transferId: { type: 'string' },
           type: { type: 'string', enum: ['casinoBet'] },
-          description: { type: 'string' }
+          description: { type: 'string' },
         },
-        required: ['id', 'userId', 'transferId', 'amount', 'type']
+        required: ['id', 'userId', 'transferId', 'amount', 'type'],
       },
       response: {
         200: {
@@ -85,13 +85,13 @@ export const schema = {
             userId: { type: 'number' },
             balance: { type: 'number' },
             transferId: { type: 'string' },
-            transactionId: { type: 'string' }
+            transactionId: { type: 'string' },
           },
-          required: ['id', 'userId', 'balance', 'transferId', 'transactionId']
+          required: ['id', 'userId', 'balance', 'transferId', 'transactionId'],
         },
-        ...commonErrorResponseSchema
+        ...commonErrorResponseSchema,
       },
-      headers: headersSchema
+      headers: headersSchema,
     },
     credit: {
       body: {
@@ -102,9 +102,9 @@ export const schema = {
           amount: { type: 'number' },
           transferId: { type: 'string' },
           type: { type: 'string', enum: ['casinoWin', 'refund'] },
-          description: { type: 'string' }
+          description: { type: 'string' },
         },
-        required: ['id', 'userId', 'transferId', 'amount', 'type']
+        required: ['id', 'userId', 'transferId', 'amount', 'type'],
       },
       response: {
         200: {
@@ -114,13 +114,13 @@ export const schema = {
             userId: { type: 'number' },
             balance: { type: 'number' },
             transferId: { type: 'string' },
-            transactionId: { type: 'string' }
+            transactionId: { type: 'string' },
           },
-          required: ['id', 'userId', 'balance', 'transferId', 'transactionId']
+          required: ['id', 'userId', 'balance', 'transferId', 'transactionId'],
         },
-        ...commonErrorResponseSchema
+        ...commonErrorResponseSchema,
       },
-      headers: headersSchema
+      headers: headersSchema,
     },
     transfer: {
       body: {
@@ -136,14 +136,23 @@ export const schema = {
                 transferId: { type: 'string' },
                 amount: { type: 'number' },
                 originalTransferId: { type: 'string' },
-                type: { type: 'string', enum: ['refund', 'casinoWin', 'casinoBet', 'casinoWinRollback', 'casinoBetRollback'] },
-                action: { type: 'string', enum: ['credit', 'debit'] }
+                type: {
+                  type: 'string',
+                  enum: [
+                    'refund',
+                    'casinoWin',
+                    'casinoBet',
+                    'casinoWinRollback',
+                    'casinoBetRollback',
+                  ],
+                },
+                action: { type: 'string', enum: ['credit', 'debit'] },
               },
-              required: ['transferId', 'amount', 'type', 'action']
-            }
-          }
+              required: ['transferId', 'amount', 'type', 'action'],
+            },
+          },
         },
-        required: ['id', 'userId', 'transfers']
+        required: ['id', 'userId', 'transfers'],
       },
       response: {
         200: {
@@ -158,17 +167,17 @@ export const schema = {
                 type: 'object',
                 properties: {
                   transferId: { type: 'string' },
-                  transactionId: { type: 'string' }
+                  transactionId: { type: 'string' },
                 },
-                required: ['transferId', 'transactionId']
-              }
-            }
+                required: ['transferId', 'transactionId'],
+              },
+            },
           },
-          required: ['id', 'userId', 'balance', 'transfers']
+          required: ['id', 'userId', 'balance', 'transfers'],
         },
-        ...commonErrorResponseSchema
+        ...commonErrorResponseSchema,
       },
-      headers: headersSchema
+      headers: headersSchema,
     },
     rollback: {
       body: {
@@ -178,9 +187,9 @@ export const schema = {
           userId: { type: 'number' },
           transferId: { type: 'string' },
           originalTransferId: { type: 'string' },
-          type: { type: 'string', enum: ['casinoWinRollback', 'casinoBetRollback'] }
+          type: { type: 'string', enum: ['casinoWinRollback', 'casinoBetRollback'] },
         },
-        required: ['id', 'userId', 'transferId', 'originalTransferId', 'type']
+        required: ['id', 'userId', 'transferId', 'originalTransferId', 'type'],
       },
       response: {
         200: {
@@ -190,13 +199,13 @@ export const schema = {
             userId: { type: 'number' },
             balance: { type: 'number' },
             transferId: { type: 'string' },
-            transactionId: { type: 'string' }
+            transactionId: { type: 'string' },
           },
-          required: ['id', 'userId', 'balance', 'transferId', 'transactionId']
+          required: ['id', 'userId', 'balance', 'transferId', 'transactionId'],
         },
-        ...commonErrorResponseSchema
+        ...commonErrorResponseSchema,
       },
-      headers: headersSchema
-    }
-  }
-}
+      headers: headersSchema,
+    },
+  },
+};

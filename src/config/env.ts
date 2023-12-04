@@ -35,6 +35,17 @@ const config = convict({
     env: 'API_KEY_FOR_VIKING',
   },
 
+  adapter: {
+    original: {
+      apiKey: {
+        doc: 'APi key provided by betswap to original games',
+        dormat: 'string',
+        default: 'api_key',
+        env: 'API_KEY_FOR_ORIGINAL',
+      },
+    },
+  },
+
   rmq: {
     hostname: {
       doc: 'Rabbit MQ server endpoint',
@@ -83,6 +94,19 @@ const config = convict({
     },
   },
 
+  softswiss: {
+    secretKey: {
+      format: String,
+      default: '',
+      env: 'SOFTSWISS_SECRET_KEY',
+    },
+    cmsToken: {
+      format: String,
+      default: '',
+      env: 'SOFTSWISS_CMS_TOKEN',
+    },
+  },
+
   vyking: {
     endpoint: {
       format: String,
@@ -103,6 +127,11 @@ const config = convict({
       format: 'ipaddress',
       default: '127.0.0.1',
       env: 'VYKING_IP_ADDRESS',
+    },
+    disable_whitelisting: {
+      format: Boolean,
+      default: false,
+      env: 'VYKING_DISABLE_WHITELISTING',
     },
     whitelisted_ips: {
       format: String,
@@ -186,7 +215,7 @@ const config = convict({
     password: {
       doc: 'Redis password',
       format: String,
-      default: undefined,
+      default: '',
       env: 'REDIS_PASSWORD',
     },
     lazy_connect: {
@@ -341,6 +370,68 @@ const config = convict({
       default: '[]',
       env: 'BITGO_WITHDRAW_WALLETS',
     },
+  },
+  payKassma: {
+    apiKey: {
+      doc: 'Paykassma ApiKey',
+      format: String,
+      default: '',
+      env: 'PAYKASSMA_API_KEY',
+    },
+    privateKey: {
+      doc: 'Paykassma secretKey',
+      format: String,
+      default: '',
+      env: 'PAYKASSMA_PRIVATE_KEY',
+    },
+    baseURL: {
+      doc: 'Paykassma baseURL',
+      format: String,
+      default: 'wapet-pay.com',
+      env: 'PAYKASSMA_BASE_URL',
+    },
+  },
+  openExchangeApiUrl: {
+    doc: 'Open Exchange Rates API URL',
+    format: String,
+    default: 'https://openexchangerates.org/api/',
+    env: 'OPEN_EXCHANGE_RATES_API_URL',
+  },
+  openExchangeRatesApiKey: {
+    doc: 'Open Exchange Rates API Key',
+    format: String,
+    default: '',
+    env: 'OPEN_EXCHANGE_RATES_API_KEY',
+  },
+  coinApiWsUrl: {
+    doc: 'Coin API WS url',
+    format: String,
+    default: 'wss://ws.coinapi.io/v1/',
+    env: 'COIN_API_WS_URL',
+  },
+  coinApiRestUrl: {
+    doc: 'Coin API REST url',
+    format: String,
+    default: 'https://rest.coinapi.io/v1/',
+    env: 'COIN_API_RES_URL',
+  },
+  coinAPI: {
+    doc: 'Coin API Rates API Key',
+    format: String,
+    default: '',
+    env: 'COIN_API_RATES_API_KEY',
+  },
+  coinApiRealtime: {
+    doc: 'Coin API Rates API Key',
+    format: Boolean,
+    default: false,
+    env: 'COIN_API_RATES_REALTIME',
+  },
+  currencyRatesTTL: {
+    doc: 'Currency rates TTL',
+    format: Number,
+    default: 600,
+    env: 'CURRENCY_RATES_TTL',
   },
 });
 

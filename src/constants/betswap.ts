@@ -4,12 +4,13 @@ export enum BetswapCommands {
   Rollback = 'Rollback',
   GetUserBalance = 'GetUserBalance',
   UpdateUserBalance = 'UpdateUserBalance',
-  TerminateUserSession = 'TerminateUserSession'
+  TerminateUserSession = 'TerminateUserSession',
+  ProcessCasinoRequest = 'ProcessCasinoRequest',
 }
 
 // From platform to vyking
 export enum VykingCommands {
   playerList = 'playerList',
   playerToken = 'playerToken',
-  RegisterUser = 'RegisterUser'
+  RegisterUser = 'RegisterUser',
 }

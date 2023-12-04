@@ -1,4 +1,9 @@
 import {
+  IncomingRpcMessage,
+  MessagePayload,
+  RabbitmqComponent,
+} from '@bsgg/components/common/rabbitmq';
+import {
   ODDIN_REQUEST,
   ODDIN_RESPONSE,
   OddinRpcCommands,

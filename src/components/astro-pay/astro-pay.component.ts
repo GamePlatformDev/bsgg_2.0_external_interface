@@ -7,12 +7,12 @@ import {
   RequestDeposit,
   TransactionCallbackBody,
 } from '@bsgg/components/astro-pay/astro-pay.types';
-import { RabbitmqComponent } from '@bsgg/components/oddin';
+import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import {
   IncomingMessage,
   IncomingRpcMessage,
   RpcMessagePayload,
-} from '@bsgg/components/rabbitmq/rabbitmq.types';
+} from '@bsgg/components/common/rabbitmq/rabbitmq.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
@@ -189,7 +189,6 @@ export class AstroPayComponent implements AstroPayInterface {
   }
 
   public async cashOutCallBackHandler(data: CashOutCallbackBody) {
-    console.log(data);
     return await this.rabbitmq.rpc(
       ASTRO_PAY_REQUEST_WORKER,
       {
@@ -203,7 +202,6 @@ export class AstroPayComponent implements AstroPayInterface {
   }
 
   public async callBackHandler(data: TransactionCallbackBody) {
-    console.log(data);
     return await this.rabbitmq.rpc(
       ASTRO_PAY_REQUEST_WORKER,
       {

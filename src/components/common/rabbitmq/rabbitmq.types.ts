@@ -59,6 +59,7 @@ export interface MessagePayload {
   id: string;
   data: {
     error?: unknown;
+    details?: RpcErrorDetails;
     [key: string]: unknown;
   };
 }
@@ -80,4 +81,24 @@ export interface ExpectItem {
 
 export interface ExpectOptions {
   timeout?: number;
+}
+
+export type MockConsumeHandler = (
+  message: unknown,
+) => Promise<void | boolean | null> | void | boolean | null;
+
+export type RpcErrorDetails = {
+  code: number;
+  message: string;
+  description: string;
+  balance?: number;
+};
+
+export class RpcError extends Error {
+  details: RpcErrorDetails | null;
+
+  constructor(message: string, details?: RpcErrorDetails) {
+    super(message);
+    this.details = details ?? null;
+  }
 }

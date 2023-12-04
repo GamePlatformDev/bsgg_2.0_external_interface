@@ -48,4 +48,8 @@ export class RedisComponent implements RedisComponentInterface {
   async deleteAll(): Promise<string> {
     return await this.redisClient.flushall();
   }
+
+  public get client() {
+    return this.redisClient;
+  }
 }
