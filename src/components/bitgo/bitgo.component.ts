@@ -40,8 +40,6 @@ export class BitgoComponent implements BitgoInterface {
     WALLET_PASSPHRASE: string;
     NETWORK: string;
   }[];
-  private readonly bitgoWallet: string;
-  private readonly bitgoWalletPassphrase: string;
   private readonly bitgoEnabledNetworks: string[];
   private apiKey: string;
   private httpClient = axios.create();
@@ -60,8 +58,6 @@ export class BitgoComponent implements BitgoInterface {
     this.bitgoWebhookBaseUrl = config.get('bitgo.webhookBaseUrl');
     this.httpClient.defaults.baseURL = config.get('bitgo.baseURL');
     this.bitgoDepositWallets = JSON.parse(config.get('bitgo.bitgoDepositWallets'));
-    this.bitgoWallet = config.get('bitgo.bitgoWallet');
-    this.bitgoWalletPassphrase = config.get('bitgo.bitgoWalletPassphrase');
     this.bitgoEnabledNetworks = JSON.parse(config.get('bitgo.bitgoEnabledNetworks'));
     this.bitgoWithdrawWallets = JSON.parse(config.get('bitgo.bitgoWithdrawWallets'));
 
@@ -269,12 +265,11 @@ export class BitgoComponent implements BitgoInterface {
         },
       };
 
-    console.log(withdrawalRequest, 'coin');
     const endpoint = `/${withdrawalRequest.api_symbol}/wallet/${wallet.WALLET_ID}/sendcoins`;
     const res = await this.post<WithdrawFromWalletResponse>(endpoint, {
       address: withdrawalRequest.to,
       amount: `${withdrawalRequest.amount}`,
-      walletPassphrase: this.bitgoWalletPassphrase,
+      walletPassphrase: wallet.WALLET_PASSPHRASE,
     });
     return {
       status: 'success',

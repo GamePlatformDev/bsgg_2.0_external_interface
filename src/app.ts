@@ -8,7 +8,6 @@ import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
-import { RabbitmqComponent } from '@bsgg/components/oddin';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';

@@ -346,18 +346,6 @@ const config = convict({
       default: '[]',
       env: 'BITGO_DEPOSIT_WALLETS',
     },
-    bitgoWallet: {
-      doc: 'Bitgo wallet',
-      format: String,
-      default: '',
-      env: 'BITGO_WALLET',
-    },
-    bitgoWalletPassphrase: {
-      doc: 'Bitgo wallet passphrase',
-      format: String,
-      default: '',
-      env: 'BITGO_WALLET_PASSPHRASE',
-    },
     bitgoEnabledNetworks: {
       doc: 'Bitgo enabled networks',
       format: String,
