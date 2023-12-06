@@ -321,6 +321,44 @@ const config = convict({
       env: 'AFFILKA_BASE_URL',
     },
   },
+  bitgo: {
+    apiKey: {
+      doc: 'Bitgo ApiKey',
+      format: String,
+      default: '',
+      env: 'BITGO_API_KEY',
+    },
+    baseURL: {
+      doc: 'Bitgo baseURL',
+      format: String,
+      default: 'https://localhost:3080',
+      env: 'BITGO_BASE_URL',
+    },
+    webhookBaseUrl: {
+      doc: 'Bitgo webhook base url',
+      format: String,
+      default: 'https://localhost:8080',
+      env: 'BITGO_WEBHOOK_BASE_URL',
+    },
+    bitgoDepositWallets: {
+      doc: 'Bitgo deposit wallets',
+      format: String,
+      default: '[]',
+      env: 'BITGO_DEPOSIT_WALLETS',
+    },
+    bitgoEnabledNetworks: {
+      doc: 'Bitgo enabled networks',
+      format: String,
+      default: '[]',
+      env: 'BITGO_ENABLED_NETWORKS',
+    },
+    bitgoWithdrawWallets: {
+      doc: 'Bitgo withdraw wallets',
+      format: String,
+      default: '[]',
+      env: 'BITGO_WITHDRAW_WALLETS',
+    },
+  },
   payKassma: {
     apiKey: {
       doc: 'Paykassma ApiKey',

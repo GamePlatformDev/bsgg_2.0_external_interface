@@ -19,6 +19,8 @@ import Fastify from 'fastify';
 import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
+import { BitgoComponent } from './components/bitgo/bitgo.component';
+import { BitgoRouter } from './components/bitgo/bitgo.routes';
 import { redisConnectionOptions } from './config/redis';
 
 export default class App {
@@ -36,6 +38,7 @@ export default class App {
   private readonly currencyExchange: CurrencyExchangeComponent;
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
+  private readonly bitgo: BitgoComponent;
 
   private oddinWhitelistedUrls = config.get('oddin.whitelistedUrls').split(',');
   private oddinApiKey = config.get('oddin.apiKey');
@@ -57,6 +60,7 @@ export default class App {
     );
     this.vyking = new VykingComponent(this.rabbitmq, this.redis);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
+    this.bitgo = new BitgoComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
@@ -110,6 +114,7 @@ export default class App {
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('vyking', this.vyking);
     this.server.decorate('astroPay', this.astroPay);
+    this.server.decorate('bitgo', this.bitgo);
     this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
@@ -126,6 +131,7 @@ export default class App {
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
+    this.server.register(BitgoRouter, { prefix: '/bitgo' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -139,6 +145,7 @@ export default class App {
     await this.rpc.init();
     await this.vyking.init();
     await this.astroPay.init();
+    await this.bitgo.init();
     await this.savvixPay.init();
     await this.payKassma.init();
     await this.oddin.init();
