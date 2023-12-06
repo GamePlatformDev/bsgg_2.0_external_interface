@@ -65,6 +65,7 @@ export type SoftswissCmsGame = {
 
 export type SoftswissCmsResponse = {
   stories: SoftswissCmsGame[];
+  cv: number;
 };
 
 export type SoftswissGame = {

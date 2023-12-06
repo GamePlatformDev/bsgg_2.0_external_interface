@@ -80,6 +80,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     });
 
     const total = +(initial.headers.total ?? 0);
+    const { cv } = initial.data as SoftswissCmsResponse;
     if (!total) throw new Error('Total header is missing from response');
     const totalPages = Math.ceil(total / perPage);
 
@@ -95,6 +96,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
             sort_by: 'position:desc',
             page,
             per_page: perPage,
+            cv,
           },
         });
         const { data } = response as { data: SoftswissCmsResponse };
