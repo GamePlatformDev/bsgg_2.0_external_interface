@@ -3,6 +3,12 @@ export interface Address {
   label: string;
 }
 
+export type CreateAddressInput = {
+  coin: string;
+  label: string;
+  network: string;
+};
+
 export interface CreateAddressResponse {
   id: string;
   address: string;
@@ -101,6 +107,16 @@ export interface WithdrawalRequest extends SignData {
   signature: string;
   remarks?: string;
 }
+
+export type WithdrawalInput = {
+  network: string;
+  withdrawalRequest: {
+    to: string;
+    api_symbol: string;
+    amount: number;
+    request_id: string;
+  };
+};
 
 export interface WithdrawalResponse {
   status: string;

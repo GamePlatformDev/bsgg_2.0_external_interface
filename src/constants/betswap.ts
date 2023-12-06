@@ -6,6 +6,7 @@ export enum BetswapCommands {
   UpdateUserBalance = 'UpdateUserBalance',
   TerminateUserSession = 'TerminateUserSession',
   ProcessCasinoRequest = 'ProcessCasinoRequest',
+  ProcessBitgoCallback = 'ProcessBitgoCallback',
 }
 
 // From platform to vyking

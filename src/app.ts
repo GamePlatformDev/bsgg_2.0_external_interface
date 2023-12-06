@@ -21,11 +21,13 @@ import { RedisOptions } from 'ioredis';
 import { BitgoComponent } from './components/bitgo/bitgo.component';
 import { BitgoRouter } from './components/bitgo/bitgo.routes';
 import { redisConnectionOptions } from './config/redis';
+import { FeedComponent } from '@bsgg/components/common/feed';
 
 export default class App {
   private readonly server: AppServer;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
+  private readonly feed: FeedComponent;
   private readonly rpc: RpcComponent;
   private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
@@ -50,6 +52,7 @@ export default class App {
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
+    this.feed = new FeedComponent(this.rabbitmq);
     this.rpc = new RpcComponent(this.rabbitmq);
     this.softswiss = new SoftswissComponent(
       { secretKey: config.get('softswiss.secretKey'), cmsToken: config.get('softswiss.cmsToken') },
@@ -57,7 +60,7 @@ export default class App {
       this.rpc,
     );
     this.astroPay = new AstroPayComponent(this.rabbitmq);
-    this.bitgo = new BitgoComponent(this.rabbitmq);
+    this.bitgo = new BitgoComponent(this.betswap, this.rpc);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
@@ -137,6 +140,7 @@ export default class App {
     await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
     await this.redis.connect();
     await this.betswap.init();
+    await this.feed.init();
     await this.rpc.init();
     await this.astroPay.init();
     await this.bitgo.init();
