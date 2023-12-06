@@ -1,10 +1,5 @@
 import { rmqConfig } from '@bsgg/config';
 
-export const VYKING_REQUEST = {
-  queue: 'vyking.request',
-  consumerTag: `vyking/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
-};
-
 // will be renamed to betswap.request most likely
 export const BETSWAP_REQUEST = {
   exchange: 'worker2.request',
