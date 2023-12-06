@@ -106,39 +106,6 @@ const config = convict({
       env: 'SOFTSWISS_CMS_TOKEN',
     },
   },
-
-  vyking: {
-    endpoint: {
-      format: String,
-      default: 'http://localhost',
-      env: 'VYKING_ENDPOINT',
-    },
-    api_key: {
-      format: String,
-      default: 'api_key',
-      env: 'VYKING_API_KEY',
-    },
-    partner_id: {
-      format: Number,
-      default: 1234,
-      env: 'VYKING_PARTNER_ID',
-    },
-    ip_address: {
-      format: 'ipaddress',
-      default: '127.0.0.1',
-      env: 'VYKING_IP_ADDRESS',
-    },
-    disable_whitelisting: {
-      format: Boolean,
-      default: false,
-      env: 'VYKING_DISABLE_WHITELISTING',
-    },
-    whitelisted_ips: {
-      format: String,
-      default: '127.0.0.1',
-      env: 'VYKING_IP_WHITELIST',
-    },
-  },
   astroPay: {
     apiKey: {
       doc: 'AstroPay ApiKey',
