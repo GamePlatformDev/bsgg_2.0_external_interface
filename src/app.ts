@@ -113,29 +113,28 @@ export default class App {
 
   private async registerComponents() {
     this.logger.info(`Registering components`);
+    this.server.decorate('redis', this.redis);
     this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('astroPay', this.astroPay);
-    this.server.decorate('bitgo', this.bitgo);
-    this.server.decorate('payaza', this.payaza);
-
     this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
-    this.server.decorate('redis', this.redis);
     this.server.decorate('affilka', this.affilka);
     this.server.decorate('currencyExchange', this.currencyExchange);
+    this.server.decorate('bitgo', this.bitgo);
+    this.server.decorate('payaza', this.payaza);
   }
 
   private async registerRouters() {
     this.logger.info('Registering routers');
     this.server.register(SoftswissRouter, { prefix: '/softswiss' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
-    this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
+    this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -149,13 +148,13 @@ export default class App {
     await this.feed.init();
     await this.rpc.init();
     await this.astroPay.init();
-    await this.bitgo.init();
-    await this.payaza.init();
     await this.savvixPay.init();
     await this.payKassma.init();
     await this.oddin.init();
     await this.affilka.init();
     await this.currencyExchange.init();
+    await this.bitgo.init();
+    await this.payaza.init();
   }
 
   /**
