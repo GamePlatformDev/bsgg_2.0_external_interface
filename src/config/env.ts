@@ -143,7 +143,7 @@ const config = convict({
     encodedApiKey: {
       doc: 'Encoded ApiKey',
       format: String,
-      default: 'UFo3OC1QS0xJVkUtNjgwOTY4NTktMDY0Ny00RDFCLThCQjItRTM5RTRFQUEwNDhE',
+      default: '',
       env: 'PAYAZA_ENCODED_TEST_API_KEY',
     },
 
@@ -192,7 +192,7 @@ const config = convict({
     accountReference: {
       doc: 'Payaza account reference',
       format: String,
-      default: '1010000502',
+      default: '',
       env: 'PAYAZA_ACCOUNT_REFERENCE',
     },
 
