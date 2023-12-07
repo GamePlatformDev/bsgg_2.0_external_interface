@@ -11,17 +11,15 @@ const encodedAPIKey = config.get('payaza.encodedApiKey');
 
 const authMiddleware = async (request, reply, next) => {
   const authentication = request.headers['authentication'];
-  const payload = JSON.stringify(request.body);
 
   if (!authentication) {
     reply.code(403);
     throw new Error('Not authorized');
   }
 
-  // Compare the generated signature with the signature from request headers
   if (authentication !== encodedAPIKey) {
     reply.code(403);
-    throw new Error('Signature verification failed');
+    throw new Error('verification failed');
   }
 
   next();
