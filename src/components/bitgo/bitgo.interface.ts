@@ -1,6 +1,8 @@
 import {
+  CreateAddressInput,
   CreateAddressResponse,
   TransactionCallbackBody,
+  WithdrawalInput,
   WithdrawFromWalletResponse,
 } from '@bsgg/components/bitgo/bitgo.types';
 
@@ -11,32 +13,21 @@ export interface BitgoInterface {
 
   get<T>(endpoint: string, params: { order: string; page: number; take: number }): Promise<T>;
 
-  createAddress(
-    network: string,
-    label: string,
-  ): Promise<{
+  createAddress(input: CreateAddressInput): Promise<{
     status: string;
     message: {
       data: CreateAddressResponse;
     };
   }>;
 
-  createWithdrawal(
-    network: string,
-    withdrawalRequest: {
-      to: string;
-      api_symbol: string;
-      amount: number;
-      request_id: string;
-    },
-  ): Promise<{
+  createWithdrawal(input: WithdrawalInput): Promise<{
     status: string;
     message: {
       data: WithdrawFromWalletResponse | string;
     };
   }>;
 
-  queryBitgoAvailableNetworks(): Promise<string[]>;
+  getAvailableNetworks(): Promise<string[]>;
 
   callBackHandler(data: TransactionCallbackBody): Promise<unknown>;
 }

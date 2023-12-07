@@ -1,31 +1,24 @@
-import {
-  BITGO_PAY_RESPONSE_INTERNAL,
-  BITGO_REQUEST,
-  BITGO_REQUEST_WORKER,
-  BITGO_WITHDRAWAL_RESPONSE_INTERNAL,
-  BitgoRpcCommands,
-} from '@bsgg/components/bitgo/bitgo.constants';
+import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
+  CreateAddressInput,
   CreateAddressResponse,
   SingleTransaction,
   TransactionCallbackBody,
   TxResponse,
+  WithdrawalInput,
   WithdrawFromWalletResponse,
 } from '@bsgg/components/bitgo/bitgo.types';
-import { RabbitmqComponent } from '@bsgg/components/oddin';
-import {
-  IncomingMessage,
-  IncomingRpcMessage,
-  RpcMessagePayload,
-} from '@bsgg/components/common/rabbitmq/rabbitmq.types';
+import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios from 'axios';
 
 export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
-  private readonly rabbitmq: RabbitmqComponent;
+  private readonly rpc: RpcComponent;
+  private readonly betswap: BetswapComponent;
+
   private readonly bitgoWebhookBaseUrl: string;
   private readonly bitgoDepositWallets: {
     COIN: string;
@@ -44,16 +37,12 @@ export class BitgoComponent implements BitgoInterface {
   private apiKey: string;
   private httpClient = axios.create();
 
-  private commandHandlers = {
-    [BitgoRpcCommands.CallBackHandler]: this.callBackHandler,
-    [BitgoRpcCommands.CreateAddress]: this.createAddress,
-    [BitgoRpcCommands.QueryBitgoAvailableNetworks]: this.queryBitgoAvailableNetworks,
-    [BitgoRpcCommands.CreateWithdrawal]: this.createWithdrawal,
-  };
-
-  constructor(rabbitmq: RabbitmqComponent) {
+  constructor(betswap: BetswapComponent, rpc: RpcComponent) {
     this.logger = new Logger('Bitgo');
-    this.rabbitmq = rabbitmq;
+
+    this.rpc = rpc;
+    this.betswap = betswap;
+
     this.apiKey = config.get('bitgo.apiKey');
     this.bitgoWebhookBaseUrl = config.get('bitgo.webhookBaseUrl');
     this.httpClient.defaults.baseURL = config.get('bitgo.baseURL');
@@ -65,8 +54,17 @@ export class BitgoComponent implements BitgoInterface {
       config.headers['Authorization'] = `Bearer ${this.apiKey}`;
       return config;
     });
-    Object.keys(this.commandHandlers).forEach((key) => {
-      this.commandHandlers[key] = this.commandHandlers[key].bind(this);
+
+    this.rpc.registerHandler(RpcCommand.CreateBitgoAddress, (data) =>
+      this.createAddress(data as CreateAddressInput),
+    );
+    this.rpc.registerHandler(RpcCommand.CreateBitgoWithdrawal, (data) =>
+      this.createWithdrawal(data as WithdrawalInput),
+    );
+    this.rpc.registerHandler(RpcCommand.GetBitgoNetworks, () => this.getAvailableNetworks());
+    this.rpc.registerHandler(RpcCommand.ResendBitgoCallback, async () => {
+      this.logger.warn(`Resend Callback function not implemented`);
+      throw new Error('Unable to resend bitgo callback: No method implemented');
     });
   }
 
@@ -96,41 +94,6 @@ export class BitgoComponent implements BitgoInterface {
   }
 
   async init() {
-    await this.rabbitmq.setup(BITGO_REQUEST);
-    await this.rabbitmq.setup(BITGO_PAY_RESPONSE_INTERNAL);
-    await this.rabbitmq.setup(BITGO_WITHDRAWAL_RESPONSE_INTERNAL);
-    await this.rabbitmq.consume(BITGO_PAY_RESPONSE_INTERNAL, async (message) => {
-      const { cmd } = (message as IncomingRpcMessage).payload;
-      this.logger.debug(`[Bitgo]: Response received for ${cmd}`);
-    });
-    await this.rabbitmq.consume(BITGO_WITHDRAWAL_RESPONSE_INTERNAL, async (message) => {
-      const { cmd } = (message as IncomingRpcMessage).payload;
-      this.logger.debug(`[Bitgo]: Response received for ${cmd}`);
-    });
-    await this.rabbitmq.consume(BITGO_REQUEST, async (message: IncomingMessage) => {
-      const { payload, replyTo } = message as IncomingRpcMessage;
-      const { id, cmd = '' } = payload;
-      if (!replyTo) {
-        this.logger.warn(this.logMessage(cmd, id, 'with no replyTo skipped'));
-        return;
-      }
-
-      this.logger.info(this.logMessage(cmd, id, 'Incoming rpc call'));
-
-      let data: unknown;
-      try {
-        data = await this.handleMessage(payload);
-        this.logger.debug(this.logMessage(cmd, id, 'handled'));
-      } catch (error) {
-        console.log(`Message handle error: ${(error as Error).message}`);
-        this.logger.info(`Message handle error: ${(error as Error).message}`);
-        data = { error: (error as Error).message };
-      }
-
-      await this.rabbitmq.publish('', replyTo, { id, cmd, data });
-      this.logger.info(this.logMessage(cmd, id, `published to ${replyTo}`));
-    });
-
     this.logger.info('RPC server is up and running');
     try {
       await this.removeWebhooks();
@@ -142,30 +105,6 @@ export class BitgoComponent implements BitgoInterface {
     }
   }
 
-  private logMessage(cmd: string, id: string, msg: string) {
-    return `Message ${cmd}(${id}) ${msg}`;
-  }
-
-  /**
-   * The function `handleMessage` handles incoming RPC messages by executing the corresponding command handler or returning
-   * an error if the command is unknown.
-   * @param {RpcMessagePayload} payload - The `payload` parameter is an object that represents a message payload for a
-   * remote procedure call (RPC). It contains the following properties:
-   * @returns The function `handleMessage` returns either the result of calling the command handler function corresponding
-   * to the given payload command, or an object with an error message if there is no handler for the command.
-   */
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
-    console.log(payload, 'payload');
-    const handler = this.commandHandlers[payload.cmd];
-
-    console.log(handler, 'handler');
-
-    if (handler) {
-      return handler(...Object.values(payload.data));
-    } else {
-      return { error: `Unknown command ${payload.cmd}` };
-    }
-  }
   /**
    * This is a TypeScript function that sends a POST request to an endpoint with data and returns a Promise of type T.
    * @param {string} endpoint - The endpoint parameter is a string that represents the URL of the API endpoint that the
@@ -204,21 +143,18 @@ export class BitgoComponent implements BitgoInterface {
    * "testnet", etc.)
    * cryptocurrency network for which the address is being created. For example, "BTC" for Bitcoin or "ETH" for Ethereum.
    * address being created. It can contain one or more labels.
-   * @param network
-   * @param label
+   * @param {CreateAddressInput} input - input (network, label)
    * @returns a Promise that resolves to an object with a "status" property and a "message" property. The "message"
    * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
    * string.
    */
-  public async createAddress(
-    network: string,
-    label: string,
-  ): Promise<{
+  public async createAddress(input: CreateAddressInput): Promise<{
     status: string;
     message: {
       data: CreateAddressResponse;
     };
   }> {
+    const { network, label } = input;
     const WALLET = this.bitgoDepositWallets.find((wallet) => wallet.NETWORK === network);
     const endpoint = `/${WALLET?.COIN}/wallet/${WALLET?.WALLET_ID}/address`;
     const res = await this.post<CreateAddressResponse>(endpoint, {
@@ -234,27 +170,18 @@ export class BitgoComponent implements BitgoInterface {
 
   /**
    * This function creates a withdraw transaction from a wallet to a specified address.
-   * @param coin
-   * @param amount
-   * @param receivingAddress
    * @returns a Promise that resolves to an object with a "status" property and a "message" property. The "message"
    * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
    * string.
+   * @param input
    */
-  public async createWithdrawal(
-    network: string,
-    withdrawalRequest: {
-      to: string;
-      api_symbol: string;
-      amount: number;
-      request_id: string;
-    },
-  ): Promise<{
+  public async createWithdrawal(input: WithdrawalInput): Promise<{
     status: string;
     message: {
       data: WithdrawFromWalletResponse | string;
     };
   }> {
+    const { network, withdrawalRequest } = input;
     const wallet = this.bitgoWithdrawWallets.find((wallet) => wallet.NETWORK === network);
     console.log(wallet);
     if (!wallet)
@@ -302,7 +229,7 @@ export class BitgoComponent implements BitgoInterface {
     };
   }
 
-  public async queryBitgoAvailableNetworks(): Promise<string[]> {
+  public async getAvailableNetworks(): Promise<string[]> {
     return this.bitgoEnabledNetworks;
   }
 
@@ -326,13 +253,6 @@ export class BitgoComponent implements BitgoInterface {
       type: 'deposit',
     };
 
-    return await this.rabbitmq.rpc(
-      BITGO_REQUEST_WORKER,
-      {
-        cmd: BitgoRpcCommands.CallBackHandler,
-        data: { ...responseData },
-      },
-      BITGO_PAY_RESPONSE_INTERNAL.queue,
-    );
+    return await this.betswap.processBitgoCallback(responseData);
   }
 }

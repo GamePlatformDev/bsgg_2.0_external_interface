@@ -12,6 +12,15 @@ export const BETSWAP_RESPONSE = {
   exclusive: true,
 };
 
+export const BETSWAP_FEED = {
+  exchange: 'platform2.feed',
+  type: 'fanout',
+  queue: `platform2.feed.external/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  consumerTag: `platform2.feed.external/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  routingKey: 'platform2.feed',
+  exclusive: true,
+};
+
 export const EXTERNAL_REQUEST = {
   exchange: 'external.request',
   routingKey: 'external.request',

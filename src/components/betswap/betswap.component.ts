@@ -3,7 +3,6 @@ import { IncomingRpcMessage } from '@bsgg/components/common/rabbitmq/rabbitmq.ty
 import { BetswapCommands } from '@bsgg/constants/betswap';
 import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
-import { divide, times } from 'number-precision';
 
 import { BetswapComponentInterface } from './betswap.component.interface';
 import { CasinoRequest, CasinoResponse } from './betswap.types';
@@ -28,15 +27,17 @@ export class BetswapComponent implements BetswapComponentInterface {
     this.logger.info('RPC client is up and running');
   }
 
+  private sendRequest(cmd: BetswapCommands, data: unknown) {
+    return this.rabbitmq.rpc(BETSWAP_REQUEST, { cmd, data }, BETSWAP_RESPONSE.queue);
+  }
+
   async processCasinoRequest(request: CasinoRequest): Promise<CasinoResponse> {
-    const response = await this.rabbitmq.rpc(
-      BETSWAP_REQUEST,
-      {
-        cmd: BetswapCommands.ProcessCasinoRequest,
-        data: request,
-      },
-      BETSWAP_RESPONSE.queue,
-    );
+    const response = await this.sendRequest(BetswapCommands.ProcessCasinoRequest, request);
     return (response as { data: CasinoResponse }).data;
+  }
+
+  async processBitgoCallback(data: unknown): Promise<unknown> {
+    const response = await this.sendRequest(BetswapCommands.ProcessBitgoCallback, data);
+    return (response as { data: unknown }).data;
   }
 }
