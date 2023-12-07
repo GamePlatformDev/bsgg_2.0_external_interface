@@ -62,6 +62,10 @@ export class BitgoComponent implements BitgoInterface {
       this.createWithdrawal(data as WithdrawalInput),
     );
     this.rpc.registerHandler(RpcCommand.GetBitgoNetworks, () => this.getAvailableNetworks());
+    this.rpc.registerHandler(RpcCommand.ResendBitgoCallback, async () => {
+      this.logger.warn(`Resend Callback function not implemented`);
+      throw new Error('Unable to resend bitgo callback: No method implemented');
+    });
   }
 
   async removeWebhooks() {

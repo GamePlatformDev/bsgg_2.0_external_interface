@@ -5,4 +5,5 @@ export enum RpcCommand {
   CreateBitgoAddress = 'CreateBitgoAddress',
   CreateBitgoWithdrawal = 'CreateBitgoWithdrawal',
   GetBitgoNetworks = 'GetBitgoNetworks',
+  ResendBitgoCallback = 'ResendBitgoCallback',
 }
