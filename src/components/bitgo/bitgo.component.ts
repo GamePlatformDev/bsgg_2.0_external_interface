@@ -61,8 +61,8 @@ export class BitgoComponent implements BitgoInterface {
       return config;
     });
     try {
-      // await this.removeWebhooks();
-      // await this.createWebhooks();
+      await this.removeWebhooks();
+      await this.createWebhooks();
       this.logger.info('Webhooks initialized');
     } catch (error) {
       this.logger.error(`Webhook error: ${(error as Error).message}`);
@@ -92,7 +92,7 @@ export class BitgoComponent implements BitgoInterface {
         url: `${this.config.betswapUrl}/bitgo/webhook`,
         numConfirmations: 5,
         listenFailureStatuses: false,
-        allToken: false,
+        allToken: true,
       };
       await this.bitgo.delete(url, { data });
       this.logger.debug(`Wallet #${wallet.id} webhook added`);
