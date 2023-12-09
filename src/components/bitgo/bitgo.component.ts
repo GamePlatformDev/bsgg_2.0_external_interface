@@ -242,11 +242,13 @@ export class BitgoComponent implements BitgoInterface {
       sequenceId,
     };
 
+    let response: unknown;
     if (type === 'receive') {
-      await this.betswap.processBitgoDeposit(payload);
+      response = await this.betswap.processBitgoDeposit(payload);
     } else {
-      await this.betswap.processBitgoWithdrawal(payload);
+      response = await this.betswap.processBitgoWithdrawal(payload);
     }
+    console.log('response:', response);
     this.logger.info(`Transfer ${txid} handled`);
   }
 

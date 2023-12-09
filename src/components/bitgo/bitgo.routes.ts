@@ -15,7 +15,6 @@ interface CallbackRequest extends RequestGenericInterface {
 
 export const BitgoRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post<CallbackRequest>('/webhook', async (request: FastifyRequest<CallbackRequest>, reply) => {
-    console.log(request, 'fastify request');
     if (!app.bitgo) {
       return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
     }
