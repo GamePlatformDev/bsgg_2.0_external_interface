@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 
-import { BetswapComponent } from '@bsgg/components/betswap';
+import { BetswapComponent, CasinoAction } from '@bsgg/components/betswap';
 import { CasinoRequest, CasinoResponse } from '@bsgg/components/betswap/betswap.types';
 import { RpcError, RpcErrorDetails } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
@@ -21,6 +21,7 @@ import {
   SoftswissGame,
   SoftswissRequest,
   SoftswissResponse,
+  SoftswissTransaction,
 } from './softswiss.types';
 
 export class SoftswissComponent implements SoftswissComponentInterface {
@@ -129,18 +130,22 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
   static convertRequest(request: SoftswissRequest): CasinoRequest {
     const { actions, ...other } = request;
-    const converted: CasinoRequest = mapKeys(other, (v, k) => camelCase(k));
+    const converted = mapKeys(other, (v, k) => camelCase(k)) as unknown as CasinoRequest;
     if (actions) {
-      converted.actions = actions.map((action) => mapKeys(action, (v, k) => camelCase(k)));
+      converted.actions = actions.map((action) =>
+        mapKeys(action, (v, k) => camelCase(k)),
+      ) as unknown as CasinoAction[];
     }
     return converted;
   }
 
   static convertResponse(response: CasinoResponse): SoftswissResponse {
     const { transactions, ...other } = response;
-    const converted: SoftswissResponse = mapKeys(other, (v, k) => snakeCase(k));
+    const converted = mapKeys(other, (v, k) => snakeCase(k)) as unknown as SoftswissResponse;
     if (transactions) {
-      converted.transactions = transactions.map((tx) => mapKeys(tx, (v, k) => snakeCase(k)));
+      converted.transactions = transactions.map((tx) =>
+        mapKeys(tx, (v, k) => snakeCase(k)),
+      ) as unknown as SoftswissTransaction[];
     }
     return converted;
   }
