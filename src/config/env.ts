@@ -11,7 +11,13 @@ const config = convict({
     name: {
       doc: 'Name of the service',
       format: String,
-      default: 'Betswap-v2-Vyking',
+      default: 'Betswap-v2-ExternalInterface',
+    },
+    baseUrl: {
+      doc: 'External interface url',
+      format: String,
+      env: 'BASE_URL',
+      default: '',
     },
   },
   env: {
@@ -26,13 +32,6 @@ const config = convict({
     format: 'port',
     default: 8080,
     env: 'PORT',
-  },
-
-  api_key_for_viking: {
-    doc: 'APi key provided by betswap to viking',
-    dormat: 'string',
-    default: 'api_key',
-    env: 'API_KEY_FOR_VIKING',
   },
 
   adapter: {
@@ -301,29 +300,23 @@ const config = convict({
       default: 'https://localhost:3080',
       env: 'BITGO_BASE_URL',
     },
-    webhookBaseUrl: {
-      doc: 'Bitgo webhook base url',
-      format: String,
-      default: 'https://localhost:8080',
-      env: 'BITGO_WEBHOOK_BASE_URL',
-    },
-    bitgoDepositWallets: {
+    depositWallets: {
       doc: 'Bitgo deposit wallets',
       format: String,
       default: '[]',
       env: 'BITGO_DEPOSIT_WALLETS',
     },
-    bitgoEnabledNetworks: {
-      doc: 'Bitgo enabled networks',
-      format: String,
-      default: '[]',
-      env: 'BITGO_ENABLED_NETWORKS',
-    },
-    bitgoWithdrawWallets: {
+    withdrawWallets: {
       doc: 'Bitgo withdraw wallets',
       format: String,
       default: '[]',
       env: 'BITGO_WITHDRAW_WALLETS',
+    },
+    enabledCoins: {
+      doc: 'Bitgo enabled coins per network {network, coins: [{ name, code, decimals, withdraw?, deposit? }]}',
+      format: String,
+      default: '[]',
+      env: 'BITGO_ENABLED_COINS',
     },
   },
   payKassma: {

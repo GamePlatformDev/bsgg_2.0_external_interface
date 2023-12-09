@@ -1,33 +1,20 @@
 import {
   CreateAddressInput,
   CreateAddressResponse,
-  TransactionCallbackBody,
-  WithdrawalInput,
-  WithdrawFromWalletResponse,
+  CreateWithdrawalInput,
+  PubicBitgoNetwork,
+  TransactionResponse,
+  TransferEventBody,
 } from '@bsgg/components/bitgo/bitgo.types';
 
 export interface BitgoInterface {
   init(): Promise<void>;
 
-  post<T>(endpoint: string, data): Promise<T>;
+  createAddress(input: CreateAddressInput): Promise<CreateAddressResponse>;
 
-  get<T>(endpoint: string, params: { order: string; page: number; take: number }): Promise<T>;
+  createWithdrawal(input: CreateWithdrawalInput): Promise<TransactionResponse>;
 
-  createAddress(input: CreateAddressInput): Promise<{
-    status: string;
-    message: {
-      data: CreateAddressResponse;
-    };
-  }>;
+  getAvailableNetworks(): PubicBitgoNetwork[];
 
-  createWithdrawal(input: WithdrawalInput): Promise<{
-    status: string;
-    message: {
-      data: WithdrawFromWalletResponse | string;
-    };
-  }>;
-
-  getAvailableNetworks(): Promise<string[]>;
-
-  callBackHandler(data: TransactionCallbackBody): Promise<unknown>;
+  processTransferEvent(data: TransferEventBody): Promise<unknown>;
 }

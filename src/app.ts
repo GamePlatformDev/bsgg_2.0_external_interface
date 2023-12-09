@@ -2,6 +2,8 @@ import { AppServer } from '@bsgg/app.types';
 import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
 import { BetswapComponent } from '@bsgg/components/betswap';
+import { BitgoComponent, BitgoRouter } from '@bsgg/components/bitgo';
+import { FeedComponent } from '@bsgg/components/common/feed';
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
@@ -13,15 +15,13 @@ import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
+import { bitgoConfig } from '@bsgg/config/bitgo';
 import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
 import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
-import { BitgoComponent } from './components/bitgo/bitgo.component';
-import { BitgoRouter } from './components/bitgo/bitgo.routes';
 import { redisConnectionOptions } from './config/redis';
-import { FeedComponent } from '@bsgg/components/common/feed';
 
 export default class App {
   private readonly server: AppServer;
@@ -60,7 +60,7 @@ export default class App {
       this.rpc,
     );
     this.astroPay = new AstroPayComponent(this.rabbitmq);
-    this.bitgo = new BitgoComponent(this.betswap, this.rpc);
+    this.bitgo = new BitgoComponent(this.betswap, this.rpc, bitgoConfig);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);

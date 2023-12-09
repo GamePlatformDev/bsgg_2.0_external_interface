@@ -1,5 +1,5 @@
 import { AppServer } from '@bsgg/app.types';
-import { TransactionCallbackBody } from '@bsgg/components/bitgo/bitgo.types';
+import { TransferEventBody } from '@bsgg/components/bitgo/bitgo.types';
 import {
   FastifyPluginAsync,
   FastifyPluginOptions,
@@ -10,16 +10,20 @@ import {
 import { BitgoComponent } from './bitgo.component';
 
 interface CallbackRequest extends RequestGenericInterface {
-  Body: TransactionCallbackBody;
+  Body: TransferEventBody;
 }
 
-export const BitgoRouter: FastifyPluginAsync = async (
-  app: AppServer,
-  options: FastifyPluginOptions,
-) => {
+export const BitgoRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post<CallbackRequest>('/webhook', async (request: FastifyRequest<CallbackRequest>, reply) => {
     console.log(request, 'fastify request');
-    const response = await (app.bitgo as BitgoComponent).callBackHandler(request.body);
-    reply.code(200).send(response);
+    if (!app.bitgo) {
+      return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
+    }
+    try {
+      const response = await app.bitgo.processTransferEvent(request.body);
+      reply.code(200).send(response);
+    } catch (err) {
+      reply.code(500).send({ message: (err as Error).message, code: 500 });
+    }
   });
 };

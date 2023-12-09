@@ -36,8 +36,13 @@ export class BetswapComponent implements BetswapComponentInterface {
     return (response as { data: CasinoResponse }).data;
   }
 
-  async processBitgoCallback(data: unknown): Promise<unknown> {
-    const response = await this.sendRequest(BetswapCommands.ProcessBitgoCallback, data);
+  async processBitgoDeposit(data: unknown): Promise<unknown> {
+    const response = await this.sendRequest(BetswapCommands.ProcessBitgoDeposit, data);
+    return (response as { data: unknown }).data;
+  }
+
+  async processBitgoWithdrawal(data: unknown): Promise<unknown> {
+    const response = await this.sendRequest(BetswapCommands.ProcessBitgoWithdrawal, data);
     return (response as { data: unknown }).data;
   }
 }
