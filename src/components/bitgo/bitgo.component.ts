@@ -10,6 +10,7 @@ import {
   CreateAddressInput,
   CreateAddressResponse,
   CreateWithdrawalInput,
+  ProcessResult,
   PubicBitgoNetwork,
   TransactionResponse,
   TransferEventBody,
@@ -242,14 +243,14 @@ export class BitgoComponent implements BitgoInterface {
       sequenceId,
     };
 
-    let response: unknown;
-    if (type === 'receive') {
-      response = await this.betswap.processBitgoDeposit(payload);
-    } else {
-      response = await this.betswap.processBitgoWithdrawal(payload);
-    }
-    console.log('response:', response);
-    this.logger.info(`Transfer ${txid} handled`);
+    const result = (
+      type === 'receive'
+        ? await this.betswap.processBitgoDeposit(payload)
+        : await this.betswap.processBitgoWithdrawal(payload)
+    ) as ProcessResult;
+
+    this.logger.info(`Transfer ${txid} handled: ${result.code}`);
+    return result;
   }
 
   private parseConfig(config: BitgoConfig): BitgoConfigMap {

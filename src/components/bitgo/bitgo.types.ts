@@ -128,3 +128,8 @@ export type TransactionResponse = {
   usdAmount: number;
   sequenceId: string;
 };
+
+export type ProcessResult = {
+  code: string;
+  id: string;
+};
