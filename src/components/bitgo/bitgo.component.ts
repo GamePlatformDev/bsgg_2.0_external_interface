@@ -62,8 +62,8 @@ export class BitgoComponent implements BitgoInterface {
       return config;
     });
     try {
-      await this.removeWebhooks();
-      await this.createWebhooks();
+      // await this.removeWebhooks();
+      // await this.createWebhooks();
       this.logger.info('Webhooks initialized');
     } catch (error) {
       this.logger.error(`Webhook error: ${(error as Error).message}`);
@@ -113,8 +113,8 @@ export class BitgoComponent implements BitgoInterface {
    */
   public async post<T>(endpoint: string, data): Promise<T> {
     const response = await this.bitgo.post<T>(endpoint, data).catch((err) => {
-      this.logger.error(`Request failed: ${err.message}`;
-      this.logger.debug(JSON.stringify(err.response.data, null, 2))
+      this.logger.error(`Request failed: ${err.message}`);
+      this.logger.debug(JSON.stringify(err.response.data, null, 2));
       throw err;
     });
     return response.data;
@@ -185,8 +185,8 @@ export class BitgoComponent implements BitgoInterface {
       address: input.address,
       amount,
       walletPassphrase: wallet.passphrase,
-      sequenceId: input.sequenceId
-    })
+      sequenceId: input.sequenceId,
+    });
     const transfer = await this.post<BitgoTransfer>(`/${coin.id}/wallet/${wallet.id}/sendcoins`, {
       address: input.address,
       amount,
