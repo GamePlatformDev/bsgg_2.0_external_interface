@@ -62,8 +62,8 @@ export class BitgoComponent implements BitgoInterface {
       return config;
     });
     try {
-      // await this.removeWebhooks();
-      // await this.createWebhooks();
+      await this.removeWebhooks();
+      await this.createWebhooks();
       this.logger.info('Webhooks initialized');
     } catch (error) {
       this.logger.error(`Webhook error: ${(error as Error).message}`);
