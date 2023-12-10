@@ -112,7 +112,11 @@ export class BitgoComponent implements BitgoInterface {
    * provided `data` payload.
    */
   public async post<T>(endpoint: string, data): Promise<T> {
-    const response = await this.bitgo.post<T>(endpoint, data);
+    const response = await this.bitgo.post<T>(endpoint, data).catch((err) => {
+      this.logger.error(`Request failed: ${err.message}`;
+      this.logger.debug(JSON.stringify(err.response.data, null, 2))
+      throw err;
+    });
     return response.data;
   }
 
@@ -177,6 +181,12 @@ export class BitgoComponent implements BitgoInterface {
 
     const safeAmount = floor(input.amount, coin.decimals);
     const amount = parseUnits(safeAmount.toString(), coin.decimals).toString();
+    console.log('#### DATA ###', {
+      address: input.address,
+      amount,
+      walletPassphrase: wallet.passphrase,
+      sequenceId: input.sequenceId
+    })
     const transfer = await this.post<BitgoTransfer>(`/${coin.id}/wallet/${wallet.id}/sendcoins`, {
       address: input.address,
       amount,
