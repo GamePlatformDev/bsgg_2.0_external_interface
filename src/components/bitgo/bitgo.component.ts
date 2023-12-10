@@ -207,12 +207,15 @@ export class BitgoComponent implements BitgoInterface {
   }
 
   public async processTransferEvent(data: TransferEventBody): Promise<unknown> {
+    if (data.type !== 'transfer') return;
     this.logger.info(`Processing new transfer event: ${data.type} ${data.hash}`);
     console.log('EVENT DATA', data);
     const transfer = await this.get<BitgoTransfer>(
       `/${data.coin}/wallet/${data.wallet}/transfer/${data.hash}`,
     );
+
     console.log('TRANSFER', transfer);
+
     const entry = transfer.entries.find((entry) => entry.label);
     const wallet = this.configMap.wallets[transfer.wallet];
     if (!wallet) {
@@ -230,6 +233,8 @@ export class BitgoComponent implements BitgoInterface {
       type === 'receive' ? transfer.baseValueWithoutFeesString : transfer.valueString;
     const amount = +formatUnits(valueString, coin.decimals);
     const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
+
+    if (type === 'receive' && (!amount || !entry)) return;
 
     const payload: TransactionResponse = {
       id,

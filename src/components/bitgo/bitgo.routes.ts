@@ -1,13 +1,6 @@
 import { AppServer } from '@bsgg/app.types';
 import { TransferEventBody } from '@bsgg/components/bitgo/bitgo.types';
-import {
-  FastifyPluginAsync,
-  FastifyPluginOptions,
-  FastifyRequest,
-  RequestGenericInterface,
-} from 'fastify';
-
-import { BitgoComponent } from './bitgo.component';
+import { FastifyPluginAsync, FastifyRequest, RequestGenericInterface } from 'fastify';
 
 interface CallbackRequest extends RequestGenericInterface {
   Body: TransferEventBody;
