@@ -285,7 +285,7 @@ export class BitgoComponent implements BitgoInterface {
       walletsMap[wallet.id] = wallet;
       const network = networksMap[wallet.network];
       if (!network) return this.logger.warn(`No network ${wallet.network} is registered`);
-      networksMap[wallet.network].depositWallet = wallet;
+      networksMap[wallet.network].withdrawWallet = wallet;
     });
 
     return {
