@@ -22,7 +22,6 @@ interface DepositStatusServicePayload {
 }
 
 
-// Request Cashout Type
 export interface RequestCashout {
   transaction_type: string;
   service_payload: withdrawalServicePayload
@@ -68,20 +67,6 @@ export interface ReportingAPI {
   page: number;
 }
 
-// Balance by API Type
-export interface BalanceByAPI {
-  apiKey: string;
-}
-
-export interface TransactionCallbackBody {
-  deposit_external_id: string;
-  merchant_deposit_id: string;
-  deposit_user_id?: string;
-  merchant_user_id: string;
-  status: string;
-  end_status_date: string;
-}
-
 export interface CashOutCallbackBody {
   transaction_reference: string;
   transaction_status: string;
@@ -98,37 +83,20 @@ interface AccountDetails {
   bank_name: string;
 }
 
-interface AccountEnquiryResponse {
-  message: string;
-  status: boolean;
-  data: AccountData[];
+export interface TransactionCallbackBody {
+  transaction_reference: string;
+  merchant_reference: string;
+  transaction_status: string;
+  amount_received: string;
+  initiated_date: string;
+  current_status_date: string;
+  received_from: ReceivedFrom;
 }
 
-interface AccountData {
-  id: number;
-  accountName: string;
-  payazaAccountReference: string;
-  status: string;
-  accountBalance: number;
-  businessId: number;
-  currency: string;
-  country: string;
-  organizationName: string;
-  productCode: string;
-  productNumber: string;
-  postNoCredit: boolean;
-  postNoDebit: boolean;
-  originatorName: string | null;
-  pauseTransactions: boolean | null;
-  hasVirtualAccounts: boolean;
-  holdTransactionAtLowBalance: boolean;
-  virtualAccounts: VirtualAccount[];
+interface ReceivedFrom {
+  account_name: string;
+  account_number: string;
+  bank_name: string;
 }
 
-interface VirtualAccount {
-  accountNumber: string;
-  accountName: string;
-  bankCode: string;
-  bankId: number;
-}
 
