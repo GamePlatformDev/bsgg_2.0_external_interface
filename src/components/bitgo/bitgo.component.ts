@@ -74,20 +74,29 @@ export class BitgoComponent implements BitgoInterface {
   async removeWebhooks(): Promise<void> {
     const wallets = Object.values(this.configMap.wallets);
     await mapSeries(wallets, async (wallet: BitgoWallet) => {
-      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}`;
+      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}/webhooks`;
       const data = {
         type: 'transfer',
         url: `${this.config.betswapUrl}/bitgo/webhook`,
       };
-      await this.bitgo.delete(url, { data });
-      this.logger.debug(`Wallet #${wallet.id} webhook deleted`);
+      await this.bitgo
+        .delete(url, { data })
+        .then(() => {
+          this.logger.debug(`Wallet #${wallet.id} webhook deleted`);
+        })
+        .catch((err) => {
+          this.logger.error(
+            `Wallet #${wallet.id} webhook remove failure: ${err.message}`,
+            err.response.data ?? {},
+          );
+        });
     });
   }
 
   async createWebhooks(): Promise<void> {
     const wallets = Object.values(this.configMap.wallets);
     await mapSeries(wallets, async (wallet: BitgoWallet) => {
-      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}`;
+      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}/webhooks`;
       const data = {
         type: 'transfer',
         url: `${this.config.betswapUrl}/bitgo/webhook`,
@@ -95,8 +104,17 @@ export class BitgoComponent implements BitgoInterface {
         listenFailureStatuses: false,
         allToken: true,
       };
-      await this.bitgo.delete(url, { data });
-      this.logger.debug(`Wallet #${wallet.id} webhook added`);
+      await this.bitgo
+        .post(url, { data })
+        .then(() => {
+          this.logger.debug(`Wallet #${wallet.id} webhook added`);
+        })
+        .catch((err) => {
+          this.logger.error(
+            `Wallet #${wallet.id} webhook add failure: ${err.message}`,
+            err.response.data ?? {},
+          );
+        });
     });
   }
 
