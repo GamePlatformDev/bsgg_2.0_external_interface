@@ -32,7 +32,7 @@ export type SoftswissResponse = {
   transactions: SoftswissTransaction[];
 };
 
-type SoftswissTransaction = {
+export type SoftswissTransaction = {
   action_id: string;
   tx_id: string;
   processed_at: string;

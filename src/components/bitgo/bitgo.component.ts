@@ -1,0 +1,337 @@
+import { BetswapComponent } from '@bsgg/components/betswap';
+import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
+import {
+  BitgoCoin,
+  BitgoConfig,
+  BitgoConfigMap,
+  BitgoNetwork,
+  BitgoTransfer,
+  BitgoTransferState,
+  BitgoWallet,
+  CreateAddressInput,
+  CreateAddressResponse,
+  CreateWithdrawalInput,
+  ProcessResult,
+  PubicBitgoNetwork,
+  TransactionResponse,
+  TransactionStatus,
+  TransferEventBody,
+} from '@bsgg/components/bitgo/bitgo.types';
+import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
+import { Logger } from '@bsgg/lib/logger';
+import { mapSeries } from 'async';
+import axios, { AxiosInstance } from 'axios';
+import { formatUnits, parseUnits } from 'ethers/lib/utils';
+import { floor } from 'lodash';
+
+export class BitgoComponent implements BitgoInterface {
+  private readonly logger: Logger;
+  private readonly rpc: RpcComponent;
+  private readonly betswap: BetswapComponent;
+  private readonly bitgo: AxiosInstance;
+  private readonly config: BitgoConfig;
+  private readonly configMap: BitgoConfigMap;
+
+  constructor(betswap: BetswapComponent, rpc: RpcComponent, config: BitgoConfig) {
+    this.logger = new Logger('Bitgo');
+
+    this.rpc = rpc;
+    this.betswap = betswap;
+    this.bitgo = axios.create({ baseURL: config.bitgoUrl });
+    this.config = config;
+    this.configMap = this.parseConfig(config);
+
+    console.log(JSON.stringify(this.configMap, null, 2));
+
+    this.rpc.registerHandler(RpcCommand.CreateBitgoAddress, (data) =>
+      this.createAddress(data as CreateAddressInput),
+    );
+    this.rpc.registerHandler(RpcCommand.CreateBitgoWithdrawal, (data) =>
+      this.createWithdrawal(data as CreateWithdrawalInput),
+    );
+    this.rpc.registerHandler(RpcCommand.GetBitgoNetworks, async () => this.getAvailableNetworks());
+    this.rpc.registerHandler(RpcCommand.ResendBitgoCallback, async () => {
+      this.logger.warn(`Resend Callback function not implemented`);
+      throw new Error('Unable to resend bitgo callback: No method implemented');
+    });
+  }
+
+  async init() {
+    this.bitgo.interceptors.request.use((config) => {
+      config.headers['Authorization'] = `Bearer ${this.config.apiKey}`;
+      return config;
+    });
+    try {
+      await this.removeWebhooks();
+      await this.createWebhooks();
+      this.logger.info('Webhooks initialized');
+    } catch (error) {
+      this.logger.error(`Webhook error: ${(error as Error).message}`);
+    }
+    this.logger.info('Component initialized');
+  }
+
+  async removeWebhooks(): Promise<void> {
+    const wallets = Object.values(this.configMap.wallets);
+    await mapSeries(wallets, async (wallet: BitgoWallet) => {
+      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}/webhooks`;
+      const data = {
+        type: 'transfer',
+        url: `${this.config.betswapUrl}/bitgo/webhook`,
+      };
+      await this.bitgo
+        .delete(url, { data })
+        .then(() => {
+          this.logger.debug(`Wallet #${wallet.id} webhook deleted`);
+        })
+        .catch((err) => {
+          this.logger.error(
+            `Wallet #${wallet.id} webhook remove failure: ${err.message}`,
+            err.response.data ?? {},
+          );
+        });
+    });
+  }
+
+  async createWebhooks(): Promise<void> {
+    const wallets = Object.values(this.configMap.wallets);
+    await mapSeries(wallets, async (wallet: BitgoWallet) => {
+      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}/webhooks`;
+      const data = {
+        type: 'transfer',
+        url: `${this.config.betswapUrl}/bitgo/webhook`,
+        numConfirmations: 5,
+        listenFailureStatuses: false,
+        allToken: true,
+      };
+      await this.bitgo
+        .post(url, data)
+        .then(() => {
+          this.logger.debug(`Wallet #${wallet.id} webhook added`);
+        })
+        .catch((err) => {
+          this.logger.error(
+            `Wallet #${wallet.id} webhook add failure: ${err.message}`,
+            err.response.data ?? {},
+          );
+        });
+    });
+  }
+
+  /**
+   * This is a TypeScript function that sends a POST request to an endpoint with data and returns a Promise of type T.
+   * @param {string} endpoint - The endpoint parameter is a string that represents the URL of the API endpoint that the
+   * HTTP POST request will be sent to.
+   * @param {SignData} data - The `data` parameter is of type `SignData` and is the data that will be sent in the HTTP
+   * request body when making a POST request to the specified `endpoint`. The type `SignData` is not defined in the code
+   * snippet provided, so it is unclear what properties or data it
+   * @returns The `post` method is returning a Promise that resolves to a value of type `T`. The value returned is the
+   * `data` property of the response object received from the HTTP POST request made to the `endpoint` URL with the
+   * provided `data` payload.
+   */
+  public async post<T>(endpoint: string, data): Promise<T> {
+    const response = await this.bitgo.post<T>(endpoint, data).catch((err) => {
+      this.logger.error(`Request failed: ${err.message}`);
+      this.logger.debug(JSON.stringify(err.response.data, null, 2));
+      throw err;
+    });
+    return response.data;
+  }
+
+  /**
+   * This is an asynchronous function that sends a GET request to an endpoint with specified parameters and returns the
+   * response data.
+   * @param {string} endpoint - The endpoint is a string that represents the URL of the API endpoint that the HTTP client
+   * will send a GET request to.
+   * @param params - The `params` parameter is an object that contains three properties: `order`, `page`, and `take`. These
+   * properties are used to specify the order in which the data should be returned, the page number of the data to be
+   * returned, and the number of items to be returned per page,
+   * @returns The `get` method is returning a `Promise` that resolves to a generic type `T`. The actual value returned is
+   * the `data` property of the `response` object obtained from making an HTTP GET request to the specified `endpoint` with
+   * the given `params`.
+   */
+  public async get<T>(endpoint: string): Promise<T> {
+    const response = await this.bitgo.get<T>(endpoint);
+    return response.data;
+  }
+
+  /**
+   * This function creates a generic address with a specified label on a given network using an API symbol.
+   * "testnet", etc.)
+   * cryptocurrency network for which the address is being created. For example, "BTC" for Bitcoin or "ETH" for Ethereum.
+   * address being created. It can contain one or more labels.
+   * @param {CreateAddressInput} input - input (network, label)
+   * @returns a Promise that resolves to an object with a "status" property and a "message" property. The "message"
+   * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
+   * string.
+   */
+  public async createAddress(input: CreateAddressInput): Promise<CreateAddressResponse> {
+    const network = this.configMap.networks[input.network];
+    if (!network) throw new Error(`Network ${input.network} is not supported`);
+    if (!network.depositWallet)
+      throw new Error(`Deposit wallet in ${input.network} is not configured`);
+    const wallet = network.depositWallet;
+
+    const data = await this.post<CreateAddressResponse>(
+      `/${wallet.coin}/wallet/${wallet.id}/address`,
+      { label: input.label },
+    );
+    this.logger.debug(`Address created for wallet ${wallet.id}`);
+    return data;
+  }
+
+  /**
+   * This function creates a withdraw transaction from a wallet to a specified address.
+   * @returns a Promise that resolves to an object with a "status" property and a "message" property. The "message"
+   * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
+   * string.
+   * @param input
+   */
+  public async createWithdrawal(input: CreateWithdrawalInput): Promise<TransactionResponse> {
+    const network = this.configMap.networks[input.network];
+    if (!network) throw new Error(`Network ${input.network} is not supported`);
+    if (!network.withdrawWallet)
+      throw new Error(`Withdraw wallet in ${input.network} is not configured`);
+    const wallet = network.withdrawWallet;
+    const coin = network.coins[input.coin];
+    if (!coin) throw new Error(`Coin ${input.coin} not found`);
+    if (!coin.withdraw) throw new Error(`Coin ${input.coin} is not allowed for withdraw`);
+
+    const safeAmount = floor(input.amount, coin.decimals);
+    const amount = parseUnits(safeAmount.toString(), coin.decimals).toString();
+    console.log('#### DATA ###', {
+      address: input.address,
+      amount,
+      walletPassphrase: wallet.passphrase,
+      sequenceId: input.sequenceId,
+    });
+    const transfer = await this.post<BitgoTransfer>(`/${coin.id}/wallet/${wallet.id}/sendcoins`, {
+      address: input.address,
+      amount,
+      walletPassphrase: wallet.passphrase,
+      sequenceId: input.sequenceId,
+    });
+    console.log('######## TRANSFER ##################');
+    console.log(transfer);
+
+    this.logger.debug(`Withdrawal created`);
+    return {
+      id: transfer.id,
+      txid: transfer.txid,
+      coin: coin.id,
+      wallet: wallet.id,
+      network: network.id,
+      sequenceId: transfer.sequenceId,
+      amount: input.amount,
+      usdAmount: 0,
+      status: BitgoComponent.stateToStatusMap[transfer.state],
+    };
+  }
+
+  public getAvailableNetworks(): PubicBitgoNetwork[] {
+    return Object.values(this.configMap.networks).map((network) => ({
+      network: network.id,
+      coins: Object.values(network.coins),
+    }));
+  }
+
+  public async processTransferEvent(data: TransferEventBody): Promise<unknown> {
+    if (data.type !== 'transfer') return;
+    this.logger.info(`Processing new transfer event: ${data.type} ${data.hash}`);
+    console.log('EVENT DATA', data);
+    const transfer = await this.get<BitgoTransfer>(
+      `/${data.coin}/wallet/${data.wallet}/transfer/${data.hash}`,
+    );
+
+    console.log('TRANSFER', transfer);
+
+    const entry = transfer.entries.find((entry) => entry.label);
+    const wallet = this.configMap.wallets[transfer.wallet];
+    if (!wallet) {
+      this.logger.warn(`Unknown wallet ${transfer.wallet}`);
+      return;
+    }
+    const coin = this.configMap.coins[transfer.coin];
+    if (!coin) {
+      this.logger.warn('Unsupported token transfer');
+      return;
+    }
+
+    const { id, txid, type, sequenceId } = transfer;
+    const valueString =
+      type === 'receive' ? transfer.baseValueWithoutFeesString : transfer.valueString;
+    const amount = +formatUnits(valueString, coin.decimals);
+    const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
+
+    if (type === 'receive' && (!amount || !entry)) return;
+
+    const payload: TransactionResponse = {
+      id,
+      txid,
+      coin: coin.id,
+      wallet: wallet.id,
+      network: wallet.network,
+      address: entry?.address,
+      amount,
+      usdAmount,
+      sequenceId,
+      status: BitgoComponent.stateToStatusMap[transfer.state],
+    };
+
+    const result = (
+      type === 'receive'
+        ? await this.betswap.processBitgoDeposit(payload)
+        : await this.betswap.processBitgoWithdrawal(payload)
+    ) as ProcessResult;
+
+    this.logger.info(`Transfer ${txid} handled: ${result.code}`);
+    return result;
+  }
+
+  private parseConfig(config: BitgoConfig): BitgoConfigMap {
+    const { depositWallets, withdrawWallets, enabledCoins } = config;
+
+    const networksMap: { [id: string]: BitgoNetwork } = {};
+    const coinsMap: { [id: string]: BitgoCoin } = {};
+
+    enabledCoins.forEach(({ network, coins }) => {
+      networksMap[network] = { id: network, depositWallet: null, withdrawWallet: null, coins: {} };
+      coins.forEach((coin) => {
+        coin.withdraw = coin.withdraw ?? true;
+        coin.deposit = coin.deposit ?? true;
+        networksMap[network].coins[coin.id] = coin as BitgoCoin;
+        coinsMap[coin.id] = coin as BitgoCoin;
+      });
+    });
+
+    const walletsMap: { [id: string]: BitgoWallet } = {};
+    depositWallets.forEach((wallet) => {
+      walletsMap[wallet.id] = wallet;
+      const network = networksMap[wallet.network];
+      if (!network) return this.logger.warn(`No network ${wallet.network} is registered`);
+      network.depositWallet = wallet;
+    });
+    withdrawWallets.forEach((wallet) => {
+      walletsMap[wallet.id] = wallet;
+      const network = networksMap[wallet.network];
+      if (!network) return this.logger.warn(`No network ${wallet.network} is registered`);
+      networksMap[wallet.network].withdrawWallet = wallet;
+    });
+
+    return {
+      coins: coinsMap,
+      wallets: walletsMap,
+      networks: networksMap,
+    };
+  }
+
+  static stateToStatusMap = {
+    [BitgoTransferState.Unconfirmed]: TransactionStatus.Pending,
+    [BitgoTransferState.PendingApproval]: TransactionStatus.Pending,
+    [BitgoTransferState.Signed]: TransactionStatus.Pending,
+    [BitgoTransferState.Confirmed]: TransactionStatus.Confirmed,
+    [BitgoTransferState.Failed]: TransactionStatus.Failed,
+    [BitgoTransferState.Rejected]: TransactionStatus.Failed,
+    [BitgoTransferState.Removed]: TransactionStatus.Failed,
+  };
+}

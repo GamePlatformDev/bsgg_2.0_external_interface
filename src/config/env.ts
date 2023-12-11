@@ -11,7 +11,13 @@ const config = convict({
     name: {
       doc: 'Name of the service',
       format: String,
-      default: 'Betswap-v2-Vyking',
+      default: 'Betswap-v2-ExternalInterface',
+    },
+    baseUrl: {
+      doc: 'External interface url',
+      format: String,
+      env: 'BASE_URL',
+      default: '',
     },
   },
   env: {
@@ -26,13 +32,6 @@ const config = convict({
     format: 'port',
     default: 8080,
     env: 'PORT',
-  },
-
-  api_key_for_viking: {
-    doc: 'APi key provided by betswap to viking',
-    dormat: 'string',
-    default: 'api_key',
-    env: 'API_KEY_FOR_VIKING',
   },
 
   adapter: {
@@ -104,39 +103,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'SOFTSWISS_CMS_TOKEN',
-    },
-  },
-
-  vyking: {
-    endpoint: {
-      format: String,
-      default: 'http://localhost',
-      env: 'VYKING_ENDPOINT',
-    },
-    api_key: {
-      format: String,
-      default: 'api_key',
-      env: 'VYKING_API_KEY',
-    },
-    partner_id: {
-      format: Number,
-      default: 1234,
-      env: 'VYKING_PARTNER_ID',
-    },
-    ip_address: {
-      format: 'ipaddress',
-      default: '127.0.0.1',
-      env: 'VYKING_IP_ADDRESS',
-    },
-    disable_whitelisting: {
-      format: Boolean,
-      default: false,
-      env: 'VYKING_DISABLE_WHITELISTING',
-    },
-    whitelisted_ips: {
-      format: String,
-      default: '127.0.0.1',
-      env: 'VYKING_IP_WHITELIST',
     },
   },
   astroPay: {
@@ -319,6 +285,38 @@ const config = convict({
       format: String,
       default: 'https://devaff.affilka.net/api/',
       env: 'AFFILKA_BASE_URL',
+    },
+  },
+  bitgo: {
+    apiKey: {
+      doc: 'Bitgo ApiKey',
+      format: String,
+      default: '',
+      env: 'BITGO_API_KEY',
+    },
+    baseURL: {
+      doc: 'Bitgo baseURL',
+      format: String,
+      default: 'https://localhost:3080',
+      env: 'BITGO_BASE_URL',
+    },
+    depositWallets: {
+      doc: 'Bitgo deposit wallets',
+      format: String,
+      default: '[]',
+      env: 'BITGO_DEPOSIT_WALLETS',
+    },
+    withdrawWallets: {
+      doc: 'Bitgo withdraw wallets',
+      format: String,
+      default: '[]',
+      env: 'BITGO_WITHDRAW_WALLETS',
+    },
+    enabledCoins: {
+      doc: 'Bitgo enabled coins per network {network, coins: [{ name, code, decimals, withdraw?, deposit? }]}',
+      format: String,
+      default: '[]',
+      env: 'BITGO_ENABLED_COINS',
     },
   },
   payKassma: {

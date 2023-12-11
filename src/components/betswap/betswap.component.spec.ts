@@ -13,22 +13,4 @@ describe('Betswap', () => {
       expect(component).toBeDefined();
     });
   });
-
-  describe('getUserBalance', () => {
-    it('should return user balance', () => {
-      expect(true).toBeTrue();
-    });
-  });
-
-  describe('debitUser', () => {
-    it('should debit user', () => {
-      expect(true).toBeTrue();
-    });
-  });
-
-  describe('creditUser', () => {
-    it('should credit user', () => {
-      expect(true).toBeTrue();
-    });
-  });
 });
