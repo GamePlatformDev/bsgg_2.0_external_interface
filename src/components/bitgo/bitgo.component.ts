@@ -205,15 +205,12 @@ export class BitgoComponent implements BitgoInterface {
       walletPassphrase: wallet.passphrase,
       sequenceId: input.sequenceId,
     });
-    const transfer = await this.post<BitgoTransfer>(
-      `/${wallet.coin}/wallet/${wallet.id}/sendcoins`,
-      {
-        address: input.address,
-        amount,
-        walletPassphrase: wallet.passphrase,
-        sequenceId: input.sequenceId,
-      },
-    );
+    const transfer = await this.post<BitgoTransfer>(`/${coin.id}/wallet/${wallet.id}/sendcoins`, {
+      address: input.address,
+      amount,
+      walletPassphrase: wallet.passphrase,
+      sequenceId: input.sequenceId,
+    });
     console.log('######## TRANSFER ##################');
     console.log(transfer);
 
