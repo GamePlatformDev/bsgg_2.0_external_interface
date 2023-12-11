@@ -6,6 +6,7 @@ import {
   BitgoConfigMap,
   BitgoNetwork,
   BitgoTransfer,
+  BitgoTransferState,
   BitgoWallet,
   CreateAddressInput,
   CreateAddressResponse,
@@ -13,6 +14,7 @@ import {
   ProcessResult,
   PubicBitgoNetwork,
   TransactionResponse,
+  TransactionStatus,
   TransferEventBody,
 } from '@bsgg/components/bitgo/bitgo.types';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
@@ -38,8 +40,6 @@ export class BitgoComponent implements BitgoInterface {
     this.bitgo = axios.create({ baseURL: config.bitgoUrl });
     this.config = config;
     this.configMap = this.parseConfig(config);
-
-    console.log(JSON.stringify(config, null, 2));
 
     console.log(JSON.stringify(this.configMap, null, 2));
 
@@ -105,7 +105,7 @@ export class BitgoComponent implements BitgoInterface {
         allToken: true,
       };
       await this.bitgo
-        .post(url, { data })
+        .post(url, data)
         .then(() => {
           this.logger.debug(`Wallet #${wallet.id} webhook added`);
         })
@@ -227,6 +227,7 @@ export class BitgoComponent implements BitgoInterface {
       sequenceId: transfer.sequenceId,
       amount: input.amount,
       usdAmount: 0,
+      status: BitgoComponent.stateToStatusMap[transfer.state],
     };
   }
 
@@ -277,6 +278,7 @@ export class BitgoComponent implements BitgoInterface {
       amount,
       usdAmount,
       sequenceId,
+      status: BitgoComponent.stateToStatusMap[transfer.state],
     };
 
     const result = (
@@ -325,4 +327,14 @@ export class BitgoComponent implements BitgoInterface {
       networks: networksMap,
     };
   }
+
+  static stateToStatusMap = {
+    [BitgoTransferState.Unconfirmed]: TransactionStatus.Pending,
+    [BitgoTransferState.PendingApproval]: TransactionStatus.Pending,
+    [BitgoTransferState.Signed]: TransactionStatus.Pending,
+    [BitgoTransferState.Confirmed]: TransactionStatus.Confirmed,
+    [BitgoTransferState.Failed]: TransactionStatus.Failed,
+    [BitgoTransferState.Rejected]: TransactionStatus.Failed,
+    [BitgoTransferState.Removed]: TransactionStatus.Failed,
+  };
 }

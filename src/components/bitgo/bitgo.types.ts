@@ -100,6 +100,16 @@ export type BitgoTransferEntry = {
   failed: boolean;
 };
 
+export enum BitgoTransferState {
+  Signed = 'signed',
+  Unconfirmed = 'unconfirmed',
+  Confirmed = 'confirmed',
+  PendingApproval = 'pendingApproval',
+  Removed = 'removed',
+  Failed = 'failed',
+  Rejected = 'rejected',
+}
+
 export type BitgoTransfer = {
   id: string;
   coin: string;
@@ -112,10 +122,16 @@ export type BitgoTransfer = {
   baseValueWithoutFeesString: string;
   usd: number;
   usdRate: number;
-  state: string;
+  state: BitgoTransferState;
   sequenceId: string;
   entries: BitgoTransferEntry[];
 };
+
+export enum TransactionStatus {
+  Pending = 'Pending',
+  Confirmed = 'Confirmed',
+  Failed = 'Failed',
+}
 
 export type TransactionResponse = {
   id: string;
@@ -127,6 +143,7 @@ export type TransactionResponse = {
   amount: number;
   usdAmount: number;
   sequenceId: string;
+  status: TransactionStatus;
 };
 
 export type ProcessResult = {
