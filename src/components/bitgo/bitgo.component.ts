@@ -85,10 +85,8 @@ export class BitgoComponent implements BitgoInterface {
           this.logger.debug(`Wallet #${wallet.id} webhook deleted`);
         })
         .catch((err) => {
-          this.logger.error(
-            `Wallet #${wallet.id} webhook remove failure: ${err.message}`,
-            err.response.data ?? {},
-          );
+          this.logger.error(`Wallet #${wallet.id} webhook remove failure: ${err.message}`);
+          this.logger.debug(JSON.stringify(err.response?.data ?? {}, null, 2));
         });
     });
   }
@@ -110,10 +108,8 @@ export class BitgoComponent implements BitgoInterface {
           this.logger.debug(`Wallet #${wallet.id} webhook added`);
         })
         .catch((err) => {
-          this.logger.error(
-            `Wallet #${wallet.id} webhook add failure: ${err.message}`,
-            err.response.data ?? {},
-          );
+          this.logger.error(`Wallet #${wallet.id} webhook add failure: ${err.message}`);
+          this.logger.debug(JSON.stringify(err.response.data ?? {}, null, 2));
         });
     });
   }
