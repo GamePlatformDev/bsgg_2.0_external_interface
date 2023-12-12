@@ -1,4 +1,5 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
+import { SupplyTokens } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
   BitgoCoin,
@@ -11,8 +12,11 @@ import {
   CreateAddressInput,
   CreateAddressResponse,
   CreateWithdrawalInput,
-  GetBalanceBody,
+  FeeEstimateResponse,
+  GetFeeResponse,
   GetWalletResponse,
+  OperationInfoResponse,
+  OperationInput,
   ProcessResult,
   PubicBitgoNetwork,
   TransactionResponse,
@@ -20,26 +24,34 @@ import {
   TransferEventBody,
 } from '@bsgg/components/bitgo/bitgo.types';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
+import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
 import { Logger } from '@bsgg/lib/logger';
 import { mapSeries } from 'async';
 import axios, { AxiosInstance } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
-import { floor } from 'lodash';
+import { ceil, floor, multiply } from 'lodash';
 
 export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
   private readonly bitgo: AxiosInstance;
+  private readonly exchange: CurrencyExchangeComponent;
   private readonly config: BitgoConfig;
   private readonly configMap: BitgoConfigMap;
 
-  constructor(betswap: BetswapComponent, rpc: RpcComponent, config: BitgoConfig) {
+  constructor(
+    betswap: BetswapComponent,
+    rpc: RpcComponent,
+    exchange: CurrencyExchangeComponent,
+    config: BitgoConfig,
+  ) {
     this.logger = new Logger('Bitgo');
 
     this.rpc = rpc;
     this.betswap = betswap;
     this.bitgo = axios.create({ baseURL: config.bitgoUrl });
+    this.exchange = exchange;
     this.config = config;
     this.configMap = this.parseConfig(config);
 
@@ -56,8 +68,11 @@ export class BitgoComponent implements BitgoInterface {
       this.logger.warn(`Resend Callback function not implemented`);
       throw new Error('Unable to resend bitgo callback: No method implemented');
     });
-    this.rpc.registerHandler(RpcCommand.GetBitgoBalance, async (data) =>
-      this.getBalance(data as GetBalanceBody),
+    this.rpc.registerHandler(RpcCommand.GetBitgoFeeEstimate, async (data) =>
+      this.getFeeEstimate(data as OperationInput),
+    );
+    this.rpc.registerHandler(RpcCommand.GetBitgoOperationInfo, async (data) =>
+      this.getOperationInfo(data as OperationInput),
     );
   }
 
@@ -326,18 +341,57 @@ export class BitgoComponent implements BitgoInterface {
     };
   }
 
-  private async getBalance(data: GetBalanceBody): Promise<unknown> {
-    const network = this.configMap.networks[data.network];
-    if (!network) throw new Error(`Network ${data.network} is not supported`);
+  private async getOperationInfo(input: OperationInput): Promise<OperationInfoResponse> {
+    const network = this.configMap.networks[input.network];
+    if (!network) throw new Error(`Network ${input.network} is not supported`);
     if (!network.withdrawWallet)
-      throw new Error(`Withdraw wallet in ${data.network} is not configured`);
+      throw new Error(`Withdraw wallet in ${input.network} is not configured`);
     const wallet = network.withdrawWallet;
-    const coin = network.coins[data.coin];
-    if (!coin) throw new Error(`Coin ${data.coin} not found`);
-    if (!coin.withdraw) throw new Error(`Coin ${data.coin} is not allowed for withdraw`);
-    const balanceResponse = await this.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
-    const balance = +formatUnits(balanceResponse.spendableBalanceString, coin.decimals);
-    return { balance, coin: coin.id };
+    const coin = network.coins[input.coin];
+    if (!coin) throw new Error(`Coin ${input.coin} not found`);
+
+    const supplyToken = SupplyTokens[network.id];
+    const decimals = supplyToken?.decimals ?? 18;
+
+    const rate = await this.getRate(supplyToken?.name);
+    const fee = await this.get<GetFeeResponse>(`/${coin.id}/tx/fee`);
+    const walletResponse = await this.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
+    const gasTankResponse = await this.get<{ balance: string }>(
+      `/${wallet.coin}/enterprise/${this.config.enterpriseId}/feeAddressBalance`,
+    );
+
+    const feeEstimate = formatUnits(fee.feeEstimate, decimals);
+    const walletBalance = formatUnits(walletResponse.spendableBalanceString, coin.decimals);
+    const gasTankBalance = formatUnits(gasTankResponse.balance, decimals);
+
+    return {
+      walletBalance,
+      feeEstimate,
+      feeEstimateUsd: ceil(multiply(+feeEstimate, rate), 2),
+      gasTankBalance,
+      gasTankBalanceUsd: ceil(multiply(+gasTankBalance, rate), 2),
+    };
+  }
+  private async getFeeEstimate(input: OperationInput): Promise<FeeEstimateResponse> {
+    const network = this.configMap.networks[input.network];
+    if (!network) throw new Error(`Network ${input.network} is not supported`);
+    if (!network.withdrawWallet)
+      throw new Error(`Withdraw wallet in ${input.network} is not configured`);
+    const coin = network.coins[input.coin];
+    if (!coin) throw new Error(`Coin ${input.coin} not found`);
+    const fee = await this.get<GetFeeResponse>(`/${coin.id}/tx/fee`);
+    const supplyToken = SupplyTokens[network.id];
+    const rate = await this.getRate(supplyToken?.name);
+    const decimals = supplyToken?.decimals ?? 18;
+    const feeEstimate = formatUnits(fee.feeEstimate, decimals);
+    const feeEstimateUsd = ceil(multiply(+feeEstimate, rate), 2);
+    return { feeEstimate, feeEstimateUsd };
+  }
+
+  private async getRate(coin: string, ratioCoin?: string) {
+    if (!coin) return 0;
+    const result = await this.exchange.getCryptoRates(coin, ratioCoin).catch(() => null);
+    return result?.rate ?? 2;
   }
 
   static stateToStatusMap = {
