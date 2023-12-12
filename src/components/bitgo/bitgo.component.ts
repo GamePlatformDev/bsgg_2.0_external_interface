@@ -11,6 +11,8 @@ import {
   CreateAddressInput,
   CreateAddressResponse,
   CreateWithdrawalInput,
+  GetBalanceBody,
+  GetWalletResponse,
   ProcessResult,
   PubicBitgoNetwork,
   TransactionResponse,
@@ -54,6 +56,9 @@ export class BitgoComponent implements BitgoInterface {
       this.logger.warn(`Resend Callback function not implemented`);
       throw new Error('Unable to resend bitgo callback: No method implemented');
     });
+    this.rpc.registerHandler(RpcCommand.GetBitgoBalance, async (data) =>
+      this.getBalance(data as GetBalanceBody),
+    );
   }
 
   async init() {
@@ -319,6 +324,20 @@ export class BitgoComponent implements BitgoInterface {
       wallets: walletsMap,
       networks: networksMap,
     };
+  }
+
+  private async getBalance(data: GetBalanceBody): Promise<unknown> {
+    const network = this.configMap.networks[data.network];
+    if (!network) throw new Error(`Network ${data.network} is not supported`);
+    if (!network.withdrawWallet)
+      throw new Error(`Withdraw wallet in ${data.network} is not configured`);
+    const wallet = network.withdrawWallet;
+    const coin = network.coins[data.coin];
+    if (!coin) throw new Error(`Coin ${data.coin} not found`);
+    if (!coin.withdraw) throw new Error(`Coin ${data.coin} is not allowed for withdraw`);
+    const balanceResponse = await this.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
+    const balance = +formatUnits(balanceResponse.spendableBalanceString, coin.decimals);
+    return { balance, coin: coin.id };
   }
 
   static stateToStatusMap = {

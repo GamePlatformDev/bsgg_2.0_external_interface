@@ -150,3 +150,12 @@ export type ProcessResult = {
   code: string;
   id: string;
 };
+
+export type GetBalanceBody = {
+  coin: string;
+  network: string;
+};
+
+export type GetWalletResponse = {
+  spendableBalanceString: string;
+};
