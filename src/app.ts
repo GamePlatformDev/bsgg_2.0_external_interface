@@ -10,6 +10,7 @@ import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
+import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
@@ -31,6 +32,7 @@ export default class App {
   private readonly rpc: RpcComponent;
   private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
+  private readonly payaza: PayazaComponent;
   private readonly savvixPay: SavvixPayComponent;
   private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
@@ -61,6 +63,7 @@ export default class App {
     );
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, bitgoConfig);
+    this.payaza = new PayazaComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
@@ -110,16 +113,17 @@ export default class App {
 
   private async registerComponents() {
     this.logger.info(`Registering components`);
+    this.server.decorate('redis', this.redis);
     this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('astroPay', this.astroPay);
-    this.server.decorate('bitgo', this.bitgo);
     this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
-    this.server.decorate('redis', this.redis);
     this.server.decorate('affilka', this.affilka);
     this.server.decorate('currencyExchange', this.currencyExchange);
+    this.server.decorate('bitgo', this.bitgo);
+    this.server.decorate('payaza', this.payaza);
   }
 
   private async registerRouters() {
@@ -130,6 +134,7 @@ export default class App {
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
+    this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -143,12 +148,13 @@ export default class App {
     await this.feed.init();
     await this.rpc.init();
     await this.astroPay.init();
-    await this.bitgo.init();
     await this.savvixPay.init();
     await this.payKassma.init();
     await this.oddin.init();
     await this.affilka.init();
     await this.currencyExchange.init();
+    await this.bitgo.init();
+    await this.payaza.init();
   }
 
   /**
