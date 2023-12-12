@@ -6,4 +6,6 @@ export enum RpcCommand {
   CreateBitgoWithdrawal = 'CreateBitgoWithdrawal',
   GetBitgoNetworks = 'GetBitgoNetworks',
   ResendBitgoCallback = 'ResendBitgoCallback',
+  GetBitgoFeeEstimate = 'GetBitgoFeeEstimate',
+  GetBitgoOperationInfo = 'GetBitgoOperationInfo',
 }
