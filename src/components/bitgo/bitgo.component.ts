@@ -82,8 +82,8 @@ export class BitgoComponent implements BitgoInterface {
       return config;
     });
     try {
-      await this.removeWebhooks();
-      await this.createWebhooks();
+      // await this.removeWebhooks();
+      // await this.createWebhooks();
       this.logger.info('Webhooks initialized');
     } catch (error) {
       this.logger.error(`Webhook error: ${(error as Error).message}`);
@@ -391,7 +391,7 @@ export class BitgoComponent implements BitgoInterface {
   private async getRate(coin: string, ratioCoin?: string) {
     if (!coin) return 0;
     const result = await this.exchange.getCryptoRates(coin, ratioCoin).catch(() => null);
-    return result?.rate ?? 2;
+    return result?.rate ?? 0;
   }
 
   static stateToStatusMap = {
