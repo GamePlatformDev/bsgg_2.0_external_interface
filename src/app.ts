@@ -62,13 +62,13 @@ export default class App {
       this.rpc,
     );
     this.astroPay = new AstroPayComponent(this.rabbitmq);
-    this.bitgo = new BitgoComponent(this.betswap, this.rpc, bitgoConfig);
     this.payaza = new PayazaComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
     this.affilka = new AffilkaComponent(this.rabbitmq);
     this.currencyExchange = new CurrencyExchangeComponent(this.rabbitmq, this.redis);
+    this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currencyExchange, bitgoConfig);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {

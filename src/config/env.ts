@@ -362,6 +362,12 @@ const config = convict({
     },
   },
   bitgo: {
+    enterpriseId: {
+      doc: 'Bitgo Enterprise ID',
+      format: String,
+      default: '',
+      env: 'BITGO_ENTERPRISE_ID',
+    },
     apiKey: {
       doc: 'Bitgo ApiKey',
       format: String,

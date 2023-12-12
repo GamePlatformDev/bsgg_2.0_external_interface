@@ -59,6 +59,7 @@ const enabledCoins = parseJsonConfig<RawNetworkCoins>(
 }));
 
 export const bitgoConfig: BitgoConfig = {
+  enterpriseId: config.get('bitgo.enterpriseId'),
   apiKey: config.get('bitgo.apiKey'),
   bitgoUrl: config.get('bitgo.baseURL'),
   depositWallets,

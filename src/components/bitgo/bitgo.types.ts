@@ -1,4 +1,5 @@
 export type BitgoConfig = {
+  enterpriseId: string;
   apiKey: string;
   betswapUrl: string;
   bitgoUrl: string;
@@ -151,11 +152,31 @@ export type ProcessResult = {
   id: string;
 };
 
-export type GetBalanceBody = {
+export type OperationInput = {
   coin: string;
   network: string;
+};
+
+export type OperationInfoResponse = {
+  feeEstimate: string;
+  feeEstimateUsd: number;
+  gasTankBalance: string;
+  gasTankBalanceUsd: number;
+  walletBalance: string;
+  // walletBalanceUsd: number;
+};
+
+export type FeeEstimateResponse = {
+  feeEstimate: string;
+  feeEstimateUsd: number;
 };
 
 export type GetWalletResponse = {
   spendableBalanceString: string;
 };
+
+export type GetFeeResponse = {
+  feeEstimate: string;
+};
+
+export type GetGasTankBalanceResponse = {};
