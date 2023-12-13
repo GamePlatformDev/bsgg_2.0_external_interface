@@ -80,6 +80,17 @@ export class BitgoComponent implements BitgoInterface {
       config.headers['Authorization'] = `Bearer ${this.config.apiKey}`;
       return config;
     });
+
+    this.bitgo.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        const { response } = error;
+        const message = response?.data?.message || response?.statusText;
+        const err = new Error(`${response.status}: ${message}`);
+        return Promise.reject(err);
+      },
+    );
+
     try {
       await this.removeWebhooks();
       await this.createWebhooks();
@@ -105,7 +116,6 @@ export class BitgoComponent implements BitgoInterface {
         })
         .catch((err) => {
           this.logger.error(`Wallet #${wallet.id} webhook remove failure: ${err.message}`);
-          this.logger.debug(JSON.stringify(err.response?.data ?? {}, null, 2));
         });
     });
   }
@@ -128,7 +138,6 @@ export class BitgoComponent implements BitgoInterface {
         })
         .catch((err) => {
           this.logger.error(`Wallet #${wallet.id} webhook add failure: ${err.message}`);
-          this.logger.debug(JSON.stringify(err.response.data ?? {}, null, 2));
         });
     });
   }
@@ -147,7 +156,6 @@ export class BitgoComponent implements BitgoInterface {
   public async post<T>(endpoint: string, data): Promise<T> {
     const response = await this.bitgo.post<T>(endpoint, data).catch((err) => {
       this.logger.error(`Request failed: ${err.message}`);
-      this.logger.debug(JSON.stringify(err.response.data, null, 2));
       throw err;
     });
     return response.data;
@@ -270,8 +278,7 @@ export class BitgoComponent implements BitgoInterface {
     const transfer = await this.get<BitgoTransfer>(
       `/${input.coin}/wallet/${wallet.id}/transfer/${input.txid}`,
     ).catch((err) => {
-      const message = err.response?.data.message ?? err.message;
-      this.logger.warn(`Get transfer error: ${message}`);
+      this.logger.warn(`Get transfer error: ${err.message}`);
     });
     if (!transfer) return { code: ProcessTransferResult.UnknownTx };
     return this.processTransfer(transfer);
