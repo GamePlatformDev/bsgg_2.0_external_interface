@@ -141,24 +141,9 @@ export class PayazaComponent implements PayazaInterface {
   }
 
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
-    const params = {
-      merchant_key: this.apiKey,
-      connection_mode: this.tenantID,
-      checkout_amount: depositData.amount,
-      currency_code: depositData.currency,
-      email_address: depositData.email,
-      first_name: depositData.firstName,
-      last_name: depositData.lastName,
-      phone_number: depositData.phone,
-      transaction_reference: depositData.transactionReference,
-    };
-
-    const queryParams = Object.entries(params)
-      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-      .join('&');
-
     return {
-      url: `${this.depositBaseURL}/payment-page?${queryParams}`,
+      transaction_reference: depositData.transactionReference,
+      merchant_key: this.apiKey,
     };
   }
 
