@@ -128,6 +128,20 @@ export type BitgoTransfer = {
   entries: BitgoTransferEntry[];
 };
 
+export enum ProcessTransferResult {
+  UnknownWallet = 'UnknownWallet',
+  UnsupportedCoin = 'UnsupportedCoin',
+  MissingDepositAddress = 'MissingDepositAddress',
+  ZeroAmount = 'ZeroAmount',
+  UnknownTx = 'UnknownTx',
+}
+
+export type ProcessTransferResponse = {
+  code: ProcessTransferResult | string;
+  id?: string;
+  type?: 'Deposit' | 'Withdraw';
+};
+
 export enum TransactionStatus {
   Pending = 'Pending',
   Confirmed = 'Confirmed',
@@ -148,9 +162,11 @@ export type TransactionResponse = {
   status: TransactionStatus;
 };
 
-export type ProcessResult = {
-  code: string;
-  id: string;
+export type CheckTransferInput = {
+  network: string;
+  txid: string;
+  coin: string;
+  type: 'Deposit' | 'Withdraw';
 };
 
 export type OperationInput = {
@@ -179,5 +195,3 @@ export type GetWalletResponse = {
 export type GetFeeResponse = {
   feeEstimate: string;
 };
-
-export type GetGasTankBalanceResponse = {};
