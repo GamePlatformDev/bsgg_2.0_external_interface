@@ -138,6 +138,7 @@ export type TransactionResponse = {
   id: string;
   txid: string;
   coin: string;
+  coinName: string;
   wallet: string;
   network: string;
   address?: string;
