@@ -9,6 +9,7 @@ import {
   BitgoTransfer,
   BitgoTransferState,
   BitgoWallet,
+  CheckTransferInput,
   CreateAddressInput,
   CreateAddressResponse,
   CreateWithdrawalInput,
@@ -17,7 +18,8 @@ import {
   GetWalletResponse,
   OperationInfoResponse,
   OperationInput,
-  ProcessResult,
+  ProcessTransferResponse,
+  ProcessTransferResult,
   PubicBitgoNetwork,
   TransactionResponse,
   TransactionStatus,
@@ -62,10 +64,9 @@ export class BitgoComponent implements BitgoInterface {
       this.createWithdrawal(data as CreateWithdrawalInput),
     );
     this.rpc.registerHandler(RpcCommand.GetBitgoNetworks, async () => this.getAvailableNetworks());
-    this.rpc.registerHandler(RpcCommand.ResendBitgoCallback, async () => {
-      this.logger.warn(`Resend Callback function not implemented`);
-      throw new Error('Unable to resend bitgo callback: No method implemented');
-    });
+    this.rpc.registerHandler(RpcCommand.CheckBitgoTransfer, async (data) =>
+      this.checkTransfer(data as CheckTransferInput),
+    );
     this.rpc.registerHandler(RpcCommand.GetBitgoFeeEstimate, async (data) =>
       this.getFeeEstimate(data as OperationInput),
     );
@@ -80,8 +81,8 @@ export class BitgoComponent implements BitgoInterface {
       return config;
     });
     try {
-      // await this.removeWebhooks();
-      // await this.createWebhooks();
+      await this.removeWebhooks();
+      await this.createWebhooks();
       this.logger.info('Webhooks initialized');
     } catch (error) {
       this.logger.error(`Webhook error: ${(error as Error).message}`);
@@ -257,19 +258,36 @@ export class BitgoComponent implements BitgoInterface {
     const transfer = await this.get<BitgoTransfer>(
       `/${data.coin}/wallet/${data.wallet}/transfer/${data.hash}`,
     );
-
     console.log('TRANSFER', transfer);
+    return this.processTransfer(transfer);
+  }
 
+  async checkTransfer(input: CheckTransferInput): Promise<ProcessTransferResponse> {
+    const network = this.configMap.networks[input.network];
+    if (!network) throw new Error(`Network ${input.network} is not supported`);
+    const wallet = input.type === 'Withdraw' ? network.withdrawWallet : network.depositWallet;
+    if (!wallet) throw new Error(`${input.type} wallet in ${input.network} is not configured`);
+    const transfer = await this.get<BitgoTransfer>(
+      `/${input.coin}/wallet/${wallet.id}/transfer/${input.txid}`,
+    ).catch((err) => {
+      const message = err.response?.data.message ?? err.message;
+      this.logger.warn(`Get transfer error: ${message}`);
+    });
+    if (!transfer) return { code: ProcessTransferResult.UnknownTx };
+    return this.processTransfer(transfer);
+  }
+
+  private async processTransfer(transfer: BitgoTransfer): Promise<ProcessTransferResponse> {
     const entry = transfer.entries.find((entry) => entry.label);
     const wallet = this.configMap.wallets[transfer.wallet];
     if (!wallet) {
       this.logger.warn(`Unknown wallet ${transfer.wallet}`);
-      return;
+      return { code: ProcessTransferResult.UnknownWallet };
     }
     const coin = this.configMap.coins[transfer.coin];
     if (!coin) {
       this.logger.warn('Unsupported token transfer');
-      return;
+      return { code: ProcessTransferResult.UnsupportedCoin };
     }
 
     const { id, txid, type, sequenceId } = transfer;
@@ -278,7 +296,8 @@ export class BitgoComponent implements BitgoInterface {
     const amount = +formatUnits(valueString, coin.decimals);
     const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
 
-    if (type === 'receive' && (!amount || !entry)) return;
+    if (type === 'receive' && !entry) return { code: ProcessTransferResult.MissingDepositAddress };
+    if (type === 'receive' && !amount) return { code: ProcessTransferResult.ZeroAmount };
 
     const payload: TransactionResponse = {
       id,
@@ -294,14 +313,16 @@ export class BitgoComponent implements BitgoInterface {
       status: BitgoComponent.stateToStatusMap[transfer.state],
     };
 
-    const result = (
+    const response =
       type === 'receive'
-        ? await this.betswap.processBitgoDeposit(payload)
-        : await this.betswap.processBitgoWithdrawal(payload)
-    ) as ProcessResult;
+        ? await this.betswap.processBitgoDeposit<ProcessTransferResponse>(payload)
+        : await this.betswap.processBitgoWithdrawal<ProcessTransferResponse>(payload);
 
-    this.logger.info(`Transfer ${txid} handled: ${result.code}`);
-    return result;
+    this.logger.info(`Transfer ${txid} handled: ${response.code}`);
+    return {
+      ...response,
+      type: type === 'receive' ? 'Deposit' : 'Withdraw',
+    };
   }
 
   private parseConfig(config: BitgoConfig): BitgoConfigMap {
