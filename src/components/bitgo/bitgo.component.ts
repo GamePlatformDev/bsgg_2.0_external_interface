@@ -55,8 +55,6 @@ export class BitgoComponent implements BitgoInterface {
     this.config = config;
     this.configMap = this.parseConfig(config);
 
-    console.log(JSON.stringify(this.configMap, null, 2));
-
     this.rpc.registerHandler(RpcCommand.CreateBitgoAddress, (data) =>
       this.createAddress(data as CreateAddressInput),
     );
