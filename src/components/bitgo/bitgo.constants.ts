@@ -5,4 +5,6 @@ export const SupplyTokens = {
   SOL: { decimals: 9, name: 'SOL' },
   ALGO: { decimals: 6, name: 'ALGO' },
   BSC: { decimals: 18, name: 'BSC' },
+  AVAXC: { decimals: 18, name: 'AVAXC' },
+  STELLAR: { decimals: 7, name: 'XLM' },
 };
