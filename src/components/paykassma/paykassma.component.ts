@@ -113,7 +113,7 @@ export default class PaykassmaComponent {
       // Helper function to convert boolean to number
       function convertBoolean(value: unknown): unknown {
         if (typeof value === 'boolean') {
-          return value ? 1 : 0;
+          return value ? 1 : '';
         }
         return value;
       }
