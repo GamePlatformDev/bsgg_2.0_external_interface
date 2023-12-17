@@ -21,7 +21,10 @@ import {
   PAYAZA_REQUEST_WORKER,
   PAYAZA_RESPONSE_INTERNAL,
   PayazaRpcCommands,
-  PayazaWithdrawalTransactionType,
+  BANK_TRANSFER,
+  MOBILE_MONEY_TRANSFER,
+  NGN,
+  GHS,
 } from './payaza.constants';
 
 export class PayazaComponent implements PayazaInterface {
@@ -34,7 +37,8 @@ export class PayazaComponent implements PayazaInterface {
   private depositBaseURL: string;
   private payazaAccountReference: string;
   private payazaAccountBusinessPin: string;
-
+  private payazaGhanaAccountBusinessPin: string;
+  private payazaGhanaAccountReference: string;
   private commandHandlers = {
     [PayazaRpcCommands.RequestCashout]: this.requestCashout,
     [PayazaRpcCommands.GetCashoutStatus]: this.getCashoutStatus,
@@ -47,12 +51,14 @@ export class PayazaComponent implements PayazaInterface {
   constructor(rabbitmq: RabbitmqComponent) {
     this.logger = new Logger('payaza');
     this.rabbitmq = rabbitmq;
-    this.apiKey = config.get('payaza.testApiKey');
+    this.apiKey = config.get('payaza.apiKey');
     this.encodedApiKey = config.get('payaza.encodedApiKey');
     this.tenantID = config.get('payaza.tenantID');
     this.depositBaseURL = config.get('payaza.depositBaseURL');
     this.payazaAccountReference = config.get('payaza.accountReference');
+    this.payazaGhanaAccountReference = config.get('payaza.ghanaAccountReference');
     this.payazaAccountBusinessPin = config.get('payaza.businessPin');
+    this.payazaGhanaAccountBusinessPin = config.get('payaza.ghanaBusinessPin');
     this.apiClient = axios.create({
       baseURL: config.get('payaza.baseURL'),
     });
@@ -121,16 +127,39 @@ export class PayazaComponent implements PayazaInterface {
   }
 
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
-    cashoutData.transaction_type = PayazaWithdrawalTransactionType;
-    cashoutData.service_payload.account_reference = this.payazaAccountReference;
-    cashoutData.service_payload.transaction_pin = this.payazaAccountBusinessPin;
+    this.setAccountDetailsBasedOnTransactionType(cashoutData);
 
     try {
       const response = await this.apiClient.post('/live/payout-receptor/payout', cashoutData);
       return response.data;
     } catch (e) {
-      this.logger.error(JSON.stringify(e));
+      this.logger.error((e as Error).message);
     }
+  }
+
+  private setAccountDetailsBasedOnTransactionType(cashoutData: RequestCashout): void {
+    const isBankTransferNGN =
+      cashoutData.transaction_type === BANK_TRANSFER &&
+      cashoutData.service_payload.currency === NGN;
+    const isMobileMoneyTransferGHS =
+      cashoutData.transaction_type === MOBILE_MONEY_TRANSFER &&
+      cashoutData.service_payload.currency === GHS;
+
+    if (isBankTransferNGN) {
+      this.setNigeriaBankTransferDetails(cashoutData);
+    } else if (isMobileMoneyTransferGHS) {
+      this.setGhanaMobileMoneyTransferDetails(cashoutData);
+    }
+  }
+
+  private setNigeriaBankTransferDetails(cashoutData: RequestCashout): void {
+    cashoutData.service_payload.account_reference = this.payazaAccountReference;
+    cashoutData.service_payload.transaction_pin = this.payazaAccountBusinessPin;
+  }
+
+  private setGhanaMobileMoneyTransferDetails(cashoutData: RequestCashout): void {
+    cashoutData.service_payload.account_reference = this.payazaGhanaAccountReference;
+    cashoutData.service_payload.transaction_pin = this.payazaGhanaAccountBusinessPin;
   }
 
   public async getCashoutStatus(cashoutId: string): Promise<unknown> {
