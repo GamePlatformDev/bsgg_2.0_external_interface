@@ -1,55 +1,52 @@
-
 // Request Deposit Type
 export interface RequestDeposit {
-    merchant_key: string;
-    connection_mode: string;
-    amount: number;
-    currency: string;
-    email: string;
-    firstName: string;
-    lastName:  string;
-    phone: string;
-    transactionReference: string;
+  merchant_key: string;
+  connection_mode: string;
+  amount: number;
+  currency: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  transactionReference: string;
 }
 
-
 export interface DepositStatus {
-  service_payload: DepositStatusServicePayload
+  service_payload: DepositStatusServicePayload;
 }
 
 interface DepositStatusServicePayload {
-  transaction_reference: String
+  transaction_reference: string;
 }
-
 
 export interface RequestCashout {
   transaction_type: string;
-  service_payload: withdrawalServicePayload
+  service_payload: withdrawalServicePayload;
 }
 
 export interface withdrawalServicePayload {
-    payout_amount: number
-    transaction_pin: string
-    account_reference: string
-    currency: string
-    payout_beneficiaries: PayoutBeneficiary[]
+  payout_amount: number;
+  transaction_pin: string;
+  account_reference: string;
+  currency: string;
+  payout_beneficiaries: PayoutBeneficiary[];
 }
 
 export interface PayoutBeneficiary {
-  credit_amount:         number
-  account_number:        string
-  account_name:          string
-  bank_code:             string
-  narration:             string
-  transaction_reference: string
-  sender:                Sender
+  credit_amount: number;
+  account_number: string;
+  account_name: string;
+  bank_code: string;
+  narration: string;
+  transaction_reference: string;
+  sender: Sender;
 }
 
 export interface Sender {
-    sender_name:         string
-    sender_id?:          string
-    sender_phone_number: string
-    sender_address:      string
+  sender_name: string;
+  sender_id?: string;
+  sender_phone_number: string;
+  sender_address: string;
 }
 
 // Get Deposit Status Type
@@ -98,5 +95,3 @@ interface ReceivedFrom {
   account_number: string;
   bank_name: string;
 }
-
-
