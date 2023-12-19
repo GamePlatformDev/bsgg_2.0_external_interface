@@ -1,6 +1,6 @@
 import {
+  BitgoAddress,
   CreateAddressInput,
-  CreateAddressResponse,
   CreateWithdrawalInput,
   PubicBitgoNetwork,
   TransactionResponse,
@@ -10,7 +10,7 @@ import {
 export interface BitgoInterface {
   init(): Promise<void>;
 
-  createAddress(input: CreateAddressInput): Promise<CreateAddressResponse>;
+  createAddress(input: CreateAddressInput): Promise<BitgoAddress>;
 
   createWithdrawal(input: CreateWithdrawalInput): Promise<TransactionResponse>;
 

@@ -2,6 +2,8 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { SupplyTokens } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
+  BitgoAddress,
+  BitgoAddressesResponse,
   BitgoCoin,
   BitgoConfig,
   BitgoConfigMap,
@@ -11,7 +13,6 @@ import {
   BitgoWallet,
   CheckTransferInput,
   CreateAddressInput,
-  CreateAddressResponse,
   CreateWithdrawalInput,
   FeeEstimateResponse,
   GetFeeResponse,
@@ -28,10 +29,10 @@ import {
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
 import { Logger } from '@bsgg/lib/logger';
-import { mapSeries } from 'async';
-import axios, { AxiosInstance } from 'axios';
+import { doWhilst, mapSeries } from 'async';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
-import { ceil, floor, multiply } from 'lodash';
+import { ceil, floor, isNil, multiply, omitBy } from 'lodash';
 
 export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
@@ -166,15 +167,15 @@ export class BitgoComponent implements BitgoInterface {
    * response data.
    * @param {string} endpoint - The endpoint is a string that represents the URL of the API endpoint that the HTTP client
    * will send a GET request to.
-   * @param params - The `params` parameter is an object that contains three properties: `order`, `page`, and `take`. These
+   * @param config - The `params` parameter is an object that contains three properties: `order`, `page`, and `take`. These
    * properties are used to specify the order in which the data should be returned, the page number of the data to be
    * returned, and the number of items to be returned per page,
    * @returns The `get` method is returning a `Promise` that resolves to a generic type `T`. The actual value returned is
    * the `data` property of the `response` object obtained from making an HTTP GET request to the specified `endpoint` with
    * the given `params`.
    */
-  public async get<T>(endpoint: string): Promise<T> {
-    const response = await this.bitgo.get<T>(endpoint);
+  public async get<T>(endpoint: string, config?: AxiosRequestConfig): Promise<T> {
+    const response = await this.bitgo.get<T>(endpoint, config);
     return response.data;
   }
 
@@ -188,17 +189,16 @@ export class BitgoComponent implements BitgoInterface {
    * property is an object with a "data" property that is an array of Address objects and a "label" property that is a
    * string.
    */
-  public async createAddress(input: CreateAddressInput): Promise<CreateAddressResponse> {
+  public async createAddress(input: CreateAddressInput): Promise<BitgoAddress> {
     const network = this.configMap.networks[input.network];
     if (!network) throw new Error(`Network ${input.network} is not supported`);
     if (!network.depositWallet)
       throw new Error(`Deposit wallet in ${input.network} is not configured`);
     const wallet = network.depositWallet;
 
-    const data = await this.post<CreateAddressResponse>(
-      `/${wallet.coin}/wallet/${wallet.id}/address`,
-      { label: input.label },
-    );
+    const data = await this.post<BitgoAddress>(`/${wallet.coin}/wallet/${wallet.id}/address`, {
+      label: input.label,
+    });
     this.logger.debug(`Address created for wallet ${wallet.id}`);
     return data;
   }
@@ -285,7 +285,6 @@ export class BitgoComponent implements BitgoInterface {
   }
 
   private async processTransfer(transfer: BitgoTransfer): Promise<ProcessTransferResponse> {
-    const entry = transfer.entries.find((entry) => entry.label);
     const wallet = this.configMap.wallets[transfer.wallet];
     if (!wallet) {
       this.logger.warn(`Unknown wallet ${transfer.wallet}`);
@@ -297,14 +296,26 @@ export class BitgoComponent implements BitgoInterface {
       return { code: ProcessTransferResult.UnsupportedCoin };
     }
 
-    const { id, txid, type, sequenceId } = transfer;
+    const { id, txid, type, sequenceId, label } = transfer;
     const valueString =
       type === 'receive' ? transfer.baseValueWithoutFeesString : transfer.valueString;
     const amount = +formatUnits(valueString, coin.decimals);
     const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
 
+    if (type === 'receive' && !label) return { code: ProcessTransferResult.MissingDepositAddress };
+    const entry = transfer.entries.find((entry) => entry.label === label);
     if (type === 'receive' && !entry) return { code: ProcessTransferResult.MissingDepositAddress };
     if (type === 'receive' && !amount) return { code: ProcessTransferResult.ZeroAmount };
+    let originalAddress: BitgoAddress | null = null;
+    if (type === 'receive' && wallet.network === 'SOL') {
+      this.logger.info('Getting original deposit address');
+      originalAddress = await this.getOriginalAddress({
+        wallet: wallet.id,
+        coin: coin.id,
+        label: <string>label,
+      });
+      this.logger.info(`Original deposit address: ${originalAddress?.address ?? 'N/A'}`);
+    }
 
     const payload: TransactionResponse = {
       id,
@@ -313,7 +324,7 @@ export class BitgoComponent implements BitgoInterface {
       coinName: coin.name,
       wallet: wallet.id,
       network: wallet.network,
-      address: entry?.address,
+      address: originalAddress?.address ?? entry?.address,
       amount,
       usdAmount,
       sequenceId,
@@ -420,6 +431,31 @@ export class BitgoComponent implements BitgoInterface {
     if (!coin) return 0;
     const result = await this.exchange.getCryptoRates(coin, ratioCoin).catch(() => null);
     return result?.rate ?? 0;
+  }
+
+  private async getOriginalAddress(input: {
+    wallet: string;
+    coin: string;
+    label: string;
+  }): Promise<BitgoAddress | null> {
+    const url = `/${input.coin}/wallet/${input.wallet}/addresses`;
+    const regexp = new RegExp(
+      `${input.coin} token account associated to (?<originalLabel>USER_\\d+)$`,
+    );
+    const match = input.label.match(regexp);
+    if (!match) return null;
+    const { originalLabel } = match.groups as { originalLabel: string };
+    let prevId: string | null = null;
+    return await doWhilst(
+      async () => {
+        const params = omitBy({ labelContains: originalLabel, prevId }, isNil);
+        const batch = await this.get<BitgoAddressesResponse>(url, { params });
+        const address = batch.addresses.find(({ label }) => originalLabel === label);
+        prevId = batch.nextBatchPrevId ?? null;
+        return address ?? null;
+      },
+      async (address: BitgoAddress | null) => prevId && !address,
+    );
   }
 
   static stateToStatusMap = {

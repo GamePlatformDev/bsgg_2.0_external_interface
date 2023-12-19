@@ -59,19 +59,28 @@ export type CreateAddressInput = {
   network: string;
 };
 
-export interface CreateAddressResponse {
+export type BitgoAddressesResponse = {
+  coin: string;
+  totalAddressCount: number;
+  addresses: BitgoAddress[];
+  nextBatchPrevId?: string;
+};
+
+export type BitgoAddress = {
   id: string;
   address: string;
   chain: string;
   index: number;
   coin: string;
+  token?: string;
   wallet: string;
   label: string;
   coinSpecific: {
     redeemScript: string;
     witnessScript: string;
+    type: string;
   };
-}
+};
 
 export type CreateWithdrawalInput = {
   address: string;
@@ -126,6 +135,7 @@ export type BitgoTransfer = {
   state: BitgoTransferState;
   sequenceId: string;
   entries: BitgoTransferEntry[];
+  label?: string;
 };
 
 export enum ProcessTransferResult {
