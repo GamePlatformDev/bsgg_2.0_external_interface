@@ -93,8 +93,8 @@ export class BitgoComponent implements BitgoInterface {
     );
 
     try {
-      // await this.removeWebhooks();
-      // await this.createWebhooks();
+      await this.removeWebhooks();
+      await this.createWebhooks();
       this.logger.info('Webhooks initialized');
     } catch (error) {
       this.logger.error(`Webhook error: ${(error as Error).message}`);
@@ -396,7 +396,7 @@ export class BitgoComponent implements BitgoInterface {
       return { balance: '0' };
     });
 
-    const feeEstimate = formatUnits(fee.feeEstimate, decimals);
+    const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
     const walletBalance = formatUnits(walletResponse.spendableBalanceString, coin.decimals);
     const gasTankBalance = formatUnits(gasTankResponse.balance, decimals);
 
@@ -408,6 +408,7 @@ export class BitgoComponent implements BitgoInterface {
       gasTankBalanceUsd: ceil(multiply(+gasTankBalance, rate), 2),
     };
   }
+
   private async getFeeEstimate(input: OperationInput): Promise<FeeEstimateResponse> {
     const network = this.configMap.networks[input.network];
     if (!network) throw new Error(`Network ${input.network} is not supported`);
@@ -419,7 +420,7 @@ export class BitgoComponent implements BitgoInterface {
     const supplyToken = SupplyTokens[network.id];
     const rate = await this.getRate(supplyToken?.name);
     const decimals = supplyToken?.decimals ?? 18;
-    const feeEstimate = formatUnits(fee.feeEstimate, decimals);
+    const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
     const feeEstimateUsd = ceil(multiply(+feeEstimate, rate), 2);
     return { feeEstimate, feeEstimateUsd };
   }
