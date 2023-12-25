@@ -203,5 +203,6 @@ export type GetWalletResponse = {
 };
 
 export type GetFeeResponse = {
-  feeEstimate: string;
+  feeEstimate?: string;
+  fee: number;
 };
