@@ -93,8 +93,8 @@ export class BitgoComponent implements BitgoInterface {
     );
 
     try {
-      await this.removeWebhooks();
-      await this.createWebhooks();
+      // await this.removeWebhooks();
+      // await this.createWebhooks();
       this.logger.info('Webhooks initialized');
     } catch (error) {
       this.logger.error(`Webhook error: ${(error as Error).message}`);
@@ -222,12 +222,6 @@ export class BitgoComponent implements BitgoInterface {
 
     const safeAmount = floor(input.amount, coin.decimals);
     const amount = parseUnits(safeAmount.toString(), coin.decimals).toString();
-    console.log('#### DATA ###', {
-      address: input.address,
-      amount,
-      walletPassphrase: wallet.passphrase,
-      sequenceId: input.sequenceId,
-    });
     const transfer = await this.post<BitgoTransfer>(`/${coin.id}/wallet/${wallet.id}/sendcoins`, {
       address: input.address,
       amount,
@@ -397,7 +391,10 @@ export class BitgoComponent implements BitgoInterface {
     const walletResponse = await this.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
     const gasTankResponse = await this.get<{ balance: string }>(
       `/${wallet.coin}/enterprise/${this.config.enterpriseId}/feeAddressBalance`,
-    );
+    ).catch((err) => {
+      this.logger.warn(`Gas tank balance failure: ${err.message}`);
+      return { balance: '0' };
+    });
 
     const feeEstimate = formatUnits(fee.feeEstimate, decimals);
     const walletBalance = formatUnits(walletResponse.spendableBalanceString, coin.decimals);
