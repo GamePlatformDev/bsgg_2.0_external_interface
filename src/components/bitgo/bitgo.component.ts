@@ -389,16 +389,11 @@ export class BitgoComponent implements BitgoInterface {
     const rate = await this.getRate(supplyToken?.name);
     const fee = await this.get<GetFeeResponse>(`/${coin.id}/tx/fee`);
     const walletResponse = await this.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
-    const gasTankResponse = await this.get<{ balance: string }>(
-      `/${wallet.coin}/enterprise/${this.config.enterpriseId}/feeAddressBalance`,
-    ).catch((err) => {
-      this.logger.warn(`Gas tank balance failure: ${err.message}`);
-      return { balance: '0' };
-    });
+    const gasTankBalanceBN = await this.getGasTankBalance(wallet);
 
     const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
     const walletBalance = formatUnits(walletResponse.spendableBalanceString, coin.decimals);
-    const gasTankBalance = formatUnits(gasTankResponse.balance, decimals);
+    const gasTankBalance = formatUnits(gasTankBalanceBN, decimals);
 
     return {
       walletBalance,
@@ -423,6 +418,19 @@ export class BitgoComponent implements BitgoInterface {
     const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
     const feeEstimateUsd = ceil(multiply(+feeEstimate, rate), 2);
     return { feeEstimate, feeEstimateUsd };
+  }
+
+  private async getGasTankBalance(wallet: BitgoWallet): Promise<string> {
+    const supplyToken = SupplyTokens[wallet.network];
+    if (!supplyToken) throw new Error(`Supply token ${wallet.coin} is not supported`);
+    if (!supplyToken.gasTank) {
+      const balance = await this.get<GetWalletResponse>(`/${wallet.coin}/wallet/${wallet.id}`);
+      return balance.spendableBalanceString;
+    }
+    const { balance } = await this.get<{ balance: string }>(
+      `/${wallet.coin}/enterprise/${this.config.enterpriseId}/feeAddressBalance`,
+    );
+    return balance;
   }
 
   private async getRate(coin: string, ratioCoin?: string) {
