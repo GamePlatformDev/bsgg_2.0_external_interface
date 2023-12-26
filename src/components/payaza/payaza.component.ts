@@ -22,7 +22,6 @@ import {
   PAYAZA_RESPONSE_INTERNAL,
   PayazaRpcCommands,
   BANK_TRANSFER,
-  MOBILE_MONEY_TRANSFER,
   NGN,
   GHS,
 } from './payaza.constants';
@@ -141,14 +140,12 @@ export class PayazaComponent implements PayazaInterface {
     const isBankTransferNGN =
       cashoutData.transaction_type === BANK_TRANSFER &&
       cashoutData.service_payload.currency === NGN;
-    const isMobileMoneyTransferGHS =
-      cashoutData.transaction_type === MOBILE_MONEY_TRANSFER &&
-      cashoutData.service_payload.currency === GHS;
+    const isTransferGHS = cashoutData.service_payload.currency === GHS;
 
     if (isBankTransferNGN) {
       this.setNigeriaBankTransferDetails(cashoutData);
-    } else if (isMobileMoneyTransferGHS) {
-      this.setGhanaMobileMoneyTransferDetails(cashoutData);
+    } else if (isTransferGHS) {
+      this.setGhanaTransferDetails(cashoutData);
     }
   }
 
@@ -157,7 +154,7 @@ export class PayazaComponent implements PayazaInterface {
     cashoutData.service_payload.transaction_pin = this.payazaAccountBusinessPin;
   }
 
-  private setGhanaMobileMoneyTransferDetails(cashoutData: RequestCashout): void {
+  private setGhanaTransferDetails(cashoutData: RequestCashout): void {
     cashoutData.service_payload.account_reference = this.payazaGhanaAccountReference;
     cashoutData.service_payload.transaction_pin = this.payazaGhanaAccountBusinessPin;
   }
