@@ -150,6 +150,7 @@ export type ProcessTransferResponse = {
   code: ProcessTransferResult | string;
   id?: string;
   type?: 'Deposit' | 'Withdraw';
+  status?: string;
 };
 
 export enum TransactionStatus {
@@ -205,4 +206,10 @@ export type GetWalletResponse = {
 export type GetFeeResponse = {
   feeEstimate?: string;
   fee: number;
+};
+
+export type SupplyToken = {
+  decimals: number;
+  name: string;
+  gasTank: boolean;
 };
