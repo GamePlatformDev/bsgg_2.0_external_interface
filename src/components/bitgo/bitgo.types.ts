@@ -206,6 +206,9 @@ export type GetWalletResponse = {
 export type GetFeeResponse = {
   feeEstimate?: string;
   fee: number;
+  feeData: {
+    lamportsPerSignature: '5000';
+  };
 };
 
 export type SupplyToken = {
