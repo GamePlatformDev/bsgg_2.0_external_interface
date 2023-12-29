@@ -391,7 +391,9 @@ export class BitgoComponent implements BitgoInterface {
     const walletResponse = await this.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
     const gasTankBalanceBN = await this.getGasTankBalance(wallet);
 
-    const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
+    const feeValue =
+      fee.feeEstimate ?? fee.fee?.toString() ?? fee.feeData?.lamportsPerSignature ?? '0';
+    const feeEstimate = formatUnits(feeValue, decimals);
     const walletBalance = formatUnits(walletResponse.spendableBalanceString, coin.decimals);
     const gasTankBalance = formatUnits(gasTankBalanceBN, decimals);
 
