@@ -7,6 +7,7 @@ import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { SavvixPayComponent } from '@bsgg/components/savvix-pay';
 import { FastifyInstance } from 'fastify';
 
+import { BitbloxComponent } from './components/bitblox';
 import { RedisComponent } from './components/common/redis';
 import { SoftswissComponent } from './components/softswiss';
 
@@ -16,8 +17,9 @@ export type AppServer = FastifyInstance & {
   betswap?: BetswapComponent;
   astroPay?: AstroPayComponent;
   payKassma?: PaykassmaComponent;
-  payaza?:   PayazaComponent;
+  payaza?: PayazaComponent;
   savvixPay?: SavvixPayComponent;
   oddin?: OddinComponent;
   bitgo?: BitgoComponent;
+  bitblox?: BitbloxComponent;
 };

@@ -8,4 +8,7 @@ export enum RpcCommand {
   GetBitgoFeeEstimate = 'GetBitgoFeeEstimate',
   GetBitgoOperationInfo = 'GetBitgoOperationInfo',
   CheckBitgoTransfer = 'CheckBitgoTransfer',
+  // Bitblox commands
+  GetBitbloxUser = 'GetBitbloxUser',
+  CreateBitbloxTransaction = 'CreateBitbloxTransaction',
 }
