@@ -187,6 +187,26 @@ const config = convict({
       env: 'PAYAZA_GHANA_ACCOUNT_BUSINESS_PIN',
     },
   },
+  pittboss: {
+    apiKey: {
+      doc: 'Pittboss ApiKey',
+      format: String,
+      default: '',
+      env: 'PITT_BOSS_API_KEY',
+    },
+    secretKey: {
+      doc: 'Pittboss secretKey',
+      format: String,
+      default: '',
+      env: 'PITT_BOSS_SECRET_KEY',
+    },
+    baseURL: {
+      doc: 'Pittboss baseURL',
+      format: String,
+      default: 'https://api-sandbox.pittboss.io',
+      env: 'PITT_BOSS_BASE_URL',
+    },
+  },
   savvixPay: {
     apiKey: {
       doc: 'Savvix ApiKey',

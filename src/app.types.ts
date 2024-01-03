@@ -9,6 +9,7 @@ import { FastifyInstance } from 'fastify';
 
 import { RedisComponent } from './components/common/redis';
 import { SoftswissComponent } from './components/softswiss';
+import { PittbossComponent } from '@bsgg/components/pittboss';
 
 export type AppServer = FastifyInstance & {
   redis?: RedisComponent;
@@ -16,8 +17,9 @@ export type AppServer = FastifyInstance & {
   betswap?: BetswapComponent;
   astroPay?: AstroPayComponent;
   payKassma?: PaykassmaComponent;
-  payaza?:   PayazaComponent;
+  payaza?: PayazaComponent;
   savvixPay?: SavvixPayComponent;
   oddin?: OddinComponent;
   bitgo?: BitgoComponent;
+  pittboss?: PittbossComponent;
 };
