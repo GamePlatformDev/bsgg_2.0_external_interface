@@ -4,31 +4,24 @@ import {
   CashOutCallbackBody,
   TransactionCallbackBody,
 } from '@bsgg/components/pittboss/pittboss.types';
-import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
-import crypto from 'crypto';
 import config from '@bsgg/config';
+import crypto from 'crypto';
+import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 
 const authMiddleware = async (request, reply, next) => {
   try {
-    // Extracting values from the request body
-    const { orderNo, orderAmount, currency, status, sign: responseSignature } = request.body;
-    const apiSecret: string = config.get('pittboss.secretKey');
-    const dataToHash: string = [apiSecret, orderNo, orderAmount, currency, status].join(';');
-    const calculatedSignature: string = crypto
-      .createHash('sha256')
-      .update(dataToHash)
-      .digest('hex');
+    const { orderNo, amount, currency, status, sign: responseSignature } = request.body;
+    const apiSecret = config.get('pittboss.secretKey');
+    const dataToHash = [apiSecret, orderNo, amount, currency, status].join(';');
+    const calculatedSignature = crypto.createHash('sha256').update(dataToHash).digest('hex');
 
-    // Check if the signatures match
-    if (calculatedSignature !== responseSignature) {
+    if (!crypto.timingSafeEqual(Buffer.from(calculatedSignature), Buffer.from(responseSignature))) {
       reply.code(403).send({ error: 'Verification failed' });
       return;
     }
 
-    // Proceed to the next middleware if verification is successful
     next();
   } catch (error) {
-    // Handle any unexpected errors
     reply.code(500).send({ error: 'Internal Server Error' });
   }
 };
