@@ -28,3 +28,16 @@ export const EXTERNAL_REQUEST = {
   consumerTag: `external.request/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
   exclusive: true,
 };
+
+export const BITBLOX_REQUEST = {
+  exchange: 'bitblox.request',
+  routingKey: 'bitblox.request',
+};
+
+export const BITBLOX_RESPONSE = {
+  exchange: 'bitblox.response.backend',
+  routingKey: 'bitblox.response.backend',
+  queue: `bitblox.response.backend/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  consumerTag: `bitblox.response.backend/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+  exclusive: true,
+};
