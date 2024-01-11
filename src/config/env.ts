@@ -449,6 +449,12 @@ const config = convict({
     default: 600,
     env: 'CURRENCY_RATES_TTL',
   },
+  bitbloxApiKey: {
+    doc: 'Bitblox API Key',
+    format: String,
+    default: '',
+    env: 'BITBLOX_API_KEY',
+  }
 });
 
 config.validate({ allowed: 'strict' });
