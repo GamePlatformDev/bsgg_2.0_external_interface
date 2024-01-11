@@ -1,5 +1,6 @@
 import { AppServer } from '@bsgg/app.types';
 import { FastifyPluginAsync, FastifyRequest, RequestGenericInterface } from 'fastify';
+import config from '@bsgg/config';
 
 import { BitbloxUserResponse } from './bitblox.types';
 
@@ -41,6 +42,11 @@ export const BitbloxRouter: FastifyPluginAsync = async (app: AppServer) => {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       try {
+        const xApiKey = request.headers['x-api-key'];
+        const envBitbloxApiKey = config.get('bitbloxApiKey');
+        if (xApiKey !== envBitbloxApiKey) {
+          return reply.code(401).send({ message: 'Unauthorized', code: 401 });
+        }
         const response = await app.bitblox.updateTransaction(request.body);
         reply.code(200).send({ id: response.id });
       } catch (err) {
