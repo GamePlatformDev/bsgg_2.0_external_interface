@@ -16,11 +16,10 @@ export class BitbloxComponent implements BitbloxInterface {
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
 
-  constructor(rabbitmq: RabbitmqComponent, betswap: BetswapComponent, config) {
+  constructor(rabbitmq: RabbitmqComponent, betswap: BetswapComponent) {
     this.rabbitmq = rabbitmq;
     this.betswap = betswap;
     this.logger = new Logger('Bitblox');
-    this.config =
   }
 
   async init() {
