@@ -23,6 +23,7 @@ import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
 import { redisConnectionOptions } from './config/redis';
+import { BitbloxComponent, BitbloxRouter } from './components/bitblox';
 
 export default class App {
   private readonly server: AppServer;
@@ -41,6 +42,7 @@ export default class App {
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
   private readonly bitgo: BitgoComponent;
+  private readonly bitblox: BitbloxComponent;
 
   private oddinWhitelistedUrls = config.get('oddin.whitelistedUrls').split(',');
   private oddinApiKey = config.get('oddin.apiKey');
@@ -68,7 +70,14 @@ export default class App {
     this.oddin = new OddinComponent(this.rabbitmq);
     this.affilka = new AffilkaComponent(this.rabbitmq);
     this.currencyExchange = new CurrencyExchangeComponent(this.rabbitmq, this.redis);
-    this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currencyExchange, bitgoConfig);
+    this.bitgo = new BitgoComponent(
+      this.betswap,
+      this.rpc,
+      this.currencyExchange,
+      this.redis,
+      bitgoConfig,
+    );
+    this.bitblox = new BitbloxComponent(this.rabbitmq, this.betswap);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {
@@ -124,6 +133,7 @@ export default class App {
     this.server.decorate('affilka', this.affilka);
     this.server.decorate('currencyExchange', this.currencyExchange);
     this.server.decorate('payaza', this.payaza);
+    this.server.decorate('bitblox', this.bitblox);
   }
 
   private async registerRouters() {
@@ -135,6 +145,7 @@ export default class App {
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
     this.server.register(PayazaRouter, { prefix: '/payaza' });
+    this.server.register(BitbloxRouter, { prefix: '/bitblox' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -155,6 +166,7 @@ export default class App {
     await this.affilka.init();
     await this.currencyExchange.init();
     await this.payaza.init();
+    await this.bitblox.init();
   }
 
   /**
