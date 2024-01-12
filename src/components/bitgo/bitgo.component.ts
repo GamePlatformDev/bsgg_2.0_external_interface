@@ -382,7 +382,7 @@ export class BitgoComponent implements BitgoInterface {
       txType = 'Deposit';
       this.logger.info('Processing deposit');
       response = await this.betswap.processBitgoDeposit<ProcessTransferResponse>(payload);
-    } else if (type === 'send' && isWithdrawWallet && (rootAddressEntry?.value ?? 0) < 0) {
+    } else if (type === 'send' && isWithdrawWallet && sequenceId) {
       this.logger.info('Processing withdrawal');
       txType = 'Withdraw';
       response = await this.betswap.processBitgoWithdrawal<ProcessTransferResponse>(payload);
