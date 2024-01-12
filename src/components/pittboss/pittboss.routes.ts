@@ -62,36 +62,20 @@ const schema = {
     },
     headers: headersSchema,
   },
-
   cashoutCallback: {
     body: {
       type: 'object',
       properties: {
-        transaction_reference: { type: 'string' },
-        transaction_status: { type: 'string' },
-        transaction_fee: { type: 'number' },
-        amount_received: { type: 'number' },
-        sent_to: {
-          type: 'object',
-          properties: {
-            account_name: { type: 'string' },
-            account_number: { type: 'string' },
-            bank_name: { type: 'string' },
-          },
-          required: ['account_name', 'account_number', 'bank_name'],
-        },
-        initiated_date: { type: 'string', format: 'date-time' },
-        current_status_date: { type: 'string', format: 'date-time' },
+        code: { type: 'string' },
+        status: { type: 'string' },
+        serial: { type: 'string' },
+        amount: { type: 'string' },
+        currency: { type: 'string' },
+        info: { type: 'string' },
+        reference: { type: 'string' },
+        sign: { type: 'string' },
       },
-      required: [
-        'transaction_reference',
-        'transaction_status',
-        'transaction_fee',
-        'amount_received',
-        'sent_to',
-        'initiated_date',
-        'current_status_date',
-      ],
+      required: ['sign', 'orderNo'],
     },
     headers: headersSchema,
   },
@@ -118,7 +102,7 @@ export const PittbossRouter: FastifyPluginAsync = async (
   app.post(
     '/cashout-callback',
     {
-      preHandler: authMiddleware,
+      // preHandler: authMiddleware,
       schema: schema.cashoutCallback,
     },
     async (request, reply) => {

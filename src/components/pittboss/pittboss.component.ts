@@ -33,6 +33,7 @@ export class PittbossComponent implements PittbossInterface {
   private readonly apiKey: string;
   private readonly secretKey: string;
   private readonly payinCallbackUrl: string;
+  private readonly payoutCallbackUrl: string;
   private commandHandlers = {
     [PittBossRpcCommands.RequestCashout]: this.requestCashout,
     [PittBossRpcCommands.GetCashoutStatus]: this.getCashoutStatus,
@@ -48,6 +49,7 @@ export class PittbossComponent implements PittbossInterface {
     this.apiKey = config.get('pittboss.apiKey');
     this.secretKey = config.get('pittboss.secretKey');
     this.payinCallbackUrl = config.get('pittboss.payinCallbackUrl');
+    this.payoutCallbackUrl = config.get('pittboss.payoutCallbackUrl');
     this.apiClient = axios.create({
       baseURL: config.get('pittboss.baseURL'),
     });
@@ -127,9 +129,22 @@ export class PittbossComponent implements PittbossInterface {
 
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
     try {
-      const response = await this.apiClient.post('/v1/payouts', cashoutData);
+      const cashoutObject = {
+        ...cashoutData,
+        callback_url: this.payoutCallbackUrl,
+      };
+      const response = await this.apiClient.post('/v1/payouts', cashoutObject);
+      this.logger.info(JSON.stringify(response.data));
+
+      // Check for specific error message in response
+      if (response.data && response.data.errorMsg === 'Internal Error') {
+        // Consider throwing a more specific error or handling it here
+        throw new Error('Failed to process cashout due to an internal error');
+      }
+
       return response.data;
     } catch (e) {
+      this.logger.error(JSON.stringify(e));
       this.logger.error((e as Error).message);
     }
   }
@@ -177,6 +192,7 @@ export class PittbossComponent implements PittbossInterface {
   }
 
   public async cashOutCallBackHandler(data: CashOutCallbackBody) {
+    this.logger.info(JSON.stringify(data));
     this.logger.info(
       `${PittBossRpcCommands.CashOutCallBackHandler} ${JSON.stringify(
         PITTBOSS_REQUEST,

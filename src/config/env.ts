@@ -212,6 +212,12 @@ const config = convict({
       default: '',
       env: 'PITT_BOSS_PAYIN_CALLBACK_URL',
     },
+    payoutCallbackUrl: {
+      doc: 'Pittboss payout callback url',
+      format: String,
+      default: '',
+      env: 'PITT_BOSS_PAYOUT_CALLBACK_URL',
+    },
   },
   savvixPay: {
     apiKey: {

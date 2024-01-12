@@ -56,17 +56,17 @@ interface DepositStatusServicePayload {
 export interface RequestCashout {
   payout_payment_method:
     | 'ALIPAY'
+    | 'WECHAT'
+    | 'CUP'
     | 'BANKTRANSFER'
-    | 'CRYPTO'
     | 'P2P'
     | 'UPI'
     | 'NETBANKING'
     | 'QRPAYMENT'
-    | 'INSTANT_BANKTRANSFER';
+    | 'INSTANT_BANKTRANSFER'
+    | 'Gcash';
   amount: number;
   currency: string;
-  crypto_network?: string; // optional
-  crypto_network_address?: string; // optional
   bank_code: string;
   bank_name: string;
   bank_branch_name: string;
@@ -84,10 +84,10 @@ export interface RequestCashout {
   note?: string; // optional
   clientAddress1?: string; // optional
   clientPostcode?: string; // optional
-  clientEmail?: string; // Valid email validation needed at runtime
+  clientEmail?: string;
   clientCountry?: string; // optional
   clientPhone?: string; // optional
-  ip_address?: string; // Valid IP address validation needed at runtime
+  ip_address?: string;
   callback_url: string;
   reference?: string; // optional
   transfer_mode?: string; // optional
