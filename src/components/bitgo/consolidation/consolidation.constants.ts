@@ -12,16 +12,19 @@ export const ConsolidationConfig: {
       minimalFunding: 0,
       minimalAmount: 10,
       defaultFunding: 10,
+      maximalDust: 5,
     },
     'trx:usdt': {
       minimalFunding: 50,
       defaultFunding: 100,
       minimalAmount: 1,
+      maximalDust: 5,
     },
     'trx:usdc': {
       minimalFunding: 50,
       defaultFunding: 100,
       minimalAmount: 1,
+      maximalDust: 5,
     },
   },
 };
