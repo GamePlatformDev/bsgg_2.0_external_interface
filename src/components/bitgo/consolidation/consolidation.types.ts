@@ -4,6 +4,7 @@ export type CoinConsolidationConfig = {
   minimalFunding: number;
   minimalAmount: number;
   defaultFunding: number;
+  maximalDust: number;
 };
 
 export type CoinConsolidationAddress = {

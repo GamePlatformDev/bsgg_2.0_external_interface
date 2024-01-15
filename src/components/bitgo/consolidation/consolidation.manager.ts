@@ -216,7 +216,7 @@ export class ConsolidationManager {
     this.logger.info(`Starting consolidation of ${item.walletId} for ${item.coin.id}`);
     item.addresses = item.addresses.filter((address) => input.addresses.includes(address.address));
     item.status = ConsolidationStatus.InProgress;
-    // item.phase = ConsolidationPhase.AddressesFunding;
+    item.phase = null;
     item.settings = {
       skipBaseCoinConsolidation,
       funding: input.funding ?? item.config.defaultFunding,
@@ -260,7 +260,10 @@ export class ConsolidationManager {
       await this.fundConsolidationAddresses(item);
       return [ConsolidationStatus.InProgress, ConsolidationPhase.AddressesFunding];
     }
-    item.phase = item.phase ?? ConsolidationPhase.AddressesFunding;
+    const isBaseCoin = item.coin.id === item.baseCoin.id;
+    item.phase =
+      item.phase ??
+      (isBaseCoin ? ConsolidationPhase.CoinConsolidation : ConsolidationPhase.AddressesFunding);
     // consolidate coin
     if (item.phase === ConsolidationPhase.AddressesFunding && allFunded) {
       this.logger.debug(`Coin Consolidation Started`);
@@ -320,7 +323,7 @@ export class ConsolidationManager {
         }
         addressItem.funded = addressItem.baseCoinBalance >= item.config.minimalFunding;
         addressItem.coinConsolidated = addressItem.coinBalance <= 0;
-        addressItem.baseCoinConsolidated = addressItem.baseCoinBalance <= 0;
+        addressItem.baseCoinConsolidated = addressItem.baseCoinBalance <= item.config.maximalDust;
       });
       const [status, phase] = await this.processConsolidationPhase(item);
       item.status = status;
