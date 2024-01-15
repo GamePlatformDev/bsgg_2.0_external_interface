@@ -29,11 +29,16 @@ export type BitgoCoin = {
   withdraw: boolean;
 };
 
+export type BaseCoin = BitgoCoin & {
+  gasTank: boolean;
+};
+
 export type BitgoWallet = {
   id: string;
   passphrase: string;
   coin: string;
   network: string;
+  rootAddress?: string;
 };
 
 export type BitgoNetwork = {
@@ -80,6 +85,21 @@ export type BitgoAddress = {
     witnessScript: string;
     type: string;
   };
+  balance: BitgoCoinBalance;
+};
+
+export type BitgoCoinBalance = {
+  balanceString: string;
+  confirmedBalanceString: string;
+  spendableBalanceString: string;
+  tokens: { [token: string]: BitgoCoinBalance | undefined };
+};
+
+export type PublicCoinBalance = {
+  id: string;
+  name: string;
+  totalBalance: string;
+  spendableBalance: string;
 };
 
 export type CreateWithdrawalInput = {
@@ -144,12 +164,13 @@ export enum ProcessTransferResult {
   MissingDepositAddress = 'MissingDepositAddress',
   ZeroAmount = 'ZeroAmount',
   UnknownTx = 'UnknownTx',
+  Processed = 'Processed',
 }
 
 export type ProcessTransferResponse = {
   code: ProcessTransferResult | string;
   id?: string;
-  type?: 'Deposit' | 'Withdraw';
+  type?: 'Deposit' | 'Withdraw' | 'Consolidation' | 'Unknown';
   status?: string;
 };
 
@@ -180,6 +201,26 @@ export type CheckTransferInput = {
   type: 'Deposit' | 'Withdraw';
 };
 
+export type SystemInfoResponse = {
+  networks: SystemInfoNetwork[];
+};
+
+export type SystemInfoNetwork = {
+  id: string;
+  gasTank: {
+    coin: string;
+    balance: string;
+  };
+  deposit: {
+    wallet: string | null;
+    balance: PublicCoinBalance[];
+  };
+  withdraw: {
+    wallet: string | null;
+    balance: PublicCoinBalance[];
+  };
+};
+
 export type OperationInput = {
   coin: string;
   network: string;
@@ -201,15 +242,32 @@ export type FeeEstimateResponse = {
 
 export type GetWalletResponse = {
   spendableBalanceString: string;
+  balanceString: string;
+  coinSpecific: {
+    rootAddress: string;
+    baseAddress: string;
+    feeAddress: string;
+    minimumFunding: number;
+  };
+  tokens: { [token: string]: GetWalletToken };
+};
+
+export type GetWalletToken = {
+  balanceString: string;
+  spendableBalanceString: string;
+  confirmedBalanceString: string;
+  transferCount: number;
 };
 
 export type GetFeeResponse = {
   feeEstimate?: string;
   fee: number;
+  feeData: {
+    lamportsPerSignature: string;
+  };
 };
 
-export type SupplyToken = {
-  decimals: number;
-  name: string;
-  gasTank: boolean;
+export type BitgoRecipient = {
+  address: string;
+  amount: number;
 };

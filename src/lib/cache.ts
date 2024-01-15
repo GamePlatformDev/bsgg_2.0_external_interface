@@ -76,15 +76,14 @@ export default class Cache {
     }
   }
 
-  get(key: string): unknown | Promise<unknown> {
+  get<T>(key: string): T | null | Promise<T | null> {
     const prefixed = this.prefixedKey(key);
     if (this.cacheType === CacheType.NODE_CACHE) {
-      return this.getNodeCacheInstance().get(prefixed);
-    } else {
-      return this.getRedisClientInstance()
-        .get(prefixed)
-        .then((data) => (data ? JSON.parse(data) : null));
+      return this.getNodeCacheInstance().get<T>(prefixed) ?? null;
     }
+    return this.getRedisClientInstance()
+      .get(prefixed)
+      .then((data) => (data ? (JSON.parse(data) as T) : null));
   }
 
   del(key: string): number | Promise<number> {
