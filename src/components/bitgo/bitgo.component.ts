@@ -123,7 +123,7 @@ export class BitgoComponent implements BitgoInterface {
       (error) => {
         const { response } = error;
         const message = response?.data?.message || response?.statusText;
-        const err = new Error(`${response.status}: ${message}`);
+        const err = new Error(`${response?.status}: ${message}`);
         return Promise.reject(err);
       },
     );
