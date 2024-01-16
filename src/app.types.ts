@@ -10,6 +10,7 @@ import { FastifyInstance } from 'fastify';
 import { BitbloxComponent } from './components/bitblox';
 import { RedisComponent } from './components/common/redis';
 import { SoftswissComponent } from './components/softswiss';
+import { PittbossComponent } from '@bsgg/components/pittboss';
 
 export type AppServer = FastifyInstance & {
   redis?: RedisComponent;
@@ -21,5 +22,6 @@ export type AppServer = FastifyInstance & {
   savvixPay?: SavvixPayComponent;
   oddin?: OddinComponent;
   bitgo?: BitgoComponent;
+  pittboss?: PittbossComponent;
   bitblox?: BitbloxComponent;
 };

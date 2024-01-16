@@ -334,6 +334,8 @@ export class BitgoComponent implements BitgoInterface {
     const baseCoin = BaseCoins[wallet.network];
     const coin = baseCoin.id === transfer.coin ? baseCoin : this.configMap.coins[transfer.coin];
 
+    const isFeeEntry = transfer.entries.length === 1 && transfer.coin === baseCoin.id;
+
     if (!coin) {
       this.logger.warn('Unsupported token transfer');
       return { code: ProcessTransferResult.UnsupportedCoin };
@@ -386,7 +388,7 @@ export class BitgoComponent implements BitgoInterface {
       this.logger.info('Processing withdrawal');
       txType = 'Withdraw';
       response = await this.betswap.processBitgoWithdrawal<ProcessTransferResponse>(payload);
-    } else if (type === 'send' && rootAddressEntry) {
+    } else if ((type === 'send' && rootAddressEntry) || (!rootAddressEntry && isFeeEntry)) {
       txType = 'Consolidation';
       this.logger.info('Processing consolidation transfer');
       response = await this.consolidationManager.processFundsTransfer(payload, transfer.entries);
