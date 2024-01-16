@@ -37,7 +37,7 @@ import Cache from '@bsgg/lib/cache';
 import { Deferred } from '@bsgg/lib/deferred';
 import { Logger } from '@bsgg/lib/logger';
 import { doWhilst, mapLimit, mapSeries } from 'async';
-import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
 import { ceil, floor, isNil, multiply, omitBy } from 'lodash';
 
@@ -120,9 +120,9 @@ export class BitgoComponent implements BitgoInterface {
 
     this.bitgo.interceptors.response.use(
       (response) => response,
-      (error) => {
-        const { response } = error;
-        const message = response?.data?.message || response?.statusText;
+      (error: AxiosError) => {
+        const { response } = error as AxiosError<{ message: string }>;
+        const message = response?.data?.message ?? response?.statusText ?? error.message;
         const err = new Error(`${response?.status}: ${message}`);
         return Promise.reject(err);
       },
