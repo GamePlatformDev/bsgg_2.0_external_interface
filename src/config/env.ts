@@ -486,7 +486,13 @@ const config = convict({
     format: String,
     default: '',
     env: 'BITBLOX_API_KEY',
-  }
+  },
+  bitbloxSecret: {
+    doc: 'Bitblox Secret',
+    format: String,
+    default: 'r23k1j4gjk21gj3as21jk',
+    env: 'BITBLOX_SECRET',
+  },
 });
 
 config.validate({ allowed: 'strict' });

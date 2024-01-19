@@ -9,6 +9,11 @@ export interface BitbloxUserResponse {
   };
 }
 
+export interface BitbloxCreateTokenInput {
+  userId: string;
+  email: string;
+}
+
 export interface BitbloxUpdateTransactionInput {
   userId: string;
   contestId: string;
@@ -16,12 +21,13 @@ export interface BitbloxUpdateTransactionInput {
   type: 'add' | 'refund' | 'payout' | 'loss';
   amount: number;
   description: string;
+  assetType: string;
 }
 
 export interface BitbloxUpdateTransactionResponse {
   cmd: string;
   id: string;
-  body: {
-    id: string;
+  data: {
+    id: number;
   };
 }

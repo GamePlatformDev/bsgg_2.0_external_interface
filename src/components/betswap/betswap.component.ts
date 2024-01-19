@@ -45,4 +45,14 @@ export class BetswapComponent implements BetswapComponentInterface {
     const response = await this.sendRequest(BetswapCommands.ProcessBitgoWithdrawal, data);
     return (response as { data: T }).data;
   }
+
+  async getBitbloxUser<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.GetBitbloxUser, data);
+    return (response as { data: T }).data;
+  }
+
+  async updateTransaction<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.UpdateBitbloxTransaction, data);
+    return (response as { data: T }).data;
+  }
 }

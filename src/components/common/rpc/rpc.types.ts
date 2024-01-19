@@ -15,6 +15,5 @@ export enum RpcCommand {
   GetBitgoConsolidations = 'GetBitgoConsolidations',
   ResetBitgoConsolidation = 'ResetBitgoConsolidation',
   // Bitblox commands
-  GetBitbloxUser = 'GetBitbloxUser',
-  CreateBitbloxTransaction = 'CreateBitbloxTransaction',
+  CreateBitbloxToken = 'CreateBitbloxToken',
 }

@@ -81,7 +81,7 @@ export default class App {
       bitgoConfig,
     );
     this.pittboss = new PittbossComponent(this.rabbitmq);
-    this.bitblox = new BitbloxComponent(this.rabbitmq, this.betswap);
+    this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {
