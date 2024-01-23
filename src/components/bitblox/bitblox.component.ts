@@ -9,6 +9,7 @@ import {
   BitbloxCreateTokenInput,
   BitbloxUpdateTransactionInput,
   BitbloxUpdateTransactionResponse,
+  BitbloxUser,
 } from './bitblox.types';
 
 export class BitbloxComponent implements BitbloxInterface {
@@ -20,7 +21,7 @@ export class BitbloxComponent implements BitbloxInterface {
   constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.rpc = rpc;
     this.betswap = betswap;
-    this.secret = config.get('bitblox.secret');
+    this.secret = config.get('bitbloxSecret');
     this.logger = new Logger('Bitblox');
   }
 
@@ -35,24 +36,28 @@ export class BitbloxComponent implements BitbloxInterface {
     return accessToken as string;
   }
 
-  async user(data: string): Promise<unknown> {
+  async getUserData(data: string): Promise<unknown> {
     const jwtData = jwt.verify(data, this.secret);
-    if (!jwtData) {
-      this.logger.error('Could not verify user', data);
-      throw new Error('Could not verify user');
+
+    const userData: BitbloxUser = await this.betswap.getUser({ id: jwtData.userId });
+
+    if (!userData) {
+      this.logger.error('Could not find user', data);
+      throw new Error('Could not find user');
     }
-    const userData = this.betswap.getBitbloxUser(jwtData);
-    return userData as unknown;
+
+    return {
+      id: userData.id,
+      username: userData.userName,
+      email: userData.email,
+      balance: '',
+    } as unknown;
   }
 
   async updateTransaction(
     data: BitbloxUpdateTransactionInput,
   ): Promise<BitbloxUpdateTransactionResponse> {
     const userData = this.betswap.updateTransaction(data);
-    if (!userData) {
-      this.logger.error('Could not verify transaction', data.type);
-      throw new Error('Could not verify transaction');
-    }
     return userData as unknown as BitbloxUpdateTransactionResponse;
   }
 }

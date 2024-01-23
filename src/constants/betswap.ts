@@ -9,7 +9,8 @@ export enum BetswapCommands {
   ProcessBitgoCallback = 'ProcessBitgoCallback',
   ProcessBitgoDeposit = 'ProcessBitgoDeposit',
   ProcessBitgoWithdrawal = 'ProcessBitgoWithdrawal',
-  GetBitbloxUser = 'GetBitbloxUser',
+  GetUser = 'GetUser',
+  GetUserWallets = 'GetUserWallets',
   UpdateBitbloxTransaction = 'UpdateBitbloxTransaction',
 }
 

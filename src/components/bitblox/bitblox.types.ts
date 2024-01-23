@@ -9,9 +9,15 @@ export interface BitbloxUserResponse {
   };
 }
 
+export interface BitbloxUser {
+  id: string;
+  userName: string;
+  email: string;
+}
+
 export interface BitbloxCreateTokenInput {
   userId: string;
-  email: string;
+  currencyCode: string;
 }
 
 export interface BitbloxUpdateTransactionInput {

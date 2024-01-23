@@ -26,7 +26,7 @@ export const BitbloxRouter: FastifyPluginAsync = async (app: AppServer) => {
     }
     try {
       const authToken = request.headers.authorization?.replace('Bearer ', '') as string;
-      const data = await app.bitblox.user(authToken);
+      const data = await app.bitblox.getUserData(authToken);
       reply.code(200).send(data);
     } catch (err) {
       reply.code(500).send({ message: (err as Error).message, code: 500 });
