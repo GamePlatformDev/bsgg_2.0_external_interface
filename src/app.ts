@@ -14,6 +14,7 @@ import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
+import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { bitgoConfig } from '@bsgg/config/bitgo';
@@ -24,6 +25,7 @@ import { RedisOptions } from 'ioredis';
 
 import { redisConnectionOptions } from './config/redis';
 import { BitbloxComponent, BitbloxRouter } from './components/bitblox';
+import { PittbossComponent } from '@bsgg/components/pittboss';
 
 export default class App {
   private readonly server: AppServer;
@@ -43,6 +45,7 @@ export default class App {
   private readonly redis: RedisComponent;
   private readonly bitgo: BitgoComponent;
   private readonly bitblox: BitbloxComponent;
+  private readonly pittboss: PittbossComponent;
 
   private oddinWhitelistedUrls = config.get('oddin.whitelistedUrls').split(',');
   private oddinApiKey = config.get('oddin.apiKey');
@@ -78,6 +81,8 @@ export default class App {
       bitgoConfig,
     );
     this.bitblox = new BitbloxComponent(this.rabbitmq, this.betswap);
+    this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currencyExchange, bitgoConfig);
+    this.pittboss = new PittbossComponent(this.rabbitmq);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {
@@ -134,6 +139,7 @@ export default class App {
     this.server.decorate('bitgo', this.bitgo);
     this.server.decorate('payaza', this.payaza);
     this.server.decorate('bitblox', this.bitblox);
+    this.server.decorate('pittboss', this.pittboss);
   }
 
   private async registerRouters() {
@@ -146,6 +152,7 @@ export default class App {
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
     this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
+    this.server.register(PittbossRouter, { prefix: '/pittboss' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -167,6 +174,7 @@ export default class App {
     await this.bitgo.init();
     await this.payaza.init();
     await this.bitblox.init();
+    await this.pittboss.init();
   }
 
   /**
