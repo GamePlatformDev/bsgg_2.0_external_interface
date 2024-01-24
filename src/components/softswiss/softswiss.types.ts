@@ -1,6 +1,8 @@
 export type SoftswissComponentConfig = {
+  baseUrl: string;
   secretKey: string;
   cmsToken: string;
+  casinoId: string;
 };
 
 export type PostRequestValidationInput = {
@@ -63,8 +65,13 @@ export type SoftswissCmsGame = {
   content: SoftswissCmsGameContent;
 };
 
-export type SoftswissCmsResponse = {
+export type SoftswissCmsGamesResponse = {
   stories: SoftswissCmsGame[];
+  cv: number;
+};
+
+export type SoftswissCmsGameResponse = {
+  story: SoftswissCmsGame;
   cv: number;
 };
 
@@ -73,4 +80,39 @@ export type SoftswissGame = {
   name: string;
   enabled: boolean;
   bonusEnabled: boolean;
+};
+
+export type CreateCasinoSessionInput = {
+  gameId: string;
+  userId: string;
+  currencyCode: string;
+  gameCurrencyCode: string;
+  balance: {
+    main: number;
+    bonus: number;
+  };
+  profile: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    userName: string;
+    city: string;
+    dateOfBirth: string;
+    gender: string;
+    registeredAt: Date;
+  };
+  session: {
+    ip: string;
+    country: string;
+    client: string;
+    locale: string;
+  };
+  urls: {
+    deposit: string;
+    return: string;
+  };
+};
+
+export type SoftswissSession = {
+  launch_options: { game_url: string };
 };

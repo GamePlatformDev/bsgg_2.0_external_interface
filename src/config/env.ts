@@ -93,10 +93,20 @@ const config = convict({
     },
   },
   softswiss: {
+    baseUrl: {
+      format: String,
+      default: 'https://casino.int.a8r.games', // staging
+      env: 'SOFTSWISS_BASE_URL',
+    },
     secretKey: {
       format: String,
       default: '',
       env: 'SOFTSWISS_SECRET_KEY',
+    },
+    casinoId: {
+      format: String,
+      env: 'SOFTSWISS_CASINO_ID',
+      default: 'betswap-stg', // stg
     },
     cmsToken: {
       format: String,

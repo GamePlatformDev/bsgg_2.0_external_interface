@@ -62,11 +62,7 @@ export default class App {
     this.feed = new FeedComponent(this.rabbitmq);
     this.rpc = new RpcComponent(this.rabbitmq);
     this.currency = new CurrencyComponent(this.rpc, this.feed, this.redis, config.get('currency'));
-    this.softswiss = new SoftswissComponent(
-      { secretKey: config.get('softswiss.secretKey'), cmsToken: config.get('softswiss.cmsToken') },
-      this.betswap,
-      this.rpc,
-    );
+    this.softswiss = new SoftswissComponent(config.get('softswiss'), this.betswap, this.rpc);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.payaza = new PayazaComponent(this.rabbitmq);
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
