@@ -22,3 +22,16 @@ export enum RpcCommand {
   GetBitbloxUser = 'GetBitbloxUser',
   CreateBitbloxTransaction = 'CreateBitbloxTransaction',
 }
+
+export type RpcErrorResponse = {
+  error: string;
+  details: RpcErrorDetails | null;
+};
+
+export type RpcErrorDetails = {
+  code: number;
+  message: string;
+  original?: string;
+  description: string;
+  [key: string]: number | string | undefined;
+};

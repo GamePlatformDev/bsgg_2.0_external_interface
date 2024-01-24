@@ -2,13 +2,14 @@ import {
   IncomingMessage,
   IncomingRpcMessage,
   RabbitmqComponent,
+  RpcError,
   RpcMessagePayload,
 } from '@bsgg/components/common/rabbitmq';
 import { EXTERNAL_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 
 import { RpcComponentInterface } from './rpc.component.interface';
-import { RpcCommand } from './rpc.types';
+import { RpcCommand, RpcErrorResponse } from './rpc.types';
 import { isEnumMember } from './rpc.utils';
 
 const isRpcCommand = isEnumMember(RpcCommand);
@@ -40,7 +41,11 @@ export class RpcComponent implements RpcComponentInterface {
         })
         .catch((error) => {
           this.logger.warn(`Message handle error: ${error.message}`);
-          return { error: error?.message };
+          const response: RpcErrorResponse = { error: error?.message, details: null };
+          if (error instanceof RpcError) {
+            response.details = (error as RpcError).details;
+          }
+          return response;
         });
       await this.rabbitmq.publish('', replyTo, { id, cmd, data });
     });

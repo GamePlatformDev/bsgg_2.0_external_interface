@@ -15,6 +15,14 @@ export const SoftswissErrorsMap = {
     status: 403,
     message: 'Forbidden',
   },
+  153: {
+    message: 'Country is restricted',
+    status: 400,
+  },
+  154: {
+    message: 'Currency is restricted',
+    status: 400,
+  },
   400: {
     status: 400,
     message: 'Bad Request',
