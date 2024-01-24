@@ -32,7 +32,7 @@ import {
 } from '@bsgg/components/bitgo/bitgo.types';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
-import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
+import { CurrencyComponent } from '@bsgg/components/currency';
 import Cache from '@bsgg/lib/cache';
 import { Deferred } from '@bsgg/lib/deferred';
 import { Logger } from '@bsgg/lib/logger';
@@ -48,7 +48,7 @@ export class BitgoComponent implements BitgoInterface {
   private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
   private readonly bitgo: AxiosInstance;
-  private readonly exchange: CurrencyExchangeComponent;
+  private readonly currency: CurrencyComponent;
   private readonly config: BitgoConfig;
   private readonly configMap: BitgoConfigMap;
   private readonly consolidationManager: ConsolidationManager;
@@ -59,7 +59,7 @@ export class BitgoComponent implements BitgoInterface {
   constructor(
     betswap: BetswapComponent,
     rpc: RpcComponent,
-    exchange: CurrencyExchangeComponent,
+    currency: CurrencyComponent,
     redis: RedisComponent,
     config: BitgoConfig,
   ) {
@@ -69,7 +69,7 @@ export class BitgoComponent implements BitgoInterface {
     this.betswap = betswap;
     this.bitgo = axios.create({ baseURL: config.bitgoUrl });
     this.cache = new Cache(redis.client, { ttl: 300 });
-    this.exchange = exchange;
+    this.currency = currency;
     this.config = config;
     this.configMap = this.parseConfig(config);
     this.consolidationManager = new ConsolidationManager(this, redis);
@@ -582,9 +582,9 @@ export class BitgoComponent implements BitgoInterface {
     return [baseCoin].concat(coins);
   }
 
-  private async getRate(coin: string, ratioCoin?: string) {
-    if (!coin) return 0;
-    const result = await this.exchange.getCryptoRates(coin, ratioCoin).catch(() => null);
+  private async getRate(code: string) {
+    if (!code) return 0;
+    const result = await this.currency.getRate({ code, isCrypto: true }).catch(() => null);
     return result?.rate ?? 0;
   }
 

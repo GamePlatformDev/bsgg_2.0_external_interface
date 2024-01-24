@@ -15,6 +15,8 @@ export enum FeedEvent {
   SettingsUpdated = 'SETTINGS_UPDATED',
 
   BitgoCallback = 'BitgoCallback',
+
+  CurrencyRate = 'CurrencyRate',
 }
 
 export type FeedEventHandler = (data: unknown) => Promise<void>;

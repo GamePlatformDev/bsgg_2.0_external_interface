@@ -439,47 +439,47 @@ const config = convict({
       env: 'PAYKASSMA_BASE_URL',
     },
   },
-  openExchangeApiUrl: {
-    doc: 'Open Exchange Rates API URL',
-    format: String,
-    default: 'https://openexchangerates.org/api/',
-    env: 'OPEN_EXCHANGE_RATES_API_URL',
-  },
-  openExchangeRatesApiKey: {
-    doc: 'Open Exchange Rates API Key',
-    format: String,
-    default: '',
-    env: 'OPEN_EXCHANGE_RATES_API_KEY',
-  },
-  coinApiWsUrl: {
-    doc: 'Coin API WS url',
-    format: String,
-    default: 'wss://ws.coinapi.io/v1/',
-    env: 'COIN_API_WS_URL',
-  },
-  coinApiRestUrl: {
-    doc: 'Coin API REST url',
-    format: String,
-    default: 'https://rest.coinapi.io/v1/',
-    env: 'COIN_API_RES_URL',
-  },
-  coinAPI: {
-    doc: 'Coin API Rates API Key',
-    format: String,
-    default: '',
-    env: 'COIN_API_RATES_API_KEY',
-  },
-  coinApiRealtime: {
-    doc: 'Coin API Rates API Key',
-    format: Boolean,
-    default: false,
-    env: 'COIN_API_RATES_REALTIME',
-  },
-  currencyRatesTTL: {
-    doc: 'Currency rates TTL',
-    format: Number,
-    default: 600,
-    env: 'CURRENCY_RATES_TTL',
+  currency: {
+    openExchange: {
+      baseUrl: {
+        doc: 'Open Exchange Base URL',
+        default: 'https://openexchangerates.org/api',
+        format: String,
+        env: 'OPEN_EXCHANGE_URL',
+      },
+      apiKey: {
+        doc: 'Open Exchange Api Key',
+        default: '',
+        env: 'OPEN_EXCHANGE_API_KEY',
+        format: String,
+      },
+    },
+    coinApi: {
+      wsUrl: {
+        doc: 'Coin Api WS URL',
+        format: String,
+        default: 'wss://ws.coinapi.io/v1',
+        env: 'COIN_API_WS_URL',
+      },
+      restUrl: {
+        doc: 'Coin Api Base URL',
+        format: String,
+        default: 'https://rest.coinapi.io/v1',
+        env: 'COIN_API_REST_URL',
+      },
+      apiKey: {
+        doc: 'Coin Api Api Key',
+        format: String,
+        default: '',
+        env: 'COIN_API_API_KEY',
+      },
+      realtime: {
+        doc: 'Coin Api Realtime On/Off',
+        format: Boolean,
+        default: false,
+        env: 'COIN_API_REALTIME',
+      },
+    },
   },
   bitbloxApiKey: {
     doc: 'Bitblox API Key',
