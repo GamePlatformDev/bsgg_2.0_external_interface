@@ -7,14 +7,15 @@ import { FeedComponent } from '@bsgg/components/common/feed';
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
-import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
+import { CurrencyComponent } from '@bsgg/components/currency';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
-import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
+import { PittbossComponent } from '@bsgg/components/pittboss';
 import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
+import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { bitgoConfig } from '@bsgg/config/bitgo';
@@ -23,9 +24,8 @@ import Fastify from 'fastify';
 import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
 
-import { redisConnectionOptions } from './config/redis';
-import { PittbossComponent } from '@bsgg/components/pittboss';
 import { BitbloxComponent, BitbloxRouter } from './components/bitblox';
+import { redisConnectionOptions } from './config/redis';
 
 export default class App {
   private readonly server: AppServer;
@@ -33,6 +33,7 @@ export default class App {
   private readonly betswap: BetswapComponent;
   private readonly feed: FeedComponent;
   private readonly rpc: RpcComponent;
+  private readonly currency: CurrencyComponent;
   private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly payaza: PayazaComponent;
@@ -40,7 +41,6 @@ export default class App {
   private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
   private readonly affilka: AffilkaComponent;
-  private readonly currencyExchange: CurrencyExchangeComponent;
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
   private readonly bitgo: BitgoComponent;
@@ -61,6 +61,7 @@ export default class App {
     this.betswap = new BetswapComponent(this.rabbitmq);
     this.feed = new FeedComponent(this.rabbitmq);
     this.rpc = new RpcComponent(this.rabbitmq);
+    this.currency = new CurrencyComponent(this.rpc, this.feed, this.redis, config.get('currency'));
     this.softswiss = new SoftswissComponent(
       { secretKey: config.get('softswiss.secretKey'), cmsToken: config.get('softswiss.cmsToken') },
       this.betswap,
@@ -72,14 +73,7 @@ export default class App {
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.rabbitmq);
     this.affilka = new AffilkaComponent(this.rabbitmq);
-    this.currencyExchange = new CurrencyExchangeComponent(this.rabbitmq, this.redis);
-    this.bitgo = new BitgoComponent(
-      this.betswap,
-      this.rpc,
-      this.currencyExchange,
-      this.redis,
-      bitgoConfig,
-    );
+    this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rabbitmq, this.betswap);
 
@@ -134,7 +128,6 @@ export default class App {
     this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('affilka', this.affilka);
-    this.server.decorate('currencyExchange', this.currencyExchange);
     this.server.decorate('bitgo', this.bitgo);
     this.server.decorate('payaza', this.payaza);
     this.server.decorate('pittboss', this.pittboss);
@@ -169,7 +162,7 @@ export default class App {
     await this.payKassma.init();
     await this.oddin.init();
     await this.affilka.init();
-    await this.currencyExchange.init();
+    await this.currency.init();
     await this.bitgo.init();
     await this.payaza.init();
     await this.bitblox.init();

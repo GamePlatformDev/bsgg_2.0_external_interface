@@ -1,6 +1,10 @@
 export enum RpcCommand {
   // Casino
   GetCasinoGames = 'GetCasinoGames',
+  CreateCasinoSession = 'CreateCasinoSession',
+  // Currency
+  GetCurrencyRates = 'GetCurrencyRates',
+  GetCurrencyRate = 'GetCurrencyRate',
   // Bitgo requests
   CreateBitgoAddress = 'CreateBitgoAddress',
   CreateBitgoWithdrawal = 'CreateBitgoWithdrawal',
