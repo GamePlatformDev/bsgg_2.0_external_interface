@@ -212,7 +212,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       },
       jurisdiction: session.country,
       user: {
-        id: `${userId}_${currencyCode}`,
+        id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
         email: profile.email,
         firstname: profile.firstName,
         lastname: profile.lastName,
