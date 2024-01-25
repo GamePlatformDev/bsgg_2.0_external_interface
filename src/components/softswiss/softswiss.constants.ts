@@ -23,6 +23,10 @@ export const SoftswissErrorsMap = {
     message: 'Currency is restricted',
     status: 400,
   },
+  155: {
+    message: 'Forbidden to change already set field: Currency',
+    status: 400,
+  },
   400: {
     status: 400,
     message: 'Bad Request',
