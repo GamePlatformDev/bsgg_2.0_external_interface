@@ -198,6 +198,8 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       ? plus(input.balance.main, input.balance.bonus)
       : input.balance.main;
 
+    const { dateOfBirth } = profile;
+
     const payload = {
       casino_id: this.casinoId,
       game: identifier,
@@ -219,7 +221,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
         nickname: profile.userName,
         city: profile.city,
         country: session.country,
-        date_of_birth: profile.dateOfBirth,
+        date_of_birth: dateOfBirth ? dayjs(dateOfBirth).toISOString() : '',
         gender: profile.gender,
         registered_at: dayjs(profile.registeredAt).format('YYYY-MM-DD'),
       },

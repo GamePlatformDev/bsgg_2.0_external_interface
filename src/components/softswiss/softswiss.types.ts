@@ -97,7 +97,7 @@ export type CreateCasinoSessionInput = {
     lastName: string;
     userName: string;
     city: string;
-    dateOfBirth: string;
+    dateOfBirth: Date | null;
     gender: string;
     registeredAt: Date;
   };
