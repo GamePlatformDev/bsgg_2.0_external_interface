@@ -48,7 +48,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     this.casinoId = config.casinoId;
 
     this.cmsClient = axios.create({
-      baseURL: 'https://api.storyblok.com/v2',
+      baseURL: 'https://api.storyblok.com/v2/cdn/stories',
       params: { token: config.cmsToken },
     });
 
@@ -221,7 +221,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
         nickname: profile.userName,
         city: profile.city,
         country: session.country,
-        date_of_birth: dateOfBirth ? dayjs(dateOfBirth).toISOString() : '',
+        date_of_birth: dateOfBirth ? dayjs(dateOfBirth).format('YYYY-MM-DD') : '',
         gender: profile.gender,
         registered_at: dayjs(profile.registeredAt).format('YYYY-MM-DD'),
       },
