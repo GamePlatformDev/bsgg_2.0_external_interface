@@ -239,9 +239,9 @@ export class SoftswissComponent implements SoftswissComponentInterface {
   static convertRequest(request: SoftswissRequest): CasinoRequest {
     const { actions, currency, ...other } = request;
     const converted = mapKeys(other, (v, k) => camelCase(k)) as unknown as CasinoRequest;
-    const [userId, currencyCode] = converted.userId.split('_');
+    const [userId, walletCurrencyCode] = converted.userId.split('_');
     converted.userId = userId;
-    converted.currencyCode = currencyCode;
+    converted.walletCurrencyCode = walletCurrencyCode;
     converted.gameCurrencyCode = currency;
     if (actions) {
       converted.actions = actions.map((action) =>

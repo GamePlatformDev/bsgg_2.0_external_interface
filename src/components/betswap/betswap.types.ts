@@ -2,7 +2,7 @@ export type CasinoRequest = {
   userId: string;
   game: string;
   gameId: string;
-  currencyCode: string;
+  walletCurrencyCode: string;
   gameCurrencyCode: string;
   finished: boolean;
   actions?: CasinoAction[];
