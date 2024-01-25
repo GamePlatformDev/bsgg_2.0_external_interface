@@ -4,23 +4,27 @@ import jwt from 'jsonwebtoken';
 
 import { BetswapComponent } from '../betswap';
 import { RpcCommand, RpcComponent } from '../common/rpc';
+import { CurrencyComponent } from '../currency';
 import { BitbloxInterface } from './bitblox.interface';
 import {
   BitbloxCreateTokenInput,
   BitbloxUpdateTransactionInput,
   BitbloxUpdateTransactionResponse,
   BitbloxUser,
+  UserWallets,
 } from './bitblox.types';
 
 export class BitbloxComponent implements BitbloxInterface {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
+  private readonly currency: CurrencyComponent;
   protected readonly secret: string;
 
-  constructor(rpc: RpcComponent, betswap: BetswapComponent) {
+  constructor(rpc: RpcComponent, betswap: BetswapComponent, currency: CurrencyComponent) {
     this.rpc = rpc;
     this.betswap = betswap;
+    this.currency = currency;
     this.secret = config.get('bitbloxSecret');
     this.logger = new Logger('Bitblox');
   }
@@ -40,6 +44,10 @@ export class BitbloxComponent implements BitbloxInterface {
     const jwtData = jwt.verify(data, this.secret);
 
     const userData: BitbloxUser = await this.betswap.getUser({ id: jwtData.userId });
+    const userWallets: UserWallets = await this.betswap.getUserWallet({
+      userId: jwtData.userId,
+      currencyCode: jwtData.currencyCode,
+    });
 
     if (!userData) {
       this.logger.error('Could not find user', data);
@@ -50,7 +58,7 @@ export class BitbloxComponent implements BitbloxInterface {
       id: userData.id,
       username: userData.userName,
       email: userData.email,
-      balance: '',
+      balance: userWallets.availableBalanceUsd,
     } as unknown;
   }
 

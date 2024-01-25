@@ -12,6 +12,7 @@ export enum BetswapCommands {
   GetUser = 'GetUser',
   GetUserWallets = 'GetUserWallets',
   UpdateBitbloxTransaction = 'UpdateBitbloxTransaction',
+  GetUserWallet = 'GetUserWallet',
 }
 
 // From platform to vyking

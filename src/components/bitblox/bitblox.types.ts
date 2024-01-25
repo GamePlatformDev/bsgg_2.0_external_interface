@@ -9,16 +9,29 @@ export interface BitbloxUserResponse {
   };
 }
 
-export interface BitbloxUser {
+export type BitbloxUser = {
   id: string;
   userName: string;
   email: string;
-}
+};
 
-export interface BitbloxCreateTokenInput {
+export type BitbloxCreateTokenInput = {
   userId: string;
   currencyCode: string;
-}
+};
+
+export type UserWallet = {
+  userId: string;
+  currencyCode: string;
+  availableBalance: number;
+  lockedBalance: number;
+  availableBonusBalance: number;
+  lockedBonusBalance: number;
+};
+
+export type UserWallets = {
+  availableBalanceUsd: string;
+};
 
 export interface BitbloxUpdateTransactionInput {
   userId: string;

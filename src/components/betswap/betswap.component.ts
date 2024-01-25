@@ -51,8 +51,8 @@ export class BetswapComponent implements BetswapComponentInterface {
     return (response as { data: T }).data;
   }
 
-  async getUserWallets<T>(data: unknown): Promise<T> {
-    const response = await this.sendRequest(BetswapCommands.GetUserWallets, data);
+  async getUserWallet<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.GetUserWallet, data);
     return (response as { data: T }).data;
   }
 
