@@ -48,7 +48,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     this.casinoId = config.casinoId;
 
     this.cmsClient = axios.create({
-      baseURL: 'https://api.storyblok.com/v2/cdn/stories',
+      baseURL: 'https://api.storyblok.com/v2',
       params: { token: config.cmsToken },
     });
 
@@ -176,7 +176,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
   private async getCasinoGame(gameId: string): Promise<SoftswissCmsGame> {
     const cv = this.getCacheVersion();
     const { data } = await this.cmsClient
-      .get<SoftswissCmsGameResponse>(`/casino/games/${gameId}`, {
+      .get<SoftswissCmsGameResponse>(`/cdn/stories/casino/games/${gameId}`, {
         params: { cv },
       })
       .catch((err) => {
