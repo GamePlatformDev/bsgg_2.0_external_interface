@@ -11,7 +11,7 @@ export enum BetswapCommands {
   ProcessBitgoWithdrawal = 'ProcessBitgoWithdrawal',
   GetUser = 'GetUser',
   GetUserWallets = 'GetUserWallets',
-  UpdateBitbloxTransaction = 'UpdateBitbloxTransaction',
+  CreateBitbloxTransaction = 'CreateBitbloxTransaction',
   GetUserWallet = 'GetUserWallet',
 }
 
