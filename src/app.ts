@@ -71,7 +71,7 @@ export default class App {
     this.affilka = new AffilkaComponent(this.rabbitmq);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
-    this.bitblox = new BitbloxComponent(this.rabbitmq, this.betswap);
+    this.bitblox = new BitbloxComponent(this.rpc, this.betswap, this.currency);
 
     this.server.addHook('onRequest', (request, reply, done) => {
       if (request.url.startsWith('/oddin')) {

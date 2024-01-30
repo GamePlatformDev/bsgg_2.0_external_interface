@@ -9,6 +9,10 @@ export enum BetswapCommands {
   ProcessBitgoCallback = 'ProcessBitgoCallback',
   ProcessBitgoDeposit = 'ProcessBitgoDeposit',
   ProcessBitgoWithdrawal = 'ProcessBitgoWithdrawal',
+  GetUser = 'GetUser',
+  GetUserWallets = 'GetUserWallets',
+  CreateBitbloxTransaction = 'CreateBitbloxTransaction',
+  GetUserWallet = 'GetUserWallet',
 }
 
 // From platform to vyking

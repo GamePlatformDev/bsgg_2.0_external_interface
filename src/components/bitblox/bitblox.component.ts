@@ -1,62 +1,71 @@
-import { BITBLOX_REQUEST, BITBLOX_RESPONSE } from '@bsgg/constants/rabbitMq';
+import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
+import jwt from 'jsonwebtoken';
 
 import { BetswapComponent } from '../betswap';
-import { IncomingRpcMessage, RabbitmqComponent } from '../common/rabbitmq';
-import { RpcCommand } from '../common/rpc';
+import { RpcCommand, RpcComponent } from '../common/rpc';
+import { CurrencyComponent } from '../currency';
 import { BitbloxInterface } from './bitblox.interface';
 import {
+  BitbloxCreateTokenInput,
   BitbloxUpdateTransactionInput,
   BitbloxUpdateTransactionResponse,
-  BitbloxUserResponse,
+  BitbloxUser,
+  UserWallets,
 } from './bitblox.types';
 
 export class BitbloxComponent implements BitbloxInterface {
   private readonly logger: Logger;
-  private readonly rabbitmq: RabbitmqComponent;
+  private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
+  private readonly currency: CurrencyComponent;
+  protected readonly secret: string;
 
-  constructor(rabbitmq: RabbitmqComponent, betswap: BetswapComponent) {
-    this.rabbitmq = rabbitmq;
+  constructor(rpc: RpcComponent, betswap: BetswapComponent, currency: CurrencyComponent) {
+    this.rpc = rpc;
     this.betswap = betswap;
+    this.currency = currency;
+    this.secret = config.get('bitbloxSecret');
     this.logger = new Logger('Bitblox');
   }
 
   async init() {
-    await this.rabbitmq.setup(BITBLOX_REQUEST);
-    await this.rabbitmq.setup(BITBLOX_RESPONSE);
-    await this.rabbitmq.consume(BITBLOX_RESPONSE, async (message) => {
-      const { cmd } = (message as IncomingRpcMessage).payload;
-      this.logger.debug(`[Bitblox]: Response received for ${cmd}`);
-    });
-    this.logger.info('RPC server is up and running');
+    this.rpc.registerHandler(RpcCommand.CreateBitbloxToken, (data) =>
+      this.createBitbloxToken(data as BitbloxCreateTokenInput),
+    );
   }
 
-  async user(authToken: string): Promise<BitbloxUserResponse> {
-    const user = await this.rabbitmq.rpc(
-      BITBLOX_REQUEST,
-      {
-        cmd: RpcCommand.GetBitbloxUser,
-        data: authToken,
-      },
-      BITBLOX_RESPONSE.queue,
-    );
-    return user as BitbloxUserResponse;
+  async createBitbloxToken(data: BitbloxCreateTokenInput): Promise<string> {
+    const accessToken = jwt.sign(data, this.secret);
+    return accessToken as string;
+  }
+
+  async getUserData(data: string): Promise<unknown> {
+    const jwtData = jwt.verify(data, this.secret);
+
+    const userData: BitbloxUser = await this.betswap.getUser({ id: jwtData.userId });
+    const userWallets: UserWallets = await this.betswap.getUserWallet({
+      userId: jwtData.userId,
+      currencyCode: jwtData.currencyCode,
+    });
+
+    if (!userData) {
+      this.logger.error('Could not find user', data);
+      throw new Error('Could not find user');
+    }
+
+    return {
+      id: userData.id,
+      username: userData.userName,
+      email: userData.email,
+      balance: userWallets.availableBalanceUsd,
+    } as unknown;
   }
 
   async updateTransaction(
-    input: BitbloxUpdateTransactionInput,
+    data: BitbloxUpdateTransactionInput,
   ): Promise<BitbloxUpdateTransactionResponse> {
-    const transaction = await this.rabbitmq.rpc(
-      BITBLOX_REQUEST,
-      {
-        cmd: RpcCommand.CreateBitbloxTransaction,
-        data: {
-          ...input,
-        },
-      },
-      BITBLOX_RESPONSE.queue,
-    );
-    return transaction as BitbloxUpdateTransactionResponse;
+    const userData = this.betswap.updateTransaction(data);
+    return userData as unknown as BitbloxUpdateTransactionResponse;
   }
 }

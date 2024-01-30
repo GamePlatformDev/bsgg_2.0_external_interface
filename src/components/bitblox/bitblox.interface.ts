@@ -1,13 +1,5 @@
-import {
-  BitbloxUpdateTransactionInput,
-  BitbloxUpdateTransactionResponse,
-  BitbloxUserResponse,
-} from './bitblox.types';
+import { BitbloxCreateTokenInput } from './bitblox.types';
 
 export interface BitbloxInterface {
-  user(authToken: string): Promise<BitbloxUserResponse>;
-
-  updateTransaction(
-    input: BitbloxUpdateTransactionInput,
-  ): Promise<BitbloxUpdateTransactionResponse>;
+  createBitbloxToken(data: BitbloxCreateTokenInput): Promise<string>;
 }
