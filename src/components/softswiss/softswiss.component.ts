@@ -66,6 +66,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     const softswissErrorMiddleware = (error: AxiosError) => {
       const { response } = error as AxiosError<SoftswissErrorBody>;
       const { data, statusText } = response ?? {};
+      this.logger.error(`Softswiss error`, data);
       const message = data?.message ?? statusText ?? error.message;
       const code = data?.code ?? 500;
       const description = data?.description ?? '';

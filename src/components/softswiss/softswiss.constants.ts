@@ -3,6 +3,10 @@ export const SoftswissErrorsMap = {
     status: 412,
     message: 'Precondition Failed',
   },
+  101: {
+    status: 403,
+    message: 'Failed to validate ip',
+  },
   105: {
     status: 400,
     message: 'Bad Request',
