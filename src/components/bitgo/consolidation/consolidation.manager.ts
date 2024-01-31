@@ -164,6 +164,7 @@ export class ConsolidationManager {
     let prevId: string | null = null;
     let countedBalance = 0;
     const addresses: CoinConsolidationAddress[] = [];
+    const isBaseCoin = coin.id === baseCoin.id;
 
     await doWhilst(
       async () => {
@@ -194,7 +195,7 @@ export class ConsolidationManager {
             coinBalance: addressCoinBalance,
             allowed: addressCoinBalance >= config.minimalAmount,
             funded: addressBaseCoinBalance >= config.minimalFunding,
-            coinConsolidated: false,
+            coinConsolidated: isBaseCoin,
             baseCoinConsolidated: false,
           });
           countedBalance += addressCoinBalance;

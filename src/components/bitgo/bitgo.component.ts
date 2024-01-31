@@ -618,7 +618,8 @@ export class BitgoComponent implements BitgoInterface {
     if (!network) throw new Error(`Network ${input.network} not found`);
     if (!network.depositWallet)
       throw new Error(`${input.network} has no registered deposit wallet`);
-    const coin = network.coins[input.coin];
+    const baseCoin = BaseCoins[input.network];
+    const coin = baseCoin.id === input.coin ? baseCoin : network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
     return this.consolidationManager.initiateConsolidation(network.depositWallet, coin);
   }
