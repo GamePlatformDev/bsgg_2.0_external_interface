@@ -18,13 +18,11 @@ export class BitbloxComponent implements BitbloxInterface {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
-  private readonly currency: CurrencyComponent;
   protected readonly secret: string;
 
-  constructor(rpc: RpcComponent, betswap: BetswapComponent, currency: CurrencyComponent) {
+  constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.rpc = rpc;
     this.betswap = betswap;
-    this.currency = currency;
     this.secret = config.get('bitbloxSecret');
     this.logger = new Logger('Bitblox');
   }
@@ -43,8 +41,8 @@ export class BitbloxComponent implements BitbloxInterface {
   async getUserData(data: string): Promise<unknown> {
     const jwtData = jwt.verify(data, this.secret);
 
-    const userData: BitbloxUser = await this.betswap.getUser({ id: jwtData.userId });
-    const userWallets: UserWallets = await this.betswap.getUserWallet({
+    const userData = await this.betswap.getUser({ id: jwtData.userId });
+    const userWallet = await this.betswap.getUserWallet({
       userId: jwtData.userId,
       currencyCode: jwtData.currencyCode,
     });
@@ -57,8 +55,8 @@ export class BitbloxComponent implements BitbloxInterface {
     return {
       id: userData.id,
       username: userData.userName,
-      email: userData.email,
-      balance: userWallets.availableBalanceUsd,
+      email: userData.email ?? '',
+      balance: userWallet.availableBalanceUsd,
     } as unknown;
   }
 

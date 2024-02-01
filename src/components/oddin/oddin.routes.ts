@@ -1,5 +1,7 @@
 import { AppServer } from '@bsgg/app.types';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
+import { OddinCreditOperation, OddinDebitOperation } from '@bsgg/components/oddin/oddin.types';
+import { OddinError } from '@bsgg/components/oddin/oddin.utils';
 import {
   FastifyPluginAsync,
   FastifyPluginOptions,
@@ -7,7 +9,6 @@ import {
   FastifySchema,
   RequestGenericInterface,
 } from 'fastify';
-import { CreditUserBody, DebitUserBody } from '@bsgg/components/oddin/oddin.types';
 
 interface UserDetailsBody {
   token: string;
@@ -18,11 +19,11 @@ interface UserDetailsRequest extends RequestGenericInterface {
 }
 
 interface DebitUserRequest extends RequestGenericInterface {
-  Body: DebitUserBody;
+  Body: OddinDebitOperation;
 }
 
 interface CreditUserRequest extends RequestGenericInterface {
-  Body: CreditUserBody;
+  Body: OddinCreditOperation;
 }
 
 const userDetailsSchema: FastifySchema = {
@@ -157,10 +158,16 @@ export const OddinRouter: FastifyPluginAsync = async (
       schema: userDetailsSchema,
     },
     async (request: FastifyRequest<UserDetailsRequest>, reply) => {
-      const response = await (app.oddin as OddinComponent).getUserDetails(request.body.token);
+      const response = await (app.oddin as OddinComponent)
+        .getBetswapUser(request.body.token)
+        .catch((err: OddinError) => ({
+          errorCode: err.code,
+          errorMessage: err.message,
+        }));
       reply.code(200).send(response);
     },
   );
+
   app.post<DebitUserRequest>(
     '/debitUser',
     {

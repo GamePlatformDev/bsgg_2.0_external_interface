@@ -20,6 +20,8 @@ export enum RpcCommand {
   ResetBitgoConsolidation = 'ResetBitgoConsolidation',
   // Bitblox commands
   CreateBitbloxToken = 'CreateBitbloxToken',
+  // Oddin
+  GetOddinToken = 'GetOddinToken',
 }
 
 export type RpcErrorResponse = {

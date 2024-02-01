@@ -1,4 +1,19 @@
-export interface UserDetails {
+export type OddinConfig = {
+  jwtSecret: string;
+  jwtExpire: number;
+};
+
+export type OddinTokenPayload = {
+  userId: string;
+  currencyCode: string;
+};
+
+export type JwtTokenMeta = {
+  iat: number;
+  exp?: number;
+};
+
+export type OddinUser = {
   userId?: string;
   nickname?: string;
   currency?: string;
@@ -6,69 +21,70 @@ export interface UserDetails {
   expirationSeconds?: number;
   errorCode: number;
   errorMessage?: string;
-}
+};
 
-export interface DebitUserResponse {
+export type OddinTxRpcResponse = {
+  result: OddinProcessResult;
+  transactionId?: string;
+  errorMessage?: string;
+};
+
+export type ProcessOddinTxResult = {
   operatorTransactionId?: string;
   errorCode: number;
   errorMessage?: string;
-}
+};
 
-export interface CreditUserResponse {
-  operatorTransactionId?: string;
-  errorCode: number;
-  errorMessage?: string;
-}
-
-export interface TicketAmount {
+export type OddinTicketAmount = {
   amount: number;
   tax: number;
   totalAmount: number;
-}
+};
 
-export interface Ticket {
-  stake: TicketAmount;
-  wonAmount: TicketAmount;
-  possibleWinAmount: TicketAmount;
+export type OddinTicket = {
+  stake: OddinTicketAmount;
+  wonAmount: OddinTicketAmount;
+  possibleWinAmount: OddinTicketAmount;
   status: string;
-}
+};
 
-export interface Amount {
+export type OddinOperationAmount = {
   amount: number;
   tax: number;
   totalAmount: number;
-}
+};
 
-export interface DebitUserBody {
+export type OddinOperation = {
   token: string;
   userId: string;
   currency: string;
-  amount: Amount;
+  amount: OddinOperationAmount;
   description: string;
   transactionId: string;
   ticketId: string;
+  ticket: OddinTicket;
   transactionType: number;
+};
+export type OddinDebitOperation = OddinOperation & {
   creditOperatorTransactionId: string;
   creditTransactionId: string;
-  ticket: Ticket;
-}
+};
 
-export interface CreditUserBody {
-  token: string;
-  userId: string;
-  currency: string;
-  amount: Amount;
-  description: string;
-  transactionId: string;
+export type OddinCreditOperation = OddinOperation & {
   debitOperatorTransactionId: string;
   debitTransactionId: string;
-  ticketId: string;
-  transactionType: number;
-  ticket: Ticket;
-}
-
-export type FindUserInput = {
-  id?: string | null;
-  email?: string | null;
-  address?: string | null;
 };
+
+export enum OddinProcessResult {
+  OK = 'OK',
+  InvalidToken = 'InvalidToken',
+  UserAccountError = 'UserAccountError',
+  InvalidCurrency = 'InvalidCurrency',
+  InsufficientFunds = 'InsufficientFunds',
+  AlreadyProcessed = 'AlreadyProcessed',
+  OriginalTransactionNotFound = 'OriginalTransactionNotFound',
+  LimitExceeded = 'LimitExceeded',
+  CustomerError = 'CustomerError',
+  InvalidArguments = 'InvalidArguments',
+  OtherError = 'OtherError',
+}

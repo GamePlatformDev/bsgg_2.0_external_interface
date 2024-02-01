@@ -262,11 +262,17 @@ const config = convict({
       default: 'BetswapApiKey',
       env: 'ODDIN_API_KEY',
     },
-    secret: {
+    jwtSecret: {
       doc: 'Secret key for oddin.',
       format: String,
       default: 'oddinKey',
-      env: 'ODDIN_SECRET',
+      env: 'ODDIN_JWT_SECRET',
+    },
+    jwtExpire: {
+      doc: 'Oddin JWT Expiration in seconds',
+      format: Number,
+      default: 0,
+      env: 'ODDIN_JWT_EXPIRATION',
     },
   },
   redis: {
