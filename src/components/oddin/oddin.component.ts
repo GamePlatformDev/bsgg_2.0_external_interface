@@ -89,6 +89,11 @@ export class OddinComponent implements OddinInterface {
     return jwt.sign(payload, this.config.jwtSecret);
   }
 
+  authorizeOddinRequest(request: { ip: string; apiKey: string }): boolean {
+    if (this.config.apiKey !== request.apiKey) return false;
+    return !this.config.ipList.includes(request.ip);
+  }
+
   private decodeOddinToken(token: string): OddinTokenPayload & JwtTokenMeta {
     if (!token) {
       throw new OddinError(OddinProcessResult.InvalidToken);

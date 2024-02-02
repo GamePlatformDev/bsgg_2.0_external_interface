@@ -1,10 +1,13 @@
+import { convictSourceArray } from '@bsgg/lib/convict';
 import convict from 'convict';
 import convictValidator from 'convict-format-with-validator';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
+
 convict.addFormat(convictValidator.url);
 convict.addFormat(convictValidator.ipaddress);
+convict.addFormat(convictSourceArray);
 
 const config = convict({
   app: {
@@ -250,11 +253,14 @@ const config = convict({
     },
   },
   oddin: {
-    whitelistedUrls: {
+    ipList: {
       doc: 'Oddin whitelisted urls',
-      format: String,
+      format: 'source-array',
+      children: {
+        value: { doc: 'ip address', default: null, format: 'ipaddress' },
+      },
       default: '108.128.47.233,3.1.190.49,127.0.0.1',
-      env: 'ODDIN_WHITELISTED_URLS',
+      env: 'ODDIN_IP_LIST',
     },
     apiKey: {
       doc: 'Oddin API Key header',

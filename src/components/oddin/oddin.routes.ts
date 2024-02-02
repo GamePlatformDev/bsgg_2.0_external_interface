@@ -4,9 +4,10 @@ import { OddinCreditOperation, OddinDebitOperation } from '@bsgg/components/oddi
 import { OddinError } from '@bsgg/components/oddin/oddin.utils';
 import {
   FastifyPluginAsync,
-  FastifyPluginOptions,
+  FastifyReply,
   FastifyRequest,
   FastifySchema,
+  HookHandlerDoneFunction,
   RequestGenericInterface,
 } from 'fastify';
 
@@ -148,14 +149,29 @@ const creditUserSchema: FastifySchema = {
   },
 };
 
-export const OddinRouter: FastifyPluginAsync = async (
-  app: AppServer,
-  options: FastifyPluginOptions,
-) => {
+function authMiddleware(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  done: HookHandlerDoneFunction,
+) {
+  const { oddin } = request.server as AppServer;
+  if (!oddin) return done();
+  const apiKey = request.headers['x-api-key'] as string;
+  const { ip } = request;
+  const isAuthorized = oddin.authorizeOddinRequest({ ip, apiKey });
+  if (!isAuthorized) {
+    reply.code(403).send({ code: 403, message: 'Forbidden' });
+    return;
+  }
+  done();
+}
+
+export const OddinRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post<UserDetailsRequest>(
     '/userDetails',
     {
       schema: userDetailsSchema,
+      preHandler: [authMiddleware],
     },
     async (request: FastifyRequest<UserDetailsRequest>, reply) => {
       const response = await (app.oddin as OddinComponent)
@@ -172,6 +188,7 @@ export const OddinRouter: FastifyPluginAsync = async (
     '/debitUser',
     {
       schema: debitUserSchema,
+      preHandler: [authMiddleware],
     },
     async (request: FastifyRequest<DebitUserRequest>, reply) => {
       const response = await (app.oddin as OddinComponent).debitUser(request.body);
@@ -182,6 +199,7 @@ export const OddinRouter: FastifyPluginAsync = async (
     '/creditUser',
     {
       schema: creditUserSchema,
+      preHandler: [authMiddleware],
     },
     async (request: FastifyRequest<CreditUserRequest>, reply) => {
       const response = await (app.oddin as OddinComponent).creditUser(request.body);

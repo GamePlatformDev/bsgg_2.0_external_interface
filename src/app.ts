@@ -47,12 +47,9 @@ export default class App {
   private readonly pittboss: PittbossComponent;
   private readonly bitblox: BitbloxComponent;
 
-  private oddinWhitelistedUrls = config.get('oddin.whitelistedUrls').split(',');
-  private oddinApiKey = config.get('oddin.apiKey');
-
   constructor() {
     this.server = Fastify({
-      logger: true,
+      logger: false,
       trustProxy: true,
     }) as AppServer;
     this.logger = new Logger('App');
@@ -73,31 +70,8 @@ export default class App {
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
 
-    this.server.addHook('onRequest', (request, reply, done) => {
-      if (request.url.startsWith('/oddin')) {
-        if (
-          this.oddinWhitelistedUrls.includes(request.ip) &&
-          request.headers['x-api-key'] === this.oddinApiKey
-        ) {
-          done();
-          return;
-        } else {
-          this.logger.warn('Forbidden call to oddin');
-          reply.code(403);
-          done(new Error('Forbidden'));
-          return;
-        }
-      }
-      done();
-    });
-
-    this.server.addHook('onSend', function (request, reply, payload, next) {
-      console.log(
-        `Request: ${request.url}\n${JSON.stringify(request.body)}\nHeaders: ${JSON.stringify(
-          request.headers,
-        )}`,
-      );
-      console.log(`Response: ${payload}`);
+    this.server.addHook('onSend', (request, reply, payload, next) => {
+      this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
       next();
     });
   }

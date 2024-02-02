@@ -1,4 +1,6 @@
 export type OddinConfig = {
+  apiKey: string;
+  ipList: string;
   jwtSecret: string;
   jwtExpire: number;
 };
