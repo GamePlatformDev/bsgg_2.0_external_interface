@@ -31,9 +31,10 @@ export class OddinComponent implements OddinInterface {
     this.logger = new Logger('Oddin');
     this.config = config;
 
-    this.rpc.registerHandler(RpcCommand.GetOddinToken, async (input: unknown) =>
-      this.signOddinToken(input as OddinTokenPayload),
-    );
+    this.rpc.registerHandler(RpcCommand.GetOddinToken, async (input: unknown) => {
+      const oddinToken = await this.signOddinToken(input as OddinTokenPayload);
+      return { oddinToken };
+    });
   }
 
   async getBetswapUser(token: string): Promise<OddinUser> {
@@ -86,7 +87,9 @@ export class OddinComponent implements OddinInterface {
   }
 
   private signOddinToken(payload: OddinTokenPayload) {
-    return jwt.sign(payload, this.config.jwtSecret);
+    const expiresIn = this.config.jwtExpire;
+    const options = expiresIn ? { expiresIn } : {};
+    return jwt.sign(payload, this.config.jwtSecret, options);
   }
 
   authorizeOddinRequest(request: { ip: string; apiKey: string }): boolean {
