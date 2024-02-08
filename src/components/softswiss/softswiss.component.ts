@@ -7,46 +7,81 @@ import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { SoftswissErrorsMap } from '@bsgg/components/softswiss/softswiss.constants';
 import { Logger } from '@bsgg/lib/logger';
 import { doWhilst } from 'async';
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosError, AxiosInstance } from 'axios';
+import dayjs from 'dayjs';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { camelCase, isNil, mapKeys, snakeCase } from 'lodash';
+import { plus } from 'number-precision';
 
 import { SoftswissComponentInterface } from './softswiss.component interface';
 import {
+  CreateCasinoSessionInput,
   PostRequestValidationInput,
-  SoftswissCmsResponse,
+  SoftswissCmsGame,
+  SoftswissCmsGameResponse,
+  SoftswissCmsGamesResponse,
   SoftswissComponentConfig,
   SoftswissError,
   SoftswissErrorBody,
   SoftswissGame,
   SoftswissRequest,
   SoftswissResponse,
+  SoftswissSession,
   SoftswissTransaction,
 } from './softswiss.types';
 
 export class SoftswissComponent implements SoftswissComponentInterface {
   private readonly logger: Logger;
   private readonly secretKey: string;
+  private readonly casinoId: string;
   private readonly betswap: BetswapComponent;
   private readonly cmsClient: AxiosInstance;
+  private readonly sofswissClient: AxiosInstance;
+
+  private cmsCache: { version: number | null; exp: number } = { version: null, exp: 0 };
 
   constructor(config: SoftswissComponentConfig, betswap: BetswapComponent, rpc: RpcComponent) {
     this.logger = new Logger('SoftswissAdapter');
     this.betswap = betswap;
 
     this.secretKey = config.secretKey;
+    this.casinoId = config.casinoId;
 
     this.cmsClient = axios.create({
       baseURL: 'https://api.storyblok.com/v2',
       params: { token: config.cmsToken },
     });
 
-    rpc.registerHandler(RpcCommand.GetCasinoGames, () => {
-      return this.getCasinoGames().catch((err) => {
-        console.log(err);
-        throw err;
-      });
+    this.sofswissClient = axios.create({
+      baseURL: config.baseUrl,
     });
+
+    const axiosErrorMiddleware = (error: AxiosError) => {
+      const { response } = error as AxiosError<{ message: string }>;
+      const message = response?.data?.message ?? response?.statusText ?? error.message;
+      const err = new Error(`${response?.status}: ${message}`);
+      return Promise.reject(err);
+    };
+
+    const softswissErrorMiddleware = (error: AxiosError) => {
+      const { response } = error as AxiosError<SoftswissErrorBody>;
+      const { data, statusText } = response ?? {};
+      this.logger.error(`Softswiss error`, data);
+      const message = data?.message ?? statusText ?? error.message;
+      const code = data?.code ?? 500;
+      const description = data?.description ?? '';
+      const softswissError = SoftswissErrorsMap[code];
+      throw new RpcError(softswissError.message, { code, message, description });
+    };
+
+    this.cmsClient.interceptors.response.use((response) => response, axiosErrorMiddleware);
+    this.sofswissClient.interceptors.response.use((response) => response, softswissErrorMiddleware);
+
+    rpc.registerHandler(RpcCommand.GetCasinoGames, () => this.getCasinoGames());
+
+    rpc.registerHandler(RpcCommand.CreateCasinoSession, (data) =>
+      this.createCasinoSession(data as CreateCasinoSessionInput),
+    );
   }
 
   async processPlay(request: SoftswissRequest): Promise<SoftswissResponse | SoftswissError> {
@@ -76,12 +111,14 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
   async getCasinoGames() {
     const perPage = 100;
-    const initial = await this.cmsClient.get('/cdn/stories', {
+    const initial = await this.cmsClient.get<SoftswissCmsGamesResponse>('/cdn/stories', {
       params: { content_type: 'game', version: 'published', per_page: 1 },
     });
 
     const total = +(initial.headers.total ?? 0);
-    const { cv } = initial.data as SoftswissCmsResponse;
+    const { cv } = initial.data;
+    this.updateCacheVersion(cv);
+
     if (!total) throw new Error('Total header is missing from response');
     const totalPages = Math.ceil(total / perPage);
 
@@ -90,7 +127,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     await doWhilst(
       async () => {
         this.logger.debug(`Fetching casino games page #${page}`);
-        const response = await this.cmsClient.get('/cdn/stories', {
+        const { data } = await this.cmsClient.get<SoftswissCmsGamesResponse>('/cdn/stories', {
           params: {
             content_type: 'game',
             version: 'published',
@@ -100,7 +137,6 @@ export class SoftswissComponent implements SoftswissComponentInterface {
             cv,
           },
         });
-        const { data } = response as { data: SoftswissCmsResponse };
         const pageGames = SoftswissComponent.convertCmsResponse(data);
         casinoGames = casinoGames.concat(pageGames);
         page++;
@@ -128,9 +164,88 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     // return true;
   }
 
+  private getCacheVersion(): number | null {
+    if (!this.cmsCache.version || Date.now() < this.cmsCache.exp) return null;
+    return this.cmsCache.version;
+  }
+
+  private updateCacheVersion(version: number) {
+    this.cmsCache.version = version;
+    this.cmsCache.exp = Date.now() + 5 * 60 * 1000;
+  }
+
+  private async getCasinoGame(gameId: string): Promise<SoftswissCmsGame> {
+    const cv = this.getCacheVersion();
+    const { data } = await this.cmsClient
+      .get<SoftswissCmsGameResponse>(`/cdn/stories/casino/games/${gameId}`, {
+        params: { cv },
+      })
+      .catch((err) => {
+        const { message } = err;
+        throw new RpcError('Game not found', { code: 404, message, description: 'Game not found' });
+      });
+    if (!cv) this.updateCacheVersion(data.cv);
+    return data.story;
+  }
+  async createCasinoSession(input: CreateCasinoSessionInput): Promise<SoftswissSession> {
+    const { gameId, userId, currencyCode, gameCurrencyCode, session, profile } = input;
+    const game = await this.getCasinoGame(gameId);
+    const {
+      content: { enabled, bonusEnabled, identifier },
+    } = game;
+    if (!enabled) throw new Error('Game is not enabled');
+
+    const balance = bonusEnabled
+      ? plus(input.balance.main, input.balance.bonus)
+      : input.balance.main;
+
+    const { dateOfBirth } = profile;
+
+    const payload = {
+      casino_id: this.casinoId,
+      game: identifier,
+      currency: gameCurrencyCode,
+      locale: session.locale,
+      ip: session.ip,
+      balance,
+      client_type: session.client,
+      urls: {
+        deposit_url: input.urls.deposit,
+        return_url: input.urls.return,
+      },
+      jurisdiction: session.country,
+      user: {
+        id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
+        email: profile.email,
+        firstname: profile.firstName,
+        lastname: profile.lastName,
+        nickname: profile.userName,
+        city: profile.city,
+        country: session.country,
+        date_of_birth: dateOfBirth ? dayjs(dateOfBirth).format('YYYY-MM-DD') : '',
+        gender: profile.gender,
+        registered_at: dayjs(profile.registeredAt).format('YYYY-MM-DD'),
+      },
+    };
+
+    const buffer = Buffer.from(JSON.stringify(payload));
+    const signature = this.generateSignature(buffer);
+    const { data } = await this.sofswissClient.post<SoftswissSession>('/sessions', buffer, {
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Request-Sign': signature,
+      },
+    });
+    return data;
+  }
+
   static convertRequest(request: SoftswissRequest): CasinoRequest {
-    const { actions, ...other } = request;
+    const { actions, currency, ...other } = request;
     const converted = mapKeys(other, (v, k) => camelCase(k)) as unknown as CasinoRequest;
+    const [userId, walletCurrencyCode] = converted.userId.split('_');
+    converted.userId = userId;
+    converted.walletCurrencyCode = walletCurrencyCode;
+    converted.gameCurrencyCode = currency;
     if (actions) {
       converted.actions = actions.map((action) =>
         mapKeys(action, (v, k) => camelCase(k)),
@@ -173,7 +288,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     };
   }
 
-  static convertCmsResponse(response: SoftswissCmsResponse): SoftswissGame[] {
+  static convertCmsResponse(response: SoftswissCmsGamesResponse): SoftswissGame[] {
     return response.stories.map(
       (cmsGame) =>
         ({

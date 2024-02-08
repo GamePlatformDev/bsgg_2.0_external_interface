@@ -5,7 +5,15 @@ import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 
 import { BetswapComponentInterface } from './betswap.component.interface';
-import { CasinoRequest, CasinoResponse } from './betswap.types';
+import {
+  BetswapUser,
+  BetswapUserInput,
+  BetswapUserWallet,
+  BetswapWalletInput,
+  CasinoRequest,
+  CasinoResponse,
+} from './betswap.types';
+import { UserWallet } from '@bsgg/components/bitblox';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -27,22 +35,37 @@ export class BetswapComponent implements BetswapComponentInterface {
     this.logger.info('RPC client is up and running');
   }
 
-  private sendRequest(cmd: BetswapCommands, data: unknown) {
-    return this.rabbitmq.rpc(BETSWAP_REQUEST, { cmd, data }, BETSWAP_RESPONSE.queue);
-  }
-
-  async processCasinoRequest(request: CasinoRequest): Promise<CasinoResponse> {
-    const response = await this.sendRequest(BetswapCommands.ProcessCasinoRequest, request);
-    return (response as { data: CasinoResponse }).data;
-  }
-
-  async processBitgoDeposit<T>(data: unknown): Promise<T> {
-    const response = await this.sendRequest(BetswapCommands.ProcessBitgoDeposit, data);
+  async sendRequest<T>(cmd: BetswapCommands, data: unknown): Promise<T> {
+    const response = await this.rabbitmq.rpc(
+      BETSWAP_REQUEST,
+      { cmd, data },
+      BETSWAP_RESPONSE.queue,
+    );
     return (response as { data: T }).data;
   }
 
+  async processCasinoRequest(request: CasinoRequest): Promise<CasinoResponse> {
+    return this.sendRequest<CasinoResponse>(BetswapCommands.ProcessCasinoRequest, request);
+  }
+
+  async processBitgoDeposit<T>(data: unknown): Promise<T> {
+    return this.sendRequest<T>(BetswapCommands.ProcessBitgoDeposit, data);
+  }
+
   async processBitgoWithdrawal<T>(data: unknown): Promise<T> {
-    const response = await this.sendRequest(BetswapCommands.ProcessBitgoWithdrawal, data);
+    return this.sendRequest<T>(BetswapCommands.ProcessBitgoWithdrawal, data);
+  }
+
+  async getUser(data: BetswapUserInput): Promise<BetswapUser> {
+    return this.sendRequest<BetswapUser>(BetswapCommands.GetUser, data);
+  }
+
+  async getUserWallet(data: BetswapWalletInput): Promise<BetswapUserWallet> {
+    return this.sendRequest<BetswapUserWallet>(BetswapCommands.GetUserWallet, data);
+  }
+
+  async updateTransaction<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.CreateBitbloxTransaction, data);
     return (response as { data: T }).data;
   }
 }

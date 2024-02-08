@@ -1,6 +1,10 @@
 export enum RpcCommand {
   // Casino
   GetCasinoGames = 'GetCasinoGames',
+  CreateCasinoSession = 'CreateCasinoSession',
+  // Currency
+  GetCurrencyRates = 'GetCurrencyRates',
+  GetCurrencyRate = 'GetCurrencyRate',
   // Bitgo requests
   CreateBitgoAddress = 'CreateBitgoAddress',
   CreateBitgoWithdrawal = 'CreateBitgoWithdrawal',
@@ -15,6 +19,20 @@ export enum RpcCommand {
   GetBitgoConsolidations = 'GetBitgoConsolidations',
   ResetBitgoConsolidation = 'ResetBitgoConsolidation',
   // Bitblox commands
-  GetBitbloxUser = 'GetBitbloxUser',
-  CreateBitbloxTransaction = 'CreateBitbloxTransaction',
+  CreateBitbloxToken = 'CreateBitbloxToken',
+  // Oddin
+  GetOddinToken = 'GetOddinToken',
 }
+
+export type RpcErrorResponse = {
+  error: string;
+  details: RpcErrorDetails | null;
+};
+
+export type RpcErrorDetails = {
+  code: number;
+  message: string;
+  original?: string;
+  description: string;
+  [key: string]: number | string | undefined;
+};

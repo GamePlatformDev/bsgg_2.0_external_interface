@@ -1,147 +1,122 @@
-import {
-  IncomingRpcMessage,
-  MessagePayload,
-  RabbitmqComponent,
-} from '@bsgg/components/common/rabbitmq';
-import {
-  ODDIN_REQUEST,
-  ODDIN_RESPONSE,
-  OddinRpcCommands,
-} from '@bsgg/components/oddin/oddin.constants';
+import { BetswapComponent } from '@bsgg/components/betswap';
+import { RpcError } from '@bsgg/components/common/rabbitmq';
+import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
+import { OddinCurrencyMapping, OddinResultsMap } from '@bsgg/components/oddin/oddin.constants';
 import { OddinInterface } from '@bsgg/components/oddin/oddin.interface';
 import {
-  CreditUserBody,
-  CreditUserResponse,
-  DebitUserBody,
-  DebitUserResponse,
-  UserDetails,
+  JwtTokenMeta,
+  OddinConfig,
+  OddinCreditOperation,
+  OddinDebitOperation,
+  OddinProcessResult,
+  OddinTokenPayload,
+  OddinTxRpcResponse,
+  OddinUser,
+  ProcessOddinTxResult,
 } from '@bsgg/components/oddin/oddin.types';
-import config from '@bsgg/config';
-import { BETSWAP_REQUEST } from '@bsgg/constants/rabbitMq';
+import { OddinError } from '@bsgg/components/oddin/oddin.utils';
+import { BetswapCommands } from '@bsgg/constants/betswap';
 import { Logger } from '@bsgg/lib/logger';
-import console from 'console';
 import jwt from 'jsonwebtoken';
 
 export class OddinComponent implements OddinInterface {
   private readonly logger: Logger;
-  private readonly rabbitmq: RabbitmqComponent;
-  protected readonly oddinSecret: string;
+  private readonly betswap: BetswapComponent;
+  private readonly rpc: RpcComponent;
+  private readonly config: OddinConfig;
 
-  constructor(rabbitmq: RabbitmqComponent) {
+  constructor(betswap: BetswapComponent, rpc: RpcComponent, config: OddinConfig) {
+    this.betswap = betswap;
+    this.rpc = rpc;
     this.logger = new Logger('Oddin');
-    this.rabbitmq = rabbitmq;
-    this.oddinSecret = config.get('oddin.secret');
-  }
+    this.config = config;
 
-  async init() {
-    await this.rabbitmq.setup(ODDIN_REQUEST);
-    await this.rabbitmq.setup(ODDIN_RESPONSE);
-    await this.rabbitmq.consume(ODDIN_RESPONSE, async (message) => {
-      const { cmd } = (message as IncomingRpcMessage).payload;
-      this.logger.debug(`Response received for ${cmd}`);
+    this.rpc.registerHandler(RpcCommand.GetOddinToken, async (input: unknown) => {
+      const oddinToken = await this.signOddinToken(input as OddinTokenPayload);
+      return { oddinToken };
     });
-
-    this.logger.info('RPC server is up and running');
   }
 
-  public async getUserDetails(token: string): Promise<UserDetails> {
-    try {
-      const decodedToken = this.oddinTokenDecode(token);
-      const response = (await this.rabbitmq.rpc(
-        BETSWAP_REQUEST,
-        { cmd: OddinRpcCommands.GetUser, data: { id: decodedToken.userId } },
-        ODDIN_RESPONSE.queue,
-      )) as MessagePayload;
-      const data = response.data as { userName: string; id: string };
-
-      return {
-        currency: 'USD',
-        errorCode: 0,
-        expirationSeconds: 0,
-        language: 'en',
-        nickname: data.userName,
-        userId: data.id,
-      };
-    } catch (e) {
-      console.error(e);
-      return {
-        currency: 'USD',
-        errorCode: 1,
-        errorMessage: 'User not found or token is invalid',
-      };
-    }
+  async getBetswapUser(token: string): Promise<OddinUser> {
+    const { userId, currencyCode, exp, iat } = this.decodeOddinToken(token);
+    const user = await this.betswap.getUser({ id: userId }).catch((err: RpcError) => {
+      this.logger.error(`Unable getting betswap user: ${err.message}`);
+      throw new OddinError(OddinProcessResult.UserAccountError);
+    });
+    const currency = OddinCurrencyMapping[currencyCode] ?? currencyCode;
+    return {
+      userId,
+      nickname: user.userName,
+      language: 'en',
+      currency,
+      expirationSeconds: exp ? exp - iat : 0,
+      errorCode: 0,
+    };
   }
 
-  public async creditUser(request: CreditUserBody): Promise<CreditUserResponse> {
-    const userDetails = await this.getUserDetails(request.token);
-    if (userDetails.errorCode != 0) {
-      return {
-        errorCode: userDetails.errorCode,
-        errorMessage: userDetails.errorMessage,
-      };
-    }
-    try {
-      const response = (await this.rabbitmq.rpc(
-        BETSWAP_REQUEST,
-        { cmd: OddinRpcCommands.OddinCreditUser, data: request },
-        ODDIN_RESPONSE.queue,
-      )) as MessagePayload;
-      const data = response.data as unknown as CreditUserResponse;
-
-      return {
-        errorCode: data.errorCode,
-        errorMessage: data.errorMessage,
-        operatorTransactionId: data.operatorTransactionId,
-      };
-    } catch (e) {
-      console.error(e);
-      return {
-        errorCode: -1,
-        errorMessage: 'Backend unavailable',
-      };
-    }
+  async creditUser(request: OddinCreditOperation): Promise<ProcessOddinTxResult> {
+    const tokenPayload = this.decodeOddinToken(request.token);
+    const currencyCode = tokenPayload.currencyCode ?? request.currency;
+    return this.betswap
+      .sendRequest<OddinTxRpcResponse>(BetswapCommands.ProcessOddinCredit, {
+        ...request,
+        currencyCode,
+      })
+      .then(OddinComponent.convertRpcResponse)
+      .catch((err: RpcError) => {
+        const errorCode = err.details?.code ?? -1;
+        const errorMessage = err.details?.message ?? err.message;
+        return { errorCode, errorMessage } as ProcessOddinTxResult;
+      });
   }
 
-  public async debitUser(request: DebitUserBody): Promise<DebitUserResponse> {
-    const userDetails = await this.getUserDetails(request.token);
-    if (userDetails.errorCode != 0) {
-      return {
-        errorCode: userDetails.errorCode,
-        errorMessage: userDetails.errorMessage,
-      };
-    }
-    try {
-      const response = (await this.rabbitmq.rpc(
-        BETSWAP_REQUEST,
-        { cmd: OddinRpcCommands.OddinDebitUser, data: request },
-        ODDIN_RESPONSE.queue,
-      )) as MessagePayload;
-      const data = response.data as unknown as DebitUserResponse;
-
-      return {
-        errorCode: data.errorCode,
-        errorMessage: data.errorMessage,
-        operatorTransactionId: data.operatorTransactionId,
-      };
-    } catch (e) {
-      console.error(e);
-      return {
-        errorCode: -1,
-        errorMessage: 'Backend unavailable',
-      };
-    }
+  async debitUser(request: OddinDebitOperation): Promise<ProcessOddinTxResult> {
+    const tokenPayload = this.decodeOddinToken(request.token);
+    const currencyCode = tokenPayload.currencyCode ?? request.currency;
+    return this.betswap
+      .sendRequest<OddinTxRpcResponse>(BetswapCommands.ProcessOddinDebit, {
+        ...request,
+        currencyCode,
+      })
+      .then(OddinComponent.convertRpcResponse)
+      .catch((err: RpcError) => {
+        const errorCode = err.details?.code ?? -1;
+        const errorMessage = err.details?.message ?? err.message;
+        return { errorCode, errorMessage } as ProcessOddinTxResult;
+      });
   }
 
-  private oddinTokenDecode(token: string): { userId: string } {
+  private signOddinToken(payload: OddinTokenPayload) {
+    const expiresIn = this.config.jwtExpire;
+    const options = expiresIn ? { expiresIn } : {};
+    return jwt.sign(payload, this.config.jwtSecret, options);
+  }
+
+  authorizeOddinRequest(request: { ip: string; apiKey: string }): boolean {
+    if (this.config.apiKey !== request.apiKey) return false;
+    return !this.config.ipList.includes(request.ip);
+  }
+
+  private decodeOddinToken(token: string): OddinTokenPayload & JwtTokenMeta {
     if (!token) {
-      this.logger.error('Empty token');
-      throw new Error('Token is absent');
+      throw new OddinError(OddinProcessResult.InvalidToken);
     }
     try {
-      return jwt.verify(token, this.oddinSecret) as { userId: string };
-    } catch (e) {
-      this.logger.error((e as Error).message, e);
-      throw new Error('Token decoding error');
+      return jwt.verify(token, this.config.jwtSecret);
+    } catch (err) {
+      throw new OddinError(OddinProcessResult.InvalidToken);
     }
+  }
+
+  static convertRpcResponse(response: OddinTxRpcResponse): ProcessOddinTxResult {
+    const { transactionId, result, errorMessage } = response;
+    const { code, message } =
+      OddinResultsMap[result] ?? OddinResultsMap[OddinProcessResult.OtherError];
+    const defaultMessage = result !== OddinProcessResult.OK ? 'Unknown Error' : undefined;
+    return {
+      operatorTransactionId: transactionId,
+      errorCode: code,
+      errorMessage: errorMessage ?? message ?? defaultMessage,
+    };
   }
 }

@@ -1,10 +1,13 @@
+import { convictSourceArray } from '@bsgg/lib/convict';
 import convict from 'convict';
 import convictValidator from 'convict-format-with-validator';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
+
 convict.addFormat(convictValidator.url);
 convict.addFormat(convictValidator.ipaddress);
+convict.addFormat(convictSourceArray);
 
 const config = convict({
   app: {
@@ -93,10 +96,20 @@ const config = convict({
     },
   },
   softswiss: {
+    baseUrl: {
+      format: String,
+      default: 'https://casino.int.a8r.games', // staging
+      env: 'SOFTSWISS_BASE_URL',
+    },
     secretKey: {
       format: String,
       default: '',
       env: 'SOFTSWISS_SECRET_KEY',
+    },
+    casinoId: {
+      format: String,
+      env: 'SOFTSWISS_CASINO_ID',
+      default: 'betswap-stg', // stg
     },
     cmsToken: {
       format: String,
@@ -240,11 +253,14 @@ const config = convict({
     },
   },
   oddin: {
-    whitelistedUrls: {
+    ipList: {
       doc: 'Oddin whitelisted urls',
-      format: String,
+      format: 'source-array',
+      children: {
+        value: { doc: 'ip address', default: null, format: 'ipaddress' },
+      },
       default: '108.128.47.233,3.1.190.49,127.0.0.1',
-      env: 'ODDIN_WHITELISTED_URLS',
+      env: 'ODDIN_IP_LIST',
     },
     apiKey: {
       doc: 'Oddin API Key header',
@@ -252,11 +268,17 @@ const config = convict({
       default: 'BetswapApiKey',
       env: 'ODDIN_API_KEY',
     },
-    secret: {
+    jwtSecret: {
       doc: 'Secret key for oddin.',
       format: String,
       default: 'oddinKey',
-      env: 'ODDIN_SECRET',
+      env: 'ODDIN_JWT_SECRET',
+    },
+    jwtExpire: {
+      doc: 'Oddin JWT Expiration in seconds',
+      format: Number,
+      default: 0,
+      env: 'ODDIN_JWT_EXPIRATION',
     },
   },
   redis: {
@@ -439,54 +461,60 @@ const config = convict({
       env: 'PAYKASSMA_BASE_URL',
     },
   },
-  openExchangeApiUrl: {
-    doc: 'Open Exchange Rates API URL',
-    format: String,
-    default: 'https://openexchangerates.org/api/',
-    env: 'OPEN_EXCHANGE_RATES_API_URL',
-  },
-  openExchangeRatesApiKey: {
-    doc: 'Open Exchange Rates API Key',
-    format: String,
-    default: '',
-    env: 'OPEN_EXCHANGE_RATES_API_KEY',
-  },
-  coinApiWsUrl: {
-    doc: 'Coin API WS url',
-    format: String,
-    default: 'wss://ws.coinapi.io/v1/',
-    env: 'COIN_API_WS_URL',
-  },
-  coinApiRestUrl: {
-    doc: 'Coin API REST url',
-    format: String,
-    default: 'https://rest.coinapi.io/v1/',
-    env: 'COIN_API_RES_URL',
-  },
-  coinAPI: {
-    doc: 'Coin API Rates API Key',
-    format: String,
-    default: '',
-    env: 'COIN_API_RATES_API_KEY',
-  },
-  coinApiRealtime: {
-    doc: 'Coin API Rates API Key',
-    format: Boolean,
-    default: false,
-    env: 'COIN_API_RATES_REALTIME',
-  },
-  currencyRatesTTL: {
-    doc: 'Currency rates TTL',
-    format: Number,
-    default: 600,
-    env: 'CURRENCY_RATES_TTL',
+  currency: {
+    openExchange: {
+      baseUrl: {
+        doc: 'Open Exchange Base URL',
+        default: 'https://openexchangerates.org/api',
+        format: String,
+        env: 'OPEN_EXCHANGE_URL',
+      },
+      apiKey: {
+        doc: 'Open Exchange Api Key',
+        default: '',
+        env: 'OPEN_EXCHANGE_API_KEY',
+        format: String,
+      },
+    },
+    coinApi: {
+      wsUrl: {
+        doc: 'Coin Api WS URL',
+        format: String,
+        default: 'wss://ws.coinapi.io/v1',
+        env: 'COIN_API_WS_URL',
+      },
+      restUrl: {
+        doc: 'Coin Api Base URL',
+        format: String,
+        default: 'https://rest.coinapi.io/v1',
+        env: 'COIN_API_REST_URL',
+      },
+      apiKey: {
+        doc: 'Coin Api Api Key',
+        format: String,
+        default: '',
+        env: 'COIN_API_API_KEY',
+      },
+      realtime: {
+        doc: 'Coin Api Realtime On/Off',
+        format: Boolean,
+        default: false,
+        env: 'COIN_API_REALTIME',
+      },
+    },
   },
   bitbloxApiKey: {
     doc: 'Bitblox API Key',
     format: String,
     default: '',
     env: 'BITBLOX_API_KEY',
-  }
+  },
+  bitbloxSecret: {
+    doc: 'Bitblox Secret',
+    format: String,
+    default: 'r23k1j4gjk21gj3as21jk',
+    env: 'BITBLOX_SECRET',
+  },
 });
 
 config.validate({ allowed: 'strict' });

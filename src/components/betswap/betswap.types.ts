@@ -2,7 +2,8 @@ export type CasinoRequest = {
   userId: string;
   game: string;
   gameId: string;
-  currency: string;
+  walletCurrencyCode: string;
+  gameCurrencyCode: string;
   finished: boolean;
   actions?: CasinoAction[];
 };
@@ -33,4 +34,35 @@ export type CasinoTransaction = {
   txId: string;
   processedAt: string;
   bonusAmount?: number;
+};
+
+export type BetswapUserInput = {
+  id?: string;
+  email?: string;
+  address?: string;
+};
+
+export type BetswapWalletInput = {
+  userId: string;
+  currencyCode: string;
+};
+
+export type BetswapUser = {
+  id: string;
+  userName: string;
+  email: string | null;
+  blockchainAddress: string | null;
+};
+
+export type BetswapUserWallet = {
+  userId: string;
+  currencyCode: string;
+  availableBalance: number;
+  lockedBalance: number;
+  availableBonusBalance: number;
+  lockedBonusBalance: number;
+  availableBalanceUsd: number;
+  lockedBalanceUsd: number;
+  availableBonusBalanceUsd: number;
+  lockedBonusBalanceUsd: number;
 };
