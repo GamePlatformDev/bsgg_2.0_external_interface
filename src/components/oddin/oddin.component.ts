@@ -94,7 +94,7 @@ export class OddinComponent implements OddinInterface {
 
   authorizeOddinRequest(request: { ip: string; apiKey: string }): boolean {
     if (this.config.apiKey !== request.apiKey) return false;
-    return !this.config.ipList.includes(request.ip);
+    return this.config.ipList.includes(request.ip);
   }
 
   private decodeOddinToken(token: string): OddinTokenPayload & JwtTokenMeta {
