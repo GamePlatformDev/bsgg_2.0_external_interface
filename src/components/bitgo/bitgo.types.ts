@@ -6,6 +6,7 @@ export type BitgoConfig = {
   depositWallets: BitgoWallet[];
   withdrawWallets: BitgoWallet[];
   enabledCoins: BitgoConfigNetworkCoins[];
+  env: 'live' | 'test';
 };
 
 export type BitgoConfigNetworkCoins = {

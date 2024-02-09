@@ -440,6 +440,12 @@ const config = convict({
       default: '[]',
       env: 'BITGO_ENABLED_COINS',
     },
+    env: {
+      doc: 'env to use for bitgo',
+      format: ['live', 'test'],
+      default: 'live',
+      env: 'BITGO_ENV',
+    },
   },
   payKassma: {
     apiKey: {

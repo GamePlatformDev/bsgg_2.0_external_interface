@@ -5,7 +5,7 @@ import { Logger } from '@bsgg/lib/logger';
 
 import { FeedEvent } from './feed.types';
 
-jest.mock('../../../config/logger');
+jest.mock('../../../lib/logger');
 
 const mockRabbitMQ = new MockRabbitMQComponent();
 

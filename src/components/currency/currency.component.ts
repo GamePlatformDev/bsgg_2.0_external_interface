@@ -9,6 +9,7 @@ import { groupBy, keyBy } from 'lodash';
 import { CoinApiComponent } from './coinApi';
 import { Currency, CurrencyConfig, CurrencyRate, GetRatesOptions } from './currency.types';
 import { OpenExchangeComponent } from './openExchange';
+import { CurrencyExceptions } from '@bsgg/components/currency/currency.constants';
 
 export class CurrencyComponent {
   private readonly feed: FeedComponent;
@@ -57,12 +58,15 @@ export class CurrencyComponent {
     const cached = await this.retrieveCachedRates(currencies, timestamp);
     const cacheMap = keyBy(cached, 'code');
     const uncached = currencies.filter((currency) => !cacheMap[currency.code]);
-    const { fiat, crypto } = groupBy(uncached, ({ isCrypto }) => (isCrypto ? 'crypto' : 'fiat'));
-    const [fiatRates, cryptoRates] = await Promise.all([
-      this.openExchange.getRates(fiat ?? []),
-      this.coinApi.getRates(crypto ?? []),
+    const { coinApi, openExchange } = groupBy(
+      uncached,
+      ({ isCrypto, code }) => CurrencyExceptions[code] ?? (isCrypto ? 'coinApi' : 'openExchange'),
+    );
+    const [openExchangeRates, coinApiRates] = await Promise.all([
+      this.openExchange.getRates(openExchange ?? []),
+      this.coinApi.getRates(coinApi ?? []),
     ]);
-    const freshEntries = fiatRates.concat(cryptoRates);
+    const freshEntries = openExchangeRates.concat(coinApiRates);
     await this.persistRates(freshEntries);
     return cached.concat(freshEntries);
   }
