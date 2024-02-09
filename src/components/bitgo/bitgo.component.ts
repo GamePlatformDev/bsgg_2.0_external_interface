@@ -1,5 +1,5 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
-import { BaseCoins } from '@bsgg/components/bitgo/bitgo.constants';
+import { BaseCoins, TestBaseCoins } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
   BaseCoin,
@@ -110,6 +110,10 @@ export class BitgoComponent implements BitgoInterface {
       await this.consolidationManager.resetConsolidationItem(data as string);
       return { ok: true };
     });
+  }
+
+  get BaseCoins() {
+    return this.config.env === 'live' ? BaseCoins : TestBaseCoins;
   }
 
   async init() {
@@ -331,7 +335,7 @@ export class BitgoComponent implements BitgoInterface {
     const isWithdrawWallet = network.withdrawWallet?.id === wallet.id;
     const rootAddressEntry = transfer.entries.find(({ address }) => address === wallet.rootAddress);
 
-    const baseCoin = BaseCoins[wallet.network];
+    const baseCoin = this.BaseCoins[wallet.network];
     const coin = baseCoin.id === transfer.coin ? baseCoin : this.configMap.coins[transfer.coin];
 
     const isFeeEntry = transfer.entries.length === 1 && transfer.coin === baseCoin.id;
@@ -454,8 +458,8 @@ export class BitgoComponent implements BitgoInterface {
     this.logger.info(`Fetching system information`);
     const networks = await mapLimit(this.configMap.networks, 3, async (network: BitgoNetwork) => {
       // get gas tank balance
-      const supplyToken = BaseCoins[network.id];
-      const gasTankBalance = await this.getGasTankBalance(supplyToken);
+      const baseCoin = this.BaseCoins[network.id];
+      const gasTankBalance = await this.getGasTankBalance(baseCoin);
       const { id, depositWallet, withdrawWallet } = network;
       const [depositBalance, withdrawBalance] = await Promise.all([
         depositWallet ? this.getWalletBalance(depositWallet) : [],
@@ -465,7 +469,7 @@ export class BitgoComponent implements BitgoInterface {
       return {
         network: id,
         gasTank: {
-          coin: supplyToken.name,
+          coin: baseCoin.name,
           balance: gasTankBalance,
         },
         deposit: {
@@ -490,10 +494,10 @@ export class BitgoComponent implements BitgoInterface {
     const coin = network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
 
-    const supplyToken = BaseCoins[network.id];
-    const decimals = supplyToken?.decimals ?? 18;
+    const baseCoin = this.BaseCoins[network.id];
+    const decimals = baseCoin?.decimals ?? 18;
 
-    const rate = await this.getRate(supplyToken?.name);
+    const rate = await this.getRate(baseCoin?.name);
     const fee = await this.get<GetFeeResponse>(`/${coin.id}/tx/fee`);
     const walletResponse = await this.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
     const gasTankBalance = await this.getFeeBalance(wallet);
@@ -520,19 +524,19 @@ export class BitgoComponent implements BitgoInterface {
     const coin = network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
     const fee = await this.get<GetFeeResponse>(`/${coin.id}/tx/fee`);
-    const supplyToken = BaseCoins[network.id];
-    const rate = await this.getRate(supplyToken?.name);
-    const decimals = supplyToken?.decimals ?? 18;
+    const baseCoin = this.BaseCoins[network.id];
+    const rate = await this.getRate(baseCoin?.name);
+    const decimals = baseCoin?.decimals ?? 18;
     const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
     const feeEstimateUsd = ceil(multiply(+feeEstimate, rate), 2);
     return { feeEstimate, feeEstimateUsd };
   }
 
   private async getFeeBalance(wallet: BitgoWallet): Promise<string> {
-    const supplyToken = BaseCoins[wallet.network];
-    if (!supplyToken) throw new Error(`Supply token ${wallet.coin} is not supported`);
-    return supplyToken.gasTank
-      ? <string>await this.getGasTankBalance(supplyToken)
+    const baseCoin = this.BaseCoins[wallet.network];
+    if (!baseCoin) throw new Error(`Base token ${wallet.coin} is not supported`);
+    return baseCoin.gasTank
+      ? <string>await this.getGasTankBalance(baseCoin)
       : this.getBaseCoinBalance(wallet);
   }
 
@@ -544,7 +548,7 @@ export class BitgoComponent implements BitgoInterface {
     return formatUnits(balance, baseCoin.decimals);
   }
   private async getBaseCoinBalance(wallet: BitgoWallet): Promise<string> {
-    const baseCoin = BaseCoins[wallet.network];
+    const baseCoin = this.BaseCoins[wallet.network];
     const { spendableBalanceString } = await this.get<GetWalletResponse>(
       `/${baseCoin.id}/wallet/${wallet.id}`,
     );
@@ -556,12 +560,12 @@ export class BitgoComponent implements BitgoInterface {
       params: { allTokens: true },
     });
 
-    const supplyToken = BaseCoins[wallet.network];
-    const baseCoin: PublicCoinBalance = {
-      id: supplyToken.id,
-      name: supplyToken.name,
-      totalBalance: formatUnits(walletInfo.balanceString, supplyToken.decimals),
-      spendableBalance: formatUnits(walletInfo.spendableBalanceString, supplyToken.decimals),
+    const baseCoin = this.BaseCoins[wallet.network];
+    const baseCoinBalance: PublicCoinBalance = {
+      id: baseCoin.id,
+      name: baseCoin.name,
+      totalBalance: formatUnits(walletInfo.balanceString, baseCoin.decimals),
+      spendableBalance: formatUnits(walletInfo.spendableBalanceString, baseCoin.decimals),
     };
 
     const network = this.configMap.networks[wallet.network];
@@ -579,7 +583,7 @@ export class BitgoComponent implements BitgoInterface {
       return { id, name, totalBalance, spendableBalance } as PublicCoinBalance;
     });
 
-    return [baseCoin].concat(coins);
+    return [baseCoinBalance].concat(coins);
   }
 
   private async getRate(code: string) {
@@ -618,7 +622,7 @@ export class BitgoComponent implements BitgoInterface {
     if (!network) throw new Error(`Network ${input.network} not found`);
     if (!network.depositWallet)
       throw new Error(`${input.network} has no registered deposit wallet`);
-    const baseCoin = BaseCoins[input.network];
+    const baseCoin = this.BaseCoins[input.network];
     const coin = baseCoin.id === input.coin ? baseCoin : network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
     return this.consolidationManager.initiateConsolidation(network.depositWallet, coin);

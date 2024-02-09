@@ -9,7 +9,6 @@ import { formatUnits } from 'ethers/lib/utils';
 import { keyBy } from 'lodash';
 import { minus, plus } from 'number-precision';
 
-import { BaseCoins } from '../bitgo.constants';
 import {
   BaseCoin,
   BitgoAddressesResponse,
@@ -109,14 +108,14 @@ export class ConsolidationManager {
     const config = (ConsolidationConfig[wallet.network] ?? {})[coin.id];
     if (!config) throw new Error(`Consolidation for ${coin.id} not allowed`);
 
-    const supplyInfo = await this.bitgo.get<GetWalletResponse>(
+    const baseCoinInfo = await this.bitgo.get<GetWalletResponse>(
       `/${wallet.coin}/wallet/${wallet.id}`,
     );
     const coinInfo = await this.bitgo.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
 
-    const baseCoin = BaseCoins[wallet.network];
-    const supplyBalance = +formatUnits(supplyInfo.spendableBalanceString, baseCoin.decimals);
-    if (supplyBalance < config.minimalFunding) {
+    const baseCoin = this.bitgo.BaseCoins[wallet.network];
+    const baseCoinBalance = +formatUnits(baseCoinInfo.spendableBalanceString, baseCoin.decimals);
+    if (baseCoinBalance < config.minimalFunding) {
       throw new Error(`Low ${baseCoin.name} balance`);
     }
 
