@@ -544,8 +544,15 @@ export class BitgoComponent implements BitgoInterface {
     };
 
     const network = this.configMap.networks[wallet.network];
-    const coins = await mapLimit(network.coins, 2, async (coin: BitgoCoin) => {
+    const coins = await mapLimit(network.coins, 4, async (coin: BitgoCoin) => {
       const { id, name } = coin;
+      const isBaseCoin = coin.id === baseCoin.id;
+      if (isBaseCoin) {
+        const totalBalance = formatUnits(walletInfo.balanceString, coin.decimals);
+        const spendableBalance = formatUnits(walletInfo.spendableBalanceString, coin.decimals);
+        return { id, name, totalBalance, spendableBalance };
+      }
+
       const walletToken = walletInfo.tokens[id];
       if (!walletToken || !+walletToken.balanceString) {
         return { id, name, totalBalance: '0', spendableBalance: '0' };
