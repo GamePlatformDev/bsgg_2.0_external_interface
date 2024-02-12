@@ -446,6 +446,12 @@ const config = convict({
       default: 'live',
       env: 'BITGO_ENV',
     },
+    webhook: {
+      doc: 'Flag whether to manage webhooks or not',
+      format: Boolean,
+      default: true,
+      env: 'BITGO_WEBHOOK',
+    },
   },
   payKassma: {
     apiKey: {

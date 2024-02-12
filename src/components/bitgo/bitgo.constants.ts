@@ -58,3 +58,5 @@ export const TestBaseCoins: { [network: string]: BaseCoin } = {
   },
   BTC: { id: 'tbtc', decimals: 8, name: 'BTC', gasTank: false, deposit: false, withdraw: false },
 };
+
+export const AllTokenNetworks = new Set(['ETH', 'STELLAR', 'POLYGON', 'SOL', 'TRON', 'BSC']);
