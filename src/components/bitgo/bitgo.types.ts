@@ -246,8 +246,9 @@ export type FeeEstimateResponse = {
 };
 
 export type GetWalletResponse = {
-  spendableBalanceString: string;
   balanceString: string;
+  spendableBalanceString: string;
+  confirmedBalanceString: string;
   coinSpecific: {
     rootAddress: string;
     baseAddress: string;
