@@ -23,6 +23,7 @@ export const BaseCoins: { [network: string]: BaseCoin } = {
     withdraw: false,
   },
   STELLAR: { id: 'xlm', decimals: 7, name: 'XLM', gasTank: false, deposit: false, withdraw: false },
+  BTC: { id: 'btc', decimals: 8, name: 'BTC', gasTank: false, deposit: false, withdraw: false },
 };
 
 export const TestBaseCoins: { [network: string]: BaseCoin } = {
@@ -55,4 +56,5 @@ export const TestBaseCoins: { [network: string]: BaseCoin } = {
     deposit: false,
     withdraw: false,
   },
+  BTC: { id: 'tbtc', decimals: 8, name: 'BTC', gasTank: false, deposit: false, withdraw: false },
 };
