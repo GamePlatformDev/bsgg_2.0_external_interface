@@ -9,6 +9,7 @@ import {
   BitgoConfig,
   BitgoConfigMap,
   BitgoNetwork,
+  BitgoPublicWallet,
   BitgoRecipient,
   BitgoTransfer,
   BitgoTransferState,
@@ -36,12 +37,13 @@ import { CurrencyComponent } from '@bsgg/components/currency';
 import Cache from '@bsgg/lib/cache';
 import { Deferred } from '@bsgg/lib/deferred';
 import { Logger } from '@bsgg/lib/logger';
-import { doWhilst, mapLimit, mapSeries } from 'async';
+import { doWhilst, mapLimit } from 'async';
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
-import { ceil, floor, isNil, multiply, omitBy } from 'lodash';
+import { ceil, floor, isNil, mapValues, multiply, omit, omitBy } from 'lodash';
 
 import { ConsolidationManager, StartConsolidationInput } from './consolidation';
+import { WebhookManager } from './webhook';
 
 export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
@@ -52,6 +54,7 @@ export class BitgoComponent implements BitgoInterface {
   private readonly config: BitgoConfig;
   private readonly configMap: BitgoConfigMap;
   private readonly consolidationManager: ConsolidationManager;
+  private readonly webhookManager: WebhookManager;
   private readonly cache: Cache;
 
   private systemInfoDefer: Deferred | null = null;
@@ -72,7 +75,13 @@ export class BitgoComponent implements BitgoInterface {
     this.currency = currency;
     this.config = config;
     this.configMap = this.parseConfig(config);
+
     this.consolidationManager = new ConsolidationManager(this, redis);
+    this.webhookManager = new WebhookManager(
+      this,
+      this.bitgo,
+      `${this.config.betswapUrl}/bitgo/webhook`,
+    );
 
     this.rpc.registerHandler(RpcCommand.CreateBitgoAddress, (data) =>
       this.createAddress(data as CreateAddressInput),
@@ -110,13 +119,7 @@ export class BitgoComponent implements BitgoInterface {
       await this.consolidationManager.resetConsolidationItem(data as string);
       return { ok: true };
     });
-  }
 
-  get BaseCoins() {
-    return this.config.env === 'live' ? BaseCoins : TestBaseCoins;
-  }
-
-  async init() {
     this.bitgo.interceptors.request.use((config) => {
       config.headers['Authorization'] = `Bearer ${this.config.apiKey}`;
       return config;
@@ -127,61 +130,33 @@ export class BitgoComponent implements BitgoInterface {
       (error: AxiosError) => {
         const { response } = error as AxiosError<{ message: string }>;
         const message = response?.data?.message ?? response?.statusText ?? error.message;
+        this.logger.error(`Request failed ${response?.status ?? 'N/A'}: ${message}`);
         const err = new Error(`${response?.status}: ${message}`);
         return Promise.reject(err);
       },
     );
+  }
 
+  get BaseCoins() {
+    return this.config.env === 'live' ? BaseCoins : TestBaseCoins;
+  }
+
+  get networks() {
+    return this.configMap.networks;
+  }
+
+  get wallets(): { [id: string]: BitgoPublicWallet } {
+    return mapValues(this.configMap.wallets, (w) => omit(w, 'passphrase'));
+  }
+
+  async init() {
     try {
-      await this.removeWebhooks();
-      await this.createWebhooks();
+      if (this.config.webhook) await this.webhookManager.init();
       await this.initWallets();
-      this.logger.info('Webhooks initialized');
-    } catch (error) {
-      this.logger.error(`Initialization error: ${(error as Error).message}`);
+      this.logger.info('Component initialized');
+    } catch (err) {
+      this.logger.error(`Initialization error: ${(err as Error).message}`);
     }
-    this.logger.info('Component initialized');
-  }
-
-  async removeWebhooks(): Promise<void> {
-    const wallets = Object.values(this.configMap.wallets);
-    await mapSeries(wallets, async (wallet: BitgoWallet) => {
-      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}/webhooks`;
-      const data = {
-        type: 'transfer',
-        url: `${this.config.betswapUrl}/bitgo/webhook`,
-      };
-      await this.bitgo
-        .delete(url, { data })
-        .then(() => {
-          this.logger.debug(`Wallet #${wallet.id} webhook deleted`);
-        })
-        .catch((err) => {
-          this.logger.error(`Wallet #${wallet.id} webhook remove failure: ${err.message}`);
-        });
-    });
-  }
-
-  async createWebhooks(): Promise<void> {
-    const wallets = Object.values(this.configMap.wallets);
-    await mapSeries(wallets, async (wallet: BitgoWallet) => {
-      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}/webhooks`;
-      const data = {
-        type: 'transfer',
-        url: `${this.config.betswapUrl}/bitgo/webhook`,
-        numConfirmations: 5,
-        listenFailureStatuses: false,
-        allToken: true,
-      };
-      await this.bitgo
-        .post(url, data)
-        .then(() => {
-          this.logger.debug(`Wallet #${wallet.id} webhook added`);
-        })
-        .catch((err) => {
-          this.logger.error(`Wallet #${wallet.id} webhook add failure: ${err.message}`);
-        });
-    });
   }
 
   async initWallets(): Promise<void> {
