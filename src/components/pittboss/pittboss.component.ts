@@ -161,8 +161,17 @@ export class PittbossComponent implements PittbossInterface {
         currency: depositData.currencyCode,
         callbackUrl: this.payinCallbackUrl,
       };
+
+      // Check if payment method is 'GCash'
+      if (depositData.paymentMethod === 'Gcash') {
+        requestData.paymentMethod = 'WALLET';
+        requestData.paymentMethodType = 'Gcash';
+      }
+
       const response = await this.apiClient.post('/v1/direct-payments', requestData);
+
       this.logger.info(JSON.stringify(response.data));
+
       return response.data;
     } catch (e) {
       this.logger.error((e as Error).message);
