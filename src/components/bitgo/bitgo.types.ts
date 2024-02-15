@@ -6,6 +6,8 @@ export type BitgoConfig = {
   depositWallets: BitgoWallet[];
   withdrawWallets: BitgoWallet[];
   enabledCoins: BitgoConfigNetworkCoins[];
+  env: 'live' | 'test';
+  webhook: boolean;
 };
 
 export type BitgoConfigNetworkCoins = {
@@ -33,12 +35,15 @@ export type BaseCoin = BitgoCoin & {
   gasTank: boolean;
 };
 
-export type BitgoWallet = {
+export type BitgoPublicWallet = {
   id: string;
-  passphrase: string;
   coin: string;
   network: string;
   rootAddress?: string;
+};
+
+export type BitgoWallet = BitgoPublicWallet & {
+  passphrase: string;
 };
 
 export type BitgoNetwork = {
@@ -241,8 +246,9 @@ export type FeeEstimateResponse = {
 };
 
 export type GetWalletResponse = {
-  spendableBalanceString: string;
   balanceString: string;
+  spendableBalanceString: string;
+  confirmedBalanceString: string;
   coinSpecific: {
     rootAddress: string;
     baseAddress: string;

@@ -1,18 +1,52 @@
-import { rmqConfig } from '@bsgg/config';
+// Used for exception cases (e.g. BSGG -> USD)
+import { OddinProcessResult } from '@bsgg/components/oddin/oddin.types';
 
-export const ODDIN_REQUEST = {
-  queue: 'oddin.request',
-  consumerTag: `oddin/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+export const OddinCurrencyMapping: { [key: string]: string } = {
+  BSGG: 'USD',
 };
 
-export const ODDIN_RESPONSE = {
-  queue: `oddin.response.backend/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
-  exclusive: true,
-  consumerTag: `oddin.response.backend/${rmqConfig.clientId}.${rmqConfig.clientSeed}`,
+export const OddinResultsMap: { [key: string]: { message?: string; code: number } } = {
+  [OddinProcessResult.OK]: {
+    code: 0,
+  },
+  [OddinProcessResult.InvalidToken]: {
+    code: 1,
+    message: 'Authentication token is invalid',
+  },
+  [OddinProcessResult.UserAccountError]: {
+    code: 2,
+    message: 'User account is locked or inactive',
+  },
+  [OddinProcessResult.InvalidCurrency]: {
+    code: 3,
+    message: 'Request users invalid currency code',
+  },
+  [OddinProcessResult.InsufficientFunds]: {
+    code: 4,
+    message: 'User does not have enough funds',
+  },
+  [OddinProcessResult.AlreadyProcessed]: {
+    code: 5,
+    message: 'Transaction ID was already processed',
+  },
+  [OddinProcessResult.OriginalTransactionNotFound]: {
+    code: 6,
+    message: 'Credit operation tried without previous debit transaction ID',
+  },
+  [OddinProcessResult.LimitExceeded]: {
+    code: 7,
+    message: 'User is over their betting limit',
+  },
+  [OddinProcessResult.CustomerError]: {
+    code: 8,
+    // can provide our own message
+  },
+  [OddinProcessResult.InvalidArguments]: {
+    code: 9,
+    message: 'Invalid arguments',
+  },
+  [OddinProcessResult.OtherError]: {
+    code: -1,
+    message: 'Internal Error',
+  },
 };
-
-export enum OddinRpcCommands {
-  GetUser = 'GetUser',
-  OddinDebitUser = 'OddinDebitUser',
-  OddinCreditUser = 'OddinCreditUser',
-}

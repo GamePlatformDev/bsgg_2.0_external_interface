@@ -66,4 +66,6 @@ export const bitgoConfig: BitgoConfig = {
   withdrawWallets,
   enabledCoins,
   betswapUrl: config.get('app.baseUrl'),
+  env: config.get('bitgo.env') as 'live' | 'test',
+  webhook: config.get('bitgo.webhook'),
 };

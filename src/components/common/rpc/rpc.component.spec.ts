@@ -1,4 +1,8 @@
-import { MockRabbitMQComponent, RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
+import {
+  MockRabbitMQComponent,
+  RabbitmqComponent,
+  RpcError,
+} from '@bsgg/components/common/rabbitmq';
 import { EXTERNAL_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 
@@ -91,7 +95,7 @@ describe('Rpc Component', () => {
       expect(response).toEqual({
         id: '123',
         cmd: 'UnknownCommand',
-        data: { error: 'Unknown command UnknownCommand' },
+        data: { error: 'Unknown command UnknownCommand', details: null },
       });
     });
 
@@ -106,7 +110,7 @@ describe('Rpc Component', () => {
       expect(response).toEqual({
         id: '123',
         cmd: RpcCommand.GetCasinoGames,
-        data: { error: 'Handler for command GetCasinoGames was not registered' },
+        data: { error: 'Handler for command GetCasinoGames was not registered', details: null },
       });
     });
 
@@ -157,7 +161,11 @@ describe('Rpc Component', () => {
     it('should handle handler exceptions', async () => {
       // arrange
       await component.init();
-      const handler = jest.fn().mockRejectedValue(new Error('mock-error'));
+      const handler = jest
+        .fn()
+        .mockRejectedValue(
+          new RpcError('mock-error', { code: 1, description: 'desc', message: 'message' }),
+        );
       component.registerHandler(RpcCommand.GetCasinoGames, handler);
       // act
       await mockRabbitMQ.mockReceive(EXTERNAL_REQUEST.queue, defaultPayload, 'response-queue');
@@ -165,7 +173,10 @@ describe('Rpc Component', () => {
       expect(mockRabbitMQ.publish).toHaveBeenCalledOnce();
       expect(mockRabbitMQ.publish).toHaveBeenCalledWith('', 'response-queue', {
         ...defaultPayload,
-        data: { error: 'mock-error' },
+        data: {
+          error: 'mock-error',
+          details: { code: 1, description: 'desc', message: 'message' },
+        },
       });
     });
   });

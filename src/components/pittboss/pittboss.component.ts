@@ -158,10 +158,20 @@ export class PittbossComponent implements PittbossInterface {
     try {
       const requestData = {
         ...depositData,
+        currency: depositData.currencyCode,
         callbackUrl: this.payinCallbackUrl,
       };
+
+      // Check if payment method is 'GCash'
+      if (depositData.paymentMethod === 'Gcash') {
+        requestData.paymentMethod = 'WALLET';
+        requestData.paymentMethodType = 'Gcash';
+      }
+
       const response = await this.apiClient.post('/v1/direct-payments', requestData);
+
       this.logger.info(JSON.stringify(response.data));
+
       return response.data;
     } catch (e) {
       this.logger.error((e as Error).message);
@@ -170,10 +180,11 @@ export class PittbossComponent implements PittbossInterface {
 
   public async getBankOptions(bankOptionData: RequestBankOptions): Promise<unknown> {
     try {
-      const response = await this.apiClient.post(
-        '/v1/direct-payments/bank-options',
-        bankOptionData,
-      );
+      const payload = {
+        ...bankOptionData,
+        currency: bankOptionData.currencyCode,
+      };
+      const response = await this.apiClient.post('/v1/direct-payments/bank-options', payload);
       this.logger.info(JSON.stringify(response.data));
       return response.data;
     } catch (e) {

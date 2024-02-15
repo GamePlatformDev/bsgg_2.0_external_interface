@@ -3,6 +3,10 @@ export const SoftswissErrorsMap = {
     status: 412,
     message: 'Precondition Failed',
   },
+  101: {
+    status: 403,
+    message: 'Failed to validate ip',
+  },
   105: {
     status: 400,
     message: 'Bad Request',
@@ -14,6 +18,18 @@ export const SoftswissErrorsMap = {
   110: {
     status: 403,
     message: 'Forbidden',
+  },
+  153: {
+    message: 'Country is restricted',
+    status: 400,
+  },
+  154: {
+    message: 'Currency is restricted',
+    status: 400,
+  },
+  155: {
+    message: 'Forbidden to change already set field: Currency',
+    status: 400,
   },
   400: {
     status: 400,

@@ -3,7 +3,7 @@ export interface RequestDeposit {
   orderNo: number; // Order number
   paymentMethod: string; // Payment Method
   paymentMethodType?: string; // Optional, extra parameter for sub payment method
-  currency: string; // Currency
+  currencyCode: string; // Currency
   orderAmount: number; // Order amount
   productName: string; // Product name
   trafficType: string; // Traffic type
@@ -100,7 +100,7 @@ export interface RequestCashoutStatus {
 
 export interface RequestBankOptions {
   paymentMethod: string;
-  currency: string;
+  currencyCode: string;
   type: string;
 }
 

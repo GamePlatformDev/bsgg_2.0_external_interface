@@ -9,7 +9,6 @@ import { formatUnits } from 'ethers/lib/utils';
 import { keyBy } from 'lodash';
 import { minus, plus } from 'number-precision';
 
-import { BaseCoins } from '../bitgo.constants';
 import {
   BaseCoin,
   BitgoAddressesResponse,
@@ -109,14 +108,14 @@ export class ConsolidationManager {
     const config = (ConsolidationConfig[wallet.network] ?? {})[coin.id];
     if (!config) throw new Error(`Consolidation for ${coin.id} not allowed`);
 
-    const supplyInfo = await this.bitgo.get<GetWalletResponse>(
+    const baseCoinInfo = await this.bitgo.get<GetWalletResponse>(
       `/${wallet.coin}/wallet/${wallet.id}`,
     );
     const coinInfo = await this.bitgo.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
 
-    const baseCoin = BaseCoins[wallet.network];
-    const supplyBalance = +formatUnits(supplyInfo.spendableBalanceString, baseCoin.decimals);
-    if (supplyBalance < config.minimalFunding) {
+    const baseCoin = this.bitgo.BaseCoins[wallet.network];
+    const baseCoinBalance = +formatUnits(baseCoinInfo.spendableBalanceString, baseCoin.decimals);
+    if (baseCoinBalance < config.minimalFunding) {
       throw new Error(`Low ${baseCoin.name} balance`);
     }
 
@@ -164,6 +163,7 @@ export class ConsolidationManager {
     let prevId: string | null = null;
     let countedBalance = 0;
     const addresses: CoinConsolidationAddress[] = [];
+    const isBaseCoin = coin.id === baseCoin.id;
 
     await doWhilst(
       async () => {
@@ -176,7 +176,9 @@ export class ConsolidationManager {
 
         response.addresses.forEach((receiveAddress) => {
           if (receiveAddress.address === config.rootAddress) return;
-          const addressTokenBalance = receiveAddress.balance.tokens[coin.id];
+          const addressTokenBalance = isBaseCoin
+            ? receiveAddress.balance
+            : receiveAddress.balance.tokens[coin.id];
           if (!addressTokenBalance) return;
           const addressBaseCoinBalance = +formatUnits(
             receiveAddress.balance.balanceString,
@@ -194,7 +196,7 @@ export class ConsolidationManager {
             coinBalance: addressCoinBalance,
             allowed: addressCoinBalance >= config.minimalAmount,
             funded: addressBaseCoinBalance >= config.minimalFunding,
-            coinConsolidated: false,
+            coinConsolidated: isBaseCoin,
             baseCoinConsolidated: false,
           });
           countedBalance += addressCoinBalance;
@@ -223,6 +225,7 @@ export class ConsolidationManager {
     };
     item.expiresAt = dayjs().add(1, 'h').toDate();
     const [status, phase] = await this.processConsolidationPhase(item);
+    this.logger.debug(`Initial consolidation phase: ${phase}`);
     item.status = status;
     item.phase = phase;
     await this.persistItem(item);
@@ -243,6 +246,7 @@ export class ConsolidationManager {
   async processConsolidationPhase(
     item: ConsolidationItem,
   ): Promise<[ConsolidationStatus, ConsolidationPhase | null]> {
+    this.logger.debug(`${item.id} phase check: ${item.status} - ${item.phase}`);
     if (item.status !== ConsolidationStatus.InProgress) return [item.status, item.phase];
 
     const { allFunded, allCoinConsolidated, allBaseCoinConsolidated } = item.addresses.reduce(
@@ -254,6 +258,9 @@ export class ConsolidationManager {
       { allFunded: true, allCoinConsolidated: true, allBaseCoinConsolidated: true },
     );
 
+    this.logger.debug(
+      `${item.id}: phase state funded/coinDone/baseCoinDone: ${allFunded}/${allCoinConsolidated}/${allBaseCoinConsolidated}`,
+    );
     // Fund addresses
     if (!item.phase && !allFunded) {
       this.logger.debug(`Addresses Funding Started`);
@@ -275,6 +282,7 @@ export class ConsolidationManager {
     // consolidate base coin if needed
     if (item.phase === ConsolidationPhase.CoinConsolidation && allCoinConsolidated) {
       if (item.settings.skipBaseCoinConsolidation) {
+        this.logger.debug('Skipping base coin consolidation');
         return [ConsolidationStatus.Complete, null];
       }
       this.logger.debug(`BaseCoin Consolidation Started`);
@@ -283,8 +291,10 @@ export class ConsolidationManager {
       return [ConsolidationStatus.InProgress, ConsolidationPhase.BaseCoinConsolidation];
     }
     if (item.phase === ConsolidationPhase.BaseCoinConsolidation && allBaseCoinConsolidated) {
+      this.logger.debug('Consolidation complete');
       return [ConsolidationStatus.Complete, null];
     }
+    this.logger.debug(`Action handled. Phase unchanged: ${item.phase}`);
     return [item.status, item.phase];
   }
 
@@ -314,16 +324,32 @@ export class ConsolidationManager {
             addressItem.coinBalance,
             formatUnits(entry.value, item.coin.decimals),
           );
+          this.logger.debug(
+            `Address ${addressItem.address.slice(0, 4)} coin (${item.coin.id}): ${
+              addressItem.coinBalance
+            } (${formatUnits(entry.value, item.coin.decimals)})`,
+          );
         }
         if (tx.coin === item.baseCoin.id) {
           addressItem.baseCoinBalance = plus(
             addressItem.baseCoinBalance,
             formatUnits(entry.value, item.baseCoin.decimals),
           );
+          this.logger.debug(
+            `Address ${addressItem.address.slice(0, 4)} coin (${item.baseCoin.id}): ${
+              addressItem.coinBalance
+            } (${formatUnits(entry.value, item.baseCoin.decimals)})`,
+          );
         }
         addressItem.funded = addressItem.baseCoinBalance >= item.config.minimalFunding;
         addressItem.coinConsolidated = addressItem.coinBalance <= 0;
         addressItem.baseCoinConsolidated = addressItem.baseCoinBalance <= item.config.maximalDust;
+        this.logger.debug(
+          `Address ${addressItem.address.slice(0, 4)} result:
+          ${addressItem.funded}/${addressItem.coinConsolidated}/${
+            addressItem.baseCoinConsolidated
+          }`,
+        );
       });
       const [status, phase] = await this.processConsolidationPhase(item);
       item.status = status;

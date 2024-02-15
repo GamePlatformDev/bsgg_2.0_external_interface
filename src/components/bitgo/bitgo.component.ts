@@ -1,5 +1,5 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
-import { BaseCoins } from '@bsgg/components/bitgo/bitgo.constants';
+import { BaseCoins, TestBaseCoins } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
   BaseCoin,
@@ -9,6 +9,7 @@ import {
   BitgoConfig,
   BitgoConfigMap,
   BitgoNetwork,
+  BitgoPublicWallet,
   BitgoRecipient,
   BitgoTransfer,
   BitgoTransferState,
@@ -32,26 +33,28 @@ import {
 } from '@bsgg/components/bitgo/bitgo.types';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
-import { CurrencyExchangeComponent } from '@bsgg/components/currency-exchange/currency-exchange.component';
+import { CurrencyComponent } from '@bsgg/components/currency';
 import Cache from '@bsgg/lib/cache';
 import { Deferred } from '@bsgg/lib/deferred';
 import { Logger } from '@bsgg/lib/logger';
-import { doWhilst, mapLimit, mapSeries } from 'async';
-import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import { doWhilst, mapLimit } from 'async';
+import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
-import { ceil, floor, isNil, multiply, omitBy } from 'lodash';
+import { ceil, floor, isNil, mapValues, multiply, omit, omitBy } from 'lodash';
 
 import { ConsolidationManager, StartConsolidationInput } from './consolidation';
+import { WebhookManager } from './webhook';
 
 export class BitgoComponent implements BitgoInterface {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
   private readonly bitgo: AxiosInstance;
-  private readonly exchange: CurrencyExchangeComponent;
+  private readonly currency: CurrencyComponent;
   private readonly config: BitgoConfig;
   private readonly configMap: BitgoConfigMap;
   private readonly consolidationManager: ConsolidationManager;
+  private readonly webhookManager: WebhookManager;
   private readonly cache: Cache;
 
   private systemInfoDefer: Deferred | null = null;
@@ -59,7 +62,7 @@ export class BitgoComponent implements BitgoInterface {
   constructor(
     betswap: BetswapComponent,
     rpc: RpcComponent,
-    exchange: CurrencyExchangeComponent,
+    currency: CurrencyComponent,
     redis: RedisComponent,
     config: BitgoConfig,
   ) {
@@ -69,10 +72,16 @@ export class BitgoComponent implements BitgoInterface {
     this.betswap = betswap;
     this.bitgo = axios.create({ baseURL: config.bitgoUrl });
     this.cache = new Cache(redis.client, { ttl: 300 });
-    this.exchange = exchange;
+    this.currency = currency;
     this.config = config;
     this.configMap = this.parseConfig(config);
+
     this.consolidationManager = new ConsolidationManager(this, redis);
+    this.webhookManager = new WebhookManager(
+      this,
+      this.bitgo,
+      `${this.config.betswapUrl}/bitgo/webhook`,
+    );
 
     this.rpc.registerHandler(RpcCommand.CreateBitgoAddress, (data) =>
       this.createAddress(data as CreateAddressInput),
@@ -110,9 +119,7 @@ export class BitgoComponent implements BitgoInterface {
       await this.consolidationManager.resetConsolidationItem(data as string);
       return { ok: true };
     });
-  }
 
-  async init() {
     this.bitgo.interceptors.request.use((config) => {
       config.headers['Authorization'] = `Bearer ${this.config.apiKey}`;
       return config;
@@ -120,64 +127,36 @@ export class BitgoComponent implements BitgoInterface {
 
     this.bitgo.interceptors.response.use(
       (response) => response,
-      (error) => {
-        const { response } = error;
-        const message = response?.data?.message || response?.statusText;
-        const err = new Error(`${response.status}: ${message}`);
+      (error: AxiosError) => {
+        const { response } = error as AxiosError<{ message: string }>;
+        const message = response?.data?.message ?? response?.statusText ?? error.message;
+        this.logger.error(`Request failed ${response?.status ?? 'N/A'}: ${message}`);
+        const err = new Error(`${response?.status}: ${message}`);
         return Promise.reject(err);
       },
     );
+  }
 
+  get BaseCoins() {
+    return this.config.env === 'live' ? BaseCoins : TestBaseCoins;
+  }
+
+  get networks() {
+    return this.configMap.networks;
+  }
+
+  get wallets(): { [id: string]: BitgoPublicWallet } {
+    return mapValues(this.configMap.wallets, (w) => omit(w, 'passphrase'));
+  }
+
+  async init() {
     try {
-      await this.removeWebhooks();
-      await this.createWebhooks();
+      if (this.config.webhook) await this.webhookManager.init();
       await this.initWallets();
-      this.logger.info('Webhooks initialized');
-    } catch (error) {
-      this.logger.error(`Initialization error: ${(error as Error).message}`);
+      this.logger.info('Component initialized');
+    } catch (err) {
+      this.logger.error(`Initialization error: ${(err as Error).message}`);
     }
-    this.logger.info('Component initialized');
-  }
-
-  async removeWebhooks(): Promise<void> {
-    const wallets = Object.values(this.configMap.wallets);
-    await mapSeries(wallets, async (wallet: BitgoWallet) => {
-      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}/webhooks`;
-      const data = {
-        type: 'transfer',
-        url: `${this.config.betswapUrl}/bitgo/webhook`,
-      };
-      await this.bitgo
-        .delete(url, { data })
-        .then(() => {
-          this.logger.debug(`Wallet #${wallet.id} webhook deleted`);
-        })
-        .catch((err) => {
-          this.logger.error(`Wallet #${wallet.id} webhook remove failure: ${err.message}`);
-        });
-    });
-  }
-
-  async createWebhooks(): Promise<void> {
-    const wallets = Object.values(this.configMap.wallets);
-    await mapSeries(wallets, async (wallet: BitgoWallet) => {
-      const url = `${this.config.bitgoUrl}/${wallet.coin}/wallet/${wallet.id}/webhooks`;
-      const data = {
-        type: 'transfer',
-        url: `${this.config.betswapUrl}/bitgo/webhook`,
-        numConfirmations: 5,
-        listenFailureStatuses: false,
-        allToken: true,
-      };
-      await this.bitgo
-        .post(url, data)
-        .then(() => {
-          this.logger.debug(`Wallet #${wallet.id} webhook added`);
-        })
-        .catch((err) => {
-          this.logger.error(`Wallet #${wallet.id} webhook add failure: ${err.message}`);
-        });
-    });
   }
 
   async initWallets(): Promise<void> {
@@ -331,8 +310,10 @@ export class BitgoComponent implements BitgoInterface {
     const isWithdrawWallet = network.withdrawWallet?.id === wallet.id;
     const rootAddressEntry = transfer.entries.find(({ address }) => address === wallet.rootAddress);
 
-    const baseCoin = BaseCoins[wallet.network];
+    const baseCoin = this.BaseCoins[wallet.network];
     const coin = baseCoin.id === transfer.coin ? baseCoin : this.configMap.coins[transfer.coin];
+
+    const isFeeEntry = transfer.entries.length === 1 && transfer.coin === baseCoin.id;
 
     if (!coin) {
       this.logger.warn('Unsupported token transfer');
@@ -386,7 +367,7 @@ export class BitgoComponent implements BitgoInterface {
       this.logger.info('Processing withdrawal');
       txType = 'Withdraw';
       response = await this.betswap.processBitgoWithdrawal<ProcessTransferResponse>(payload);
-    } else if (type === 'send' && rootAddressEntry) {
+    } else if ((type === 'send' && rootAddressEntry) || (!rootAddressEntry && isFeeEntry)) {
       txType = 'Consolidation';
       this.logger.info('Processing consolidation transfer');
       response = await this.consolidationManager.processFundsTransfer(payload, transfer.entries);
@@ -452,8 +433,8 @@ export class BitgoComponent implements BitgoInterface {
     this.logger.info(`Fetching system information`);
     const networks = await mapLimit(this.configMap.networks, 3, async (network: BitgoNetwork) => {
       // get gas tank balance
-      const supplyToken = BaseCoins[network.id];
-      const gasTankBalance = await this.getGasTankBalance(supplyToken);
+      const baseCoin = this.BaseCoins[network.id];
+      const gasTankBalance = await this.getGasTankBalance(baseCoin);
       const { id, depositWallet, withdrawWallet } = network;
       const [depositBalance, withdrawBalance] = await Promise.all([
         depositWallet ? this.getWalletBalance(depositWallet) : [],
@@ -463,7 +444,7 @@ export class BitgoComponent implements BitgoInterface {
       return {
         network: id,
         gasTank: {
-          coin: supplyToken.name,
+          coin: baseCoin.name,
           balance: gasTankBalance,
         },
         deposit: {
@@ -488,10 +469,10 @@ export class BitgoComponent implements BitgoInterface {
     const coin = network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
 
-    const supplyToken = BaseCoins[network.id];
-    const decimals = supplyToken?.decimals ?? 18;
+    const baseCoin = this.BaseCoins[network.id];
+    const decimals = baseCoin?.decimals ?? 18;
 
-    const rate = await this.getRate(supplyToken?.name);
+    const rate = await this.getRate(baseCoin?.name);
     const fee = await this.get<GetFeeResponse>(`/${coin.id}/tx/fee`);
     const walletResponse = await this.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
     const gasTankBalance = await this.getFeeBalance(wallet);
@@ -518,19 +499,19 @@ export class BitgoComponent implements BitgoInterface {
     const coin = network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
     const fee = await this.get<GetFeeResponse>(`/${coin.id}/tx/fee`);
-    const supplyToken = BaseCoins[network.id];
-    const rate = await this.getRate(supplyToken?.name);
-    const decimals = supplyToken?.decimals ?? 18;
+    const baseCoin = this.BaseCoins[network.id];
+    const rate = await this.getRate(baseCoin?.name);
+    const decimals = baseCoin?.decimals ?? 18;
     const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
     const feeEstimateUsd = ceil(multiply(+feeEstimate, rate), 2);
     return { feeEstimate, feeEstimateUsd };
   }
 
   private async getFeeBalance(wallet: BitgoWallet): Promise<string> {
-    const supplyToken = BaseCoins[wallet.network];
-    if (!supplyToken) throw new Error(`Supply token ${wallet.coin} is not supported`);
-    return supplyToken.gasTank
-      ? <string>await this.getGasTankBalance(supplyToken)
+    const baseCoin = this.BaseCoins[wallet.network];
+    if (!baseCoin) throw new Error(`Base token ${wallet.coin} is not supported`);
+    return baseCoin.gasTank
+      ? <string>await this.getGasTankBalance(baseCoin)
       : this.getBaseCoinBalance(wallet);
   }
 
@@ -542,7 +523,7 @@ export class BitgoComponent implements BitgoInterface {
     return formatUnits(balance, baseCoin.decimals);
   }
   private async getBaseCoinBalance(wallet: BitgoWallet): Promise<string> {
-    const baseCoin = BaseCoins[wallet.network];
+    const baseCoin = this.BaseCoins[wallet.network];
     const { spendableBalanceString } = await this.get<GetWalletResponse>(
       `/${baseCoin.id}/wallet/${wallet.id}`,
     );
@@ -554,17 +535,24 @@ export class BitgoComponent implements BitgoInterface {
       params: { allTokens: true },
     });
 
-    const supplyToken = BaseCoins[wallet.network];
-    const baseCoin: PublicCoinBalance = {
-      id: supplyToken.id,
-      name: supplyToken.name,
-      totalBalance: formatUnits(walletInfo.balanceString, supplyToken.decimals),
-      spendableBalance: formatUnits(walletInfo.spendableBalanceString, supplyToken.decimals),
+    const baseCoin = this.BaseCoins[wallet.network];
+    const baseCoinBalance: PublicCoinBalance = {
+      id: baseCoin.id,
+      name: baseCoin.name,
+      totalBalance: formatUnits(walletInfo.balanceString, baseCoin.decimals),
+      spendableBalance: formatUnits(walletInfo.spendableBalanceString, baseCoin.decimals),
     };
 
     const network = this.configMap.networks[wallet.network];
-    const coins = await mapLimit(network.coins, 2, async (coin: BitgoCoin) => {
+    const coins = await mapLimit(network.coins, 4, async (coin: BitgoCoin) => {
       const { id, name } = coin;
+      const isBaseCoin = coin.id === baseCoin.id;
+      if (isBaseCoin) {
+        const totalBalance = formatUnits(walletInfo.balanceString, coin.decimals);
+        const spendableBalance = formatUnits(walletInfo.spendableBalanceString, coin.decimals);
+        return { id, name, totalBalance, spendableBalance };
+      }
+
       const walletToken = walletInfo.tokens[id];
       if (!walletToken || !+walletToken.balanceString) {
         return { id, name, totalBalance: '0', spendableBalance: '0' };
@@ -577,12 +565,12 @@ export class BitgoComponent implements BitgoInterface {
       return { id, name, totalBalance, spendableBalance } as PublicCoinBalance;
     });
 
-    return [baseCoin].concat(coins);
+    return [baseCoinBalance].concat(coins);
   }
 
-  private async getRate(coin: string, ratioCoin?: string) {
-    if (!coin) return 0;
-    const result = await this.exchange.getCryptoRates(coin, ratioCoin).catch(() => null);
+  private async getRate(code: string) {
+    if (!code) return 0;
+    const result = await this.currency.getRate({ code, isCrypto: true }).catch(() => null);
     return result?.rate ?? 0;
   }
 
@@ -616,7 +604,8 @@ export class BitgoComponent implements BitgoInterface {
     if (!network) throw new Error(`Network ${input.network} not found`);
     if (!network.depositWallet)
       throw new Error(`${input.network} has no registered deposit wallet`);
-    const coin = network.coins[input.coin];
+    const baseCoin = this.BaseCoins[input.network];
+    const coin = baseCoin.id === input.coin ? baseCoin : network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
     return this.consolidationManager.initiateConsolidation(network.depositWallet, coin);
   }
