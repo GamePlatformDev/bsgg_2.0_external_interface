@@ -60,3 +60,6 @@ export const TestBaseCoins: { [network: string]: BaseCoin } = {
 };
 
 export const AllTokenNetworks = new Set(['ETH', 'STELLAR', 'POLYGON', 'SOL', 'TRON', 'BSC']);
+export const ConfirmationsCount: { [network: string]: number | undefined } = {
+  BTC: 2,
+};
