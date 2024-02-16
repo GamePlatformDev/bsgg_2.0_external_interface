@@ -4,7 +4,7 @@ import { mapLimit, mapSeries } from 'async';
 import { AxiosInstance } from 'axios';
 import { forOwn } from 'lodash';
 
-import { AllTokenNetworks } from '../bitgo.constants';
+import { AllTokenNetworks, ConfirmationsCount } from '../bitgo.constants';
 import {
   BitgoWebhook,
   BitgoWebhooksResponse,
@@ -33,7 +33,7 @@ export class WebhookManager {
       const payload: WebhookPayload = {
         type: BitgoWebhookType.Transfer,
         url: this.url,
-        numConfirmations: 5,
+        numConfirmations: ConfirmationsCount[wallet.network] ?? 5,
         listenFailureStatuses: false,
         allToken,
       };
