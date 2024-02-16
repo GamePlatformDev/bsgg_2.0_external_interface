@@ -37,7 +37,7 @@ import { CurrencyComponent } from '@bsgg/components/currency';
 import Cache from '@bsgg/lib/cache';
 import { Deferred } from '@bsgg/lib/deferred';
 import { Logger } from '@bsgg/lib/logger';
-import { doWhilst, mapLimit } from 'async';
+import { doWhilst, mapLimit, mapSeries } from 'async';
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
 import { ceil, floor, isNil, mapValues, multiply, omit, omitBy } from 'lodash';
@@ -614,16 +614,28 @@ export class BitgoComponent implements BitgoInterface {
     walletId: string,
     coin: BitgoCoin,
     recipients: BitgoRecipient[],
-  ): Promise<BitgoTransfer> {
+    separate: boolean = false,
+  ): Promise<BitgoTransfer[]> {
     const wallet = this.configMap.wallets[walletId];
     const processedRecipients = recipients.map(({ amount, address }) => ({
       address,
       amount: parseUnits(amount.toString(), coin.decimals).toString(),
     }));
-    return await this.post<BitgoTransfer>(`/${coin.id}/wallet/${walletId}/sendmany`, {
-      recipients: processedRecipients,
-      walletPassphrase: wallet.passphrase,
-    });
+    if (!separate) {
+      const transfer = await this.post<BitgoTransfer>(`/${coin.id}/wallet/${walletId}/sendmany`, {
+        recipients: processedRecipients,
+        walletPassphrase: wallet.passphrase,
+      });
+      return [transfer];
+    }
+
+    return mapSeries(recipients, async (recipient: BitgoRecipient) =>
+      this.post<BitgoTransfer>(`/${coin.id}/wallet/${walletId}/sendcoins`, {
+        address: recipient.address,
+        amount: recipient.amount,
+        walletPassphrase: wallet.passphrase,
+      }),
+    );
   }
 
   async consolidateWallet(walletId: string, coin: BitgoCoin, addresses: string[]) {

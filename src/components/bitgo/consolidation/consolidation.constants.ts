@@ -40,3 +40,7 @@ export const ConsolidationPhaseDesc: { [phase: string]: string } = {
   [ConsolidationPhase.CoinConsolidation]: 'Consolidating target coin',
   [ConsolidationPhase.BaseCoinConsolidation]: 'Consolidating base coin',
 };
+
+export const CoinTxSettings: { [coin: string]: { batchTx: boolean } | undefined } = {
+  TRX: { batchTx: false },
+};
