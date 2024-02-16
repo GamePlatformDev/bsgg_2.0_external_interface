@@ -94,6 +94,7 @@ export class WebhookManager {
     const allToken = AllTokenNetworks.has(wallet.network);
     if (allToken) return [wallet.coin];
     const network = this.bitgo.networks[wallet.network];
+    if (!network) return [];
     const coins = new Set([wallet.coin]);
     forOwn(network.coins, (coin) => {
       coins.add(coin.id);
