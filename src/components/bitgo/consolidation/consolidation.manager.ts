@@ -20,7 +20,7 @@ import {
   ProcessTransferResult,
   TransactionResponse,
 } from '../bitgo.types';
-import { ConsolidationConfig } from './consolidation.constants';
+import { CoinTxSettings, ConsolidationConfig } from './consolidation.constants';
 import {
   CoinConsolidationAddress,
   CoinConsolidationConfig,
@@ -232,7 +232,7 @@ export class ConsolidationManager {
     return item;
   }
 
-  async fundConsolidationAddresses(item) {
+  async fundConsolidationAddresses(item: ConsolidationItem) {
     const { walletId, baseCoin, addresses, settings } = item;
     const recipients = addresses
       .map(({ address, baseCoinBalance }) => ({
@@ -240,7 +240,8 @@ export class ConsolidationManager {
         amount: Math.max(0, minus(settings.funding, baseCoinBalance)),
       }))
       .filter((recipient) => recipient.amount);
-    await this.bitgo.sendToMany(walletId, baseCoin, recipients);
+    const useBatchTxs = CoinTxSettings[baseCoin.id]?.batchTx ?? true;
+    await this.bitgo.sendToMany(walletId, baseCoin, recipients, !useBatchTxs);
   }
 
   async processConsolidationPhase(
