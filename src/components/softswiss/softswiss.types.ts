@@ -114,5 +114,17 @@ export type CreateCasinoSessionInput = {
 };
 
 export type SoftswissSession = {
-  launch_options: { game_url: string };
+  launch_options: {
+    game_url?: string;
+    strategy?: string;
+    desktop_url?: string;
+    mobile_url?: string;
+    return_url?: string;
+    origin?: string;
+    client_type?: 'mobile' | 'desktop';
+  };
+};
+
+export type CreateCasinoSessionResponse = {
+  link: string;
 };
