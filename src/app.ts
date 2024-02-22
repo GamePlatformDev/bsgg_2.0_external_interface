@@ -8,6 +8,8 @@ import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
+import { KiberpayComponent } from '@bsgg/components/kiberpay';
+import { KiberpayRouter } from '@bsgg/components/kiberpay/kiberpay.routes';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
@@ -46,6 +48,7 @@ export default class App {
   private readonly bitgo: BitgoComponent;
   private readonly pittboss: PittbossComponent;
   private readonly bitblox: BitbloxComponent;
+  private readonly kiberpay: KiberpayComponent;
 
   constructor() {
     this.server = Fastify({
@@ -69,6 +72,7 @@ export default class App {
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
+    this.kiberpay = new KiberpayComponent(this.rabbitmq);
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
@@ -102,6 +106,7 @@ export default class App {
     this.server.decorate('payaza', this.payaza);
     this.server.decorate('pittboss', this.pittboss);
     this.server.decorate('bitblox', this.bitblox);
+    this.server.decorate('kiberpay', this.kiberpay);
   }
 
   private async registerRouters() {
@@ -115,6 +120,7 @@ export default class App {
     this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.register(PittbossRouter, { prefix: '/pittboss' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
+    this.server.register(KiberpayRouter, { prefix: '/kiberpay' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -136,6 +142,7 @@ export default class App {
     await this.payaza.init();
     await this.bitblox.init();
     await this.pittboss.init();
+    await this.kiberpay.init();
   }
 
   /**
