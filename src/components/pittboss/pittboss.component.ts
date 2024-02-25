@@ -153,20 +153,24 @@ export class PittbossComponent implements PittbossInterface {
     const response = await this.apiClient.post(`/v1/payout-status`, cashoutStatusData);
     return response.data;
   }
-
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
     try {
+      const walletPaymentMethodMappings = {
+        Gcash: { method: 'WALLET', type: 'Gcash' },
+        Paymaya: { method: 'WALLET', type: 'Paymaya' },
+      };
+
       const requestData = {
         ...depositData,
         currency: depositData.currencyCode,
         callbackUrl: this.payinCallbackUrl,
+        ...(depositData.paymentMethod in walletPaymentMethodMappings
+          ? {
+              paymentMethod: walletPaymentMethodMappings[depositData.paymentMethod].method,
+              paymentMethodType: walletPaymentMethodMappings[depositData.paymentMethod].type,
+            }
+          : {}),
       };
-
-      // Check if payment method is 'GCash'
-      if (depositData.paymentMethod === 'Gcash') {
-        requestData.paymentMethod = 'WALLET';
-        requestData.paymentMethodType = 'Gcash';
-      }
 
       const response = await this.apiClient.post('/v1/direct-payments', requestData);
 
