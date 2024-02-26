@@ -22,6 +22,9 @@ export enum RpcCommand {
   CreateBitbloxToken = 'CreateBitbloxToken',
   // Oddin
   GetOddinToken = 'GetOddinToken',
+  // Affilka
+  ExportAffilkaPlayers = 'ExportAffilkaPlayers',
+  ExportAffilkaActivity = 'ExportAffilkaActivity',
 }
 
 export type RpcErrorResponse = {

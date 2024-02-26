@@ -65,7 +65,7 @@ export default class App {
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
-    this.affilka = new AffilkaComponent(this.rabbitmq);
+    this.affilka = new AffilkaComponent(this.rpc);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
@@ -130,7 +130,6 @@ export default class App {
     await this.astroPay.init();
     await this.savvixPay.init();
     await this.payKassma.init();
-    await this.affilka.init();
     await this.currency.init();
     await this.bitgo.init();
     await this.payaza.init();
