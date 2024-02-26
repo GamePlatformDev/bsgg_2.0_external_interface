@@ -23,6 +23,7 @@ import { Logger } from '@bsgg/lib/logger';
 import Fastify from 'fastify';
 import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
+
 import { BitbloxComponent, BitbloxRouter } from './components/bitblox';
 import { redisConnectionOptions } from './config/redis';
 
@@ -43,8 +44,8 @@ export default class App {
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
   private readonly bitgo: BitgoComponent;
-  private readonly bitblox: BitbloxComponent;
   private readonly pittboss: PittbossComponent;
+  private readonly bitblox: BitbloxComponent;
 
   constructor() {
     this.server = Fastify({
@@ -64,18 +65,11 @@ export default class App {
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
-    this.affilka = new AffilkaComponent(this.rabbitmq);
-    // this.currencyExchange = new CurrencyExchangeComponent(this.rabbitmq, this.redis);
-    // this.bitgo = new BitgoComponent(
-    //   this.betswap,
-    //   this.rpc,
-    //   this.currencyExchange,
-    //   this.redis,
-    //   bitgoConfig,
-    // );
-    this.pittboss = new PittbossComponent(this.rabbitmq);
+    this.affilka = new AffilkaComponent(this.rpc);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
+    this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
+
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
       next();
@@ -106,8 +100,8 @@ export default class App {
     this.server.decorate('affilka', this.affilka);
     this.server.decorate('bitgo', this.bitgo);
     this.server.decorate('payaza', this.payaza);
-    this.server.decorate('bitblox', this.bitblox);
     this.server.decorate('pittboss', this.pittboss);
+    this.server.decorate('bitblox', this.bitblox);
   }
 
   private async registerRouters() {
@@ -121,7 +115,6 @@ export default class App {
     this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.register(PittbossRouter, { prefix: '/pittboss' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
-
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -137,7 +130,6 @@ export default class App {
     await this.astroPay.init();
     await this.savvixPay.init();
     await this.payKassma.init();
-    await this.affilka.init();
     await this.currency.init();
     await this.bitgo.init();
     await this.payaza.init();
