@@ -57,6 +57,8 @@ export type SoftswissCmsGameContent = {
   enabled: boolean;
   bonusEnabled: boolean;
   identifier: string;
+  producer: string;
+  provider: string;
 };
 
 export type SoftswissCmsGame = {
@@ -83,14 +85,11 @@ export type SoftswissGame = {
 };
 
 export type CreateCasinoSessionInput = {
-  gameId: string;
+  game: string;
   userId: string;
   currencyCode: string;
   gameCurrencyCode: string;
-  balance: {
-    main: number;
-    bonus: number;
-  };
+  balance: number;
   profile: {
     email: string;
     firstName: string;
