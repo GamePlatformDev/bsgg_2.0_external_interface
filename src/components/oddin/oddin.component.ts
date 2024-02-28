@@ -45,7 +45,7 @@ export class OddinComponent implements OddinInterface {
     });
     const currency = OddinCurrencyMapping[currencyCode] ?? currencyCode;
     return {
-      userId,
+      userId: `${userId}_${currencyCode}`,
       nickname: user.userName,
       language: 'en',
       currency,
@@ -57,9 +57,11 @@ export class OddinComponent implements OddinInterface {
   async creditUser(request: OddinCreditOperation): Promise<ProcessOddinTxResult> {
     const tokenPayload = this.decodeOddinToken(request.token);
     const currencyCode = tokenPayload.currencyCode ?? request.currency;
+    const userId = tokenPayload.userId ?? request.userId;
     return this.betswap
       .sendRequest<OddinTxRpcResponse>(BetswapCommands.ProcessOddinCredit, {
         ...request,
+        userId,
         currencyCode,
       })
       .then(OddinComponent.convertRpcResponse)
@@ -73,9 +75,11 @@ export class OddinComponent implements OddinInterface {
   async debitUser(request: OddinDebitOperation): Promise<ProcessOddinTxResult> {
     const tokenPayload = this.decodeOddinToken(request.token);
     const currencyCode = tokenPayload.currencyCode ?? request.currency;
+    const userId = tokenPayload.userId ?? request.userId;
     return this.betswap
       .sendRequest<OddinTxRpcResponse>(BetswapCommands.ProcessOddinDebit, {
         ...request,
+        userId,
         currencyCode,
       })
       .then(OddinComponent.convertRpcResponse)
@@ -86,9 +90,11 @@ export class OddinComponent implements OddinInterface {
       });
   }
 
-  private signOddinToken(payload: OddinTokenPayload) {
+  private signOddinToken(input: OddinTokenPayload) {
     const expiresIn = this.config.jwtExpire;
     const options = expiresIn ? { expiresIn } : {};
+    const { userId, currencyCode } = input;
+    const payload = { userId: `${userId}_${currencyCode}`, currencyCode };
     return jwt.sign(payload, this.config.jwtSecret, options);
   }
 
@@ -98,12 +104,40 @@ export class OddinComponent implements OddinInterface {
   }
 
   private decodeOddinToken(token: string): OddinTokenPayload & JwtTokenMeta {
+    let payload: (OddinTokenPayload & JwtTokenMeta) | null = null;
+    let error: OddinError | null = null;
+    try {
+      payload = this.decodeOddinTokenSingle(token);
+    } catch (err) {
+      this.logger.warn(`Modern token check failure: ${(err as Error).message}`);
+      error = err as OddinError;
+    }
+    if (error) {
+      try {
+        payload = this.decodeOddinTokenSingle(token, 'oddinKey');
+      } catch (err) {
+        this.logger.warn(`Legacy token check failure: ${(err as Error).message}`);
+      }
+    }
+    if (!payload) throw error;
+    return payload;
+  }
+  private decodeOddinTokenSingle(token: string, secret?: string): OddinTokenPayload & JwtTokenMeta {
     if (!token) {
       throw new OddinError(OddinProcessResult.InvalidToken);
     }
     try {
-      return jwt.verify(token, this.config.jwtSecret);
+      const payload: OddinTokenPayload & JwtTokenMeta = jwt.verify(
+        token,
+        secret ?? this.config.jwtSecret,
+        {
+          ignoreExpiration: true,
+        },
+      );
+      const [userId, currencyCode = 'USD'] = payload.userId.split('_');
+      return { ...payload, userId, currencyCode };
     } catch (err) {
+      this.logger.warn(`Oddin token error: ${(err as Error).message}`);
       throw new OddinError(OddinProcessResult.InvalidToken);
     }
   }

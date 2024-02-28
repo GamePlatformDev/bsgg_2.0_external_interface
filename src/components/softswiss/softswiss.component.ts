@@ -93,13 +93,11 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
   async processPlay(request: SoftswissRequest): Promise<SoftswissResponse | SoftswissError> {
     const casinoRequest = SoftswissComponent.convertRequest(request);
-    console.log('request', casinoRequest);
     try {
       const response = await this.betswap.processCasinoRequest(casinoRequest);
-      console.log('response', response);
       return SoftswissComponent.convertResponse(response);
     } catch (err) {
-      console.log(err);
+      console.log(JSON.stringify(err, null, 2));
       return SoftswissComponent.convertError(err);
     }
   }
@@ -182,6 +180,10 @@ export class SoftswissComponent implements SoftswissComponentInterface {
   async createCasinoSession(input: CreateCasinoSessionInput): Promise<CreateCasinoSessionResponse> {
     const { game, userId, balance, currencyCode, gameCurrencyCode, session, profile } = input;
     const { dateOfBirth } = profile;
+
+    this.logger.debug(
+      `Create casino session: ${game} for user ${userId}. Currencies: ${currencyCode}/${gameCurrencyCode}`,
+    );
 
     const payload = {
       casino_id: this.casinoId,
