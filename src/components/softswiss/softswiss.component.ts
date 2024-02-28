@@ -10,7 +10,6 @@ import { doWhilst } from 'async';
 import axios, { AxiosError, AxiosInstance } from 'axios';
 import dayjs from 'dayjs';
 import { camelCase, isNil, mapKeys, snakeCase } from 'lodash';
-import { plus } from 'number-precision';
 
 import { SoftswissComponentInterface } from './softswiss.component interface';
 import {
@@ -35,7 +34,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
   private readonly casinoId: string;
   private readonly betswap: BetswapComponent;
   private readonly cmsClient: AxiosInstance;
-  private readonly sofswissClient: AxiosInstance;
+  private readonly softswissClient: AxiosInstance;
 
   private cmsCache: { version: number | null; exp: number } = { version: null, exp: 0 };
 
@@ -51,7 +50,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       params: { token: config.cmsToken },
     });
 
-    this.sofswissClient = axios.create({
+    this.softswissClient = axios.create({
       baseURL: config.baseUrl,
     });
 
@@ -77,9 +76,15 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     };
 
     this.cmsClient.interceptors.response.use((response) => response, axiosErrorMiddleware);
-    this.sofswissClient.interceptors.response.use((response) => response, softswissErrorMiddleware);
+    this.softswissClient.interceptors.response.use(
+      (response) => response,
+      softswissErrorMiddleware,
+    );
 
     rpc.registerHandler(RpcCommand.GetCasinoGames, () => this.getCasinoGames());
+    rpc.registerHandler(RpcCommand.GetCasinoGame, (data) =>
+      this.getCasinoGame((data as { gameId: string }).gameId),
+    );
 
     rpc.registerHandler(RpcCommand.CreateCasinoSession, (data) =>
       this.createCasinoSession(data as CreateCasinoSessionInput),
@@ -175,22 +180,12 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     return data.story;
   }
   async createCasinoSession(input: CreateCasinoSessionInput): Promise<CreateCasinoSessionResponse> {
-    const { gameId, userId, currencyCode, gameCurrencyCode, session, profile } = input;
-    const game = await this.getCasinoGame(gameId);
-    const {
-      content: { enabled, bonusEnabled, identifier },
-    } = game;
-    if (!enabled) throw new Error('Game is not enabled');
-
-    const balance = bonusEnabled
-      ? plus(input.balance.main, input.balance.bonus)
-      : input.balance.main;
-
+    const { game, userId, balance, currencyCode, gameCurrencyCode, session, profile } = input;
     const { dateOfBirth } = profile;
 
     const payload = {
       casino_id: this.casinoId,
-      game: identifier,
+      game,
       currency: gameCurrencyCode,
       locale: session.locale,
       ip: session.ip,
@@ -217,7 +212,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
-    const { data } = await this.sofswissClient.post<SoftswissSession>('/sessions', buffer, {
+    const { data } = await this.softswissClient.post<SoftswissSession>('/sessions', buffer, {
       headers: {
         'Content-Type': 'application/json',
         'X-Request-Sign': signature,
@@ -226,7 +221,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
     const link = SoftswissComponent.pickCasinoGameLink(data);
     if (!link) {
-      this.logger.warn(`Empty ${gameId} game session: ${JSON.stringify(data)}`);
+      this.logger.warn(`Empty ${game} game session: ${JSON.stringify(data)}`);
       throw new Error('Game is unavailable');
     }
     return { link };
