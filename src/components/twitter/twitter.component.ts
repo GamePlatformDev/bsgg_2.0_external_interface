@@ -33,12 +33,12 @@ export class TwitterComponent {
     rpc.registerHandler(RpcCommand.AuthorizeTwitterAccount, async (data: unknown) =>
       this.authorizeAccount(data as TwitterOAuth2Input),
     );
-    rpc.registerHandler(RpcCommand.CallTwitterFollow, async (data: unknown) =>
-      this.follow(data as TwitterFollowInput),
+    rpc.registerHandler(RpcCommand.FollowTwitterBrand, async (data: unknown) =>
+      this.followBrand(data as TwitterFollowInput),
     );
   }
 
-  async getOAuth2Link(input: TwitterOAuth2LinkInput) {
+  async getOAuth2Link(input: TwitterOAuth2LinkInput): Promise<{ url: string }> {
     const callbackUrl = `${this.config.platformUrl}${input.callbackPath}`;
     const { url, codeVerifier, state } = this.api.generateOAuth2AuthLink(callbackUrl, {
       scope: ['twit.read', 'users.read', 'follows.write'],
@@ -88,7 +88,7 @@ export class TwitterComponent {
       username: profile.username,
     };
   }
-  async follow(input: TwitterFollowInput): Promise<{ success: boolean }> {
+  async followBrand(input: TwitterFollowInput): Promise<{ success: boolean }> {
     const { userId } = input;
     const session = await this.cache.get<TwitterSession>(`TWITTER_SESSION_${userId}`);
     this.logger.debug(`Handling follow for user ${input.userId}`);
