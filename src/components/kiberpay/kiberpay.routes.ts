@@ -89,7 +89,6 @@ export const KiberpayRouter: FastifyPluginAsync = async (
       reply.code(200).send(response);
     },
   );
-
   app.post(
     '/cashout-callback',
     {

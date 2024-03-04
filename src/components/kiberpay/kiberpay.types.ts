@@ -5,10 +5,12 @@ export interface RequestDeposit {
   customer_acc?: string; // Optional
   amount?: number; // Optional, Integer accuracy two decimals (float)
   currency: number; // Required, Currency amount in ISO 4217 format
-  pay_types?: string[]; // Optional, Range of available deposit options: [P2P, FPS, QR]
+  pay_type?: string; // Optional, Range of available deposit options: [P2P, FPS, QR]
   qr_bank?: string; // Optional, Only for QR, Bank QR code selection
   traffic_type?: string; // Optional, Customer traffic type, Possible FT or TR field values
-  callback_url?: string; // Optional, A callback URL with updated order parameters
+  callback_url?: string;
+  fail_url?: string;
+  success_url?: string;
 }
 
 export interface RequestDepositStatus {

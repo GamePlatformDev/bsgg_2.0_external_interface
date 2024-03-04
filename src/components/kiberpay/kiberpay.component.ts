@@ -1,9 +1,8 @@
+import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import {
-  IncomingMessage,
-  IncomingRpcMessage,
-  RabbitmqComponent,
-  RpcMessagePayload,
-} from '@bsgg/components/common/rabbitmq';
+  KIBERPAY_REQUEST_WORKER,
+  KIBERPAY_RESPONSE_INTERNAL,
+} from '@bsgg/components/kiberpay/kiberpay.constants';
 import { KiberpayInterface } from '@bsgg/components/kiberpay/kiberpay.interface';
 import {
   CallbackBody,
@@ -17,32 +16,18 @@ import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
-import {
-  KIBERPAY_REQUEST,
-  KIBERPAY_REQUEST_WORKER,
-  KIBERPAY_RESPONSE_INTERNAL,
-  KiberpayRpcCommands,
-} from './kiberpay.constants';
-
 export class KiberpayComponent implements KiberpayInterface {
   private readonly logger: Logger;
-  private readonly rabbitmq: RabbitmqComponent;
+  private readonly rpc: RpcComponent;
   private apiClient: AxiosInstance;
   private authKey: string;
   private accessToken: string;
   private payinCallbackUrl: string;
   private payoutCallbackUrl: string;
-  private commandHandlers = {
-    [KiberpayRpcCommands.RequestCashout]: this.requestCashout,
-    [KiberpayRpcCommands.GetCashoutStatus]: this.getCashoutStatus,
-    [KiberpayRpcCommands.RequestDeposit]: this.requestDeposit,
-    [KiberpayRpcCommands.GetDepositStatus]: this.getDepositStatus,
-    [KiberpayRpcCommands.GetMerchantBalance]: this.getMerchantBalance,
-  };
 
-  constructor(rabbitmq: RabbitmqComponent) {
+  constructor(rpc: RpcComponent) {
+    this.rpc = rpc;
     this.logger = new Logger('kiberbay');
-    this.rabbitmq = rabbitmq;
     this.authKey = config.get('kiberpay.authKey');
     this.accessToken = config.get('kiberpay.accessToken');
     this.payinCallbackUrl = config.get('kiberpay.payinCallbackUrl');
@@ -64,58 +49,46 @@ export class KiberpayComponent implements KiberpayInterface {
 
       return config;
     });
-
-    Object.keys(this.commandHandlers).forEach((key) => {
-      this.commandHandlers[key] = this.commandHandlers[key].bind(this);
-    });
   }
 
   async init() {
-    await this.rabbitmq.setup(KIBERPAY_REQUEST);
-    await this.rabbitmq.setup(KIBERPAY_RESPONSE_INTERNAL);
-    await this.rabbitmq.consume(KIBERPAY_RESPONSE_INTERNAL, async (message) => {
-      const { cmd } = (message as IncomingRpcMessage).payload;
-      this.logger.debug(`[Kiberpay]: Response received for ${cmd}`);
-    });
-    await this.rabbitmq.consume(KIBERPAY_REQUEST, async (message: IncomingMessage) => {
-      const { payload, replyTo } = message as IncomingRpcMessage;
-      const { id, cmd = '' } = payload;
-      this.logger.info(this.logMessage(cmd, id, JSON.stringify(payload)));
+    this.rpc.registerHandler(RpcCommand.RequestKiberpayDeposit, (data) =>
+      this.requestDeposit(data as RequestDeposit),
+    );
 
-      if (!replyTo) {
-        this.logger.warn(this.logMessage(cmd, id, 'with no replyTo skipped'));
-        return;
-      }
+    this.rpc.registerHandler(RpcCommand.RequestKiberpayCashout, (data) =>
+      this.requestCashout(data as RequestCashout),
+    );
 
-      this.logger.info(this.logMessage(cmd, id, 'Incoming rpc call'));
+    this.rpc.registerHandler(RpcCommand.GetKiberpayDepositStatus, (data) =>
+      this.getDepositStatus(data as RequestDepositStatus),
+    );
 
-      let data: unknown;
-      try {
-        data = await this.handleMessage(payload);
-        this.logger.debug(this.logMessage(cmd, id, 'handled'));
-      } catch (error) {
-        this.logger.info(`Message handle error: ${(error as Error).message}`);
-        data = { error: (error as Error).message };
-      }
+    this.rpc.registerHandler(RpcCommand.GetKiberpayCashoutStatus, (data) =>
+      this.getCashoutStatus(data as RequestCashoutStatus),
+    );
 
-      await this.rabbitmq.publish('', replyTo, { id, cmd, data });
-      this.logger.info(this.logMessage(cmd, id, `published to ${replyTo}`));
-    });
-
-    this.logger.info('RPC server is up and running');
+    this.rpc.registerHandler(RpcCommand.GetKiberpayMerchantBalance, () =>
+      this.getMerchantBalance(),
+    );
   }
 
-  private logMessage(cmd: string, id: string, msg: string) {
-    return `Message ${cmd}(${id}) ${msg}`;
-  }
+  public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
+    try {
+      const requestData = {
+        ...depositData,
+        callback_url: this.payinCallbackUrl,
+      };
 
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
-    const handler = this.commandHandlers[payload.cmd];
+      this.logger.info(JSON.stringify(depositData));
 
-    if (handler) {
-      return handler(payload.data);
-    } else {
-      return { error: `Unknown command ${payload.cmd}` };
+      const response = await this.apiClient.post('/api/v1/inrequest', requestData);
+
+      this.logger.info(JSON.stringify(response.data));
+
+      return response.data;
+    } catch (e) {
+      this.logger.error((e as Error).message);
     }
   }
 
@@ -139,30 +112,13 @@ export class KiberpayComponent implements KiberpayInterface {
     }
   }
 
-  public async getCashoutStatus(cashoutStatusData: RequestCashoutStatus): Promise<unknown> {
-    const response = await this.apiClient.post(`/v1/payout-status`, cashoutStatusData);
+  public async getDepositStatus(depositStatusData: RequestDepositStatus): Promise<unknown> {
+    const response = await this.apiClient.post(`/v1/inreg_status`, depositStatusData);
     return response.data;
   }
 
-  public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
-    try {
-      const requestData = {
-        ...depositData,
-        callback_url: this.payinCallbackUrl,
-      };
-
-      const response = await this.apiClient.post('/api/v1/inrequest', requestData);
-
-      this.logger.info(JSON.stringify(response.data));
-
-      return response.data;
-    } catch (e) {
-      this.logger.error((e as Error).message);
-    }
-  }
-
-  public async getDepositStatus(depositStatusData: RequestDepositStatus): Promise<unknown> {
-    const response = await this.apiClient.post(`/v1/inreg_status`, depositStatusData);
+  public async getCashoutStatus(cashoutStatusData: RequestCashoutStatus): Promise<unknown> {
+    const response = await this.apiClient.post(`/v1/payout-status`, cashoutStatusData);
     return response.data;
   }
 
@@ -171,33 +127,26 @@ export class KiberpayComponent implements KiberpayInterface {
     return response.data;
   }
 
-  public async cashOutCallBackHandler(data: CashOutCallbackBody) {
-    this.logger.info(JSON.stringify(data));
-    this.logger.info(
-      `${KiberpayRpcCommands.CashOutCallBackHandler} ${JSON.stringify(
-        KIBERPAY_REQUEST,
-      )} ${JSON.stringify(KIBERPAY_RESPONSE_INTERNAL.queue)}`,
-    );
-
-    return await this.rabbitmq.rpc(
+  public async callBackHandler(callbackData: CallbackBody): Promise<void> {
+    await this.rpc.publish(
       KIBERPAY_REQUEST_WORKER,
       {
-        cmd: KiberpayRpcCommands.CashOutCallBackHandler,
+        cmd: RpcCommand.KiberpayCallBackHandler,
         data: {
-          ...data,
+          ...callbackData,
         },
       },
       KIBERPAY_RESPONSE_INTERNAL.queue,
     );
   }
 
-  public async callBackHandler(data: CallbackBody) {
-    return await this.rabbitmq.rpc(
+  public async cashOutCallBackHandler(callbackData: CashOutCallbackBody): Promise<void> {
+    await this.rpc.publish(
       KIBERPAY_REQUEST_WORKER,
       {
-        cmd: KiberpayRpcCommands.CallBackHandler,
+        cmd: RpcCommand.KiberpayCashoutCallBackHandler,
         data: {
-          ...data,
+          ...callbackData,
         },
       },
       KIBERPAY_RESPONSE_INTERNAL.queue,

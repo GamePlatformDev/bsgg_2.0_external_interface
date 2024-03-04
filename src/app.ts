@@ -72,7 +72,7 @@ export default class App {
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
-    this.kiberpay = new KiberpayComponent(this.rabbitmq);
+    this.kiberpay = new KiberpayComponent(this.rpc);
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);

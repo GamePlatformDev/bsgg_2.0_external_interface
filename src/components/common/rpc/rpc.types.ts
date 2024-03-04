@@ -22,6 +22,15 @@ export enum RpcCommand {
   CreateBitbloxToken = 'CreateBitbloxToken',
   // Oddin
   GetOddinToken = 'GetOddinToken',
+  //Kiberpay
+  RequestKiberpayDeposit = 'RequestKiberPayDeposit',
+  RequestKiberpayCashout = 'RequestKiberpayCashout',
+  GetKiberpayDepositStatus = 'GetKiberpayDepositStatus',
+  GetKiberpayCashoutStatus = 'GetKiberpayCashoutStatus',
+  GetKiberpayMerchantBalance = 'GetKiberpayMerchantBalance',
+  GetKiberpayTransactionDetails = 'GetKiberpayTransactionDetails',
+  KiberpayCallBackHandler = 'KiberpayCallBackHandler',
+  KiberpayCashoutCallBackHandler = 'KiberpayCashoutCallBackHandler',
 }
 
 export type RpcErrorResponse = {
