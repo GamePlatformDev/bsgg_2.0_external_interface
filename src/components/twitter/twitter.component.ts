@@ -41,7 +41,7 @@ export class TwitterComponent {
   async getOAuth2Link(input: TwitterOAuth2LinkInput): Promise<{ url: string }> {
     const callbackUrl = `${this.config.platformUrl}${input.callbackPath}`;
     const { url, codeVerifier, state } = this.api.generateOAuth2AuthLink(callbackUrl, {
-      scope: ['twit.read', 'users.read', 'follows.write'],
+      scope: ['tweet.read', 'users.read', 'follows.write'],
     });
     this.logger.debug(`OAuth2 link generated for ${input.userId}`);
     const expiresAt = dayjs().add(TwitterComponent.defaultTTL, 's').unix();
