@@ -241,6 +241,7 @@ export type OperationInfoResponse = {
 };
 
 export type FeeEstimateResponse = {
+  baseCoin: string;
   feeEstimate: string;
   feeEstimateUsd: number;
 };
