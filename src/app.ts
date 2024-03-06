@@ -17,6 +17,7 @@ import { PittbossComponent } from '@bsgg/components/pittboss';
 import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
+import { TwitterComponent } from '@bsgg/components/twitter';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { bitgoConfig } from '@bsgg/config/bitgo';
 import { Logger } from '@bsgg/lib/logger';
@@ -46,6 +47,7 @@ export default class App {
   private readonly bitgo: BitgoComponent;
   private readonly pittboss: PittbossComponent;
   private readonly bitblox: BitbloxComponent;
+  private readonly twitter: TwitterComponent;
 
   constructor() {
     this.server = Fastify({
@@ -69,6 +71,10 @@ export default class App {
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
+    this.twitter = new TwitterComponent(this.rpc, this.redis, {
+      ...config.get('twitter'),
+      platformUrl: config.get('app.platformUrl'),
+    });
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);

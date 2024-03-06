@@ -29,7 +29,7 @@ export enum RpcCommand {
   // Twitter
   GetTwitterOAuth2Link = 'GetTwitterOAuth2Link',
   AuthorizeTwitterAccount = 'AuthorizeTwitterAccount',
-  CallTwitterFollow = 'CallTwitterFollow',
+  FollowTwitterBrand = 'FollowTwitterBrand',
 }
 
 export type RpcErrorResponse = {
