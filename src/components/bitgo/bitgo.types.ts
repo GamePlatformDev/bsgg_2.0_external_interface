@@ -272,6 +272,8 @@ export type GetFeeResponse = {
   feeData: {
     lamportsPerSignature: string;
   };
+  feePerKb?: number;
+  cpfpFeePerKb?: number;
 };
 
 export type BitgoRecipient = {
