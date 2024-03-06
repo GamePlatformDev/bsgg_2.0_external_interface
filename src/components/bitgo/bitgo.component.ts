@@ -504,8 +504,12 @@ export class BitgoComponent implements BitgoInterface {
     const baseCoin = this.BaseCoins[network.id];
     const rate = await this.getRate(baseCoin?.name);
     const decimals = baseCoin?.decimals ?? 18;
-    const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
-    const feeEstimateUsd = ceil(multiply(+feeEstimate, rate), 4);
+    const feeValue =
+      fee.feeEstimate ??
+      (fee.feePerKb && Math.floor(fee.feePerKb * 0.4))?.toString() ??
+      fee.fee.toString();
+    const feeEstimate = formatUnits(feeValue, decimals);
+    const feeEstimateUsd = ceil(multiply(+feeEstimate, rate), 2);
     return { baseCoin: baseCoin.name, feeEstimate, feeEstimateUsd };
   }
 
