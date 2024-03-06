@@ -70,6 +70,7 @@ export class TwitterComponent {
     });
     this.logger.debug(`User ${input.userId} authorized`);
     const expiresAt = dayjs().add(expiresIn, 's').unix();
+    session.authorized = true;
     session.accessToken = accessToken;
     session.refreshToken = refreshToken;
     session.expiresAt = expiresAt;
