@@ -1,6 +1,7 @@
 export enum RpcCommand {
   // Casino
   GetCasinoGames = 'GetCasinoGames',
+  GetCasinoGame = 'GetCasinoGame',
   CreateCasinoSession = 'CreateCasinoSession',
   // Currency
   GetCurrencyRates = 'GetCurrencyRates',
@@ -31,6 +32,13 @@ export enum RpcCommand {
   GetKiberpayTransactionDetails = 'GetKiberpayTransactionDetails',
   KiberpayCallBackHandler = 'KiberpayCallBackHandler',
   KiberpayCashoutCallBackHandler = 'KiberpayCashoutCallBackHandler',
+  // Affilka
+  ExportAffilkaPlayers = 'ExportAffilkaPlayers',
+  ExportAffilkaActivity = 'ExportAffilkaActivity',
+  // Twitter
+  GetTwitterOAuth2Link = 'GetTwitterOAuth2Link',
+  AuthorizeTwitterAccount = 'AuthorizeTwitterAccount',
+  FollowTwitterBrand = 'FollowTwitterBrand',
 }
 
 export type RpcErrorResponse = {

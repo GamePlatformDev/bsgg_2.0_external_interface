@@ -1,17 +1,4 @@
-// User Type
-export interface User {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  userName: string;
-  dateOfBirth: Date;
-  affiliateSlug: string;
-  createdAt: Date;
-  country: string;
-}
-
-export interface AffilkaUser {
+export interface AffilkaPlayer {
   tag: string;
   email: string;
   user_id: string;
@@ -60,3 +47,8 @@ export interface ActivityReport {
   to: string;
   items: UserActivity[];
 }
+
+export type AffilkaExportResponse = {
+  result: 'Success' | 'Failure';
+  message?: string;
+};

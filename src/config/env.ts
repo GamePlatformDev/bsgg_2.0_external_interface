@@ -22,6 +22,12 @@ const config = convict({
       env: 'BASE_URL',
       default: '',
     },
+    platformUrl: {
+      doc: 'Main frontend url',
+      format: String,
+      env: 'PLATFORM_URL',
+      default: 'https://betswap.gg',
+    },
   },
   env: {
     doc: 'The application environment.',
@@ -558,6 +564,27 @@ const config = convict({
     format: String,
     default: 'r23k1j4gjk21gj3as21jk',
     env: 'BITBLOX_SECRET',
+  },
+
+  twitter: {
+    clientId: {
+      doc: 'Twitter client ID',
+      format: String,
+      default: '',
+      env: 'TWITTER_CLIENT_ID',
+    },
+    clientSecret: {
+      doc: 'Twitter client secret',
+      format: String,
+      default: '',
+      env: 'TWITTER_CLIENT_SECRET',
+    },
+    brandId: {
+      doc: 'Betswap twitter account ID',
+      format: String,
+      default: '',
+      env: 'TWITTER_BRAND_ID',
+    },
   },
 });
 

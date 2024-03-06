@@ -19,6 +19,7 @@ import { PittbossComponent } from '@bsgg/components/pittboss';
 import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
+import { TwitterComponent } from '@bsgg/components/twitter';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { bitgoConfig } from '@bsgg/config/bitgo';
 import { Logger } from '@bsgg/lib/logger';
@@ -49,6 +50,7 @@ export default class App {
   private readonly pittboss: PittbossComponent;
   private readonly bitblox: BitbloxComponent;
   private readonly kiberpay: KiberpayComponent;
+  private readonly twitter: TwitterComponent;
 
   constructor() {
     this.server = Fastify({
@@ -68,11 +70,15 @@ export default class App {
     this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
-    this.affilka = new AffilkaComponent(this.rabbitmq);
+    this.affilka = new AffilkaComponent(this.rpc);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
     this.kiberpay = new KiberpayComponent(this.rpc);
+    this.twitter = new TwitterComponent(this.rpc, this.redis, {
+      ...config.get('twitter'),
+      platformUrl: config.get('app.platformUrl'),
+    });
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
@@ -136,7 +142,6 @@ export default class App {
     await this.astroPay.init();
     await this.savvixPay.init();
     await this.payKassma.init();
-    await this.affilka.init();
     await this.currency.init();
     await this.bitgo.init();
     await this.payaza.init();
