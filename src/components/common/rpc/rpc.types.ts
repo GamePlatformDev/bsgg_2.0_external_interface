@@ -42,6 +42,7 @@ export enum RpcCommand {
   // Instagram
   GetInstagramOAuth2Link = 'GetInstagramOAuth2Link',
   AuthorizeInstagramAccount = 'AuthorizeInstagramAccount',
+  UnauthorizeInstagramAccount = 'UnauthorizeInstagramAccount',
 }
 
 export type RpcErrorResponse = {

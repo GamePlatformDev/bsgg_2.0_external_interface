@@ -42,6 +42,9 @@ export class InstagramComponent {
     rpc.registerHandler(RpcCommand.AuthorizeInstagramAccount, async (input) =>
       this.authorizeAccount(input as InstagramOAuth2Input),
     );
+    rpc.registerHandler(RpcCommand.UnauthorizeInstagramAccount, async (input) =>
+      this.unauthorizeAccount(input as { userId: string }),
+    );
   }
 
   async getOAuth2Link(input: InstagramOAuth2LinkInput) {
@@ -96,5 +99,10 @@ export class InstagramComponent {
     });
     this.logger.info(`Account ${accountId} details received`);
     return data;
+  }
+
+  async unauthorizeAccount({ userId }: { userId: string }) {
+    await this.cache.del(`INSTAGRAM_SESSION_${userId}`);
+    return { success: true };
   }
 }
