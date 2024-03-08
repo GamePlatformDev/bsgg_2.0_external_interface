@@ -71,7 +71,7 @@ export class InstagramComponent {
     this.logger.info(`OAuth2 link for user ${userId} crated`);
     return { url };
   }
-  async authorizeAccount(input: InstagramOAuth2Input): Promise<{ account: InstagramAccount }> {
+  async authorizeAccount(input: InstagramOAuth2Input): Promise<InstagramAccount> {
     const { userId, code } = input;
     this.logger.debug(`Authorizing user ${userId}`);
     const session = await this.cache.get<InstagramSession>(`INSTAGRAM_SESSION_${userId}`);
@@ -88,7 +88,7 @@ export class InstagramComponent {
     session.authorized = true;
     session.accessToken = data.access_token;
     await this.cache.set(`INSTAGRAM_SESSION_${userId}`, session);
-    return { account: await this.getAccount(session) };
+    return await this.getAccount(session);
   }
 
   async getAccount(session: InstagramSession): Promise<InstagramAccount> {
