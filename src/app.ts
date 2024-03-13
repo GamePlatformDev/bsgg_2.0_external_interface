@@ -18,12 +18,12 @@ import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { PittbossComponent } from '@bsgg/components/pittboss';
 import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
-import { SavvixPayComponent, SavvixPayRouter } from '@bsgg/components/savvix-pay';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import { TwitterComponent } from '@bsgg/components/twitter';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { bitgoConfig } from '@bsgg/config/bitgo';
 import { Logger } from '@bsgg/lib/logger';
+import { fastifySentry } from '@immobiliarelabs/fastify-sentry';
 import Fastify from 'fastify';
 import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
@@ -33,15 +33,16 @@ import { redisConnectionOptions } from './config/redis';
 
 export default class App {
   private readonly server: AppServer;
+  public environment: string;
   private readonly rabbitmq: RabbitmqComponent;
   private readonly betswap: BetswapComponent;
   private readonly feed: FeedComponent;
   private readonly rpc: RpcComponent;
+  private readonly sentryDsn: string;
   private readonly currency: CurrencyComponent;
   private readonly softswiss: SoftswissComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly payaza: PayazaComponent;
-  private readonly savvixPay: SavvixPayComponent;
   private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
   private readonly affilka: AffilkaComponent;
@@ -60,16 +61,17 @@ export default class App {
       trustProxy: true,
     }) as AppServer;
     this.logger = new Logger('App');
+    this.environment = config.get('env');
     this.rabbitmq = new RabbitmqComponent();
     this.redis = new RedisComponent(redisConnectionOptions as RedisOptions);
     this.betswap = new BetswapComponent(this.rabbitmq);
     this.feed = new FeedComponent(this.rabbitmq);
     this.rpc = new RpcComponent(this.rabbitmq);
+    this.sentryDsn = config.get('sentry');
     this.currency = new CurrencyComponent(this.rpc, this.feed, this.redis, config.get('currency'));
     this.softswiss = new SoftswissComponent(config.get('softswiss'), this.betswap, this.rpc);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.payaza = new PayazaComponent(this.rabbitmq);
-    this.savvixPay = new SavvixPayComponent(this.rabbitmq);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
     this.affilka = new AffilkaComponent(this.rpc);
@@ -104,7 +106,6 @@ export default class App {
     this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('astroPay', this.astroPay);
-    this.server.decorate('savvixPay', this.savvixPay);
     this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('affilka', this.affilka);
@@ -119,7 +120,6 @@ export default class App {
     this.logger.info('Registering routers');
     this.server.register(SoftswissRouter, { prefix: '/softswiss' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
-    this.server.register(SavvixPayRouter, { prefix: '/savvix-pay' });
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
@@ -140,7 +140,6 @@ export default class App {
     await this.feed.init();
     await this.rpc.init();
     await this.astroPay.init();
-    await this.savvixPay.init();
     await this.payKassma.init();
     await this.currency.init();
     await this.bitgo.init();
@@ -161,6 +160,14 @@ export default class App {
       global: true,
       runFirst: true,
       encoding: false,
+    });
+
+    this.server.register(fastifySentry, {
+      dsn: this.sentryDsn,
+      environment: this.environment,
+      release: '0.0.1',
+      sampleRate: 1,
+      tracesSampleRate: 1,
     });
   }
 }

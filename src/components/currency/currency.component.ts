@@ -1,6 +1,7 @@
 import { FeedComponent, FeedEvent } from '@bsgg/components/common/feed';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
+import { CurrencyExceptions } from '@bsgg/components/currency/currency.constants';
 import Cache from '@bsgg/lib/cache';
 import { mapLimit } from 'async';
 import dayjs from 'dayjs';
@@ -9,7 +10,6 @@ import { groupBy, keyBy } from 'lodash';
 import { CoinApiComponent } from './coinApi';
 import { Currency, CurrencyConfig, CurrencyRate, GetRatesOptions } from './currency.types';
 import { OpenExchangeComponent } from './openExchange';
-import { CurrencyExceptions } from '@bsgg/components/currency/currency.constants';
 
 export class CurrencyComponent {
   private readonly feed: FeedComponent;
@@ -52,21 +52,46 @@ export class CurrencyComponent {
     // }
   }
 
+  /**
+   * The function `getRates` retrieves currency exchange rates, caching and persisting them while handling API calls for
+   * uncached currencies.
+   * @param {Currency[]} currencies - The `currencies` parameter in the `getRates` function is an array of Currency
+   * objects. Each Currency object likely has properties such as `code` (currency code like USD, EUR), `isCrypto` (boolean
+   * indicating if it's a cryptocurrency), and possibly other relevant information about the currency
+   * @param {GetRatesOptions} [options] - The `options` parameter in the `getRates` function is an optional object that can
+   * contain configuration options for fetching currency rates. In this function, the `maxAge` option is used to specify
+   * the maximum age of cached rates that should be considered valid. If the cached rates are older than the
+   * @returns The `getRates` function returns a Promise that resolves to an array of `CurrencyRate` objects. These objects
+   * represent the exchange rates for the specified currencies. The function first retrieves cached rates based on the
+   * provided currencies and options, then fetches fresh rates for any uncached currencies using external APIs (coinApi and
+   * openExchange). Finally, it persists the fresh rates and returns a combined array of cached
+   */
   async getRates(currencies: Currency[], options?: GetRatesOptions): Promise<CurrencyRate[]> {
     const { maxAge = null } = options ?? {};
     const timestamp = maxAge ? dayjs().subtract(maxAge, 's').unix() : null;
     const cached = await this.retrieveCachedRates(currencies, timestamp);
     const cacheMap = keyBy(cached, 'code');
     const uncached = currencies.filter((currency) => !cacheMap[currency.code]);
-    const { coinApi, openExchange } = groupBy(
+    const groups = groupBy(
       uncached,
       ({ isCrypto, code }) => CurrencyExceptions[code] ?? (isCrypto ? 'coinApi' : 'openExchange'),
     );
-    const [openExchangeRates, coinApiRates] = await Promise.all([
-      this.openExchange.getRates(openExchange ?? []),
-      this.coinApi.getRates(coinApi ?? []),
-    ]);
-    const freshEntries = openExchangeRates.concat(coinApiRates);
+
+    const ratePromises = [
+      groups.coinApi ? this.coinApi.getRates(groups.coinApi) : Promise.resolve([]),
+      groups.openExchange ? this.openExchange.getRates(groups.openExchange) : Promise.resolve([]),
+    ];
+
+    const results = await Promise.allSettled(ratePromises);
+    const freshEntries = results.reduce<CurrencyRate[]>((acc, result) => {
+      if (result.status === 'fulfilled') {
+        return acc.concat(result.value);
+      }
+      // Log rejected promise error
+      console.error('API call failed:', result.reason);
+      return acc;
+    }, []);
+
     await this.persistRates(freshEntries);
     return cached.concat(freshEntries);
   }
@@ -100,6 +125,7 @@ export class CurrencyComponent {
   async getRealtimeCurrencies(): Promise<Currency[] | null> {
     return this.cache.get<Currency[]>('CURRENCY_REALTIME');
   }
+
   async setRealtimeCurrencies(currencies: Currency[]) {
     await this.cache.set('CURRENCY_REALTIME', currencies, 365 * 24 * 3600);
     await this.coinApi.subscribe(currencies);
