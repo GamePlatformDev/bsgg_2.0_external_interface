@@ -8,6 +8,7 @@ import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
+import { InstagramComponent } from '@bsgg/components/instagram';
 import { KiberpayComponent } from '@bsgg/components/kiberpay';
 import { KiberpayRouter } from '@bsgg/components/kiberpay/kiberpay.routes';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
@@ -52,6 +53,7 @@ export default class App {
   private readonly bitblox: BitbloxComponent;
   private readonly kiberpay: KiberpayComponent;
   private readonly twitter: TwitterComponent;
+  private readonly instagram: InstagramComponent;
 
   constructor() {
     this.server = Fastify({
@@ -77,10 +79,8 @@ export default class App {
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
     this.kiberpay = new KiberpayComponent(this.rpc);
-    this.twitter = new TwitterComponent(this.rpc, this.redis, {
-      ...config.get('twitter'),
-      platformUrl: config.get('app.platformUrl'),
-    });
+    this.twitter = new TwitterComponent(this.rpc, this.redis, config.get('twitter'));
+    this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);

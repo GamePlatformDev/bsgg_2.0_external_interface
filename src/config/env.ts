@@ -570,6 +570,38 @@ const config = convict({
       default: '',
       env: 'TWITTER_BRAND_ID',
     },
+    platformUrl: {
+      doc: 'Copy of app.platform url',
+      format: String,
+      env: 'PLATFORM_URL',
+      default: 'https://betswap.gg',
+    },
+  },
+  instagram: {
+    clientId: {
+      doc: 'Instagram client ID',
+      format: String,
+      default: '',
+      env: 'INSTAGRAM_CLIENT_ID',
+    },
+    clientSecret: {
+      doc: 'Instagram client secret',
+      format: String,
+      default: '',
+      env: 'INSTAGRAM_CLIENT_SECRET',
+    },
+    callbackPath: {
+      doc: 'Instagram callback path',
+      format: String,
+      default: '/callbacks/instagram',
+      env: 'INSTAGRAM_CALLBACK_PATH',
+    },
+    platformUrl: {
+      doc: 'Copy of app.platform url',
+      format: String,
+      env: 'PLATFORM_URL',
+      default: 'https://betswap.gg',
+    },
   },
 });
 

@@ -82,6 +82,7 @@ export default class Logger {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   error(message: string, meta?: any) {
-    this.logger.error(message, meta);
+    const metaStr = meta ? JSON.stringify(meta, null, 2) : '';
+    this.logger.error(`${message}\n${metaStr}`);
   }
 }

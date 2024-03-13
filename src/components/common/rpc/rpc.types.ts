@@ -39,6 +39,10 @@ export enum RpcCommand {
   GetTwitterOAuth2Link = 'GetTwitterOAuth2Link',
   AuthorizeTwitterAccount = 'AuthorizeTwitterAccount',
   FollowTwitterBrand = 'FollowTwitterBrand',
+  // Instagram
+  GetInstagramOAuth2Link = 'GetInstagramOAuth2Link',
+  AuthorizeInstagramAccount = 'AuthorizeInstagramAccount',
+  UnauthorizeInstagramAccount = 'UnauthorizeInstagramAccount',
 }
 
 export type RpcErrorResponse = {
