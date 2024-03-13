@@ -59,7 +59,7 @@ export const ERC20_ABI = [
   },
 ];
 
-export enum SavvixPayNetwork {
+export enum BlockChainNetwork {
   trx = 'trx',
   eth = 'eth',
   bsc = 'bsc',

@@ -2,11 +2,11 @@ import config from '@bsgg/config';
 import { ethers } from 'ethers';
 import TronWeb from 'tronweb';
 
-import { ERC20_ABI, RPC_URLS, SavvixPayNetwork, TRC20_ABI } from './blockchain.constants';
+import { BlockChainNetwork, ERC20_ABI, RPC_URLS, TRC20_ABI } from './blockchain.constants';
 import { Mode } from './blockchain.types';
 
 export default class CheckTransactions {
-  private getRpcUrl = (network: SavvixPayNetwork, mode: Mode): string => {
+  private getRpcUrl = (network: BlockChainNetwork, mode: Mode): string => {
     return RPC_URLS[network][mode];
   };
 
@@ -151,7 +151,7 @@ export default class CheckTransactions {
   /**
    * The function `checkTransactionExistence` checks if a transaction exists on a given network with a specific transaction
    * hash, expected address, and expected amount, with an optional tolerance for the amount.
-   * @param {SavvixPayNetwork} network - The `network` parameter is an enum that represents the network type. It can have
+   * @param {BlockChainNetwork} network - The `network` parameter is an enum that represents the network type. It can have
    * one of the following values:
    * @param {string} txHash - The `txHash` parameter is a string that represents the transaction hash of the transaction
    * you want to check for existence. This hash uniquely identifies a transaction on the blockchain network.
@@ -167,7 +167,7 @@ export default class CheckTransactions {
    * @returns a Promise that resolves to a boolean value.
    */
   public async checkTransactionExistence(
-    network: SavvixPayNetwork,
+    network: BlockChainNetwork,
     txHash: string,
     expectedAddress: string,
     expectedAmount: number,
@@ -182,15 +182,15 @@ export default class CheckTransactions {
 
     try {
       switch (network) {
-        case SavvixPayNetwork.trx:
+        case BlockChainNetwork.trx:
           transactionData = await this.checkTRXTransactionExistence(
             txHash,
             expectedAddress,
             rpcUrl,
           );
           break;
-        case SavvixPayNetwork.eth:
-        case SavvixPayNetwork.bsc:
+        case BlockChainNetwork.eth:
+        case BlockChainNetwork.bsc:
           transactionData = await this.checkETHTransactionExistence(
             txHash,
             expectedAddress,
