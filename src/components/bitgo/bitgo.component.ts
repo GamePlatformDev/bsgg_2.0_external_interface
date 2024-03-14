@@ -34,11 +34,12 @@ import {
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
+import { getErrorInterceptor } from '@bsgg/lib/axios';
 import Cache from '@bsgg/lib/cache';
 import { Deferred } from '@bsgg/lib/deferred';
 import { Logger } from '@bsgg/lib/logger';
 import { doWhilst, mapLimit, mapSeries } from 'async';
-import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
 import { ceil, floor, isNil, mapValues, multiply, omit, omitBy } from 'lodash';
 
@@ -125,16 +126,7 @@ export class BitgoComponent implements BitgoInterface {
       return config;
     });
 
-    this.bitgo.interceptors.response.use(
-      (response) => response,
-      (error: AxiosError) => {
-        const { response } = error as AxiosError<{ message: string }>;
-        const message = response?.data?.message ?? response?.statusText ?? error.message;
-        this.logger.error(`Request failed ${response?.status ?? 'N/A'}: ${message}`);
-        const err = new Error(`${response?.status}: ${message}`);
-        return Promise.reject(err);
-      },
-    );
+    this.bitgo.interceptors.response.use((response) => response, getErrorInterceptor(this.logger));
   }
 
   get BaseCoins() {

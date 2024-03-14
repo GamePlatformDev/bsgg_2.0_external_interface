@@ -42,7 +42,12 @@ const config = convict({
     default: 8080,
     env: 'PORT',
   },
-
+  sentry: {
+    doc: 'Sentry DSN',
+    format: String,
+    default: '',
+    env: 'SENTRY_DSN_ENDPOINT',
+  },
   adapter: {
     original: {
       apiKey: {
@@ -268,26 +273,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'KIBER_PAY_PAYOUT_CALLBACK_URL',
-    },
-  },
-  savvixPay: {
-    apiKey: {
-      doc: 'Savvix ApiKey',
-      format: String,
-      default: '',
-      env: 'SAVVIX_PAY_API_KEY',
-    },
-    privateKey: {
-      doc: 'Savvix secretKey',
-      format: String,
-      default: '',
-      env: 'SAVVIX_PAY_PRIVATE_KEY',
-    },
-    baseURL: {
-      doc: 'Savvix baseURL',
-      format: String,
-      default: 'https://test.savvixpay.com',
-      env: 'SAVVIX_PAY_BASE_URL',
     },
   },
   oddin: {
@@ -584,6 +569,38 @@ const config = convict({
       format: String,
       default: '',
       env: 'TWITTER_BRAND_ID',
+    },
+    platformUrl: {
+      doc: 'Copy of app.platform url',
+      format: String,
+      env: 'PLATFORM_URL',
+      default: 'https://betswap.gg',
+    },
+  },
+  instagram: {
+    clientId: {
+      doc: 'Instagram client ID',
+      format: String,
+      default: '',
+      env: 'INSTAGRAM_CLIENT_ID',
+    },
+    clientSecret: {
+      doc: 'Instagram client secret',
+      format: String,
+      default: '',
+      env: 'INSTAGRAM_CLIENT_SECRET',
+    },
+    callbackPath: {
+      doc: 'Instagram callback path',
+      format: String,
+      default: '/callbacks/instagram',
+      env: 'INSTAGRAM_CALLBACK_PATH',
+    },
+    platformUrl: {
+      doc: 'Copy of app.platform url',
+      format: String,
+      env: 'PLATFORM_URL',
+      default: 'https://betswap.gg',
     },
   },
 });
