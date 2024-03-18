@@ -78,7 +78,7 @@ export default class App {
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
-    this.kiberpay = new KiberpayComponent(this.rpc);
+    this.kiberpay = new KiberpayComponent(this.rpc, this.betswap);
     this.twitter = new TwitterComponent(this.rpc, this.redis, config.get('twitter'));
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
 
