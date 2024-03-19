@@ -1,8 +1,5 @@
+import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
-import {
-  KIBERPAY_REQUEST_WORKER,
-  KIBERPAY_RESPONSE_INTERNAL,
-} from '@bsgg/components/kiberpay/kiberpay.constants';
 import { KiberpayInterface } from '@bsgg/components/kiberpay/kiberpay.interface';
 import {
   CallbackBody,
@@ -19,14 +16,16 @@ import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 export class KiberpayComponent implements KiberpayInterface {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
+  private readonly betswap: BetswapComponent;
   private apiClient: AxiosInstance;
   private authKey: string;
   private accessToken: string;
   private payinCallbackUrl: string;
   private payoutCallbackUrl: string;
 
-  constructor(rpc: RpcComponent) {
+  constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.rpc = rpc;
+    this.betswap = betswap;
     this.logger = new Logger('kiberbay');
     this.authKey = config.get('kiberpay.authKey');
     this.accessToken = config.get('kiberpay.accessToken');
@@ -128,28 +127,10 @@ export class KiberpayComponent implements KiberpayInterface {
   }
 
   public async callBackHandler(callbackData: CallbackBody): Promise<void> {
-    await this.rpc.publish(
-      KIBERPAY_REQUEST_WORKER,
-      {
-        cmd: RpcCommand.KiberpayCallBackHandler,
-        data: {
-          ...callbackData,
-        },
-      },
-      KIBERPAY_RESPONSE_INTERNAL.queue,
-    );
+    await this.betswap.processKiberpayDeposit<unknown>(callbackData);
   }
 
-  public async cashOutCallBackHandler(callbackData: CashOutCallbackBody): Promise<void> {
-    await this.rpc.publish(
-      KIBERPAY_REQUEST_WORKER,
-      {
-        cmd: RpcCommand.KiberpayCashoutCallBackHandler,
-        data: {
-          ...callbackData,
-        },
-      },
-      KIBERPAY_RESPONSE_INTERNAL.queue,
-    );
+  public async cashOutCallBackHandler(data: CashOutCallbackBody): Promise<void> {
+    await this.betswap.processKiberpayWithdrawal<unknown>(data);
   }
 }

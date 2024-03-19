@@ -1,11 +1,9 @@
 import {
   IncomingMessage,
   IncomingRpcMessage,
-  OutcomingMessage,
   RabbitmqComponent,
   RpcError,
   RpcMessagePayload,
-  SetupOptions,
 } from '@bsgg/components/common/rabbitmq';
 import { EXTERNAL_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
@@ -72,9 +70,5 @@ export class RpcComponent implements RpcComponentInterface {
       throw new Error(`Handler for command ${payload.cmd} was not registered`);
     }
     return await handler(payload.data);
-  }
-
-  async publish(setup: SetupOptions, payload: OutcomingMessage, replyTo: string): Promise<unknown> {
-    return this.rabbitmq.rpc(setup, payload, replyTo);
   }
 }
