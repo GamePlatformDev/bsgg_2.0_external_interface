@@ -13,7 +13,6 @@ import {
   CasinoRequest,
   CasinoResponse,
 } from './betswap.types';
-import { UserWallet } from '@bsgg/components/bitblox';
 
 export class BetswapComponent implements BetswapComponentInterface {
   private readonly rabbitmq: RabbitmqComponent;
@@ -66,6 +65,16 @@ export class BetswapComponent implements BetswapComponentInterface {
 
   async updateTransaction<T>(data: unknown): Promise<T> {
     const response = await this.sendRequest(BetswapCommands.CreateBitbloxTransaction, data);
+    return (response as { data: T }).data;
+  }
+
+  async processKiberpayDeposit<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.ProcessKiberpayDeposit, data);
+    return (response as { data: T }).data;
+  }
+
+  async processKiberpayWithdrawal<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.ProcessKiberpayWithdrawal, data);
     return (response as { data: T }).data;
   }
 }

@@ -42,6 +42,7 @@ import { doWhilst, mapLimit, mapSeries } from 'async';
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
 import { ceil, floor, isNil, mapValues, multiply, omit, omitBy } from 'lodash';
+import { plus } from 'number-precision';
 
 import { ConsolidationManager, StartConsolidationInput } from './consolidation';
 import { WebhookManager } from './webhook';
@@ -254,6 +255,7 @@ export class BitgoComponent implements BitgoInterface {
       sequenceId: transfer.sequenceId,
       amount: input.amount,
       usdAmount: 0,
+      fee: 0,
       status: BitgoComponent.stateToStatusMap[transfer.state],
     };
   }
@@ -312,11 +314,15 @@ export class BitgoComponent implements BitgoInterface {
       return { code: ProcessTransferResult.UnsupportedCoin };
     }
 
-    const { id, txid, type, sequenceId, label } = transfer;
+    const { id, txid, type, sequenceId, label, feeString, payGoFeeString } = transfer;
     const valueString =
       type === 'receive' ? transfer.baseValueWithoutFeesString : transfer.valueString;
     const amount = +formatUnits(valueString, coin.decimals);
     const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
+    const fee = plus(
+      formatUnits(feeString, baseCoin.decimals),
+      formatUnits(payGoFeeString, baseCoin.decimals),
+    );
 
     if (type === 'receive' && !label) return { code: ProcessTransferResult.MissingDepositAddress };
     const labeledEntry = transfer.entries.find((entry) => entry.label === label);
@@ -345,6 +351,7 @@ export class BitgoComponent implements BitgoInterface {
       address: originalAddress?.address ?? labeledEntry?.address,
       amount,
       usdAmount,
+      fee,
       sequenceId,
       status: BitgoComponent.stateToStatusMap[transfer.state],
     };
