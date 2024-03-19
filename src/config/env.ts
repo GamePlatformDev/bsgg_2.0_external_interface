@@ -275,6 +275,32 @@ const config = convict({
       env: 'KIBER_PAY_PAYOUT_CALLBACK_URL',
     },
   },
+  paycos: {
+    token: {
+      doc: 'Paycos token',
+      format: String,
+      default: '',
+      env: 'PAYCOS_TOKEN',
+    },
+    baseURL: {
+      doc: 'Paycos baseURL',
+      format: String,
+      default: 'https://gateway-router-dev.paycos.dev',
+      env: 'PAYCOS_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'Paycos callback url',
+      format: String,
+      default: '',
+      env: 'PAYCOS_PAYIN_CALLBACK_URL',
+    },
+    payoutCallbackUrl: {
+      doc: 'Paycos payout callback url',
+      format: String,
+      default: '',
+      env: 'PAYCOS_PAYOUT_CALLBACK_URL',
+    },
+  },
   oddin: {
     ipList: {
       doc: 'Oddin whitelisted urls',

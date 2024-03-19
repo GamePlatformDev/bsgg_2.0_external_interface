@@ -17,6 +17,8 @@ export enum BetswapCommands {
   ProcessOddinDebit = 'ProcessOddinDebit',
   ProcessKiberpayDeposit = 'ProcessKiberpayDeposit',
   ProcessKiberpayWithdrawal = 'ProcessKiberpayWithdrawal',
+  ProcessPaycosDeposit = 'ProcessPaycosDeposit',
+  ProcessPaycosWithdrawal = 'ProcessPaycosWithdrawal',
 }
 
 // From platform to vyking
