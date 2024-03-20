@@ -22,6 +22,12 @@ const config = convict({
       env: 'BASE_URL',
       default: '',
     },
+    platformUrl: {
+      doc: 'Main frontend url',
+      format: String,
+      env: 'PLATFORM_URL',
+      default: 'https://betswap.gg',
+    },
   },
   env: {
     doc: 'The application environment.',
@@ -36,7 +42,12 @@ const config = convict({
     default: 8080,
     env: 'PORT',
   },
-
+  sentry: {
+    doc: 'Sentry DSN',
+    format: String,
+    default: '',
+    env: 'SENTRY_DSN_ENDPOINT',
+  },
   adapter: {
     original: {
       apiKey: {
@@ -232,24 +243,36 @@ const config = convict({
       env: 'PITT_BOSS_PAYOUT_CALLBACK_URL',
     },
   },
-  savvixPay: {
-    apiKey: {
-      doc: 'Savvix ApiKey',
+  kiberpay: {
+    authKey: {
+      doc: 'Kiberpay authKey',
       format: String,
       default: '',
-      env: 'SAVVIX_PAY_API_KEY',
+      env: 'KIBER_PAY_AUTH_KEY',
     },
-    privateKey: {
-      doc: 'Savvix secretKey',
+    accessToken: {
+      doc: 'Kiberpay accessToken',
       format: String,
       default: '',
-      env: 'SAVVIX_PAY_PRIVATE_KEY',
+      env: 'KIBER_PAY_ACCESS_TOKEN',
     },
     baseURL: {
-      doc: 'Savvix baseURL',
+      doc: 'Kiberpay baseURL',
       format: String,
-      default: 'https://test.savvixpay.com',
-      env: 'SAVVIX_PAY_BASE_URL',
+      default: 'https://api.ptpiyou.com',
+      env: 'KIBER_PAY_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'Kiberpay callback url',
+      format: String,
+      default: '',
+      env: 'KIBER_PAY_PAYIN_CALLBACK_URL',
+    },
+    payoutCallbackUrl: {
+      doc: 'Kiberpay payout callback url',
+      format: String,
+      default: '',
+      env: 'KIBER_PAY_PAYOUT_CALLBACK_URL',
     },
   },
   oddin: {
@@ -526,6 +549,59 @@ const config = convict({
     format: String,
     default: 'r23k1j4gjk21gj3as21jk',
     env: 'BITBLOX_SECRET',
+  },
+
+  twitter: {
+    clientId: {
+      doc: 'Twitter client ID',
+      format: String,
+      default: '',
+      env: 'TWITTER_CLIENT_ID',
+    },
+    clientSecret: {
+      doc: 'Twitter client secret',
+      format: String,
+      default: '',
+      env: 'TWITTER_CLIENT_SECRET',
+    },
+    brandId: {
+      doc: 'Betswap twitter account ID',
+      format: String,
+      default: '',
+      env: 'TWITTER_BRAND_ID',
+    },
+    platformUrl: {
+      doc: 'Copy of app.platform url',
+      format: String,
+      env: 'PLATFORM_URL',
+      default: 'https://betswap.gg',
+    },
+  },
+  instagram: {
+    clientId: {
+      doc: 'Instagram client ID',
+      format: String,
+      default: '',
+      env: 'INSTAGRAM_CLIENT_ID',
+    },
+    clientSecret: {
+      doc: 'Instagram client secret',
+      format: String,
+      default: '',
+      env: 'INSTAGRAM_CLIENT_SECRET',
+    },
+    callbackPath: {
+      doc: 'Instagram callback path',
+      format: String,
+      default: '/callbacks/instagram',
+      env: 'INSTAGRAM_CALLBACK_PATH',
+    },
+    platformUrl: {
+      doc: 'Copy of app.platform url',
+      format: String,
+      env: 'PLATFORM_URL',
+      default: 'https://betswap.gg',
+    },
   },
 });
 

@@ -155,6 +155,8 @@ export type BitgoTransfer = {
   valueString: string;
   baseValueWithoutFees: number;
   baseValueWithoutFeesString: string;
+  feeString: string;
+  payGoFeeString: string;
   usd: number;
   usdRate: number;
   state: BitgoTransferState;
@@ -195,6 +197,7 @@ export type TransactionResponse = {
   address?: string;
   amount: number;
   usdAmount: number;
+  fee: number;
   sequenceId: string;
   status: TransactionStatus;
 };
@@ -241,6 +244,7 @@ export type OperationInfoResponse = {
 };
 
 export type FeeEstimateResponse = {
+  baseCoin: string;
   feeEstimate: string;
   feeEstimateUsd: number;
 };
@@ -271,6 +275,8 @@ export type GetFeeResponse = {
   feeData: {
     lamportsPerSignature: string;
   };
+  feePerKb?: number;
+  cpfpFeePerKb?: number;
 };
 
 export type BitgoRecipient = {

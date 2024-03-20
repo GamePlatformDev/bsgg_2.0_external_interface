@@ -34,13 +34,15 @@ import {
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
+import { getErrorInterceptor } from '@bsgg/lib/axios';
 import Cache from '@bsgg/lib/cache';
 import { Deferred } from '@bsgg/lib/deferred';
 import { Logger } from '@bsgg/lib/logger';
 import { doWhilst, mapLimit, mapSeries } from 'async';
-import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { formatUnits, parseUnits } from 'ethers/lib/utils';
 import { ceil, floor, isNil, mapValues, multiply, omit, omitBy } from 'lodash';
+import { plus } from 'number-precision';
 
 import { ConsolidationManager, StartConsolidationInput } from './consolidation';
 import { WebhookManager } from './webhook';
@@ -125,16 +127,7 @@ export class BitgoComponent implements BitgoInterface {
       return config;
     });
 
-    this.bitgo.interceptors.response.use(
-      (response) => response,
-      (error: AxiosError) => {
-        const { response } = error as AxiosError<{ message: string }>;
-        const message = response?.data?.message ?? response?.statusText ?? error.message;
-        this.logger.error(`Request failed ${response?.status ?? 'N/A'}: ${message}`);
-        const err = new Error(`${response?.status}: ${message}`);
-        return Promise.reject(err);
-      },
-    );
+    this.bitgo.interceptors.response.use((response) => response, getErrorInterceptor(this.logger));
   }
 
   get BaseCoins() {
@@ -262,6 +255,7 @@ export class BitgoComponent implements BitgoInterface {
       sequenceId: transfer.sequenceId,
       amount: input.amount,
       usdAmount: 0,
+      fee: 0,
       status: BitgoComponent.stateToStatusMap[transfer.state],
     };
   }
@@ -320,11 +314,15 @@ export class BitgoComponent implements BitgoInterface {
       return { code: ProcessTransferResult.UnsupportedCoin };
     }
 
-    const { id, txid, type, sequenceId, label } = transfer;
+    const { id, txid, type, sequenceId, label, feeString, payGoFeeString } = transfer;
     const valueString =
       type === 'receive' ? transfer.baseValueWithoutFeesString : transfer.valueString;
     const amount = +formatUnits(valueString, coin.decimals);
     const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
+    const fee = plus(
+      formatUnits(feeString, baseCoin.decimals),
+      formatUnits(payGoFeeString, baseCoin.decimals),
+    );
 
     if (type === 'receive' && !label) return { code: ProcessTransferResult.MissingDepositAddress };
     const labeledEntry = transfer.entries.find((entry) => entry.label === label);
@@ -353,6 +351,7 @@ export class BitgoComponent implements BitgoInterface {
       address: originalAddress?.address ?? labeledEntry?.address,
       amount,
       usdAmount,
+      fee,
       sequenceId,
       status: BitgoComponent.stateToStatusMap[transfer.state],
     };
@@ -429,6 +428,7 @@ export class BitgoComponent implements BitgoInterface {
     }
     return this.systemInfoDefer.promise as Promise<SystemInfoResponse>;
   }
+
   private async fetchSystemInfo(): Promise<SystemInfoResponse> {
     this.logger.info(`Fetching system information`);
     const networks = await mapLimit(this.configMap.networks, 3, async (network: BitgoNetwork) => {
@@ -460,6 +460,7 @@ export class BitgoComponent implements BitgoInterface {
 
     return { networks };
   }
+
   private async getOperationInfo(input: OperationInput): Promise<OperationInfoResponse> {
     const network = this.configMap.networks[input.network];
     if (!network) throw new Error(`Network ${input.network} is not supported`);
@@ -502,9 +503,13 @@ export class BitgoComponent implements BitgoInterface {
     const baseCoin = this.BaseCoins[network.id];
     const rate = await this.getRate(baseCoin?.name);
     const decimals = baseCoin?.decimals ?? 18;
-    const feeEstimate = formatUnits(fee.feeEstimate ?? fee.fee.toString(), decimals);
+    const feeValue =
+      fee.feeEstimate ??
+      (fee.feePerKb && Math.floor(fee.feePerKb * 0.4))?.toString() ??
+      fee.fee.toString();
+    const feeEstimate = formatUnits(feeValue, decimals);
     const feeEstimateUsd = ceil(multiply(+feeEstimate, rate), 2);
-    return { feeEstimate, feeEstimateUsd };
+    return { baseCoin: baseCoin.name, feeEstimate, feeEstimateUsd };
   }
 
   private async getFeeBalance(wallet: BitgoWallet): Promise<string> {
@@ -522,6 +527,7 @@ export class BitgoComponent implements BitgoInterface {
     );
     return formatUnits(balance, baseCoin.decimals);
   }
+
   private async getBaseCoinBalance(wallet: BitgoWallet): Promise<string> {
     const baseCoin = this.BaseCoins[wallet.network];
     const { spendableBalanceString } = await this.get<GetWalletResponse>(
