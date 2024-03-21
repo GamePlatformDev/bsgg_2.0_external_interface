@@ -192,6 +192,7 @@ export type TransactionResponse = {
   txid: string;
   coin: string;
   coinName: string;
+  feeCoinName: string;
   wallet: string;
   network: string;
   address?: string;

@@ -17,13 +17,13 @@ import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
 import {
+  BANK_TRANSFER,
+  GHS,
+  NGN,
   PAYAZA_REQUEST,
   PAYAZA_REQUEST_WORKER,
   PAYAZA_RESPONSE_INTERNAL,
   PayazaRpcCommands,
-  BANK_TRANSFER,
-  NGN,
-  GHS,
 } from './payaza.constants';
 
 export class PayazaComponent implements PayazaInterface {
@@ -63,11 +63,9 @@ export class PayazaComponent implements PayazaInterface {
     });
 
     this.apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-      if (config.data) {
-        config.headers['Content-Type'] = 'application/json';
-        config.headers['Authorization'] = `Payaza ${this.encodedApiKey}`;
-        config.headers['x-TenantID'] = this.tenantID;
-      }
+      config.headers['Content-Type'] = 'application/json';
+      config.headers['Authorization'] = `Payaza ${this.encodedApiKey}`;
+      config.headers['x-TenantID'] = this.tenantID;
 
       return config;
     });
