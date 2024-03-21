@@ -11,7 +11,8 @@ import {
 } from '@bsgg/components/kiberpay/kiberpay.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
-import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance } from 'axios';
+import crypto from 'crypto';
 
 export class KiberpayComponent implements KiberpayInterface {
   private readonly logger: Logger;
@@ -22,6 +23,7 @@ export class KiberpayComponent implements KiberpayInterface {
   private accessToken: string;
   private payinCallbackUrl: string;
   private payoutCallbackUrl: string;
+  private privateKey: string;
 
   constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.rpc = rpc;
@@ -31,19 +33,25 @@ export class KiberpayComponent implements KiberpayInterface {
     this.accessToken = config.get('kiberpay.accessToken');
     this.payinCallbackUrl = config.get('kiberpay.payinCallbackUrl');
     this.payoutCallbackUrl = config.get('kiberpay.payoutCallbackUrl');
+    this.privateKey = config.get('kiberpay.privateKey');
     this.apiClient = axios.create({
       baseURL: config.get('kiberpay.baseURL'),
     });
     this.logger.info(`base url: ${config.get('kiberpay.baseURL')}`);
 
-    this.apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+    this.apiClient.interceptors.request.use(async (config) => {
       if (config.data) {
         config.headers['Content-Type'] = 'application/json';
         config.headers['Accept'] = 'application/json';
         config.headers['Authorization'] = `AccessToken ${this.accessToken}`;
         config.headers['X-User-Authorization'] = `Basic ${this.authKey}`;
 
-        this.logger.info(JSON.stringify(config.headers));
+        if (config.url?.endsWith('/api/v2/withdrawal')) {
+          const normalizedRow = await this.createNormalizedRow(config.data);
+          const privateKey = this.privateKey?.replace(/\\n/g, '\n');
+          config.headers['Signature'] = await this.signData(normalizedRow, privateKey);
+        }
+        this.logger.info(`Request headers: ${JSON.stringify(config.headers)}`);
       }
 
       return config;
@@ -82,7 +90,6 @@ export class KiberpayComponent implements KiberpayInterface {
       this.logger.info(JSON.stringify(depositData));
 
       const response = await this.apiClient.post('/api/v1/inrequest', requestData);
-
       this.logger.info(JSON.stringify(response.data));
 
       return response.data;
@@ -112,17 +119,17 @@ export class KiberpayComponent implements KiberpayInterface {
   }
 
   public async getDepositStatus(depositStatusData: RequestDepositStatus): Promise<unknown> {
-    const response = await this.apiClient.post(`/v1/inreg_status`, depositStatusData);
+    const response = await this.apiClient.post(`/api/v1/inreg_status`, depositStatusData);
     return response.data;
   }
 
   public async getCashoutStatus(cashoutStatusData: RequestCashoutStatus): Promise<unknown> {
-    const response = await this.apiClient.post(`/v1/payout-status`, cashoutStatusData);
+    const response = await this.apiClient.post(`/api/v1/w_status`, cashoutStatusData);
     return response.data;
   }
 
   public async getMerchantBalance(): Promise<unknown> {
-    const response = await this.apiClient.get('/v1/balance');
+    const response = await this.apiClient.get('/api/v1/balance');
     return response.data;
   }
 
@@ -132,5 +139,36 @@ export class KiberpayComponent implements KiberpayInterface {
 
   public async cashOutCallBackHandler(data: CashOutCallbackBody): Promise<void> {
     await this.betswap.processKiberpayWithdrawal<unknown>(data);
+  }
+
+  async createNormalizedRow(data) {
+    const parameters = ['merchant_uid', 'amount', 'currency', 'pan', 'phone', 'bank_name']
+      .filter((key) => data[key] !== undefined)
+      .map((key) => data[key]);
+    return parameters.join(';') + ';';
+  }
+
+  async signData(normalizedRow, privateKey) {
+    try {
+      const normalizedRowBuffer = Buffer.from(normalizedRow, 'utf-8');
+
+      if (!privateKey) {
+        throw new Error('Private key not found in environment variables');
+      }
+
+      const hash = crypto.createHash('sha256').update(normalizedRowBuffer).digest();
+      const signer = crypto.createSign('RSA-SHA256');
+      signer.update(hash);
+      return signer.sign(
+        {
+          key: privateKey,
+          padding: crypto.constants.RSA_PKCS1_PADDING,
+        },
+        'base64',
+      );
+    } catch (error) {
+      console.error('Error signing data:', (error as Error).message);
+      throw new Error('Failed to sign data');
+    }
   }
 }

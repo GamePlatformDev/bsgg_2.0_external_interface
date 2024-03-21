@@ -27,7 +27,7 @@ export interface RequestCashout {
 }
 
 export interface RequestCashoutStatus {
-  uuid: string;
+  request_uid: string;
 }
 
 export interface CashOutCallbackBody {
