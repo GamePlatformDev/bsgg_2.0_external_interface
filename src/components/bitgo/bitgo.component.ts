@@ -229,6 +229,7 @@ export class BitgoComponent implements BitgoInterface {
     if (!network.withdrawWallet)
       throw new Error(`Withdraw wallet in ${input.network} is not configured`);
     const wallet = network.withdrawWallet;
+    const baseCoin = this.BaseCoins[network.id];
     const coin = network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
     if (!coin.withdraw) throw new Error(`Coin ${input.coin} is not allowed for withdraw`);
@@ -250,6 +251,7 @@ export class BitgoComponent implements BitgoInterface {
       txid: transfer.txid,
       coin: coin.id,
       coinName: coin.name,
+      feeCoinName: baseCoin.name,
       wallet: wallet.id,
       network: network.id,
       sequenceId: transfer.sequenceId,
@@ -346,6 +348,7 @@ export class BitgoComponent implements BitgoInterface {
       txid,
       coin: coin.id,
       coinName: coin.name,
+      feeCoinName: baseCoin.name,
       wallet: wallet.id,
       network: wallet.network,
       address: originalAddress?.address ?? labeledEntry?.address,
