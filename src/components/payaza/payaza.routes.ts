@@ -6,20 +6,18 @@ import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 
 const encodedAPIKey = config.get('payaza.encodedApiKey');
 
-const authMiddleware = async (request, reply, next) => {
+const authMiddleware = async (request, reply) => {
   const authentication = request.headers['authentication'];
 
   if (!authentication) {
-    reply.code(403);
-    throw new Error('Not authorized');
+    reply.code(403).send({ error: 'Not authorized' });
+    return;
   }
 
   if (authentication !== encodedAPIKey) {
-    reply.code(403);
-    throw new Error('verification failed');
+    reply.code(403).send({ error: 'Verification failed' });
+    return;
   }
-
-  next();
 };
 
 const headersSchema = {

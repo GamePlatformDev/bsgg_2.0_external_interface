@@ -3,15 +3,6 @@ import { KiberpayComponent } from '@bsgg/components/kiberpay/kiberpay.component'
 import { CallbackBody, CashOutCallbackBody } from '@bsgg/components/kiberpay/kiberpay.types';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 
-const authMiddleware = async (request, reply, next) => {
-  try {
-    // const { orderNo, amount, currency, status, sign: responseSignature } = request.body;
-    next();
-  } catch (error) {
-    reply.code(500).send({ error: 'Internal Server Error' });
-  }
-};
-
 const headersSchema = {
   type: 'object',
   properties: {
@@ -79,27 +70,49 @@ export const KiberpayRouter: FastifyPluginAsync = async (
   app.post(
     '/callback',
     {
-      preHandler: authMiddleware,
       schema: schema.depositCallback,
     },
     async (request, reply) => {
-      const response = await (app.kiberpay as KiberpayComponent).callBackHandler(
-        request.body as CallbackBody,
-      );
-      reply.code(200).send(response);
+      const requestBody = request.body as CallbackBody;
+      const request_uid = requestBody.request_uid;
+      const transactionResponse = (await (app.kiberpay as KiberpayComponent).getDepositStatus({
+        request_uid,
+      })) as CallbackBody;
+
+      console.log(`Request Uid ${request_uid}`);
+      console.log(`Request Uid ${JSON.stringify(transactionResponse)}`);
+      if (transactionResponse?.merchant_uid?.trim() !== '') {
+        const response = await (app.kiberpay as KiberpayComponent).callBackHandler(requestBody);
+        reply.code(200).send(response);
+      } else {
+        reply.code(400).send({
+          message: 'Transaction not found',
+        });
+      }
     },
   );
   app.post(
     '/cashout-callback',
     {
-      // preHandler: authMiddleware,
       schema: schema.cashoutCallback,
     },
     async (request, reply) => {
-      const response = await (app.kiberpay as KiberpayComponent).cashOutCallBackHandler(
-        request.body as CashOutCallbackBody,
-      );
-      reply.code(200).send(response);
+      const requestBody = request.body as CallbackBody;
+      const request_uid = requestBody.request_uid;
+      const transactionResponse = (await (app.kiberpay as KiberpayComponent).getCashoutStatus({
+        request_uid,
+      })) as CashOutCallbackBody;
+
+      if (transactionResponse?.merchant_uid?.trim() !== '') {
+        const response = await (app.kiberpay as KiberpayComponent).cashOutCallBackHandler(
+          request.body as CashOutCallbackBody,
+        );
+        reply.code(200).send(response);
+      } else {
+        reply.code(400).send({
+          message: 'Transaction not found',
+        });
+      }
     },
   );
 };

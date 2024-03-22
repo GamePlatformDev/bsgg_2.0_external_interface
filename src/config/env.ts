@@ -256,6 +256,12 @@ const config = convict({
       default: '',
       env: 'KIBER_PAY_ACCESS_TOKEN',
     },
+    privateKey: {
+      doc: 'Kiberpay privateKey',
+      format: String,
+      default: '',
+      env: 'KIBER_PAY_PRIVATE_KEY',
+    },
     baseURL: {
       doc: 'Kiberpay baseURL',
       format: String,
