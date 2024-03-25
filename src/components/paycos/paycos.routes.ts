@@ -8,7 +8,7 @@ import {
 import crypto from 'crypto';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 
-const authMiddleware = async (request, reply, next) => {
+const authMiddleware = async (request, reply) => {
   try {
     const receivedSignature = request.body.signature;
     const parameters = request.body as SignatureVerificationCallbackBody;
@@ -17,8 +17,6 @@ const authMiddleware = async (request, reply, next) => {
       reply.code(403).send({ error: 'Verification failed' });
       return;
     }
-
-    next();
   } catch (error) {
     reply.code(500).send({ error: 'Internal Server Error' });
   }

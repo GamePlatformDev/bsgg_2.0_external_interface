@@ -8,7 +8,7 @@ import {
 } from '@bsgg/components/paycos/paycos.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
-import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 export class PaycosComponent {
   private readonly logger: Logger;
@@ -32,13 +32,11 @@ export class PaycosComponent {
     this.logger.info(`base url: ${config.get('paycos.baseURL')}`);
 
     this.apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-      if (config.data) {
-        config.headers['Content-Type'] = 'application/json';
-        config.headers['Accept'] = 'application/json';
-        config.headers['Authorization'] = `Bearer ${this.token}`;
+      config.headers['Content-Type'] = 'application/json';
+      config.headers['Accept'] = 'application/json';
+      config.headers['Authorization'] = `Bearer ${this.token}`;
 
-        this.logger.info(JSON.stringify(config.headers));
-      }
+      this.logger.info(JSON.stringify(config.headers));
 
       return config;
     });
@@ -83,19 +81,34 @@ export class PaycosComponent {
     try {
       const cashoutObject = {
         ...cashoutData,
+        product: 'Payment',
         callback_url: this.payoutCallbackUrl,
       };
-      const response = await this.apiClient.post('api/v1/init/payout', cashoutObject);
-      this.logger.info(JSON.stringify(response.data));
 
-      if (response.data && response.data.errorMsg === 'Internal Error') {
-        throw new Error('Failed to process cashout due to an internal error');
+      const payoutResponse = await this.apiClient.post('api/v1/init/payout', cashoutObject);
+
+      if (payoutResponse.data.success && payoutResponse.data.host_to_host_url.pix) {
+        const data = JSON.stringify({});
+        await this.sendHostToHostRequest(payoutResponse.data.host_to_host_url.pix, data);
       }
 
-      return response.data;
-    } catch (e) {
-      this.logger.error(JSON.stringify(e));
-      this.logger.error((e as Error).message);
+      return payoutResponse.data;
+    } catch (error) {
+      this.logger.error((error as Error).message);
+      throw error;
+    }
+  }
+
+  private async sendHostToHostRequest(pixUrl: string, pixData: string): Promise<AxiosResponse> {
+    try {
+      return await axios.post(pixUrl, pixData, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+    } catch (error) {
+      this.logger.error((error as Error).message);
+      throw error;
     }
   }
 
