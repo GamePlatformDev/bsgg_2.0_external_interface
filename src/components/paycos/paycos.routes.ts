@@ -9,16 +9,12 @@ import crypto from 'crypto';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 
 const authMiddleware = async (request, reply) => {
-  try {
-    const receivedSignature = request.body.signature;
-    const parameters = request.body as SignatureVerificationCallbackBody;
+  const receivedSignature = request.body.signature;
+  const parameters = request.body as SignatureVerificationCallbackBody;
 
-    if (!compareSignatures(receivedSignature, parameters)) {
-      reply.code(403).send({ error: 'Verification failed' });
-      return;
-    }
-  } catch (error) {
-    reply.code(500).send({ error: 'Internal Server Error' });
+  if (!compareSignatures(receivedSignature, parameters)) {
+    reply.code(200).send({ status: 'ok' });
+    throw new Error('Verification failed');
   }
 };
 

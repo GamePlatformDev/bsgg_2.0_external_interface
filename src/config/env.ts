@@ -285,7 +285,7 @@ const config = convict({
     baseURL: {
       doc: 'Paycos baseURL',
       format: String,
-      default: 'https://gateway-router-dev.paycos.dev',
+      default: 'https://gateway-router.paycos.com',
       env: 'PAYCOS_BASE_URL',
     },
     payinCallbackUrl: {
