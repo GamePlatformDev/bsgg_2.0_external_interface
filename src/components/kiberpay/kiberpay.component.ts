@@ -12,6 +12,7 @@ import {
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance } from 'axios';
+import * as console from 'console';
 import crypto from 'crypto';
 
 export class KiberpayComponent implements KiberpayInterface {
@@ -47,6 +48,7 @@ export class KiberpayComponent implements KiberpayInterface {
         config.headers['X-User-Authorization'] = `Basic ${this.authKey}`;
 
         if (config.url?.endsWith('/api/v2/withdrawal')) {
+          this.logger.info(`Config data: ${JSON.stringify(config.data)}`);
           const normalizedRow = await this.createNormalizedRow(config.data);
           const privateKey = this.privateKey?.replace(/\\n/g, '\n');
           config.headers['Signature'] = await this.signData(normalizedRow, privateKey);
@@ -147,7 +149,7 @@ export class KiberpayComponent implements KiberpayInterface {
   }
 
   async createNormalizedRow(data) {
-    const parameters = ['merchant_uid', 'amount', 'currency', 'pan']
+    const parameters = ['merchant_uid', 'amount', 'currency', 'pan', 'callback_url']
       .filter((key) => data[key] !== undefined)
       .map((key) => data[key]);
     return parameters.join(';') + ';';
