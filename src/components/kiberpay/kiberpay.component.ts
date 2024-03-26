@@ -99,6 +99,8 @@ export class KiberpayComponent implements KiberpayInterface {
   }
 
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
+    this.logger.info(JSON.stringify(cashoutData));
+
     try {
       const cashoutObject = {
         ...cashoutData,
