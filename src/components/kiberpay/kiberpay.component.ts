@@ -103,7 +103,10 @@ export class KiberpayComponent implements KiberpayInterface {
 
     try {
       const cashoutObject = {
-        ...cashoutData,
+        merchant_uid: cashoutData.merchant_uid,
+        amount: cashoutData.currency,
+        currency: cashoutData.currency,
+        pan: cashoutData.pan?.replace(/\s/g, ''),
         callback_url: this.payoutCallbackUrl,
       };
       const response = await this.apiClient.post('/api/v2/withdrawal', cashoutObject);
@@ -144,7 +147,7 @@ export class KiberpayComponent implements KiberpayInterface {
   }
 
   async createNormalizedRow(data) {
-    const parameters = ['merchant_uid', 'amount', 'currency', 'pan', 'phone', 'bank_name']
+    const parameters = ['merchant_uid', 'amount', 'currency', 'pan']
       .filter((key) => data[key] !== undefined)
       .map((key) => data[key]);
     return parameters.join(';') + ';';
