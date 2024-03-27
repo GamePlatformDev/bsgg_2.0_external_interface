@@ -106,7 +106,7 @@ export class KiberpayComponent implements KiberpayInterface {
     try {
       const cashoutObject = {
         merchant_uid: cashoutData.merchant_uid,
-        amount: cashoutData.amount,
+        amount: Number(cashoutData.amount).toFixed(2),
         currency: cashoutData.currency,
         pan: cashoutData.pan?.replace(/\s/g, ''),
         callback_url: this.payoutCallbackUrl,
