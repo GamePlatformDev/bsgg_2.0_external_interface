@@ -149,7 +149,7 @@ export class KiberpayComponent implements KiberpayInterface {
   }
 
   async createNormalizedRow(data) {
-    const parameters = ['merchant_uid', 'amount', 'currency', 'pan', 'callback_url']
+    const parameters = ['merchant_uid', 'amount', 'currency', 'pan']
       .filter((key) => data[key] !== undefined)
       .map((key) => data[key]);
     return parameters.join(';') + ';';
