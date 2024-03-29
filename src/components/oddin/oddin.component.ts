@@ -93,36 +93,14 @@ export class OddinComponent implements OddinInterface {
   private signOddinToken(input: OddinTokenPayload) {
     const expiresIn = this.config.jwtExpire;
     const options = expiresIn ? { expiresIn } : {};
-    const { userId, currencyCode } = input;
-    const payload = { userId: `${userId}_${currencyCode}`, currencyCode };
-    return jwt.sign(payload, this.config.jwtSecret, options);
+    return jwt.sign(input, this.config.jwtSecret, options);
   }
 
   authorizeOddinRequest(request: { ip: string; apiKey: string }): boolean {
     if (this.config.apiKey !== request.apiKey) return false;
     return this.config.ipList.includes(request.ip);
   }
-
-  private decodeOddinToken(token: string): OddinTokenPayload & JwtTokenMeta {
-    let payload: (OddinTokenPayload & JwtTokenMeta) | null = null;
-    let error: OddinError | null = null;
-    try {
-      payload = this.decodeOddinTokenSingle(token);
-    } catch (err) {
-      this.logger.warn(`Modern token check failure: ${(err as Error).message}`);
-      error = err as OddinError;
-    }
-    if (error) {
-      try {
-        payload = this.decodeOddinTokenSingle(token, 'oddinKey');
-      } catch (err) {
-        this.logger.warn(`Legacy token check failure: ${(err as Error).message}`);
-      }
-    }
-    if (!payload) throw error;
-    return payload;
-  }
-  private decodeOddinTokenSingle(token: string, secret?: string): OddinTokenPayload & JwtTokenMeta {
+  private decodeOddinToken(token: string, secret?: string): OddinTokenPayload & JwtTokenMeta {
     if (!token) {
       throw new OddinError(OddinProcessResult.InvalidToken);
     }
@@ -134,8 +112,9 @@ export class OddinComponent implements OddinInterface {
           ignoreExpiration: true,
         },
       );
-      const [userId, currencyCode = 'USD'] = payload.userId.split('_');
-      return { ...payload, userId, currencyCode };
+      // TODO remove and continue with just userId
+      const [userId] = payload.userId.split('_');
+      return { ...payload, userId };
     } catch (err) {
       this.logger.warn(`Oddin token error: ${(err as Error).message}`);
       throw new OddinError(OddinProcessResult.InvalidToken);

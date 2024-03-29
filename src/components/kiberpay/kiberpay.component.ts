@@ -12,7 +12,6 @@ import {
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance } from 'axios';
-import * as console from 'console';
 import crypto from 'crypto';
 
 export class KiberpayComponent implements KiberpayInterface {
@@ -47,14 +46,14 @@ export class KiberpayComponent implements KiberpayInterface {
         config.headers['Authorization'] = `AccessToken ${this.accessToken}`;
         config.headers['X-User-Authorization'] = `Basic ${this.authKey}`;
 
-        if (config.url?.endsWith('/api/v2/withdrawal')) {
-          this.logger.info(`Config data: ${JSON.stringify(config.data)}`);
-          const normalizedRow = await this.createNormalizedRow(config.data);
-          const privateKey = this.privateKey?.replace(/\\n/g, '\n');
-          config.headers['Signature'] = await this.signData(normalizedRow, privateKey);
-        }
-        this.logger.info(`Request headers: ${JSON.stringify(config.headers)}`);
+        this.logger.info(`Config data: ${JSON.stringify(config.data)}`);
+        const normalizedRow = await this.createNormalizedRow(config.data);
+        const privateKey = this.privateKey?.replace(/\\n/g, '\n');
+        this.logger.info(`Private key ${privateKey}`);
+        const normalizedRowBuffer = Buffer.from(normalizedRow, 'utf-8');
+        config.headers['Signature'] = await this.generateSignature(normalizedRowBuffer, privateKey);
       }
+      this.logger.info(`Request headers: ${JSON.stringify(config.headers)}`);
 
       return config;
     });
@@ -91,7 +90,7 @@ export class KiberpayComponent implements KiberpayInterface {
 
       this.logger.info(JSON.stringify(depositData));
 
-      const response = await this.apiClient.post('/api/v1/inrequest', requestData);
+      const response = await this.apiClient.post('/api/v2/inrequest', requestData);
       this.logger.info(JSON.stringify(response.data));
 
       return response.data;
@@ -126,7 +125,7 @@ export class KiberpayComponent implements KiberpayInterface {
   }
 
   public async getDepositStatus(depositStatusData: RequestDepositStatus): Promise<unknown> {
-    const response = await this.apiClient.post(`/api/v1/inreg_status`, depositStatusData);
+    const response = await this.apiClient.post(`/api/v2/inreg_status`, depositStatusData);
     return response.data;
   }
 
@@ -155,7 +154,7 @@ export class KiberpayComponent implements KiberpayInterface {
     return parameters.join(';') + ';';
   }
 
-  async signData(normalizedRow, privateKey) {
+  async signData(normalizedRow: string, privateKey: string): Promise<string> {
     try {
       const normalizedRowBuffer = Buffer.from(normalizedRow, 'utf-8');
 
@@ -177,5 +176,12 @@ export class KiberpayComponent implements KiberpayInterface {
       console.error('Error signing data:', (error as Error).message);
       throw new Error('Failed to sign data');
     }
+  }
+
+  async generateSignature(buffer, privateKey) {
+    const sign = crypto.createSign('sha256');
+    sign.write(buffer);
+    sign.end();
+    return sign.sign(privateKey, 'base64');
   }
 }
