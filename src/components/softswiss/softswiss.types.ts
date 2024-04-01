@@ -90,6 +90,7 @@ export type CreateCasinoSessionInput = {
   currencyCode: string;
   gameCurrencyCode: string;
   balance: number;
+  isDemo?: boolean;
   profile: {
     email: string;
     firstName: string;
