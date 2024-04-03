@@ -286,6 +286,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
           name: cmsGame.name,
           enabled: cmsGame.content.enabled,
           bonusEnabled: cmsGame.content.bonusEnabled ?? false,
+          isLive: cmsGame.content.isLive ?? false,
         }) as SoftswissGame,
     );
   }
