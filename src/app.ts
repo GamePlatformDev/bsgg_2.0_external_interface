@@ -14,6 +14,7 @@ import { KiberpayRouter } from '@bsgg/components/kiberpay/kiberpay.routes';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
+import { PaycosComponent, PaycosRouter } from '@bsgg/components/paycos';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { PittbossComponent } from '@bsgg/components/pittboss';
@@ -52,6 +53,7 @@ export default class App {
   private readonly pittboss: PittbossComponent;
   private readonly bitblox: BitbloxComponent;
   private readonly kiberpay: KiberpayComponent;
+  private readonly paycos: PaycosComponent;
   private readonly twitter: TwitterComponent;
   private readonly instagram: InstagramComponent;
 
@@ -81,6 +83,7 @@ export default class App {
     this.kiberpay = new KiberpayComponent(this.rpc, this.betswap);
     this.twitter = new TwitterComponent(this.rpc, this.redis, config.get('twitter'));
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
+    this.paycos = new PaycosComponent(this.rpc, this.betswap);
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
@@ -114,6 +117,7 @@ export default class App {
     this.server.decorate('pittboss', this.pittboss);
     this.server.decorate('bitblox', this.bitblox);
     this.server.decorate('kiberpay', this.kiberpay);
+    this.server.decorate('paycos', this.paycos);
   }
 
   private async registerRouters() {
@@ -127,6 +131,7 @@ export default class App {
     this.server.register(PittbossRouter, { prefix: '/pittboss' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
     this.server.register(KiberpayRouter, { prefix: '/kiberpay' });
+    this.server.register(PaycosRouter, { prefix: '/paycos' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -147,6 +152,7 @@ export default class App {
     await this.bitblox.init();
     await this.pittboss.init();
     await this.kiberpay.init();
+    await this.paycos.init();
   }
 
   /**

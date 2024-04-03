@@ -33,6 +33,11 @@ export enum RpcCommand {
   GetKiberpayTransactionDetails = 'GetKiberpayTransactionDetails',
   KiberpayCallBackHandler = 'KiberpayCallBackHandler',
   KiberpayCashoutCallBackHandler = 'KiberpayCashoutCallBackHandler',
+  //Paycos
+  RequestPaycosDeposit = 'RequestPaycosDeposit',
+  RequestPaycosCashout = 'RequestPaycosCashout',
+  GetPaycosTransactionStatus = 'GetPaycosTransactionStatus',
+  GetPaycosMerchantBalance = 'GetPaycosMerchantBalance',
   // Affilka
   ExportAffilkaPlayers = 'ExportAffilkaPlayers',
   ExportAffilkaActivity = 'ExportAffilkaActivity',

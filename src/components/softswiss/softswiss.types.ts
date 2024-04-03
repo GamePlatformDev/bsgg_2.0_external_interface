@@ -56,6 +56,7 @@ export interface SoftswissError {
 export type SoftswissCmsGameContent = {
   enabled: boolean;
   bonusEnabled: boolean;
+  isLive?: boolean;
   identifier: string;
   producer: string;
   provider: string;
@@ -82,6 +83,7 @@ export type SoftswissGame = {
   name: string;
   enabled: boolean;
   bonusEnabled: boolean;
+  isLive: boolean;
 };
 
 export type CreateCasinoSessionInput = {
