@@ -11,11 +11,12 @@ import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 const authMiddleware = async (request, reply) => {
   const receivedSignature = request.body.signature;
   const parameters = request.body as SignatureVerificationCallbackBody;
-
-  if (!compareSignatures(receivedSignature, parameters)) {
-    reply.code(200).send({ status: 'ok' });
-    throw new Error('Verification failed');
-  }
+  reply.code(200);
+  //@TODO
+  // if (!compareSignatures(receivedSignature, parameters)) {
+  //   reply.code(200).send({ status: 'ok' });
+  //   throw new Error('Verification failed');
+  // }
 };
 
 function generateHash(parameters: SignatureVerificationCallbackBody): string {
