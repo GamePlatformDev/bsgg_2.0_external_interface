@@ -62,6 +62,7 @@ export class PaycosComponent {
     try {
       const requestData = {
         ...depositData,
+        amount: depositData.amount * 100,
         callback_url: this.payinCallbackUrl,
       };
 
