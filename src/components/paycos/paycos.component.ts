@@ -15,7 +15,6 @@ export class PaycosComponent {
   private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
   private apiClient: AxiosInstance;
-  private token: string;
   private payinCallbackUrl: string;
   private payoutCallbackUrl: string;
 
@@ -23,25 +22,42 @@ export class PaycosComponent {
     this.rpc = rpc;
     this.betswap = betswap;
     this.logger = new Logger('paycos');
-    this.token = config.get('paycos.token');
     this.payinCallbackUrl = config.get('paycos.payinCallbackUrl');
     this.payoutCallbackUrl = config.get('paycos.payoutCallbackUrl');
     this.apiClient = axios.create({
       baseURL: config.get('paycos.baseURL'),
     });
     this.logger.info(`base url: ${config.get('paycos.baseURL')}`);
-
-    this.apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-      config.headers['Content-Type'] = 'application/json';
-      config.headers['Accept'] = 'application/json';
-      config.headers['Authorization'] = `Bearer ${this.token}`;
-
-      this.logger.info(JSON.stringify(config.headers));
-
-      return config;
-    });
+    this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
   }
 
+  private requestInterceptor(
+    requestConfig: InternalAxiosRequestConfig,
+  ): InternalAxiosRequestConfig {
+    let token: string;
+    const currency = requestConfig.data.currency;
+    switch (currency) {
+      case 'PHP':
+        token = config.get(`paycos.phpToken`);
+        break;
+      case 'INR':
+        token = config.get(`paycos.inrToken`);
+        break;
+      case 'CLP':
+        token = config.get(`paycos.clpToken`);
+        break;
+      default:
+        token = config.get('paycos.token');
+    }
+
+    requestConfig.headers['Content-Type'] = 'application/json';
+    requestConfig.headers['Accept'] = 'application/json';
+    requestConfig.headers['Authorization'] = `Bearer ${token}`;
+
+    this.logger.info(JSON.stringify(requestConfig.headers));
+
+    return requestConfig;
+  }
   async init() {
     this.rpc.registerHandler(RpcCommand.RequestPaycosDeposit, (data) =>
       this.requestDeposit(data as RequestDeposit),
