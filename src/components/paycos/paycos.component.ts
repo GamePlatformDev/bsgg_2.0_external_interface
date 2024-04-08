@@ -83,7 +83,7 @@ export class PaycosComponent {
       const cashoutObject = {
         ...cashoutData,
         product: 'Payment',
-        amount: cashoutData.amount * 100,
+        amount: Math.floor(cashoutData.amount * 100),
         callback_url: this.payoutCallbackUrl,
       };
 
