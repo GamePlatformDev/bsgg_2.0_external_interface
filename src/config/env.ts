@@ -288,6 +288,24 @@ const config = convict({
       default: '',
       env: 'PAYCOS_TOKEN',
     },
+    phpToken: {
+      doc: 'Paycos PHP token',
+      format: String,
+      default: '',
+      env: 'PAYCOS_PHP_TOKEN',
+    },
+    inrToken: {
+      doc: 'Paycos INR token',
+      format: String,
+      default: '',
+      env: 'PAYCOS_INR_TOKEN',
+    },
+    clpToken: {
+      doc: 'Paycos CLP token',
+      format: String,
+      default: '',
+      env: 'PAYCOS_CLP_TOKEN',
+    },
     baseURL: {
       doc: 'Paycos baseURL',
       format: String,
