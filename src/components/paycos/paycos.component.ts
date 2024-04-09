@@ -90,13 +90,11 @@ export class PaycosComponent {
       this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
 
       const payoutResponse = await this.apiClient.post('api/v1/init/payout', cashoutObject);
-      this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse)}`);
       if (payoutResponse.data.success && payoutResponse.data.host_to_host_url.pix) {
+        this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse.data)}`);
         const data = JSON.stringify({});
         await this.sendHostToHostRequest(payoutResponse.data.host_to_host_url.pix, data);
       }
-
-      this.logger.info(`Payout response ${JSON.stringify(payoutResponse?.data)}`);
 
       return payoutResponse.data;
     } catch (error) {
