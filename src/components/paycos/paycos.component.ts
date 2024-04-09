@@ -34,21 +34,8 @@ export class PaycosComponent {
   private requestInterceptor(
     requestConfig: InternalAxiosRequestConfig,
   ): InternalAxiosRequestConfig {
-    let token: string;
     const currency = requestConfig.data.currency;
-    switch (currency) {
-      case 'PHP':
-        token = config.get(`paycos.phpToken`);
-        break;
-      case 'INR':
-        token = config.get(`paycos.inrToken`);
-        break;
-      case 'CLP':
-        token = config.get(`paycos.clpToken`);
-        break;
-      default:
-        token = config.get('paycos.token');
-    }
+    const token = this.getToken(currency);
 
     requestConfig.headers['Content-Type'] = 'application/json';
     requestConfig.headers['Accept'] = 'application/json';
@@ -57,6 +44,17 @@ export class PaycosComponent {
     this.logger.info(JSON.stringify(requestConfig.headers));
 
     return requestConfig;
+  }
+
+  private getToken(currency: string): string {
+    const tokenConfigs = {
+      PHP: config.get('paycos.phpToken'),
+      INR: config.get('paycos.inrToken'),
+      CLP: config.get('paycos.clpToken'),
+      default: config.get('paycos.token'),
+    };
+
+    return tokenConfigs[currency] || tokenConfigs['default'];
   }
   async init() {
     this.rpc.registerHandler(RpcCommand.RequestPaycosDeposit, (data) =>
