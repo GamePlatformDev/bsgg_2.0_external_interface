@@ -89,6 +89,10 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     rpc.registerHandler(RpcCommand.CreateCasinoSession, (data) =>
       this.createCasinoSession(data as CreateCasinoSessionInput),
     );
+
+    rpc.registerHandler(RpcCommand.CreateCasinoSessionLink, (data) =>
+      this.createCasinoSessionLink(data as CreateCasinoSessionInput),
+    );
   }
 
   async processPlay(request: SoftswissRequest): Promise<SoftswissResponse | SoftswissError> {
@@ -177,8 +181,9 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     if (!cv) this.updateCacheVersion(data.cv);
     return data.story;
   }
-  async createCasinoSession(input: CreateCasinoSessionInput): Promise<CreateCasinoSessionResponse> {
-    const { game, userId, balance, currencyCode, gameCurrencyCode, session, profile } = input;
+  async createCasinoSession(input: CreateCasinoSessionInput): Promise<SoftswissSession> {
+    const { game, userId, balance, currencyCode, gameCurrencyCode, session, profile, isDemo } =
+      input;
     const { dateOfBirth } = profile;
 
     this.logger.debug(
@@ -214,16 +219,26 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
-    const { data } = await this.softswissClient.post<SoftswissSession>('/sessions', buffer, {
+    const endpoint = isDemo ? '/demo' : '/sessions';
+
+    const { data } = await this.softswissClient.post<SoftswissSession>(endpoint, buffer, {
       headers: {
         'Content-Type': 'application/json',
         'X-Request-Sign': signature,
       },
     });
 
+    return data;
+  }
+
+  async createCasinoSessionLink(
+    input: CreateCasinoSessionInput,
+  ): Promise<CreateCasinoSessionResponse> {
+    const data = await this.createCasinoSession(input);
+
     const link = SoftswissComponent.pickCasinoGameLink(data);
     if (!link) {
-      this.logger.warn(`Empty ${game} game session: ${JSON.stringify(data)}`);
+      this.logger.warn(`Empty ${input.game} game session: ${JSON.stringify(data)}`);
       throw new Error('Game is unavailable');
     }
     return { link };
@@ -286,6 +301,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
           name: cmsGame.name,
           enabled: cmsGame.content.enabled,
           bonusEnabled: cmsGame.content.bonusEnabled ?? false,
+          isLive: cmsGame.content.isLive ?? false,
         }) as SoftswissGame,
     );
   }
