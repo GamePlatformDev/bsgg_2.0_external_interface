@@ -125,6 +125,7 @@ export class PaycosComponent {
         const data = JSON.stringify({});
         await this.sendHostToHostRequest(payoutResponse.data.host_to_host_url.o_pay, data);
       }
+      this.logger.info(`Payout request ${JSON.stringify(payoutResponse.data)}`);
 
       return payoutResponse.data;
     } catch (error) {
