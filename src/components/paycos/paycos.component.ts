@@ -99,6 +99,10 @@ export class PaycosComponent {
         product: 'Payment',
         amount: Math.floor(cashoutData.amount * 100),
         callback_url: this.payoutCallbackUrl,
+        return_url: 'https://betswap.gg',
+        redirect_fail_url: 'https://betswap.gg',
+        redirect_success_url: 'https://betswap.gg',
+        locale: 'en',
       };
 
       this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
