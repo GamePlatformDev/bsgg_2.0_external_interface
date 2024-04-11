@@ -26,7 +26,7 @@ export interface CallbackBody {
   gatewayDetails: Record<string, unknown>;
   parent_token: string;
   walletToken: string;
-  declinationReason: string;
+  metadata: Record<string, unknown>;
   customer_ip: string;
   signature: string;
 }
@@ -56,7 +56,7 @@ export interface CashOutCallbackBody {
   gatewayDetails: Record<string, unknown>;
   parent_token: string;
   walletToken: string;
-  declinationReason: string;
+  metadata: Record<string, unknown>;
   customer_ip: string;
   signature: string;
 }
@@ -65,9 +65,6 @@ export interface SignatureVerificationCallbackBody {
   token: string;
   type: string;
   status: string;
-  extraReturnParam: string;
-  orderNumber: string;
-  sanitizedMask: string;
   amount: string;
   currency: string;
   gatewayAmount: string;
