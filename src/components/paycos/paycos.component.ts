@@ -110,6 +110,18 @@ export class PaycosComponent {
         await this.sendHostToHostRequest(payoutResponse.data.host_to_host_url.pix, data);
       }
 
+      if (payoutResponse.data.success && payoutResponse.data.host_to_host_url.gcash) {
+        this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse.data)}`);
+        const data = JSON.stringify({});
+        await this.sendHostToHostRequest(payoutResponse.data.host_to_host_url.gcash, data);
+      }
+
+      if (payoutResponse.data.success && payoutResponse.data.host_to_host_url.o_pay) {
+        this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse.data)}`);
+        const data = JSON.stringify({});
+        await this.sendHostToHostRequest(payoutResponse.data.host_to_host_url.o_pay, data);
+      }
+
       return payoutResponse.data;
     } catch (error) {
       this.logger.error((error as Error).message);
