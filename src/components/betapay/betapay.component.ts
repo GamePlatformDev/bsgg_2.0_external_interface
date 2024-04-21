@@ -90,6 +90,6 @@ export class BetapayComponent {
 
   public async callBackHandler(callbackData: CallbackBody): Promise<void> {
     this.logger.info(JSON.stringify(callbackData));
-    await this.betswap.processPaycosDeposit<unknown>(callbackData);
+    await this.betswap.processBetaPayDeposit<unknown>(callbackData);
   }
 }
