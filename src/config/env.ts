@@ -325,6 +325,32 @@ const config = convict({
       env: 'PAYCOS_PAYOUT_CALLBACK_URL',
     },
   },
+  betapay: {
+    token: {
+      doc: 'Betapay token',
+      format: String,
+      default: '',
+      env: 'BETAPAY_TOKEN',
+    },
+    merchantId: {
+      doc: 'Betapay merchant Id',
+      format: Number,
+      default: '',
+      env: 'BETAPAY_MERCHANT_ID',
+    },
+    terminalId: {
+      doc: 'Betapay terminal Id',
+      format: Number,
+      default: '',
+      env: 'BETAPAY_TERMINAL_ID',
+    },
+    baseURL: {
+      doc: 'Betapay baseURL',
+      format: String,
+      default: 'https://api.betapay.online',
+      env: 'BETAPAY_BASE_URL',
+    },
+  },
   oddin: {
     ipList: {
       doc: 'Oddin whitelisted urls',
