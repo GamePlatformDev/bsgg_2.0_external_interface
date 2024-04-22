@@ -38,6 +38,10 @@ export enum RpcCommand {
   RequestPaycosCashout = 'RequestPaycosCashout',
   GetPaycosTransactionStatus = 'GetPaycosTransactionStatus',
   GetPaycosMerchantBalance = 'GetPaycosMerchantBalance',
+  //Betapay
+  RequestBetapayDeposit = 'RequestBetapayDeposit',
+  GetBetapayTransactionStatus = 'GetBetapayTransactionStatus',
+  GetBetapayMerchantBalance = 'GetBetapayMerchantBalance',
   // Affilka
   ExportAffilkaPlayers = 'ExportAffilkaPlayers',
   ExportAffilkaActivity = 'ExportAffilkaActivity',

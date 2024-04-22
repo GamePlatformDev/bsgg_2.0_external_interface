@@ -93,23 +93,37 @@ export class PaycosComponent {
   }
 
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
+    const defaultReturnUrl = 'https://betswap.gg';
     try {
       const cashoutObject = {
         ...cashoutData,
         product: 'Payment',
         amount: Math.floor(cashoutData.amount * 100),
         callback_url: this.payoutCallbackUrl,
+        return_url: defaultReturnUrl,
+        redirect_fail_url: defaultReturnUrl,
+        redirect_success_url: defaultReturnUrl,
+        locale: 'en',
       };
 
       this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
 
       const payoutResponse = await this.apiClient.post('api/v1/init/payout', cashoutObject);
-      if (payoutResponse.data.success && payoutResponse.data.host_to_host_url.pix) {
-        this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse.data)}`);
-        const data = JSON.stringify({});
-        await this.sendHostToHostRequest(payoutResponse.data.host_to_host_url.pix, data);
+
+      if (payoutResponse.data.success) {
+        const hostToHostUrls = payoutResponse.data.host_to_host_url || {};
+
+        const payoutMethods = ['pix', 'gcash', 'o_pay'];
+
+        for (const method of payoutMethods) {
+          if (hostToHostUrls[method]) {
+            this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse.data)}`);
+            await this.sendHostToHostRequest(hostToHostUrls[method], JSON.stringify({}));
+          }
+        }
       }
 
+      this.logger.info(`Payout request ${JSON.stringify(payoutResponse.data)}`);
       return payoutResponse.data;
     } catch (error) {
       this.logger.error((error as Error).message);
