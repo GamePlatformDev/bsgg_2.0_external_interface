@@ -37,9 +37,11 @@ export class BetapayComponent {
 
     requestConfig.headers['Content-Type'] = 'application/json';
     requestConfig.headers['Accept'] = 'application/json';
-    requestConfig.headers['token'] = `${token}`;
+    requestConfig.headers['token'] = token;
 
-    this.logger.info(JSON.stringify(requestConfig.headers));
+    const filteredHeaders = { ...requestConfig.headers };
+    delete filteredHeaders['token'];
+    this.logger.info(JSON.stringify(filteredHeaders));
 
     return requestConfig;
   }
