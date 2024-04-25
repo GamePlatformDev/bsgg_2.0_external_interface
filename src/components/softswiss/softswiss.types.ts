@@ -53,6 +53,12 @@ export interface SoftswissError {
   body: SoftswissErrorBody;
 }
 
+type CmsGameAsset = {
+  id: number;
+  filename: string;
+  fieldtype: string;
+};
+
 export type SoftswissCmsGameContent = {
   enabled: boolean;
   bonusEnabled: boolean;
@@ -60,6 +66,7 @@ export type SoftswissCmsGameContent = {
   identifier: string;
   producer: string;
   provider: string;
+  portrait_image: CmsGameAsset | null;
 };
 
 export type SoftswissCmsGame = {
@@ -84,6 +91,7 @@ export type SoftswissGame = {
   enabled: boolean;
   bonusEnabled: boolean;
   isLive: boolean;
+  portraitImage: string | null;
 };
 
 export type CreateCasinoSessionInput = {
