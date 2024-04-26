@@ -23,6 +23,10 @@ export enum RpcCommand {
   CreateBitbloxToken = 'CreateBitbloxToken',
   // Oddin
   GetOddinToken = 'GetOddinToken',
+  //Payaza
+  RequestPayazaDeposit = 'RequestPayazaDeposit',
+  RequestPayazaCashout = 'RequestPayazaCashout',
+  GetPayazaMerchantBalance = 'GetPayazaMerchantBalance',
   //Kiberpay
   RequestKiberpayDeposit = 'RequestKiberPayDeposit',
   RequestKiberpayCashout = 'RequestKiberpayCashout',
@@ -52,9 +56,6 @@ export enum RpcCommand {
   GetInstagramOAuth2Link = 'GetInstagramOAuth2Link',
   AuthorizeInstagramAccount = 'AuthorizeInstagramAccount',
   UnauthorizeInstagramAccount = 'UnauthorizeInstagramAccount',
-
-  // Payaza Requests
-  GetPayazaMerchantBalance = 'GetPayazaMerchantBalance',
 }
 
 export type RpcErrorResponse = {
