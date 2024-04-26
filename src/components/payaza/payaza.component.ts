@@ -16,6 +16,7 @@ import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
+import { RpcComponent, RpcCommand } from '../common/rpc';
 import {
   BANK_TRANSFER,
   GHS,
@@ -29,6 +30,7 @@ import {
 export class PayazaComponent implements PayazaInterface {
   private readonly logger: Logger;
   private readonly rabbitmq: RabbitmqComponent;
+  private readonly rpc: RpcComponent;
   private apiClient: AxiosInstance;
   private apiKey: string;
   private encodedApiKey: string;
@@ -47,9 +49,10 @@ export class PayazaComponent implements PayazaInterface {
     [PayazaRpcCommands.GetTransactionDetails]: this.getTransactionDetails,
   };
 
-  constructor(rabbitmq: RabbitmqComponent) {
+  constructor(rabbitmq: RabbitmqComponent, rpc: RpcComponent) {
     this.logger = new Logger('payaza');
     this.rabbitmq = rabbitmq;
+    this.rpc = rpc;
     this.apiKey = config.get('payaza.apiKey');
     this.encodedApiKey = config.get('payaza.encodedApiKey');
     this.tenantID = config.get('payaza.tenantID');
@@ -105,6 +108,10 @@ export class PayazaComponent implements PayazaInterface {
       await this.rabbitmq.publish('', replyTo, { id, cmd, data });
       this.logger.info(this.logMessage(cmd, id, `published to ${replyTo}`));
     });
+
+    this.rpc.registerHandler(RpcCommand.GetPayazaMerchantBalance, () =>
+      this.getMerchantBalance(),
+    );
 
     this.logger.info('RPC server is up and running');
   }

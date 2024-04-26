@@ -52,6 +52,9 @@ export enum RpcCommand {
   GetInstagramOAuth2Link = 'GetInstagramOAuth2Link',
   AuthorizeInstagramAccount = 'AuthorizeInstagramAccount',
   UnauthorizeInstagramAccount = 'UnauthorizeInstagramAccount',
+
+  // Payaza Requests
+  GetPayazaMerchantBalance = 'GetPayazaMerchantBalance',
 }
 
 export type RpcErrorResponse = {
