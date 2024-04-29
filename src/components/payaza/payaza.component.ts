@@ -1,9 +1,4 @@
-import {
-  IncomingMessage,
-  IncomingRpcMessage,
-  RabbitmqComponent,
-  RpcMessagePayload,
-} from '@bsgg/components/common/rabbitmq';
+import { BetswapComponent } from '@bsgg/components/betswap';
 import { PayazaInterface } from '@bsgg/components/payaza/payaza.interface';
 import {
   CashOutCallbackBody,
@@ -16,21 +11,13 @@ import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
-import { RpcComponent, RpcCommand } from '../common/rpc';
-import {
-  BANK_TRANSFER,
-  GHS,
-  NGN,
-  PAYAZA_REQUEST,
-  PAYAZA_REQUEST_WORKER,
-  PAYAZA_RESPONSE_INTERNAL,
-  PayazaRpcCommands,
-} from './payaza.constants';
+import { RpcCommand, RpcComponent } from '../common/rpc';
+import { BANK_TRANSFER, GHS, NGN } from './payaza.constants';
 
 export class PayazaComponent implements PayazaInterface {
   private readonly logger: Logger;
-  private readonly rabbitmq: RabbitmqComponent;
   private readonly rpc: RpcComponent;
+  private readonly betswap: BetswapComponent;
   private apiClient: AxiosInstance;
   private apiKey: string;
   private encodedApiKey: string;
@@ -40,19 +27,11 @@ export class PayazaComponent implements PayazaInterface {
   private payazaAccountBusinessPin: string;
   private payazaGhanaAccountBusinessPin: string;
   private payazaGhanaAccountReference: string;
-  private commandHandlers = {
-    [PayazaRpcCommands.RequestCashout]: this.requestCashout,
-    [PayazaRpcCommands.GetCashoutStatus]: this.getCashoutStatus,
-    [PayazaRpcCommands.RequestDeposit]: this.requestDeposit,
-    [PayazaRpcCommands.GetDepositStatus]: this.getDepositStatus,
-    [PayazaRpcCommands.GetMerchantBalance]: this.getMerchantBalance,
-    [PayazaRpcCommands.GetTransactionDetails]: this.getTransactionDetails,
-  };
 
-  constructor(rabbitmq: RabbitmqComponent, rpc: RpcComponent) {
+  constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.logger = new Logger('payaza');
-    this.rabbitmq = rabbitmq;
     this.rpc = rpc;
+    this.betswap = betswap;
     this.apiKey = config.get('payaza.apiKey');
     this.encodedApiKey = config.get('payaza.encodedApiKey');
     this.tenantID = config.get('payaza.tenantID');
@@ -72,62 +51,20 @@ export class PayazaComponent implements PayazaInterface {
 
       return config;
     });
-    Object.keys(this.commandHandlers).forEach((key) => {
-      this.commandHandlers[key] = this.commandHandlers[key].bind(this);
-    });
   }
 
   async init() {
-    await this.rabbitmq.setup(PAYAZA_REQUEST);
-    await this.rabbitmq.setup(PAYAZA_RESPONSE_INTERNAL);
-    await this.rabbitmq.consume(PAYAZA_RESPONSE_INTERNAL, async (message) => {
-      const { cmd } = (message as IncomingRpcMessage).payload;
-      this.logger.debug(`[Payaza]: Response received for ${cmd}`);
-    });
-    await this.rabbitmq.consume(PAYAZA_REQUEST, async (message: IncomingMessage) => {
-      const { payload, replyTo } = message as IncomingRpcMessage;
-      const { id, cmd = '' } = payload;
-      this.logger.info(this.logMessage(cmd, id, JSON.stringify(payload)));
-
-      if (!replyTo) {
-        this.logger.warn(this.logMessage(cmd, id, 'with no replyTo skipped'));
-        return;
-      }
-
-      this.logger.info(this.logMessage(cmd, id, 'Incoming rpc call'));
-
-      let data: unknown;
-      try {
-        data = await this.handleMessage(payload);
-        this.logger.debug(this.logMessage(cmd, id, 'handled'));
-      } catch (error) {
-        this.logger.info(`Message handle error: ${(error as Error).message}`);
-        data = { error: (error as Error).message };
-      }
-
-      await this.rabbitmq.publish('', replyTo, { id, cmd, data });
-      this.logger.info(this.logMessage(cmd, id, `published to ${replyTo}`));
-    });
-
-    this.rpc.registerHandler(RpcCommand.GetPayazaMerchantBalance, () =>
-      this.getMerchantBalance(),
+    this.rpc.registerHandler(RpcCommand.RequestPayazaDeposit, (data) =>
+      this.requestDeposit(data as RequestDeposit),
     );
 
+    this.rpc.registerHandler(RpcCommand.RequestPayazaCashout, (data) =>
+      this.requestCashout(data as RequestCashout),
+    );
+
+    this.rpc.registerHandler(RpcCommand.GetPayazaMerchantBalance, () => this.getMerchantBalance());
+
     this.logger.info('RPC server is up and running');
-  }
-
-  private logMessage(cmd: string, id: string, msg: string) {
-    return `Message ${cmd}(${id}) ${msg}`;
-  }
-
-  private async handleMessage(payload: RpcMessagePayload): Promise<unknown> {
-    const handler = this.commandHandlers[payload.cmd];
-
-    if (handler) {
-      return handler(payload.data);
-    } else {
-      return { error: `Unknown command ${payload.cmd}` };
-    }
   }
 
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
@@ -200,35 +137,11 @@ export class PayazaComponent implements PayazaInterface {
     return response.data;
   }
 
-  public async cashOutCallBackHandler(data: CashOutCallbackBody) {
-    this.logger.info(
-      `${PayazaRpcCommands.CashOutCallBackHandler} ${JSON.stringify(
-        PAYAZA_REQUEST,
-      )} ${JSON.stringify(PAYAZA_RESPONSE_INTERNAL.queue)}`,
-    );
-
-    return await this.rabbitmq.rpc(
-      PAYAZA_REQUEST_WORKER,
-      {
-        cmd: PayazaRpcCommands.CashOutCallBackHandler,
-        data: {
-          ...data,
-        },
-      },
-      PAYAZA_RESPONSE_INTERNAL.queue,
-    );
+  public async cashOutCallBackHandler(data: CashOutCallbackBody): Promise<void> {
+    await this.betswap.processPayazaWithdrawal<unknown>(data);
   }
 
   public async callBackHandler(data: TransactionCallbackBody) {
-    return await this.rabbitmq.rpc(
-      PAYAZA_REQUEST_WORKER,
-      {
-        cmd: PayazaRpcCommands.CallBackHandler,
-        data: {
-          ...data,
-        },
-      },
-      PAYAZA_RESPONSE_INTERNAL.queue,
-    );
+    await this.betswap.processPayazaDeposit<unknown>(data);
   }
 }
