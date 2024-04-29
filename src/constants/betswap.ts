@@ -17,8 +17,6 @@ export enum BetswapCommands {
   ProcessOddinDebit = 'ProcessOddinDebit',
   ProcessPayazaDeposit = 'ProcessPayazaDeposit',
   ProcessPayazaWithdrawal = 'ProcessPayazaWithdrawal',
-  ProcessKiberpayDeposit = 'ProcessKiberpayDeposit',
-  ProcessKiberpayWithdrawal = 'ProcessKiberpayWithdrawal',
   ProcessPaycosDeposit = 'ProcessPaycosDeposit',
   ProcessPaycosWithdrawal = 'ProcessPaycosWithdrawal',
   ProcessBetapayDeposit = 'ProcessBetapayDeposit',

@@ -27,15 +27,6 @@ export enum RpcCommand {
   RequestPayazaDeposit = 'RequestPayazaDeposit',
   RequestPayazaCashout = 'RequestPayazaCashout',
   GetPayazaMerchantBalance = 'GetPayazaMerchantBalance',
-  //Kiberpay
-  RequestKiberpayDeposit = 'RequestKiberPayDeposit',
-  RequestKiberpayCashout = 'RequestKiberpayCashout',
-  GetKiberpayDepositStatus = 'GetKiberpayDepositStatus',
-  GetKiberpayCashoutStatus = 'GetKiberpayCashoutStatus',
-  GetKiberpayMerchantBalance = 'GetKiberpayMerchantBalance',
-  GetKiberpayTransactionDetails = 'GetKiberpayTransactionDetails',
-  KiberpayCallBackHandler = 'KiberpayCallBackHandler',
-  KiberpayCashoutCallBackHandler = 'KiberpayCashoutCallBackHandler',
   //Paycos
   RequestPaycosDeposit = 'RequestPaycosDeposit',
   RequestPaycosCashout = 'RequestPaycosCashout',

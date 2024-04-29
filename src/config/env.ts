@@ -243,44 +243,6 @@ const config = convict({
       env: 'PITT_BOSS_PAYOUT_CALLBACK_URL',
     },
   },
-  kiberpay: {
-    authKey: {
-      doc: 'Kiberpay authKey',
-      format: String,
-      default: '',
-      env: 'KIBER_PAY_AUTH_KEY',
-    },
-    accessToken: {
-      doc: 'Kiberpay accessToken',
-      format: String,
-      default: '',
-      env: 'KIBER_PAY_ACCESS_TOKEN',
-    },
-    privateKey: {
-      doc: 'Kiberpay privateKey',
-      format: String,
-      default: '',
-      env: 'KIBER_PAY_PRIVATE_KEY',
-    },
-    baseURL: {
-      doc: 'Kiberpay baseURL',
-      format: String,
-      default: 'https://api.ptpiyou.com',
-      env: 'KIBER_PAY_BASE_URL',
-    },
-    payinCallbackUrl: {
-      doc: 'Kiberpay callback url',
-      format: String,
-      default: '',
-      env: 'KIBER_PAY_PAYIN_CALLBACK_URL',
-    },
-    payoutCallbackUrl: {
-      doc: 'Kiberpay payout callback url',
-      format: String,
-      default: '',
-      env: 'KIBER_PAY_PAYOUT_CALLBACK_URL',
-    },
-  },
   paycos: {
     token: {
       doc: 'Paycos token',
