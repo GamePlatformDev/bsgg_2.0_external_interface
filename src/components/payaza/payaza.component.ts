@@ -1,5 +1,4 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
-import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { PayazaInterface } from '@bsgg/components/payaza/payaza.interface';
 import {
   CashOutCallbackBody,
@@ -17,7 +16,6 @@ import { BANK_TRANSFER, GHS, NGN } from './payaza.constants';
 
 export class PayazaComponent implements PayazaInterface {
   private readonly logger: Logger;
-  private readonly rabbitmq: RabbitmqComponent;
   private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
   private apiClient: AxiosInstance;
