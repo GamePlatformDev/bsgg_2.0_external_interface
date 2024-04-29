@@ -10,8 +10,6 @@ import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
 import { InstagramComponent } from '@bsgg/components/instagram';
-import { KiberpayComponent } from '@bsgg/components/kiberpay';
-import { KiberpayRouter } from '@bsgg/components/kiberpay/kiberpay.routes';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
@@ -53,7 +51,6 @@ export default class App {
   private readonly bitgo: BitgoComponent;
   private readonly pittboss: PittbossComponent;
   private readonly bitblox: BitbloxComponent;
-  private readonly kiberpay: KiberpayComponent;
   private readonly paycos: PaycosComponent;
   private readonly betapay: BetapayComponent;
   private readonly twitter: TwitterComponent;
@@ -75,14 +72,13 @@ export default class App {
     this.currency = new CurrencyComponent(this.rpc, this.feed, this.redis, config.get('currency'));
     this.softswiss = new SoftswissComponent(config.get('softswiss'), this.betswap, this.rpc);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
-    this.payaza = new PayazaComponent(this.rabbitmq);
+    this.payaza = new PayazaComponent(this.rpc, this.betswap);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
     this.affilka = new AffilkaComponent(this.rpc);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
     this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
-    this.kiberpay = new KiberpayComponent(this.rpc, this.betswap);
     this.twitter = new TwitterComponent(this.rpc, this.redis, config.get('twitter'));
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
@@ -119,7 +115,6 @@ export default class App {
     this.server.decorate('payaza', this.payaza);
     this.server.decorate('pittboss', this.pittboss);
     this.server.decorate('bitblox', this.bitblox);
-    this.server.decorate('kiberpay', this.kiberpay);
     this.server.decorate('paycos', this.paycos);
     this.server.decorate('betapay', this.betapay);
   }
@@ -134,7 +129,6 @@ export default class App {
     this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.register(PittbossRouter, { prefix: '/pittboss' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
-    this.server.register(KiberpayRouter, { prefix: '/kiberpay' });
     this.server.register(PaycosRouter, { prefix: '/paycos' });
     this.server.register(BetapayRouter, { prefix: '/betapay' });
     this.server.get('/health', (req, reply) => {
@@ -156,7 +150,6 @@ export default class App {
     await this.payaza.init();
     await this.bitblox.init();
     await this.pittboss.init();
-    await this.kiberpay.init();
     await this.paycos.init();
     await this.betapay.init();
   }
