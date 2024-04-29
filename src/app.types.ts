@@ -2,7 +2,6 @@ import { AstroPayComponent } from '@bsgg/components/astro-pay';
 import { BetapayComponent } from '@bsgg/components/betapay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent } from '@bsgg/components/bitgo';
-import { KiberpayComponent } from '@bsgg/components/kiberpay';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { PayazaComponent } from '@bsgg/components/payaza';
 import { PaycosComponent } from '@bsgg/components/paycos';
@@ -25,7 +24,6 @@ export type AppServer = FastifyInstance & {
   bitgo?: BitgoComponent;
   pittboss?: PittbossComponent;
   bitblox?: BitbloxComponent;
-  kiberpay?: KiberpayComponent;
   paycos?: PaycosComponent;
   betapay?: BetapayComponent;
 };
