@@ -46,13 +46,14 @@ export const AuthorizationRouter: FastifyPluginAsync = async (app: AppServer) =>
     schema: { body: activationSchema },
     handler: async (request, reply) => {
       const clientIP = request.ip;
-      const registrationInput = {
+      const activateInput = {
         ...(request.body as { code: string }),
       };
-      const registrationResult = await (
-        app.authorization as AuthorizationComponent
-      ).activateAccount(registrationInput.code, clientIP);
-      reply.code(200).send(registrationResult);
+      const activationResult = await (app.authorization as AuthorizationComponent).activateAccount(
+        activateInput.code,
+        clientIP,
+      );
+      reply.code(200).send(activationResult);
     },
   });
 };
