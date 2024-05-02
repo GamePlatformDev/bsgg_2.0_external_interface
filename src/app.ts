@@ -1,6 +1,8 @@
 import { AppServer } from '@bsgg/app.types';
 import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
+import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
+import { AuthorizationRouter } from '@bsgg/components/authorization/authorization.routes';
 import { BetapayComponent, BetapayRouter } from '@bsgg/components/betapay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent, BitgoRouter } from '@bsgg/components/bitgo';
@@ -58,6 +60,7 @@ export default class App {
   private readonly betapay: BetapayComponent;
   private readonly twitter: TwitterComponent;
   private readonly instagram: InstagramComponent;
+  private readonly authorization: AuthorizationComponent;
 
   constructor() {
     this.server = Fastify({
@@ -87,6 +90,7 @@ export default class App {
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
     this.betapay = new BetapayComponent(this.rpc, this.betswap);
+    this.authorization = new AuthorizationComponent(this.rabbitmq);
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
@@ -122,6 +126,7 @@ export default class App {
     this.server.decorate('kiberpay', this.kiberpay);
     this.server.decorate('paycos', this.paycos);
     this.server.decorate('betapay', this.betapay);
+    this.server.decorate('authorization', this.authorization);
   }
 
   private async registerRouters() {
@@ -137,6 +142,7 @@ export default class App {
     this.server.register(KiberpayRouter, { prefix: '/kiberpay' });
     this.server.register(PaycosRouter, { prefix: '/paycos' });
     this.server.register(BetapayRouter, { prefix: '/betapay' });
+    this.server.register(AuthorizationRouter, { prefix: '/auth' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -159,6 +165,7 @@ export default class App {
     await this.kiberpay.init();
     await this.paycos.init();
     await this.betapay.init();
+    await this.authorization.init();
   }
 
   /**
