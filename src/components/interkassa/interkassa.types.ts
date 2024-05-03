@@ -1,0 +1,68 @@
+// Request Deposit Type
+export interface RequestDeposit {
+  ik_co_id: string;
+  ik_pm_no: string;
+  ik_cur: string;
+  ik_am: string;
+  ik_desc: string;
+  ik_sign: string;
+  ik_ia_u: string;
+  ik_ia_m: string;
+  ik_suc_u: string;
+  ik_fal_u: string;
+}
+
+export interface CallbackBody {
+  ik_payment_method: string;
+  ik_payment_currency: string;
+  ik_cur: string;
+  ik_co_id: string;
+  ik_co_prs_id: string;
+  ik_inv_st: string;
+  ik_inv_crt: string;
+  ik_inv_prc: string;
+  ik_trn_id: string;
+  ik_pm_no: number;
+  ik_am: number;
+  ik_co_rfn: string;
+  ik_ps_price: number;
+  ik_desc: string;
+  ik_customer_last_name: string;
+  ik_customer_first_name: string;
+  ik_sign: string;
+}
+
+export interface CashOutCallbackBody {
+  ik_payment_method: string;
+  ik_payment_currency: string;
+  ik_cur: string;
+  ik_co_id: string;
+  ik_co_prs_id: string;
+  ik_inv_st: string;
+  ik_inv_crt: string;
+  ik_inv_prc: string;
+  ik_trn_id: string;
+  ik_pm_no: number;
+  ik_am: number;
+  ik_co_rfn: string;
+  ik_ps_price: number;
+  ik_desc: string;
+  ik_customer_last_name: string;
+  ik_customer_first_name: string;
+  ik_sign: string;
+}
+
+export interface RequestCashout {
+  amount: number;
+  purseId: string;
+  calcKey: string;
+  action: string;
+  paymentNo: number;
+  useShortAlias: boolean;
+  method: string;
+  currency: string;
+  comment: string;
+  details: {
+    account_number: string;
+  };
+}

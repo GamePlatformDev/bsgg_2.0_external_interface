@@ -10,6 +10,7 @@ import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
 import { InstagramComponent } from '@bsgg/components/instagram';
+import { InterkassaComponent, InterkassaRouter } from '@bsgg/components/interkassa';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
@@ -53,6 +54,7 @@ export default class App {
   private readonly bitblox: BitbloxComponent;
   private readonly paycos: PaycosComponent;
   private readonly betapay: BetapayComponent;
+  private readonly interkassa: InterkassaComponent;
   private readonly twitter: TwitterComponent;
   private readonly instagram: InstagramComponent;
 
@@ -83,6 +85,7 @@ export default class App {
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
     this.betapay = new BetapayComponent(this.rpc, this.betswap);
+    this.interkassa = new InterkassaComponent(this.rpc, this.betswap);
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
@@ -117,6 +120,7 @@ export default class App {
     this.server.decorate('bitblox', this.bitblox);
     this.server.decorate('paycos', this.paycos);
     this.server.decorate('betapay', this.betapay);
+    this.server.decorate('interkassa', this.interkassa);
   }
 
   private async registerRouters() {
@@ -131,6 +135,7 @@ export default class App {
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
     this.server.register(PaycosRouter, { prefix: '/paycos' });
     this.server.register(BetapayRouter, { prefix: '/betapay' });
+    this.server.register(InterkassaRouter, { prefix: '/interkassa' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -152,6 +157,7 @@ export default class App {
     await this.pittboss.init();
     await this.paycos.init();
     await this.betapay.init();
+    await this.interkassa.init();
   }
 
   /**

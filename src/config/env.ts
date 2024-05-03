@@ -313,6 +313,38 @@ const config = convict({
       env: 'BETAPAY_BASE_URL',
     },
   },
+  interkassa: {
+    userId: {
+      doc: 'USER ID',
+      format: String,
+      default: '',
+      env: 'USER_ID',
+    },
+    apiKey: {
+      doc: 'Api Key',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_API_KEY',
+    },
+    checkoutId: {
+      doc: 'Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_CHECKOUT_ID',
+    },
+    purseId: {
+      doc: 'Purse Id',
+      format: String,
+      default: '',
+      env: 'PURSE_ID',
+    },
+    baseURL: {
+      doc: 'Interkassa baseURL',
+      format: String,
+      default: 'https://api.interkassa.com',
+      env: 'INTERKASSA_BASE_URL',
+    },
+  },
   oddin: {
     ipList: {
       doc: 'Oddin whitelisted urls',
