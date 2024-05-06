@@ -15,31 +15,27 @@ import * as querystring from 'querystring';
 export class InterkassaComponent {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
+  private readonly apiKey: string;
+  private readonly checkoutId: string;
+  private readonly purseId: string;
+  private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
-  private apiClient: AxiosInstance;
-  private apiKey: string;
-  private checkoutId: string;
-  private purseId: string;
   private externalIntrfaceBaseUrl: string;
 
   constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.rpc = rpc;
     this.betswap = betswap;
     this.logger = new Logger('interkassa');
-    this.apiClient = axios.create({
-      baseURL: config.get('interkassa.baseURL'),
-    });
-    this.logger.info(`base url: ${config.get('interkassa.baseURL')}`);
     this.apiKey = config.get('interkassa.apiKey');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.purseId = config.get('interkassa.purseId');
-    this.externalIntrfaceBaseUrl = config.get('app.baseUrl');
+    this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
+    this.logger.info(`base url: ${config.get('interkassa.baseURL')}`);
+    this.externalIntrfaceBaseUrl = config.get('app.baseUrl');
   }
 
-  private requestInterceptor(
-    requestConfig: InternalAxiosRequestConfig,
-  ): InternalAxiosRequestConfig {
+  private requestInterceptor(requestConfig: InternalAxiosRequestConfig,): InternalAxiosRequestConfig {
     requestConfig.headers['Content-Type'] = 'application/x-www-form-urlencoded';
     requestConfig.headers['Accept'] = 'application/json';
     requestConfig.headers['Authorization'] = this.apiKey;
@@ -50,6 +46,33 @@ export class InterkassaComponent {
 
     return requestConfig;
   }
+
+  private async createNormalizedRow(data): Promise<string> {
+    const filteredParams = Object.keys(data)
+      .filter((key) => key.startsWith('ik_'))
+      .sort();
+
+    return filteredParams.reduce((acc, key) => {
+      const value = data[key];
+      const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value;
+      return acc + `${key}:${valueToAppend}:`;
+    }, '') + this.apiKey;
+  }
+
+  private async generateSignature(normalizedRow): Promise<string> {
+    const hash = crypto.createHash('sha256');
+    hash.update(normalizedRow);
+    return hash.digest('base64');
+  }
+
+  private async sendInterkassaRequest(url: string, requestData: any): Promise<any> {
+    const encodedData = querystring.stringify(requestData);
+    const response = await this.apiClient.post(url, encodedData, {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    });
+    return response.data;
+  }
+
   async init() {
     this.rpc.registerHandler(RpcCommand.RequestInterkassaDeposit, (data) =>
       this.requestDeposit(data as RequestDeposit),
@@ -64,29 +87,28 @@ export class InterkassaComponent {
     );
   }
 
-  async requestDeposit(depositData) {
+  async requestDeposit(depositData: RequestDeposit) {
     try {
       const params = {
         ...depositData,
         ik_co_id: this.checkoutId,
-        ik_ia_u: `${this.externalIntrfaceBaseUrl}/interkassa/callback`,
-        ik_ia_m: 'POST',
         ik_int: 'json',
       };
       const row = await this.createNormalizedRow(params);
+      this.logger.info(`Row - ${row}`);
+
       const requestData = { ...params, ik_sign: await this.generateSignature(row) };
-      const encodedData = querystring.stringify(requestData);
-      const response = await axios.post('https://sci.interkassa.com/', encodedData, {
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      });
-      return response.data;
+      const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
+
+      this.logger.info(JSON.stringify(response));
+      return response;
     } catch (error) {
-      this.logger.error((error as Error).message);
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
       throw error;
     }
   }
 
-  public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
+  async requestCashout(cashoutData: RequestCashout): Promise<any> {
     try {
       const params = {
         ...cashoutData,
@@ -95,59 +117,31 @@ export class InterkassaComponent {
         action: 'process',
         useShortAlias: true,
       };
-      const row = await this.createNormalizedRow(params);
-      const requestData = { ...params, ik_sign: await this.generateSignature(row) };
-      const encodedData = querystring.stringify(requestData);
-      const response = await axios.post('https://sci.interkassa.com/', encodedData, {
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      });
-      return response.data;
+      const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', params);
 
       if (response.data && response.data.errorMsg === 'Internal Error') {
         throw new Error('Failed to process cashout due to an internal error');
       }
 
-      return response.data;
-    } catch (e) {
-      this.logger.error(JSON.stringify(e));
-      this.logger.error((e as Error).message);
+      return response;
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+      throw error;
     }
   }
 
-  public async getTransactionStatus(transactions_id: number[]): Promise<unknown> {
-    const response = await this.apiClient.post(`/api/v3/get-status-transaction/`, {
-      transactions_id,
-    });
+  async getTransactionStatus(transactions_id: number[]): Promise<any> {
+    const response = await this.apiClient.post(`/api/v3/get-status-transaction/`, { transactions_id });
     return response.data;
   }
 
-  public async callBackHandler(callbackData: CallbackBody): Promise<void> {
+  async callBackHandler(callbackData: CallbackBody): Promise<void> {
     this.logger.info(JSON.stringify(callbackData));
     await this.betswap.processInterkassaDeposit<unknown>(callbackData);
   }
 
-  public async cashoutCallBackHandler(callbackData: CashOutCallbackBody): Promise<void> {
+  async cashoutCallBackHandler(callbackData: CashOutCallbackBody): Promise<void> {
     this.logger.info(JSON.stringify(callbackData));
     await this.betswap.processInterkassaWithdrawal<unknown>(callbackData);
-  }
-
-  async createNormalizedRow(data) {
-    const filteredParams = Object.keys(data)
-      .filter((key) => key.startsWith('ik_'))
-      .sort();
-
-    return (
-      filteredParams.reduce((acc, key) => {
-        const value = data[key];
-        const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value; // Handle arrays
-        return acc + `${key}:${valueToAppend}:`;
-      }, '') + this.apiKey
-    );
-  }
-
-  async generateSignature(normalizedRow) {
-    const hash = crypto.createHash('sha256');
-    hash.update(normalizedRow);
-    return hash.digest('base64');
   }
 }

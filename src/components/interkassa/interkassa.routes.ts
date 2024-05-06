@@ -4,35 +4,44 @@ import { InterkassaComponent } from '@bsgg/components/interkassa/interkassa.comp
 import { CallbackBody } from '@bsgg/components/interkassa/interkassa.types';
 import config from '@bsgg/config';
 import * as crypto from 'crypto';
-import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
+import { FastifyPluginAsync, FastifyPluginOptions, FastifyReply, FastifyRequest } from 'fastify';
+
 
 const secretKey = config.get('interkassa.apiKey');
-const generateSignature = (params: Record<string, any>): string => {
-  // Filter, sort, and format parameters with the "ik_" prefix, excluding ik_sign
-  const sortedParams = Object.entries(params)
-    .filter(([key]) => key.startsWith('ik_') && key !== 'ik_sign')
-    .sort(([keyA], [keyB]) => keyA.localeCompare(keyB))
-    .map(([key, value]) => (Array.isArray(value) ? value.sort().join(',') : `${key}=${value}`))
-    .join(':');
 
-  const concatenatedString = `${sortedParams}:${secretKey}`;
+// Constant time comparison to prevent timing attacks
+const timingSafeCompare = (a: string, b: string): boolean => {
+  return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+};
+
+const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
+  const requestBody = JSON.parse(request.rawBody as string) as CallbackBody;
+
+  console.log('Intervals body - ', requestBody);
+  const { ik_sign, ...requestParams } = requestBody;
+
+  const sortedKeys = Object.keys(requestParams)
+    .filter((key) => key.startsWith('ik_'))
+    .sort();
+  const concatenatedString = sortedKeys.reduce((acc, key) => {
+    const value = requestParams[key];
+    const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value; // Handle arrays
+    return acc + `${key}:${valueToAppend}:`;
+  }, '') + secretKey;
+
   const hash = crypto.createHash('sha256').update(concatenatedString).digest();
-  return hash.toString('base64');
-};
+  const calculatedSignature = Buffer.from(hash).toString('base64');
 
-const authMiddleware = async (request, reply) => {
-  const requestBody = request.body;
-  const generatedSignature = generateSignature(requestBody);
-  const isEqual = crypto.timingSafeEqual(
-    Buffer.from(generatedSignature),
-    Buffer.from(requestBody.ik_sign, 'base64'),
-  );
-
-  if (!isEqual) {
-    reply.status(403).send({ error: 'Unauthorized' });
-    return;
+  if (!timingSafeCompare(calculatedSignature, ik_sign)) {
+    console.log('Interkassa error - Signature verification failed');
+    reply.code(200).send({ status: 'ok' });
+    throw new Error('Execution interrupted due to signature verification failure');
   }
+  return;
 };
+
+
+
 const headersSchema = {
   type: 'object',
 };
