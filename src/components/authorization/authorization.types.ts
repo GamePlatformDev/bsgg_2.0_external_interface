@@ -7,6 +7,7 @@ export type CustodialRegistrationInput = {
   activationCode?: string | null;
   affiliateSlug?: string | null;
   swapAffiliateStag?: string | null;
+  ip: string;
 };
 
 export type UserTwitterInfo = {
@@ -49,4 +50,16 @@ export type ActivateAccountType = {
   refreshToken: string;
   chatAccessToken: string;
   User: UserResponse;
+};
+
+export type PartnerDetails = {
+  company_name: string;
+  email: string;
+  full_name: string;
+  password: string;
+  password_confirmation: string;
+  terms_accepted: boolean;
+  skype?: string;
+  traffic_sources?: string;
+  referral_source?: string;
 };
