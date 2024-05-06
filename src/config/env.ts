@@ -641,6 +641,14 @@ const config = convict({
       default: 'https://betswap.gg',
     },
   },
+  affiliateAPI: {
+    baseURL: {
+      doc: 'AffiliateAPI URL',
+      format: String,
+      default: '',
+      env: 'AFFILIATE_API_URL',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });
