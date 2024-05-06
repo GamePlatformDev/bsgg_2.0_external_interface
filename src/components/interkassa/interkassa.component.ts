@@ -35,7 +35,9 @@ export class InterkassaComponent {
     this.externalIntrfaceBaseUrl = config.get('app.baseUrl');
   }
 
-  private requestInterceptor(requestConfig: InternalAxiosRequestConfig,): InternalAxiosRequestConfig {
+  private requestInterceptor(
+    requestConfig: InternalAxiosRequestConfig,
+  ): InternalAxiosRequestConfig {
     requestConfig.headers['Content-Type'] = 'application/x-www-form-urlencoded';
     requestConfig.headers['Accept'] = 'application/json';
     requestConfig.headers['Authorization'] = this.apiKey;
@@ -52,11 +54,13 @@ export class InterkassaComponent {
       .filter((key) => key.startsWith('ik_'))
       .sort();
 
-    return filteredParams.reduce((acc, key) => {
-      const value = data[key];
-      const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value;
-      return acc + `${key}:${valueToAppend}:`;
-    }, '') + this.apiKey;
+    return (
+      filteredParams.reduce((acc, key) => {
+        const value = data[key];
+        const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value;
+        return acc + `${key}:${valueToAppend}:`;
+      }, '') + this.apiKey
+    );
   }
 
   private async generateSignature(normalizedRow): Promise<string> {
@@ -131,7 +135,9 @@ export class InterkassaComponent {
   }
 
   async getTransactionStatus(transactions_id: number[]): Promise<any> {
-    const response = await this.apiClient.post(`/api/v3/get-status-transaction/`, { transactions_id });
+    const response = await this.apiClient.post(`/api/v3/get-status-transaction/`, {
+      transactions_id,
+    });
     return response.data;
   }
 

@@ -6,7 +6,6 @@ import config from '@bsgg/config';
 import * as crypto from 'crypto';
 import { FastifyPluginAsync, FastifyPluginOptions, FastifyReply, FastifyRequest } from 'fastify';
 
-
 const secretKey = config.get('interkassa.apiKey');
 
 // Constant time comparison to prevent timing attacks
@@ -23,11 +22,12 @@ const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Pro
   const sortedKeys = Object.keys(requestParams)
     .filter((key) => key.startsWith('ik_'))
     .sort();
-  const concatenatedString = sortedKeys.reduce((acc, key) => {
-    const value = requestParams[key];
-    const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value; // Handle arrays
-    return acc + `${key}:${valueToAppend}:`;
-  }, '') + secretKey;
+  const concatenatedString =
+    sortedKeys.reduce((acc, key) => {
+      const value = requestParams[key];
+      const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value; // Handle arrays
+      return acc + `${key}:${valueToAppend}:`;
+    }, '') + secretKey;
 
   const hash = crypto.createHash('sha256').update(concatenatedString).digest();
   const calculatedSignature = Buffer.from(hash).toString('base64');
@@ -39,8 +39,6 @@ const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Pro
   }
   return;
 };
-
-
 
 const headersSchema = {
   type: 'object',
