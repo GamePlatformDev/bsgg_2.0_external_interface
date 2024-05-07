@@ -9,12 +9,13 @@
     "start": "node dist/index.js",
     "dev": "ts-node -C ts-patch/compiler src/index.ts",
     "clean": "rm -rf dist",
-    "build": "yarn clean && tspc",
+    "build": "yarn clean && tspc && yarn copy",
     "test": "jest --runInBand",
     "test:watch": "jest --config jest.config.js --watch",
     "test:coverage": "jest  --coverage --coverageDirectory=./coverage",
     "lint": "eslint \"src/**/*.ts\"",
-    "lint:fix": "eslint \"src/**/*.ts\" --fix"
+    "lint:fix": "eslint \"src/**/*.ts\" --fix",
+    "copy": "copyfiles -u 1 src/**/*.{html,bin,json} dist"
   },
   "dependencies": {
     "@fastify/cors": "9.0.1",
@@ -23,11 +24,12 @@
     "@immobiliarelabs/fastify-sentry": "8.0.1",
     "@types/convict-format-with-validator": "6.0.5",
     "amqplib": "0.10.3",
-    "async": "^3.2.5",
+    "async": "3.2.5",
     "axios": "1.6.7",
     "concurrently": "8.2.2",
     "convict": "6.2.4",
     "convict-format-with-validator": "6.2.0",
+    "copyfiles": "2.4.1",
     "crypto": "1.0.1",
     "dayjs": "1.11.10",
     "dotenv": "16.4.5",
@@ -43,7 +45,7 @@
     "number-precision": "1.6.0",
     "tronweb": "5.3.1",
     "twitter-api-v2": "1.16.1",
-    "uuid": "^9.0.1",
+    "uuid": "9.0.1",
     "winston": "3.12.0",
     "ws": "8.16.0"
   },
