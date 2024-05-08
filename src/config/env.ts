@@ -336,7 +336,13 @@ const config = convict({
       doc: 'Purse Id',
       format: String,
       default: '',
-      env: 'PURSE_ID',
+      env: 'INTERKASSA_PURSE_ID',
+    },
+    secret: {
+      doc: 'Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_SECRET',
     },
     baseURL: {
       doc: 'Interkassa baseURL',

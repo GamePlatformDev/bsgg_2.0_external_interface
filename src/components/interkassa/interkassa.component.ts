@@ -16,6 +16,7 @@ export class InterkassaComponent {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
   private readonly apiKey: string;
+  private readonly secret: string;
   private readonly checkoutId: string;
   private readonly purseId: string;
   private readonly apiClient: AxiosInstance;
@@ -27,6 +28,7 @@ export class InterkassaComponent {
     this.betswap = betswap;
     this.logger = new Logger('interkassa');
     this.apiKey = config.get('interkassa.apiKey');
+    this.secret = config.get('interkassa.secret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.purseId = config.get('interkassa.purseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
@@ -42,10 +44,6 @@ export class InterkassaComponent {
     requestConfig.headers['Accept'] = 'application/json';
     requestConfig.headers['Authorization'] = this.apiKey;
 
-    const filteredHeaders = { ...requestConfig.headers };
-    delete filteredHeaders['Authorization'];
-    this.logger.info(JSON.stringify({ ...requestConfig.headers }));
-
     return requestConfig;
   }
 
@@ -59,7 +57,7 @@ export class InterkassaComponent {
         const value = data[key];
         const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value;
         return acc + `${key}:${valueToAppend}:`;
-      }, '') + this.apiKey
+      }, '') + this.secret
     );
   }
 
@@ -96,15 +94,13 @@ export class InterkassaComponent {
       const params = {
         ...depositData,
         ik_co_id: this.checkoutId,
-        ik_int: 'json',
       };
       const row = await this.createNormalizedRow(params);
       this.logger.info(`Row - ${row}`);
 
-      const requestData = { ...params, ik_sign: await this.generateSignature(row) };
+      const requestData = { ...params, ik_int: 'json', ik_sign: await this.generateSignature(row) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
 
-      this.logger.info(JSON.stringify(response));
       return response;
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
@@ -120,6 +116,8 @@ export class InterkassaComponent {
         calcKey: 'psPayeeAmount',
         action: 'process',
         useShortAlias: true,
+        method: 'card',
+        comment: 'withdrawal to card',
       };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', params);
 
