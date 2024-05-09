@@ -70,17 +70,21 @@ export default class AuthorizationComponent {
    */
   public async register(input: CustodialRegistrationInput): Promise<{ registration: string }> {
     const country = this.ip2Location.getCountryFromIp(input.ip);
-    return (await this.rabbitmq.rpc(
-      AUTHORIZATION_REQUEST_WORKER,
-      {
-        cmd: AuthorizationRpcCommands.Register,
-        data: {
-          ...input,
-          country,
+    try {
+      return (await this.rabbitmq.rpc(
+        AUTHORIZATION_REQUEST_WORKER,
+        {
+          cmd: AuthorizationRpcCommands.Register,
+          data: {
+            ...input,
+            country,
+          },
         },
-      },
-      AUTHORIZATION_RESPONSE_INTERNAL.queue,
-    )) as { registration: string };
+        AUTHORIZATION_RESPONSE_INTERNAL.queue,
+      )) as { registration: string };
+    } catch (e) {
+      throw new Error((e as Error).message);
+    }
   }
 
   /**
@@ -93,18 +97,22 @@ export default class AuthorizationComponent {
    * @returns The `activateAccount` function is returning a Promise of type `ActivateAccountType`.
    */
   public async activateAccount(code: string, ip: string): Promise<ActivateAccountType> {
-    const country = this.ip2Location.getCountryFromIp(ip);
-    return (await this.rabbitmq.rpc(
-      AUTHORIZATION_REQUEST_WORKER,
-      {
-        cmd: AuthorizationRpcCommands.ActivateAccount,
-        data: {
-          code,
-          ip,
-          country,
+    try {
+      const country = this.ip2Location.getCountryFromIp(ip);
+      return (await this.rabbitmq.rpc(
+        AUTHORIZATION_REQUEST_WORKER,
+        {
+          cmd: AuthorizationRpcCommands.ActivateAccount,
+          data: {
+            code,
+            ip,
+            country,
+          },
         },
-      },
-      AUTHORIZATION_RESPONSE_INTERNAL.queue,
-    )) as ActivateAccountType;
+        AUTHORIZATION_RESPONSE_INTERNAL.queue,
+      )) as ActivateAccountType;
+    } catch (e) {
+      throw new Error((e as Error).message);
+    }
   }
 }
