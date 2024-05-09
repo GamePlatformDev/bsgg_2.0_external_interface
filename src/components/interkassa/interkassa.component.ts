@@ -21,6 +21,7 @@ export class InterkassaComponent {
   private readonly trustedSecret: string;
   private readonly checkoutId: string;
   private readonly trustedCheckoutId: string;
+  private readonly payoutCheckoutId: string;
   private readonly purseId: string;
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
@@ -36,6 +37,7 @@ export class InterkassaComponent {
     this.trustedSecret = config.get('interkassa.trustedSecret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
+    this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
