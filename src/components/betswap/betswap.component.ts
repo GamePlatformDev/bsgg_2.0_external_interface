@@ -92,4 +92,14 @@ export class BetswapComponent implements BetswapComponentInterface {
     const response = await this.sendRequest(BetswapCommands.ProcessBetapayDeposit, data);
     return (response as { data: T }).data;
   }
+
+  async processInterkassaDeposit<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.ProcessInterkassaDeposit, data);
+    return (response as { data: T }).data;
+  }
+
+  async processInterkassaWithdrawal<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.ProcessInterkassaWithdrawal, data);
+    return (response as { data: T }).data;
+  }
 }
