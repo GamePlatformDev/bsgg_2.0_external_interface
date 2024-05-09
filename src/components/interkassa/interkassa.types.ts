@@ -10,6 +10,7 @@ export interface RequestDeposit {
   ik_ia_m: string;
   ik_suc_u: string;
   ik_fal_u: string;
+  is_trusted: boolean;
 }
 
 export interface CallbackBody {
@@ -63,6 +64,9 @@ export interface RequestCashout {
   currency: string;
   comment: string;
   details: {
-    account_number: string;
+    card: string;
+    first_name: string;
+    last_name: string;
+    phone: string;
   };
 }

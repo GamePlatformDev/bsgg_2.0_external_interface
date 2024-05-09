@@ -314,12 +314,6 @@ const config = convict({
     },
   },
   interkassa: {
-    userId: {
-      doc: 'USER ID',
-      format: String,
-      default: '',
-      env: 'USER_ID',
-    },
     apiKey: {
       doc: 'Api Key',
       format: String,
@@ -332,11 +326,23 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_CHECKOUT_ID',
     },
+    trustedCheckoutId: {
+      doc: 'Trusted Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_TRUSTED_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
       default: '',
       env: 'INTERKASSA_PURSE_ID',
+    },
+    userId: {
+      doc: 'Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_USER_ID',
     },
     secret: {
       doc: 'Secret',

@@ -16,8 +16,10 @@ export class InterkassaComponent {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
   private readonly apiKey: string;
+  private readonly userId: string;
   private readonly secret: string;
   private readonly checkoutId: string;
+  private readonly trustedCheckoutId: string;
   private readonly purseId: string;
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
@@ -28,8 +30,10 @@ export class InterkassaComponent {
     this.betswap = betswap;
     this.logger = new Logger('interkassa');
     this.apiKey = config.get('interkassa.apiKey');
+    this.userId = config.get('interkassa.userId');
     this.secret = config.get('interkassa.secret');
     this.checkoutId = config.get('interkassa.checkoutId');
+    this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
@@ -37,13 +41,17 @@ export class InterkassaComponent {
     this.externalIntrfaceBaseUrl = config.get('app.baseUrl');
   }
 
+  generateAuthHeader() {
+    const authString = `${this.userId}:${this.apiKey}`;
+    return Buffer.from(authString).toString('base64');
+  }
+
   private requestInterceptor(
     requestConfig: InternalAxiosRequestConfig,
   ): InternalAxiosRequestConfig {
+    const authHeaderValue = `Basic ${this.generateAuthHeader()}`;
     requestConfig.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-    requestConfig.headers['Accept'] = 'application/json';
-    requestConfig.headers['Authorization'] = this.apiKey;
-
+    requestConfig.headers['Authorization'] = authHeaderValue;
     return requestConfig;
   }
 
@@ -61,10 +69,43 @@ export class InterkassaComponent {
     );
   }
 
-  private async generateSignature(normalizedRow): Promise<string> {
-    const hash = crypto.createHash('sha256');
-    hash.update(normalizedRow);
-    return hash.digest('base64');
+  sortByKeyRecursive(obj) {
+    if (typeof obj !== 'object' || obj === null) {
+      return obj;
+    }
+
+    if (Array.isArray(obj)) {
+      obj.sort();
+      for (let i = 0; i < obj.length; i++) {
+        obj[i] = this.sortByKeyRecursive(obj[i]);
+      }
+    } else {
+      const sortedKeys = Object.keys(obj).sort();
+      const sortedObj = {};
+      for (const key of sortedKeys) {
+        sortedObj[key] = this.sortByKeyRecursive(obj[key]);
+      }
+      return sortedObj;
+    }
+    return obj;
+  }
+
+  implodeRecursive(separator, arr) {
+    return arr
+      .map((item) => (Array.isArray(item) ? this.implodeRecursive(separator, item) : item))
+      .join(separator);
+  }
+
+  async generateSignature(dataSet) {
+    delete dataSet['ik_sign'];
+    delete dataSet['is_trusted'];
+    // delete dataSet['ik_suc_u'];
+    // delete dataSet['ik_fal_u'];
+    dataSet = this.sortByKeyRecursive(dataSet);
+    dataSet['secret_key'] = this.secret;
+    this.logger.debug(`Data set: ${JSON.stringify(dataSet)}`);
+    const signString = this.implodeRecursive(':', Object.values(dataSet));
+    return crypto.createHash('sha256').update(signString).digest('base64');
   }
 
   private async sendInterkassaRequest(url: string, requestData: any): Promise<any> {
@@ -93,14 +134,16 @@ export class InterkassaComponent {
     try {
       const params = {
         ...depositData,
-        ik_co_id: this.checkoutId,
+        ik_co_id: depositData.is_trusted ? this.trustedCheckoutId : this.checkoutId,
+        ik_int: 'json',
+        ik_act: 'process',
+        ik_payment_method: 'mastercard',
+        ik_payment_currency: 'EUR',
       };
-      const row = await this.createNormalizedRow(params);
-      this.logger.info(`Row - ${row}`);
 
-      const requestData = { ...params, ik_int: 'json', ik_sign: await this.generateSignature(row) };
+      const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
-
+      this.logger.debug(`${JSON.stringify(response)}`);
       return response;
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
