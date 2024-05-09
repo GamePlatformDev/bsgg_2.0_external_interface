@@ -6,7 +6,7 @@ import config from '@bsgg/config';
 import * as crypto from 'crypto';
 import { FastifyPluginAsync, FastifyPluginOptions, FastifyReply, FastifyRequest } from 'fastify';
 
-const secretKey = config.get('interkassa.apiKey');
+const secretKey = config.get('interkassa.payoutSecret');
 
 // Constant time comparison to prevent timing attacks
 const timingSafeCompare = (a: string, b: string): boolean => {
@@ -108,7 +108,7 @@ export const InterkassaRouter: FastifyPluginAsync = async (
   app.post(
     '/callback',
     {
-      preHandler: authMiddleware,
+      // preHandler: authMiddleware,
       schema: depositCallbackSchema,
     },
     async (request, reply) => {
@@ -122,7 +122,7 @@ export const InterkassaRouter: FastifyPluginAsync = async (
   app.post(
     '/cashout-callback',
     {
-      preHandler: authMiddleware,
+      // preHandler: authMiddleware,
       schema: cashoutCallbackSchema,
     },
     async (request, reply) => {

@@ -332,6 +332,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_TRUSTED_CHECKOUT_ID',
     },
+    payoutCheckoutId: {
+      doc: 'Trusted Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_PAYOUT_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
@@ -351,10 +357,16 @@ const config = convict({
       env: 'INTERKASSA_UNTRUSTED_SECRET',
     },
     trustedSecret: {
-      doc: 'Secret',
+      doc: 'Trusted Secret',
       format: String,
       default: '',
       env: 'INTERKASSA_TRUSTED_SECRET',
+    },
+    payoutSecret: {
+      doc: 'Payout ecret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_PAYOUT_SECRET',
     },
     baseURL: {
       doc: 'Interkassa baseURL',
