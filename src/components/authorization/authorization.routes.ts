@@ -26,34 +26,50 @@ const activationSchema = {
   required: ['code'],
 };
 
+function parseErrorMessage(fullErrorMessage: string): string {
+  const regex = /Rpc Error \w+: (.+)/;
+  const match = regex.exec(fullErrorMessage);
+  return match && match[1] ? match[1] : 'An unexpected error occurred';
+}
+
 export const AuthorizationRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post('/register', {
     schema: { body: registrationSchema },
     handler: async (request, reply) => {
-      const clientIP = request.ip;
-      const registrationInput = {
-        ...(request.body as CustodialRegistrationInput),
-        ip: clientIP,
-      };
-      const registrationResult = await (app.authorization as AuthorizationComponent).register(
-        registrationInput,
-      );
-      reply.code(200).send(registrationResult);
+      try {
+        const clientIP = request.ip;
+        const registrationInput = {
+          ...(request.body as CustodialRegistrationInput),
+          ip: clientIP,
+        };
+        const registrationResult = await (app.authorization as AuthorizationComponent).register(
+          registrationInput,
+        );
+        reply.code(200).send(registrationResult);
+      } catch (error) {
+        const errorMessage = parseErrorMessage((error as Error).message);
+        reply.code(500).send({ error: errorMessage });
+      }
     },
   });
 
   app.post('/activate-account', {
     schema: { body: activationSchema },
     handler: async (request, reply) => {
-      const clientIP = request.ip;
-      const activateInput = {
-        ...(request.body as { code: string }),
-      };
-      const activationResult = await (app.authorization as AuthorizationComponent).activateAccount(
-        activateInput.code,
-        clientIP,
-      );
-      reply.code(200).send(activationResult);
+      try {
+        const clientIP = request.ip;
+        const activateInput = {
+          ...(request.body as { code: string }),
+          ip: clientIP,
+        };
+        const activationResult = await (
+          app.authorization as AuthorizationComponent
+        ).activateAccount(activateInput.code, clientIP);
+        reply.code(200).send(activationResult);
+      } catch (error) {
+        const errorMessage = parseErrorMessage((error as Error).message);
+        reply.code(500).send({ error: errorMessage });
+      }
     },
   });
 };
