@@ -18,6 +18,7 @@ export class InterkassaComponent {
   private readonly apiKey: string;
   private readonly userId: string;
   private readonly secret: string;
+  private readonly trustedSecret: string;
   private readonly checkoutId: string;
   private readonly trustedCheckoutId: string;
   private readonly purseId: string;
@@ -32,6 +33,7 @@ export class InterkassaComponent {
     this.apiKey = config.get('interkassa.apiKey');
     this.userId = config.get('interkassa.userId');
     this.secret = config.get('interkassa.secret');
+    this.trustedSecret = config.get('interkassa.trustedSecret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
     this.purseId = config.get('interkassa.purseId');
@@ -97,12 +99,13 @@ export class InterkassaComponent {
   }
 
   async generateSignature(dataSet) {
+    const currentSecret = dataSet.is_trusted ? this.trustedSecret : this.secret;
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
     // delete dataSet['ik_suc_u'];
     // delete dataSet['ik_fal_u'];
     dataSet = this.sortByKeyRecursive(dataSet);
-    dataSet['secret_key'] = this.secret;
+    dataSet['secret_key'] = currentSecret;
     this.logger.debug(`Data set: ${JSON.stringify(dataSet)}`);
     const signString = this.implodeRecursive(':', Object.values(dataSet));
     return crypto.createHash('sha256').update(signString).digest('base64');

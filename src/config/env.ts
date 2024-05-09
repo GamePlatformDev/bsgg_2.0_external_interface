@@ -348,7 +348,13 @@ const config = convict({
       doc: 'Secret',
       format: String,
       default: '',
-      env: 'INTERKASSA_SECRET',
+      env: 'INTERKASSA_UNTRUSTED_SECRET',
+    },
+    trustedSecret: {
+      doc: 'Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_TRUSTED_SECRET',
     },
     baseURL: {
       doc: 'Interkassa baseURL',
