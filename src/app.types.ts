@@ -3,6 +3,7 @@ import AuthorizationComponent from '@bsgg/components/authorization/authorization
 import { BetapayComponent } from '@bsgg/components/betapay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent } from '@bsgg/components/bitgo';
+import { GR8Component } from '@bsgg/components/gr8';
 import { InterkassaComponent } from '@bsgg/components/interkassa';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { PayazaComponent } from '@bsgg/components/payaza';
@@ -30,4 +31,5 @@ export type AppServer = FastifyInstance & {
   betapay?: BetapayComponent;
   interkassa?: InterkassaComponent;
   authorization?: AuthorizationComponent;
+  gr8?: GR8Component;
 };

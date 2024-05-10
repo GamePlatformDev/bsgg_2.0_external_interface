@@ -11,6 +11,7 @@ import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
+import { GR8Component, GR8Router } from '@bsgg/components/gr8';
 import { InstagramComponent } from '@bsgg/components/instagram';
 import { InterkassaComponent, InterkassaRouter } from '@bsgg/components/interkassa';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
@@ -60,6 +61,7 @@ export default class App {
   private readonly twitter: TwitterComponent;
   private readonly instagram: InstagramComponent;
   private readonly authorization: AuthorizationComponent;
+  private readonly gr8: GR8Component;
 
   constructor() {
     this.server = Fastify({
@@ -90,7 +92,8 @@ export default class App {
     this.betapay = new BetapayComponent(this.rpc, this.betswap);
     this.interkassa = new InterkassaComponent(this.rpc, this.betswap);
     this.authorization = new AuthorizationComponent(this.rabbitmq);
-    
+    this.gr8 = new GR8Component(this.rpc, this.betswap, {});
+
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
       next();
@@ -126,6 +129,7 @@ export default class App {
     this.server.decorate('betapay', this.betapay);
     this.server.decorate('interkassa', this.interkassa);
     this.server.decorate('authorization', this.authorization);
+    this.server.decorate('gr8', this.gr8);
   }
 
   private async registerRouters() {
@@ -142,6 +146,7 @@ export default class App {
     this.server.register(BetapayRouter, { prefix: '/betapay' });
     this.server.register(InterkassaRouter, { prefix: '/interkassa' });
     this.server.register(AuthorizationRouter, { prefix: '/auth' });
+    this.server.register(GR8Router, { prefix: '/gr8' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -165,6 +170,7 @@ export default class App {
     await this.betapay.init();
     await this.interkassa.init();
     await this.authorization.init();
+    await this.gr8.init();
   }
 
   /**
