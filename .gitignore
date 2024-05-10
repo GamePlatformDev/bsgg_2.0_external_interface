@@ -116,3 +116,6 @@ dist
 .tmp
 
 docker_volumes_data
+
+keys/*
+!keys/.placeholder
