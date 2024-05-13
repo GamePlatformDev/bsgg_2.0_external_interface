@@ -57,7 +57,7 @@ const generateCallbackSchema = (requiredFields: string[]) => ({
       ik_inv_crt: { type: 'string' },
       ik_inv_prc: { type: 'string' },
       ik_trn_id: { type: 'string' },
-      ik_pm_no: { type: 'number' },
+      ik_pm_no: { type: 'string' },
       ik_am: { type: 'number' },
       ik_co_rfn: { type: 'string' },
       ik_ps_price: { type: 'number' },
