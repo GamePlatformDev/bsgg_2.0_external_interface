@@ -32,7 +32,7 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
     },
     async (request: FastifyRequest, reply) => {
       const key = (app.gr8 as GR8Component).publicKey;
-      reply.header('content-type', 'plain/text');
+      reply.header('content-type', 'text/plain');
       reply.code(200).send(key);
     },
   );
