@@ -313,6 +313,68 @@ const config = convict({
       env: 'BETAPAY_BASE_URL',
     },
   },
+  interkassa: {
+    apiKey: {
+      doc: 'Api Key',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_API_KEY',
+    },
+    checkoutId: {
+      doc: 'Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_CHECKOUT_ID',
+    },
+    trustedCheckoutId: {
+      doc: 'Trusted Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_TRUSTED_CHECKOUT_ID',
+    },
+    payoutCheckoutId: {
+      doc: 'Trusted Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_PAYOUT_CHECKOUT_ID',
+    },
+    purseId: {
+      doc: 'Purse Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_PURSE_ID',
+    },
+    userId: {
+      doc: 'Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_USER_ID',
+    },
+    secret: {
+      doc: 'Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_UNTRUSTED_SECRET',
+    },
+    trustedSecret: {
+      doc: 'Trusted Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_TRUSTED_SECRET',
+    },
+    payoutSecret: {
+      doc: 'Payout ecret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_PAYOUT_SECRET',
+    },
+    baseURL: {
+      doc: 'Interkassa baseURL',
+      format: String,
+      default: 'https://api.interkassa.com',
+      env: 'INTERKASSA_BASE_URL',
+    },
+  },
   oddin: {
     ipList: {
       doc: 'Oddin whitelisted urls',
@@ -639,6 +701,14 @@ const config = convict({
       format: String,
       env: 'PLATFORM_URL',
       default: 'https://betswap.gg',
+    },
+  },
+  affiliateAPI: {
+    baseURL: {
+      doc: 'AffiliateAPI URL',
+      format: String,
+      default: '',
+      env: 'AFFILIATE_API_URL',
     },
   },
 });

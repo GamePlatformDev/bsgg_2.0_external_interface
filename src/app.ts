@@ -1,6 +1,8 @@
 import { AppServer } from '@bsgg/app.types';
 import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
+import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
+import { AuthorizationRouter } from '@bsgg/components/authorization/authorization.routes';
 import { BetapayComponent, BetapayRouter } from '@bsgg/components/betapay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent, BitgoRouter } from '@bsgg/components/bitgo';
@@ -9,7 +11,9 @@ import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
+import { GR8Component, GR8Router } from '@bsgg/components/gr8';
 import { InstagramComponent } from '@bsgg/components/instagram';
+import { InterkassaComponent, InterkassaRouter } from '@bsgg/components/interkassa';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
@@ -53,8 +57,11 @@ export default class App {
   private readonly bitblox: BitbloxComponent;
   private readonly paycos: PaycosComponent;
   private readonly betapay: BetapayComponent;
+  private readonly interkassa: InterkassaComponent;
   private readonly twitter: TwitterComponent;
   private readonly instagram: InstagramComponent;
+  private readonly authorization: AuthorizationComponent;
+  private readonly gr8: GR8Component;
 
   constructor() {
     this.server = Fastify({
@@ -83,6 +90,9 @@ export default class App {
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
     this.betapay = new BetapayComponent(this.rpc, this.betswap);
+    this.interkassa = new InterkassaComponent(this.rpc, this.betswap);
+    this.authorization = new AuthorizationComponent(this.rabbitmq);
+    this.gr8 = new GR8Component(this.rpc, this.betswap, {});
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
@@ -117,6 +127,9 @@ export default class App {
     this.server.decorate('bitblox', this.bitblox);
     this.server.decorate('paycos', this.paycos);
     this.server.decorate('betapay', this.betapay);
+    this.server.decorate('interkassa', this.interkassa);
+    this.server.decorate('authorization', this.authorization);
+    this.server.decorate('gr8', this.gr8);
   }
 
   private async registerRouters() {
@@ -131,6 +144,9 @@ export default class App {
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
     this.server.register(PaycosRouter, { prefix: '/paycos' });
     this.server.register(BetapayRouter, { prefix: '/betapay' });
+    this.server.register(InterkassaRouter, { prefix: '/interkassa' });
+    this.server.register(AuthorizationRouter, { prefix: '/auth' });
+    this.server.register(GR8Router, { prefix: '/gr8' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -152,6 +168,9 @@ export default class App {
     await this.pittboss.init();
     await this.paycos.init();
     await this.betapay.init();
+    await this.interkassa.init();
+    await this.authorization.init();
+    await this.gr8.init();
   }
 
   /**
