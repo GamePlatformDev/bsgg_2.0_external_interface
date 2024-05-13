@@ -23,7 +23,7 @@ export interface CallbackBody {
   ik_inv_crt: string;
   ik_inv_prc: string;
   ik_trn_id: string;
-  ik_pm_no: number;
+  ik_pm_no: string;
   ik_am: number;
   ik_co_rfn: string;
   ik_ps_price: number;
@@ -43,7 +43,7 @@ export interface CashOutCallbackBody {
   ik_inv_crt: string;
   ik_inv_prc: string;
   ik_trn_id: string;
-  ik_pm_no: number;
+  ik_pm_no: string;
   ik_am: number;
   ik_co_rfn: string;
   ik_ps_price: number;
