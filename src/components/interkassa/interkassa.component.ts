@@ -188,12 +188,20 @@ export class InterkassaComponent {
   }
 
   async callBackHandler(callbackData: CallbackBody): Promise<void> {
-    this.logger.info(JSON.stringify(callbackData));
-    await this.betswap.processInterkassaDeposit<unknown>(callbackData);
+    try {
+      this.logger.debug(`data: ${JSON.stringify(callbackData)}`);
+      await this.betswap.processInterkassaDeposit<unknown>(callbackData);
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+    }
   }
 
   async cashoutCallBackHandler(callbackData: CashOutCallbackBody): Promise<void> {
-    this.logger.info(JSON.stringify(callbackData));
-    await this.betswap.processInterkassaWithdrawal<unknown>(callbackData);
+    try {
+      this.logger.debug(`data: ${JSON.stringify(callbackData)}`);
+      await this.betswap.processInterkassaWithdrawal<unknown>(callbackData);
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+    }
   }
 }
