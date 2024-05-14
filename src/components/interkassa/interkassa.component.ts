@@ -148,7 +148,6 @@ export class InterkassaComponent {
 
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
-      this.logger.debug(`${JSON.stringify(response)}`);
       return response;
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
@@ -164,10 +163,14 @@ export class InterkassaComponent {
         calcKey: 'psPayeeAmount',
         action: 'process',
         useShortAlias: true,
-        method: 'card',
+        method: 'mastercard',
         comment: 'withdrawal to card',
       };
-      const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', params);
+
+      const response = await this.sendInterkassaRequest(
+        'https://api.interkassa.com/v1/withdraw',
+        params,
+      );
 
       if (response.data && response.data.errorMsg === 'Internal Error') {
         throw new Error('Failed to process cashout due to an internal error');
