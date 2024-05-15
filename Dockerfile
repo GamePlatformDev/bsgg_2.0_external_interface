@@ -11,6 +11,8 @@ RUN yarn build
 FROM public.ecr.aws/c0w8j6b7/bsgg-alpine-node:bsgg-alpine-node-18-alpine
 WORKDIR /app
 
+RUN apk update && apk add --no-cache openssl
+
 USER node
 
 COPY --from=builder /app/ ./
