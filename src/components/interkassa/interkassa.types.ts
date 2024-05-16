@@ -11,6 +11,7 @@ export interface RequestDeposit {
   ik_suc_u: string;
   ik_fal_u: string;
   is_trusted: boolean;
+  method: string;
 }
 
 export interface CallbackBody {
