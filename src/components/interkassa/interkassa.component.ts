@@ -104,6 +104,7 @@ export class InterkassaComponent {
     const currentSecret = dataSet.is_trusted ? this.trustedSecret : this.secret;
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
+    delete dataSet['method'];
     // delete dataSet['ik_suc_u'];
     // delete dataSet['ik_fal_u'];
     dataSet = this.sortByKeyRecursive(dataSet);
@@ -142,7 +143,7 @@ export class InterkassaComponent {
         ik_co_id: depositData.is_trusted ? this.trustedCheckoutId : this.checkoutId,
         ik_int: 'json',
         ik_act: 'process',
-        ik_payment_method: 'mastercard',
+        ik_payment_method: depositData.method,
         ik_payment_currency: 'EUR',
       };
 
@@ -163,7 +164,7 @@ export class InterkassaComponent {
         calcKey: 'psPayeeAmount',
         action: 'process',
         useShortAlias: true,
-        method: 'mastercard',
+        method: 'card',
         comment: 'withdrawal to card',
       };
 
