@@ -104,6 +104,7 @@ export class InterkassaComponent {
     const currentSecret = dataSet.is_trusted ? this.trustedSecret : this.secret;
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
+    delete dataSet['method'];
     // delete dataSet['ik_suc_u'];
     // delete dataSet['ik_fal_u'];
     dataSet = this.sortByKeyRecursive(dataSet);
@@ -142,13 +143,12 @@ export class InterkassaComponent {
         ik_co_id: depositData.is_trusted ? this.trustedCheckoutId : this.checkoutId,
         ik_int: 'json',
         ik_act: 'process',
-        ik_payment_method: 'mastercard',
+        ik_payment_method: depositData.method,
         ik_payment_currency: 'EUR',
       };
 
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
-      this.logger.debug(`${JSON.stringify(response)}`);
       return response;
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
@@ -167,7 +167,11 @@ export class InterkassaComponent {
         method: 'card',
         comment: 'withdrawal to card',
       };
-      const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', params);
+
+      const response = await this.sendInterkassaRequest(
+        'https://api.interkassa.com/v1/withdraw',
+        params,
+      );
 
       if (response.data && response.data.errorMsg === 'Internal Error') {
         throw new Error('Failed to process cashout due to an internal error');
@@ -188,12 +192,20 @@ export class InterkassaComponent {
   }
 
   async callBackHandler(callbackData: CallbackBody): Promise<void> {
-    this.logger.info(JSON.stringify(callbackData));
-    await this.betswap.processInterkassaDeposit<unknown>(callbackData);
+    try {
+      this.logger.debug(`data: ${JSON.stringify(callbackData)}`);
+      await this.betswap.processInterkassaDeposit<unknown>(callbackData);
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+    }
   }
 
   async cashoutCallBackHandler(callbackData: CashOutCallbackBody): Promise<void> {
-    this.logger.info(JSON.stringify(callbackData));
-    await this.betswap.processInterkassaWithdrawal<unknown>(callbackData);
+    try {
+      this.logger.debug(`data: ${JSON.stringify(callbackData)}`);
+      await this.betswap.processInterkassaWithdrawal<unknown>(callbackData);
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+    }
   }
 }
