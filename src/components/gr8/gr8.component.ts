@@ -25,7 +25,8 @@ export class GR8Component {
 
     rpc.registerHandler(RpcCommand.GetGR8Token, async (data: unknown) => {
       const token = this.getToken(data as GR8TokenPayload);
-      return { token };
+      console.log('token: ', token);
+      return { gr8Token: token };
     });
   }
   async init() {
@@ -45,7 +46,9 @@ export class GR8Component {
   }
 
   getToken(payload: GR8TokenPayload) {
+    console.log('get token: ', payload);
     const { userId, currencyCode: defaultCurrency } = payload;
+    console.log('userId: ', userId, 'defaultCurrency: ', defaultCurrency);
     const externalUserId = `base-${defaultCurrency}-${userId}`;
     return jwt.sign({ externalUserId, defaultCurrency }, this._privateKey, {
       algorithm: 'RS256',
@@ -54,8 +57,6 @@ export class GR8Component {
   }
 
   async getPlayerBalance(payload: { playerId: string }) {
-    console.log('sadasdasdasdassuserId: ', payload);
-
     const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(payload.playerId);
     console.log('userId: ', userId);
     const currencyCode = GR8Component.CurrencyMap[gr8currency] ?? gr8currency;
