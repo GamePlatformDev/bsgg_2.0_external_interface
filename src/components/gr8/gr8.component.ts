@@ -49,7 +49,7 @@ export class GR8Component {
     console.log('get token: ', payload);
     const { userId, currencyCode: defaultCurrency } = payload;
     console.log('userId: ', userId, 'defaultCurrency: ', defaultCurrency);
-    const externalUserId = `base-${defaultCurrency}-${userId}`;
+    const externalUserId = `bsgg-${defaultCurrency}-${userId}`;
     return jwt.sign({ externalUserId, defaultCurrency }, this._privateKey, {
       algorithm: 'RS256',
       expiresIn: '1d',
