@@ -165,14 +165,21 @@ export class InterkassaComponent {
         action: 'process',
         useShortAlias: true,
         method: 'card',
+        amount: cashoutData.amount,
         comment: 'withdrawal to card',
+        'details[card]': cashoutData.details.card,
+        'details[first_name]': cashoutData.details.first_name,
+        'details[last_name]': cashoutData.details.last_name,
       };
+
+      this.logger.info(`Request from cashout: ${JSON.stringify(params)}`);
 
       const response = await this.sendInterkassaRequest(
         'https://api.interkassa.com/v1/withdraw',
         params,
       );
 
+      this.logger.info(`Response from cashout: ${response}`);
       if (response.data && response.data.errorMsg === 'Internal Error') {
         throw new Error('Failed to process cashout due to an internal error');
       }
