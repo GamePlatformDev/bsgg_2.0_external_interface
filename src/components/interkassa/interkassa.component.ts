@@ -106,7 +106,7 @@ export class InterkassaComponent {
 
   async generateSignature(dataSet) {
     const currentSecret =
-      dataSet.method === 'apaym' || dataSet.method === 'gpaym'
+      dataSet.method === 'apay' || dataSet.method === 'gpay'
         ? this.apayGpaySecret
         : dataSet.is_trusted
           ? this.trustedSecret
@@ -151,7 +151,7 @@ export class InterkassaComponent {
       params = {
         ...depositData,
         ik_co_id:
-          depositData.method === 'apaym' || depositData.method === 'gpaym'
+          depositData.method === 'apay' || depositData.method === 'gpay'
             ? this.apayGpayCheckoutId
             : depositData.is_trusted
               ? this.trustedCheckoutId
