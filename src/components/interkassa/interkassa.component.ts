@@ -19,9 +19,11 @@ export class InterkassaComponent {
   private readonly userId: string;
   private readonly secret: string;
   private readonly trustedSecret: string;
+  private readonly apayGpaySecret: string;
   private readonly checkoutId: string;
   private readonly trustedCheckoutId: string;
   private readonly payoutCheckoutId: string;
+  private readonly apayGpayCheckoutId: string;
   private readonly purseId: string;
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
@@ -35,9 +37,11 @@ export class InterkassaComponent {
     this.userId = config.get('interkassa.userId');
     this.secret = config.get('interkassa.secret');
     this.trustedSecret = config.get('interkassa.trustedSecret');
+    this.apayGpaySecret = config.get('interkassa.apayGpaySecret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
     this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
+    this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
@@ -101,7 +105,12 @@ export class InterkassaComponent {
   }
 
   async generateSignature(dataSet) {
-    const currentSecret = dataSet.is_trusted ? this.trustedSecret : this.secret;
+    const currentSecret =
+      dataSet.method === 'apay' || dataSet.method === 'gpay'
+        ? this.apayGpaySecret
+        : dataSet.is_trusted
+          ? this.trustedSecret
+          : this.secret;
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
     delete dataSet['method'];
@@ -137,10 +146,16 @@ export class InterkassaComponent {
   }
 
   async requestDeposit(depositData: RequestDeposit) {
+    let params = {};
     try {
-      const params = {
+      params = {
         ...depositData,
-        ik_co_id: depositData.is_trusted ? this.trustedCheckoutId : this.checkoutId,
+        ik_co_id:
+          depositData.method === 'apay' || depositData.method === 'gpay'
+            ? this.apayGpayCheckoutId
+            : depositData.is_trusted
+              ? this.trustedCheckoutId
+              : this.checkoutId,
         ik_int: 'json',
         ik_act: 'process',
         ik_payment_method: depositData.method,
@@ -149,6 +164,7 @@ export class InterkassaComponent {
 
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
+      this.logger.info(`Payment response => ${JSON.stringify(response)}`);
       return response;
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));

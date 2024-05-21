@@ -338,6 +338,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_PAYOUT_CHECKOUT_ID',
     },
+    apayGpayCheckoutId: {
+      doc: 'Apple Google Pay Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_APAY_GPAY_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
@@ -367,6 +373,12 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_PAYOUT_SECRET',
+    },
+    apayGpaySecret: {
+      doc: 'Apple Google Pay secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_APAY_GPAY_SECRET',
     },
     baseURL: {
       doc: 'Interkassa baseURL',
