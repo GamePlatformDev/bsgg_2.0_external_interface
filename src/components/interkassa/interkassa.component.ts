@@ -106,7 +106,7 @@ export class InterkassaComponent {
 
   async generateSignature(dataSet) {
     const currentSecret =
-      dataSet.method === 'apay' || dataSet.method === 'gpay'
+      dataSet.method === 'apaym' || dataSet.method === 'gpaym'
         ? this.apayGpaySecret
         : dataSet.is_trusted
           ? this.trustedSecret
