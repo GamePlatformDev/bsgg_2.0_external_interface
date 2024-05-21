@@ -151,7 +151,7 @@ export class InterkassaComponent {
       params = {
         ...depositData,
         ik_co_id:
-          depositData.method === 'apay' || depositData.method === 'gpay'
+          depositData.method === 'apaym' || depositData.method === 'gpaym'
             ? this.apayGpayCheckoutId
             : depositData.is_trusted
               ? this.trustedCheckoutId
