@@ -21,6 +21,8 @@ import {
   SoftswissComponentConfig,
   SoftswissError,
   SoftswissErrorBody,
+  SoftswissFreespinCancelInput,
+  SoftswissFreespinIssueInput,
   SoftswissGame,
   SoftswissRequest,
   SoftswissResponse,
@@ -92,6 +94,14 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
     rpc.registerHandler(RpcCommand.CreateCasinoSessionLink, (data) =>
       this.createCasinoSessionLink(data as CreateCasinoSessionInput),
+    );
+
+    rpc.registerHandler(RpcCommand.GetFreeSpins, (data) =>
+      this.processPlay(data as SoftswissRequest),
+    );
+
+    rpc.registerHandler(RpcCommand.CanselFreeSpins, (data) =>
+      this.processPlay(data as SoftswissRequest),
     );
   }
 
@@ -242,6 +252,70 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       throw new Error('Game is unavailable');
     }
     return { link };
+  }
+
+  async getFreeSpins(request: SoftswissFreespinIssueInput): Promise<void> {
+    const {
+      games,
+      currencyCode,
+      gameCurrencyCode,
+      freespinsQuantity,
+      validUntil,
+      userId,
+      profile,
+      session,
+    } = request;
+    const { dateOfBirth } = profile;
+    this.logger.debug(
+      `Get free spins for user ${userId}. Currencies: ${currencyCode}. Game: ${games.join(', ')}`,
+    );
+
+    const payload = {
+      casino_id: this.casinoId,
+      games,
+      freespins_quantity: freespinsQuantity,
+      valid_until: validUntil,
+      currency: currencyCode,
+      user: {
+        id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
+        email: profile.email,
+        firstname: profile.firstName,
+        lastname: profile.lastName,
+        nickname: profile.userName,
+        city: profile.city,
+        country: session.country,
+        date_of_birth: dateOfBirth ? dayjs(dateOfBirth).format('YYYY-MM-DD') : '',
+        gender: profile.gender,
+        registered_at: dayjs(profile.registeredAt).format('YYYY-MM-DD'),
+      },
+    };
+
+    const buffer = Buffer.from(JSON.stringify(payload));
+    const signature = this.generateSignature(buffer);
+    const endpoint = '/freespins/issue';
+
+    await this.softswissClient.post(endpoint, buffer, {
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Request-Sign': signature,
+      },
+    });
+  }
+
+  async cancelFreeSpins(request: SoftswissFreespinCancelInput): Promise<void> {
+    const { issueId } = request;
+    this.logger.debug(`Cancel free spins issue ${issueId}`);
+    const payload = { casino_id: this.casinoId, issue_id: issueId };
+    const buffer = Buffer.from(JSON.stringify(payload));
+    const signature = this.generateSignature(buffer);
+    const endpoint = '/freespins/cancel';
+
+    await this.softswissClient.post(endpoint, buffer, {
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Request-Sign': signature,
+      },
+    });
   }
 
   static convertRequest(request: SoftswissRequest): CasinoRequest {

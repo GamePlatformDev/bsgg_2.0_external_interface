@@ -54,6 +54,9 @@ export enum RpcCommand {
   UnauthorizeInstagramAccount = 'UnauthorizeInstagramAccount',
   // GR8
   GetGR8Token = 'GetGR8Token',
+  // Free spins
+  GetFreeSpins = 'GetFreeSpins',
+  CanselFreeSpins = 'CanselFreeSpins',
 }
 
 export type RpcErrorResponse = {

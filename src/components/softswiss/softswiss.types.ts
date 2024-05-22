@@ -19,6 +19,37 @@ export type SoftswissRequest = {
   actions?: SoftswissAction[];
 };
 
+export type SoftswissFreespinIssueInput = {
+  issueId: string;
+  currencyCode: string;
+  gameCurrencyCode: string;
+  games: string[];
+  freespinsQuantity: number;
+  betLevel?: number;
+  validUntil: string;
+  userId: string;
+  profile: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    userName: string;
+    city: string;
+    dateOfBirth: Date | null;
+    gender: string;
+    registeredAt: Date;
+  };
+  session: {
+    ip: string;
+    country: string;
+    client: string;
+    locale: string;
+  };
+};
+
+export type SoftswissFreespinCancelInput = {
+  issueId: string;
+};
+
 type SoftswissAction = {
   action: 'bet' | 'win' | 'rollback';
   amount: number;
