@@ -158,7 +158,7 @@ export class InterkassaComponent {
               : this.checkoutId,
         ik_int: 'json',
         ik_act: 'process',
-        ik_payment_method: depositData.method,
+        ik_payment_method: depositData.method.toLowerCase(),
         ik_payment_currency: 'EUR',
       };
 
