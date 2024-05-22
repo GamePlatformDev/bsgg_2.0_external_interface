@@ -34,6 +34,7 @@ export type SoftswissFreespinIssueInput = {
     lastName: string;
     userName: string;
     city: string;
+    country: string;
     dateOfBirth: Date | null;
     gender: string;
     registeredAt: Date;

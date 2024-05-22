@@ -97,11 +97,11 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     );
 
     rpc.registerHandler(RpcCommand.GetFreeSpins, (data) =>
-      this.processPlay(data as SoftswissRequest),
+      this.getFreeSpins(data as SoftswissFreespinIssueInput),
     );
 
     rpc.registerHandler(RpcCommand.CanselFreeSpins, (data) =>
-      this.processPlay(data as SoftswissRequest),
+      this.cancelFreeSpins(data as SoftswissFreespinCancelInput),
     );
   }
 
@@ -263,7 +263,6 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       validUntil,
       userId,
       profile,
-      session,
     } = request;
     const { dateOfBirth } = profile;
     this.logger.debug(
@@ -283,7 +282,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
         lastname: profile.lastName,
         nickname: profile.userName,
         city: profile.city,
-        country: session.country,
+        country: profile.country,
         date_of_birth: dateOfBirth ? dayjs(dateOfBirth).format('YYYY-MM-DD') : '',
         gender: profile.gender,
         registered_at: dayjs(profile.registeredAt).format('YYYY-MM-DD'),
