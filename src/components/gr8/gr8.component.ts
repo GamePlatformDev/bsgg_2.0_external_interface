@@ -7,6 +7,7 @@ import { GR8ResultsMap } from '@bsgg/components/gr8/gr8.constants';
 import { BetswapCommands } from '@bsgg/constants/betswap';
 import { readFile } from 'fs/promises';
 import jwt from 'jsonwebtoken';
+import { multiply } from 'lodash';
 import path from 'path';
 
 import {
@@ -90,7 +91,9 @@ export class GR8Component {
     console.log('body: ', body);
     const currencyCode = GR8Component.CurrencyMap[gr8currency] ?? gr8currency;
 
-    const reqData = { userId, currencyCode, transactionData: body };
+    const transactionData = GR8Component.convertBodyCurrencyAmount(body);
+
+    const reqData = { userId, currencyCode, transactionData };
     return await this.betswap
       .sendRequest<GR8RpcResponse>(BetswapCommands.ProcessGR8Transaction, reqData)
       .then((resData) => {
@@ -165,7 +168,7 @@ export class GR8Component {
     } = responsePayload;
 
     return {
-      currency: currencyCode,
+      currency: GR8Component.convertRealCurrencyCode(currencyCode),
       platform: 'sport',
       id: transactionId,
       type: transactionType,
@@ -178,12 +181,12 @@ export class GR8Component {
       },
       amountBreakdown: {
         bonus: 0,
-        cash: amount,
+        cash: GR8Component.convertRealCurrencyAmount(amount, currencyCode),
         locked: 0,
       },
       balances: {
         USD: {
-          cash: balance,
+          cash: GR8Component.convertRealCurrencyAmount(balance, currencyCode),
           bonus: 0,
           locked: 0,
         },
@@ -192,5 +195,45 @@ export class GR8Component {
       error: null,
       alreadyProcessed: null,
     };
+  }
+  static convertBodyCurrencyAmount(body) {
+    const { amountBreakdown, currency } = body;
+    body.currency = this.convertVirtualCurrencyCode(currency);
+    if (amountBreakdown?.cash > 0) {
+      body.amountBreakdown.cash = this.convertVirtualCurrencyAmount(amountBreakdown.cash, currency);
+    }
+    return body;
+  }
+
+  static convertRealCurrencyCode(currency) {
+    const currencyMap = {
+      ETH: 'METH',
+      BTC: 'UBTC',
+    };
+    return currencyMap[currency] || currency;
+  }
+
+  static convertRealCurrencyAmount(currency, amount) {
+    const currencyMultiplier = {
+      ETH: 1000,
+      BTC: 1000000,
+    };
+    return +multiply(amount, currencyMultiplier[currency] || 1).toFixed(2);
+  }
+
+  static convertVirtualCurrencyCode(currency) {
+    const currencyMap = {
+      METH: 'ETH',
+      UBTC: 'BTC',
+    };
+    return currencyMap[currency] || currency;
+  }
+
+  static convertVirtualCurrencyAmount(currency, amount) {
+    const currencyMultiplier = {
+      ETH: 0.001,
+      BTC: 0.000001,
+    };
+    return multiply(amount, currencyMultiplier[currency] || 1);
   }
 }
