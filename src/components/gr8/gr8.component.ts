@@ -181,12 +181,12 @@ export class GR8Component {
       },
       amountBreakdown: {
         bonus: 0,
-        cash: GR8Component.convertRealCurrencyAmount(amount, currencyCode),
+        cash: +GR8Component.convertRealCurrencyAmount(amount, currencyCode),
         locked: 0,
       },
       balances: {
         USD: {
-          cash: GR8Component.convertRealCurrencyAmount(balance, currencyCode),
+          cash: +GR8Component.convertRealCurrencyAmount(balance, currencyCode),
           bonus: 0,
           locked: 0,
         },
@@ -199,8 +199,10 @@ export class GR8Component {
   static convertBodyCurrencyAmount(body) {
     const { amountBreakdown, currency } = body;
     body.currency = this.convertVirtualCurrencyCode(currency);
-    if (amountBreakdown?.cash > 0) {
-      body.amountBreakdown.cash = this.convertVirtualCurrencyAmount(amountBreakdown.cash, currency);
+    if (+amountBreakdown?.cash > 0) {
+      const convertedAmount = this.convertVirtualCurrencyAmount(amountBreakdown.cash, currency);
+      console.log('converted amount: ', convertedAmount);
+      body.amountBreakdown.cash = convertedAmount;
     }
     return body;
   }
@@ -214,11 +216,12 @@ export class GR8Component {
   }
 
   static convertRealCurrencyAmount(currency, amount) {
+    console.log('convertRealCurrencyAmount: ', currency, amount);
     const currencyMultiplier = {
       ETH: 1000,
       BTC: 1000000,
     };
-    return +multiply(amount, currencyMultiplier[currency] || 1).toFixed(2);
+    return multiply(+amount, currencyMultiplier[currency] || 1).toFixed(2);
   }
 
   static convertVirtualCurrencyCode(currency) {
@@ -230,10 +233,11 @@ export class GR8Component {
   }
 
   static convertVirtualCurrencyAmount(currency, amount) {
+    console.log('convertVirtualCurrencyAmount: ', currency, amount);
     const currencyMultiplier = {
       ETH: 0.001,
       BTC: 0.000001,
     };
-    return multiply(amount, currencyMultiplier[currency] || 1);
+    return multiply(+amount, currencyMultiplier[currency] || 1);
   }
 }
