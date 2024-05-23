@@ -39,12 +39,6 @@ export type SoftswissFreespinIssueInput = {
     gender: string;
     registeredAt: Date;
   };
-  session: {
-    ip: string;
-    country: string;
-    client: string;
-    locale: string;
-  };
 };
 
 export type SoftswissFreespinCancelInput = {
