@@ -271,6 +271,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
     const payload = {
       casino_id: this.casinoId,
+      issue_id: userId,
       games,
       freespins_quantity: freespinsQuantity,
       valid_until: validUntil,
@@ -288,6 +289,8 @@ export class SoftswissComponent implements SoftswissComponentInterface {
         registered_at: dayjs(profile.registeredAt).format('YYYY-MM-DD'),
       },
     };
+
+    console.log(payload);
 
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
