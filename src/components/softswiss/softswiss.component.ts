@@ -293,12 +293,17 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     const signature = this.generateSignature(buffer);
     const endpoint = '/freespins/issue';
 
-    await this.softswissClient.post(endpoint, buffer, {
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Request-Sign': signature,
-      },
-    });
+    await this.softswissClient
+      .post(endpoint, buffer, {
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Request-Sign': signature,
+        },
+      })
+      .catch((err) => {
+        this.logger.error(`Failed to issue free spins: ${err.message}`);
+        throw err;
+      });
   }
 
   async cancelFreeSpins(request: SoftswissFreespinCancelInput): Promise<void> {
