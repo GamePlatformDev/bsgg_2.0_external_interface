@@ -1,4 +1,3 @@
-// From vyking to platform
 export enum BetswapCommands {
   Transfer = 'Transfer',
   Rollback = 'Rollback',
@@ -22,6 +21,8 @@ export enum BetswapCommands {
   ProcessBetapayDeposit = 'ProcessBetapayDeposit',
   ProcessInterkassaDeposit = 'ProcessInterkassaDeposit',
   ProcessInterkassaWithdrawal = 'ProcessInterkassaWithdrawal',
+  GetGR8Transaction = 'GetGR8Transaction',
+  ProcessGR8Transaction = 'ProcessGR8Transaction',
 }
 
 // From platform to vyking

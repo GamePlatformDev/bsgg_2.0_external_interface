@@ -1,7 +1,10 @@
 import { createPublicKey } from 'node:crypto';
 
 import { BetswapComponent } from '@bsgg/components/betswap';
+import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
+import { GR8ResultsMap } from '@bsgg/components/gr8/gr8.constants';
+import { BetswapCommands } from '@bsgg/constants/betswap';
 import { readFile } from 'fs/promises';
 import jwt from 'jsonwebtoken';
 import path from 'path';
@@ -10,7 +13,10 @@ import {
   GR8GetTransactionParams,
   GR8PerformTransactionBody,
   GR8PerformTransactionParams,
+  GR8ProcessResult,
+  GR8RpcResponse,
   GR8TokenPayload,
+  ProcessGR8TxResult,
 } from './gr8.types';
 
 export class GR8Component {
@@ -25,7 +31,6 @@ export class GR8Component {
 
     rpc.registerHandler(RpcCommand.GetGR8Token, async (data: unknown) => {
       const token = this.getToken(data as GR8TokenPayload);
-      console.log('token: ', token);
       return { gr8Token: token };
     });
   }
@@ -48,7 +53,6 @@ export class GR8Component {
   getToken(payload: GR8TokenPayload) {
     console.log('get token: ', payload);
     const { userId, currencyCode: defaultCurrency } = payload;
-    console.log('userId: ', userId, 'defaultCurrency: ', defaultCurrency);
     const externalUserId = `bsgg-${defaultCurrency}-${userId}`;
     return jwt.sign({ externalUserId, defaultCurrency }, this._privateKey, {
       algorithm: 'RS256',
@@ -57,15 +61,20 @@ export class GR8Component {
   }
 
   async getPlayerBalance(payload: { playerId: string }) {
-    const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(payload.playerId);
-    console.log('userId: ', userId);
+    const { currencyCode: gr8currency, userId } = GR8Component.parsePlayerId(payload.playerId);
     const currencyCode = GR8Component.CurrencyMap[gr8currency] ?? gr8currency;
+
+    // TODO: remove mock
+    const { availableBalance } = await this.betswap.getUserWallet({
+      userId,
+      currencyCode,
+    });
 
     return {
       sport: {
         sportsbook: {
           [currencyCode]: {
-            cash: Math.floor(100 * Math.random()),
+            cash: availableBalance,
             bonus: 0,
             locked: 0,
             pending: 0,
@@ -73,8 +82,6 @@ export class GR8Component {
         },
       },
     };
-    // TODO: remove mock
-    // const { sportbookBonusBalanceUsd } = await this.betswap.getUserWallet({ userId, currencyCode });
   }
   async performTransaction(params: GR8PerformTransactionParams, body: GR8PerformTransactionBody) {
     console.log('perform transaction: ', params);
@@ -84,63 +91,42 @@ export class GR8Component {
     console.log('body: ', body);
     const currencyCode = GR8Component.CurrencyMap[gr8currency] ?? gr8currency;
 
-    return {
-      currency: currencyCode,
-      platform: body.platform,
-      id: body.id,
-      type: body.type,
-      initiatedAt: body.initiatedAt,
-      createdAt: body.createdAt,
-      context: body.context,
-      amountBreakdown: body.amountBreakdown,
-      balances: {
-        [currencyCode]: {
-          cash: 100,
-          bonus: 0,
-          locked: 0,
-        },
-      },
-    };
-    // TODO: remove mock
-    // this.betswap.sendRequest<unknown>(BetswapCommands.CreateGR8Transaction);
+    const reqData = { userId, currencyCode, transactionData: body };
+    return await this.betswap
+      .sendRequest<GR8RpcResponse>(BetswapCommands.ProcessGR8Transaction, reqData)
+      .then((resData) => {
+        return GR8Component.convertRpcResponse(resData, body);
+      })
+      .catch((err: RpcError) => {
+        const errorMessage = err.details?.message ?? err.message;
+        return {
+          error: {
+            code: 'RPC.error',
+            message: errorMessage ?? 'Unknown Error',
+            origin: 'xWallet',
+          },
+        } as ProcessGR8TxResult;
+      });
   }
   async getTransaction(params: GR8GetTransactionParams) {
-    console.log('get transaction: ', params);
-
-    const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(params.playerId);
-    console.log('userId: ', userId);
-    const currencyCode = GR8Component.CurrencyMap[gr8currency] ?? gr8currency;
-
-    return {
-      currency: currencyCode,
-      platform: 'sport',
-      id: params.transactionId,
-      type: 'award',
-      initiatedAt: '2021-01-20T00:00:00Z',
-      createdAt: '2021-01-20T00:00:00Z',
-      context: {
-        product: 'sportsbook',
-        reason: 'bet',
-      },
-      correlationId: '123421',
-      amountBreakdown: {
-        bonus: 40,
-        cash: 0,
-        locked: 10,
-      },
-      balances: {
-        USD: {
-          cash: 100,
-          bonus: 1,
-          locked: 2.01,
-        },
-      },
-      status: 'success',
-      error: null,
-      alreadyProcessed: null,
-    };
-    // TODO: remove mock
-    // this.betswap.sendRequest<unknown>(BetswapCommands.GetGR8Transaction);
+    const { playerId, transactionId } = params;
+    const { userId } = GR8Component.parsePlayerId(playerId);
+    const reqData = { userId, transactionId };
+    return await this.betswap
+      .sendRequest<GR8RpcResponse>(BetswapCommands.GetGR8Transaction, reqData)
+      .then((resData) => {
+        return GR8Component.convertRpcResponse(resData, null);
+      })
+      .catch((err: RpcError) => {
+        const errorMessage = err.details?.message ?? err.message;
+        return {
+          error: {
+            code: 'RPC.error',
+            message: errorMessage ?? 'Unknown Error',
+            origin: 'xWallet',
+          },
+        } as ProcessGR8TxResult;
+      });
   }
 
   static parsePlayerId(playerId: string) {
@@ -149,4 +135,63 @@ export class GR8Component {
   }
 
   static CurrencyMap: { [key: string]: string | undefined } = {};
+
+  static convertRpcResponse(
+    response: GR8RpcResponse,
+    body: GR8PerformTransactionBody | null,
+  ): ProcessGR8TxResult {
+    const { responsePayload, result, errorMessage } = response;
+
+    if (!responsePayload || result !== GR8ProcessResult.OK) {
+      const { code, message } = GR8ResultsMap[result] ?? GR8ResultsMap[GR8ProcessResult.OtherError];
+      return {
+        error: {
+          code,
+          message: errorMessage ?? message ?? 'Unknown Error',
+          origin: 'xWallet',
+        },
+      } as ProcessGR8TxResult;
+    }
+
+    const {
+      balance,
+      betId,
+      currencyCode,
+      amount,
+      reason,
+      transactionId,
+      transactionType,
+      createdAt,
+      initiatedAt,
+    } = responsePayload;
+
+    return {
+      currency: currencyCode,
+      platform: 'sport',
+      id: transactionId,
+      type: transactionType,
+      initiatedAt: (initiatedAt && new Date(initiatedAt).toUTCString()) || body?.initiatedAt,
+      createdAt: (createdAt && new Date(createdAt).toUTCString()) || body?.createdAt,
+      context: {
+        product: 'sportsbook',
+        reason: reason,
+        betId: betId,
+      },
+      amountBreakdown: {
+        bonus: 0,
+        cash: amount,
+        locked: 0,
+      },
+      balances: {
+        USD: {
+          cash: balance,
+          bonus: 0,
+          locked: 0,
+        },
+      },
+      status: 'success',
+      error: null,
+      alreadyProcessed: null,
+    };
+  }
 }
