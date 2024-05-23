@@ -3,6 +3,21 @@ export type GR8TokenPayload = {
   currencyCode: string;
 };
 
+export enum GR8ProcessResult {
+  OK = 'OK',
+  InvalidToken = 'InvalidToken',
+  UserAccountError = 'UserAccountError',
+  InvalidCurrency = 'InvalidCurrency',
+  InsufficientFunds = 'InsufficientFunds',
+  AlreadyProcessed = 'AlreadyProcessed',
+  OriginalTransactionNotFound = 'OriginalTransactionNotFound',
+  LimitExceeded = 'LimitExceeded',
+  CustomerError = 'CustomerError',
+  InvalidArguments = 'InvalidArguments',
+  OtherError = 'OtherError',
+  NoParentId = 'NoParentId',
+}
+
 export type GR8GetBalanceInput = {
   playerId: string;
 };
@@ -26,11 +41,66 @@ export type GR8PerformTransactionBody = {
   context: {
     product: string;
     reason: string;
-    correlationId: string;
+    betId: string;
   };
   amountBreakdown: {
     bonus: number;
     cash: number;
     locked: number;
   };
+};
+
+class GR8TxResponse {
+  balance: number;
+  betId: string;
+  userId: string;
+  currencyCode: string;
+  amount: number;
+  bonusAmount: number;
+  reason: string;
+  transactionId: string;
+  transactionType: string;
+  createdAt?: Date;
+  initiatedAt?: Date;
+}
+
+export type GR8RpcResponse = {
+  result: GR8ProcessResult;
+  responsePayload?: GR8TxResponse;
+  errorMessage?: string;
+};
+
+export type ProcessGR8ErrorResult = {
+  code: string;
+  message: string;
+  origin: string;
+};
+
+export type ProcessGR8TxResult = {
+  error?: ProcessGR8ErrorResult | null;
+  currency: string;
+  platform: string;
+  id: string;
+  type: string;
+  initiatedAt: string | undefined;
+  createdAt: string | undefined;
+  context: {
+    product: string;
+    reason: string;
+    betId: string;
+  };
+  amountBreakdown: {
+    bonus: number;
+    cash: number;
+    locked: number;
+  };
+  balances: {
+    USD: {
+      cash: number;
+      bonus: number;
+      locked: number;
+    };
+  };
+  status: string;
+  alreadyProcessed: string | null;
 };
