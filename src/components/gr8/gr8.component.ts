@@ -182,12 +182,12 @@ export class GR8Component {
       },
       amountBreakdown: {
         bonus: 0,
-        cash: +GR8Component.convertRealCurrencyAmount(amount, currencyCode),
+        cash: +GR8Component.convertRealCurrencyAmount(currencyCode, amount),
         locked: 0,
       },
       balances: {
         USD: {
-          cash: +GR8Component.convertRealCurrencyAmount(balance, currencyCode),
+          cash: +GR8Component.convertRealCurrencyAmount(currencyCode, balance),
           bonus: 0,
           locked: 0,
         },
@@ -201,7 +201,7 @@ export class GR8Component {
     const { amountBreakdown, currency } = body;
     body.currency = this.convertVirtualCurrencyCode(currency);
     if (+amountBreakdown?.cash > 0) {
-      const convertedAmount = this.convertVirtualCurrencyAmount(amountBreakdown.cash, currency);
+      const convertedAmount = this.convertVirtualCurrencyAmount(currency, amountBreakdown.cash);
       console.log('converted amount: ', convertedAmount);
       body.amountBreakdown.cash = convertedAmount;
     }
