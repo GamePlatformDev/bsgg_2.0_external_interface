@@ -59,12 +59,12 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
       preHandler: [authMiddleware],
     },
     async (request: FastifyRequest, reply) => {
-      const balanceData = await (app.gr8 as GR8Component).performTransaction(
+      const txData = await (app.gr8 as GR8Component).performTransaction(
         request.params as GR8PerformTransactionParams,
         request.body as GR8PerformTransactionBody,
       );
 
-      reply.code(200).send(balanceData);
+      reply.code(200).send(txData);
     },
   );
 
@@ -75,11 +75,11 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
       preHandler: [authMiddleware],
     },
     async (request: FastifyRequest, reply) => {
-      const balanceData = await (app.gr8 as GR8Component).getTransaction(
+      const txData = await (app.gr8 as GR8Component).getTransaction(
         request.params as GR8GetTransactionParams,
       );
 
-      reply.code(200).send(balanceData);
+      reply.code(200).send(txData);
     },
   );
 };
