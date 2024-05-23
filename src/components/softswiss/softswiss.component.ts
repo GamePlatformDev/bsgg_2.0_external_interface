@@ -290,11 +290,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       // },
       issue_id: 'i3746',
       currency: 'EUR',
-      games: [
-        'netent:alienrobots_sw',
-        'netent:bloodsuckers_sw',
-        'netent:bloodsuckers_mobile_html_sw',
-      ],
+      games: ['hacksaw:WantedDeadoraWild'],
       valid_until: '2016-01-18T20:03:19Z',
       bet_level: 3,
       freespins_quantity: 10,
