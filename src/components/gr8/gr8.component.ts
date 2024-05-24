@@ -53,8 +53,10 @@ export class GR8Component {
 
   getToken(payload: GR8TokenPayload) {
     const { userId, currencyCode: defaultCurrency } = payload;
-    const externalUserId = `bsgg-${defaultCurrency}-${userId}`;
-    return jwt.sign({ externalUserId, defaultCurrency }, this._privateKey, {
+    const convertedCurrency = GR8Component.convertRealCurrencyCode(defaultCurrency);
+
+    const externalUserId = `bsgg-${convertedCurrency}-${userId}`;
+    return jwt.sign({ externalUserId, convertedCurrency }, this._privateKey, {
       algorithm: 'RS256',
       expiresIn: '1d',
     });
