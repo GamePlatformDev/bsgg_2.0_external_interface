@@ -95,7 +95,7 @@ export type ProcessGR8TxResult = {
     locked: number;
   };
   balances: {
-    USD: {
+    [key: string]: {
       cash: number;
       bonus: number;
       locked: number;
