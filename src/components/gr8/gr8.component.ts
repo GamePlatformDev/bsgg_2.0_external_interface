@@ -64,19 +64,22 @@ export class GR8Component {
 
   async getPlayerBalance(payload: { playerId: string }) {
     const { currencyCode: gr8currency, userId } = GR8Component.parsePlayerId(payload.playerId);
-    const currencyCode = GR8Component.CurrencyMap[gr8currency] ?? gr8currency;
+    const currencyCode = GR8Component.convertVirtualCurrencyCode(gr8currency);
 
     // TODO: remove mock
-    const { availableBalance } = await this.betswap.getUserWallet({
-      userId,
-      currencyCode,
-    });
+    const { currencyCode: responseCurrencyCode, availableBalance } =
+      await this.betswap.getUserWallet({
+        userId,
+        currencyCode,
+      });
+
+    const gr8ResponseCurrency = GR8Component.convertRealCurrencyCode(responseCurrencyCode);
 
     return {
       sport: {
         sportsbook: {
-          [currencyCode]: {
-            cash: availableBalance,
+          [gr8ResponseCurrency]: {
+            cash: GR8Component.convertRealCurrencyAmount(responseCurrencyCode, availableBalance),
             bonus: 0,
             locked: 0,
             pending: 0,
@@ -91,7 +94,7 @@ export class GR8Component {
     const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(params.playerId);
     console.log('userId: ', userId);
     console.log('body: ', body);
-    const currencyCode = GR8Component.CurrencyMap[gr8currency] ?? gr8currency;
+    const currencyCode = GR8Component.convertVirtualCurrencyCode(gr8currency);
 
     const transactionData = GR8Component.convertBodyCurrencyAmount(body);
 
