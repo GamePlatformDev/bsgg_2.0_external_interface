@@ -290,7 +290,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       // },
       issue_id: 'i3746',
       currency: 'EUR',
-      games: ['hacksaw:WantedDeadoraWild'],
+      games: ['softswiss:AlienFruits'],
       valid_until: '2016-01-18T20:03:19Z',
       bet_level: 3,
       freespins_quantity: 10,
