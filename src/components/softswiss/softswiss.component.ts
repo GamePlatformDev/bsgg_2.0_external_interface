@@ -288,7 +288,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       //   gender: profile.gender,
       //   registered_at: dayjs(profile.registeredAt).format('YYYY-MM-DD'),
       // },
-      issue_id: 'i3746',
+      issue_id: 'iii3746',
       currency: 'EUR',
       games: ['softswiss:AlienFruits'],
       valid_until: '2016-01-18T20:03:19Z',
