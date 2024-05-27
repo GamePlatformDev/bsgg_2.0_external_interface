@@ -191,7 +191,7 @@ export class GR8Component {
         locked: 0,
       },
       balances: {
-        [currencyCode]: {
+        [GR8Component.convertRealCurrencyCode(currencyCode)]: {
           cash: +GR8Component.convertRealCurrencyAmount(currencyCode, balance),
           bonus: 0,
           locked: 0,
