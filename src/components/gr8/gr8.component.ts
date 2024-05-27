@@ -204,9 +204,10 @@ export class GR8Component {
   }
   static convertBodyCurrencyAmount(body) {
     const { amountBreakdown, currency } = body;
-    body.currency = this.convertVirtualCurrencyCode(currency);
+    const realCurrency = this.convertVirtualCurrencyCode(currency);
+    body.currency = realCurrency;
     if (+amountBreakdown?.cash > 0) {
-      const convertedAmount = this.convertVirtualCurrencyAmount(currency, amountBreakdown.cash);
+      const convertedAmount = this.convertVirtualCurrencyAmount(realCurrency, amountBreakdown.cash);
       console.log('converted amount: ', convertedAmount);
       body.amountBreakdown.cash = convertedAmount;
     }
