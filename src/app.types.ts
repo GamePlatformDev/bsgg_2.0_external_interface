@@ -5,6 +5,7 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent } from '@bsgg/components/bitgo';
 import { GR8Component } from '@bsgg/components/gr8';
 import { InterkassaComponent } from '@bsgg/components/interkassa';
+import { Mid88Component } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { PayazaComponent } from '@bsgg/components/payaza';
 import { PaycosComponent } from '@bsgg/components/paycos';
@@ -30,6 +31,7 @@ export type AppServer = FastifyInstance & {
   paycos?: PaycosComponent;
   betapay?: BetapayComponent;
   interkassa?: InterkassaComponent;
+  mid88?: Mid88Component;
   authorization?: AuthorizationComponent;
   gr8?: GR8Component;
 };
