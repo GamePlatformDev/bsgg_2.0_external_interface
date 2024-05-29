@@ -1,0 +1,127 @@
+import { BetswapComponent } from '@bsgg/components/betswap';
+import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
+import {
+  CallbackBody,
+  CashOutCallbackBody,
+  RequestCashout,
+  RequestDeposit,
+} from '@bsgg/components/mid88/mid88.types';
+import config from '@bsgg/config';
+import { Logger } from '@bsgg/lib/logger';
+import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import * as console from 'console';
+
+export class Mid88Component {
+  private readonly logger: Logger;
+  private readonly rpc: RpcComponent;
+  private readonly betswap: BetswapComponent;
+  private apiClient: AxiosInstance;
+  private apiKey: string;
+  private secret: string;
+  private INRMidId: number;
+  private BDTMidId: number;
+  private payinCallbackUrl: string;
+  private payoutCallbackUrl: string;
+
+  constructor(rpc: RpcComponent, betswap: BetswapComponent) {
+    this.rpc = rpc;
+    this.betswap = betswap;
+    this.logger = new Logger('mid88');
+    this.apiKey = config.get('mid88.apiKey');
+    this.secret = config.get('mid88.secret');
+    this.INRMidId = config.get('mid88.inrMidId');
+    this.BDTMidId = config.get('mid88.bdtMidId');
+    this.payinCallbackUrl = config.get('mid88.payinCallbackUrl');
+    this.payoutCallbackUrl = config.get('mid88.payoutCallbackUrl');
+    this.apiClient = axios.create({
+      baseURL: config.get('mid88.baseURL'),
+    });
+    this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
+  }
+
+  private requestInterceptor(
+    requestConfig: InternalAxiosRequestConfig,
+  ): InternalAxiosRequestConfig {
+    requestConfig.headers['Content-Type'] = 'application/json';
+    requestConfig.headers['Accept'] = 'application/json';
+    requestConfig.headers['apiKey'] = this.apiKey;
+
+    this.logger.info(JSON.stringify(requestConfig.headers));
+
+    return requestConfig;
+  }
+
+  async init() {
+    this.rpc.registerHandler(RpcCommand.RequestMid88Deposit, (data) =>
+      this.requestDeposit(data as RequestDeposit),
+    );
+
+    this.rpc.registerHandler(RpcCommand.RequestMid88Cashout, (data) =>
+      this.requestCashout(data as RequestCashout),
+    );
+
+    this.rpc.registerHandler(RpcCommand.RequestMid88Deposit, (paymentToken) =>
+      this.getTransactionStatus(paymentToken as string),
+    );
+
+    this.rpc.registerHandler(RpcCommand.GetMid88MerchantBalance, () => this.getMerchantBalance());
+  }
+
+  public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
+    try {
+      const requestData = {
+        ...depositData,
+        callbackUrl: this.payinCallbackUrl,
+      };
+
+      console.log(`Request Desposit Data: ${JSON.stringify(requestData)}`);
+      const response = await this.apiClient.post('/api/v1/external/payment/hosted', requestData);
+
+      return response.data;
+    } catch (e) {
+      this.logger.error((e as Error).message);
+    }
+  }
+
+  public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
+    const defaultReturnUrl = 'https://betswap.gg';
+    try {
+      const cashoutObject = {
+        ...cashoutData,
+        callbackUrl: this.payoutCallbackUrl,
+        returnUrl: defaultReturnUrl,
+        midId: cashoutData.currency === 'INR' ? this.INRMidId : this.BDTMidId,
+      };
+
+      this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
+
+      const payoutResponse = await this.apiClient.post(
+        '/api/v5/external/payout/s2s',
+        cashoutObject,
+      );
+      return payoutResponse.data;
+    } catch (error) {
+      this.logger.error((error as Error).message);
+      throw error;
+    }
+  }
+
+  public async getTransactionStatus(paymentToken: string): Promise<unknown> {
+    const response = await this.apiClient.get(`/api/v2/merchant/payment/${paymentToken}`);
+    return response.data;
+  }
+
+  public async getMerchantBalance(): Promise<unknown> {
+    const response = await this.apiClient.get('/api/v1/balance');
+    return response.data;
+  }
+
+  public async callBackHandler(callbackData: CallbackBody): Promise<void> {
+    this.logger.info(JSON.stringify(callbackData));
+    await this.betswap.processMid88Deposit<unknown>(callbackData);
+  }
+
+  public async cashOutCallBackHandler(data: CashOutCallbackBody): Promise<void> {
+    await this.betswap.processMid88Withdrawal<unknown>(data);
+  }
+}

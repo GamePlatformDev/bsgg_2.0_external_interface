@@ -387,6 +387,50 @@ const config = convict({
       env: 'INTERKASSA_BASE_URL',
     },
   },
+  mid88: {
+    apiKey: {
+      doc: 'MID 88 Api Key',
+      format: String,
+      default: '',
+      env: 'MID88_API_KEY',
+    },
+    secret: {
+      doc: 'Secret',
+      format: String,
+      default: '',
+      env: 'MID88_SECRET',
+    },
+    inrMidId: {
+      doc: 'INR Mid Id',
+      format: String,
+      default: 1076,
+      env: 'MID88_INR_ID',
+    },
+    bdtMidId: {
+      doc: 'BDT Mid Id',
+      format: String,
+      default: 1076,
+      env: 'MID88_BDT_ID',
+    },
+    baseURL: {
+      doc: 'MID88 baseURL',
+      format: String,
+      default: 'https://prod10.88mids.com',
+      env: 'MID88_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'MID88 callback url',
+      format: String,
+      default: '',
+      env: 'MID88_PAYIN_CALLBACK_URL',
+    },
+    payoutCallbackUrl: {
+      doc: 'MID88 payout callback url',
+      format: String,
+      default: '',
+      env: 'MID88_PAYOUT_CALLBACK_URL',
+    },
+  },
   oddin: {
     ipList: {
       doc: 'Oddin whitelisted urls',
