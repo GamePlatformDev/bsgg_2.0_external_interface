@@ -262,6 +262,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       freespinsQuantity,
       validUntil,
       userId,
+      issueId,
       profile,
     } = request;
     const { dateOfBirth } = profile;
@@ -271,14 +272,16 @@ export class SoftswissComponent implements SoftswissComponentInterface {
 
     const payload = {
       casino_id: this.casinoId,
-      issue_id: userId,
+      issue_id: issueId,
       // games,
       games: ['softswiss:AlienFruits'],
       freespins_quantity: freespinsQuantity,
       valid_until: validUntil,
       currency: currencyCode,
       user: {
-        id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
+        // id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
+        id: `${userId}`,
+        // id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
         email: profile.email,
         firstname: profile.firstName,
         lastname: profile.lastName,
