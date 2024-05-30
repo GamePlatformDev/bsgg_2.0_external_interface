@@ -430,6 +430,12 @@ const config = convict({
       default: '',
       env: 'MID88_PAYOUT_CALLBACK_URL',
     },
+    returnUrl: {
+      doc: 'MID88 return url',
+      format: String,
+      default: '',
+      env: 'MID88_RETURN_URL',
+    },
   },
   oddin: {
     ipList: {
