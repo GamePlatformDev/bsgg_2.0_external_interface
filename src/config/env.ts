@@ -409,7 +409,7 @@ const config = convict({
     bdtMidId: {
       doc: 'BDT Mid Id',
       format: Number,
-      default: 1082,
+      default: 1076,
       env: 'MID88_BDT_ID',
     },
     baseURL: {
