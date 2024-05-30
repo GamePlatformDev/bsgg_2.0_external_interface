@@ -22,6 +22,7 @@ export class Mid88Component {
   private BDTMidId: number;
   private payinCallbackUrl: string;
   private payoutCallbackUrl: string;
+  private returnUrl: string;
 
   constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.rpc = rpc;
@@ -33,6 +34,7 @@ export class Mid88Component {
     this.BDTMidId = config.get('mid88.bdtMidId');
     this.payinCallbackUrl = config.get('mid88.payinCallbackUrl');
     this.payoutCallbackUrl = config.get('mid88.payoutCallbackUrl');
+    this.returnUrl = config.get('mid88.returnUrl');
     this.apiClient = axios.create({
       baseURL: config.get('mid88.baseURL'),
     });
@@ -72,6 +74,7 @@ export class Mid88Component {
       const requestData = {
         ...depositData,
         callbackUrl: this.payinCallbackUrl,
+        returnUrl: this.returnUrl,
       };
 
       console.log(`Request Desposit Data: ${JSON.stringify(requestData)}`);
