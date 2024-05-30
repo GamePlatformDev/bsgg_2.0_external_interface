@@ -402,14 +402,14 @@ const config = convict({
     },
     inrMidId: {
       doc: 'INR Mid Id',
-      format: String,
+      format: Number,
       default: 1076,
       env: 'MID88_INR_ID',
     },
     bdtMidId: {
       doc: 'BDT Mid Id',
-      format: String,
-      default: 1076,
+      format: Number,
+      default: 1082,
       env: 'MID88_BDT_ID',
     },
     baseURL: {
