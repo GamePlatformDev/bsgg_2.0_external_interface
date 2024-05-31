@@ -73,11 +73,15 @@ export class PaycosComponent {
   }
 
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
+    const defaultReturnUrl = 'https://betswap.gg';
+
     try {
       const requestData = {
         ...depositData,
         amount: depositData.amount * 100,
         callback_url: this.payinCallbackUrl,
+        redirectSuccessUrl: defaultReturnUrl,
+        redirectFailUrl: defaultReturnUrl,
       };
 
       this.logger.info(`Deposit data: ${JSON.stringify(depositData)}`);
