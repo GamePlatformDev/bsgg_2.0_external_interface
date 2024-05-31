@@ -80,7 +80,8 @@ export class PaycosComponent {
         callback_url: this.payinCallbackUrl,
       };
 
-      this.logger.info(JSON.stringify(depositData));
+      this.logger.info(`Deposit data: ${JSON.stringify(depositData)}`);
+      this.logger.info(`Request Data: ${JSON.stringify(requestData)}`);
 
       const response = await this.apiClient.post('/api/v1/init/pay', requestData);
 
