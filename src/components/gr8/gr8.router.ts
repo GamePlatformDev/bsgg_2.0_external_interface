@@ -63,8 +63,9 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
         request.params as GR8PerformTransactionParams,
         request.body as GR8PerformTransactionBody,
       );
+      const statusCode = txData.error ? 400 : 200;
 
-      reply.code(200).send(txData);
+      reply.code(statusCode).send(txData);
     },
   );
 
@@ -78,8 +79,12 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
       const txData = await (app.gr8 as GR8Component).getTransaction(
         request.params as GR8GetTransactionParams,
       );
+      let statusCode = txData.error ? 400 : 200;
+      if (txData.error?.code === 'decline.rollback.nobetfound') {
+        statusCode = 204;
+      }
 
-      reply.code(200).send(txData);
+      reply.code(statusCode).send(txData);
     },
   );
 };
