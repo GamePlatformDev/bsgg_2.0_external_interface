@@ -114,10 +114,8 @@ export class InterkassaComponent {
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
     delete dataSet['method'];
-    if (dataSet.method === 'apay' || dataSet.method === 'gpay') {
-      delete dataSet['ik_suc_u'];
-      delete dataSet['ik_fal_u'];
-    }
+    // delete dataSet['ik_suc_u'];
+    // delete dataSet['ik_fal_u'];
     dataSet = this.sortByKeyRecursive(dataSet);
     dataSet['secret_key'] = currentSecret;
     this.logger.debug(`Data set: ${JSON.stringify(dataSet)}`);
@@ -163,11 +161,6 @@ export class InterkassaComponent {
         ik_payment_method: depositData.method.toLowerCase(),
         ik_payment_currency: 'EUR',
       };
-
-      if (depositData.method === 'apay' || depositData.method === 'gpay') {
-        delete params['ik_suc_u'];
-        delete params['ik_fal_u'];
-      }
 
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
