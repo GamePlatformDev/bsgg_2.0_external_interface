@@ -19,7 +19,7 @@ const schema = {
         orderId: { type: 'string' },
         status: { type: 'string' },
         amount: { type: 'number' },
-        currency: { type: 'number' },
+        currency: { type: 'string' },
         hash: { type: 'string' },
       },
       required: ['id', 'orderId', 'status', 'hash'],
