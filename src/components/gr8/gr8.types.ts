@@ -11,6 +11,7 @@ export enum GR8ProcessResult {
   InsufficientFunds = 'InsufficientFunds',
   AlreadyProcessed = 'AlreadyProcessed',
   OriginalTransactionNotFound = 'OriginalTransactionNotFound',
+  TransactionNotFound = 'TransactionNotFound',
   LimitExceeded = 'LimitExceeded',
   CustomerError = 'CustomerError',
   InvalidArguments = 'InvalidArguments',
