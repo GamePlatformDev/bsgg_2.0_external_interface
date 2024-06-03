@@ -20,8 +20,16 @@ export const GR8ResultsMap: { [key: string]: { message?: string; code: string } 
     code: 'decline.rollback.nobetfound',
     message: 'Credit operation tried without previous transaction ID',
   },
+  [GR8ProcessResult.TransactionNotFound]: {
+    code: 'decline.rollback.nobetfound',
+    message: 'Transaction not found',
+  },
   [GR8ProcessResult.LimitExceeded]: {
     code: 'limit.exceeded',
     message: 'User is over their betting limit',
+  },
+  [GR8ProcessResult.OtherError]: {
+    code: 'error.other',
+    message: 'Unknown error has occurred',
   },
 };
