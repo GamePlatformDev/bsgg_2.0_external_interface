@@ -412,6 +412,36 @@ const config = convict({
       default: 1076,
       env: 'MID88_BDT_ID',
     },
+    bkashMidId: {
+      doc: 'BKASH Mid Id',
+      format: Number,
+      default: 1426,
+      env: 'MID88_BKASH_ID',
+    },
+    nagadMidId: {
+      doc: 'NAGAD Mid Id',
+      format: Number,
+      default: 1427,
+      env: 'MID88_NAGAD_ID',
+    },
+    rocketMidId: {
+      doc: 'ROCKET Mid Id',
+      format: Number,
+      default: 1428,
+      env: 'MID88_NAGAD_ID',
+    },
+    upiMidId: {
+      doc: 'UPI Mid Id',
+      format: Number,
+      default: 1430,
+      env: 'MID88_UPI_ID',
+    },
+    bankTransferMidId: {
+      doc: 'BANK TRANSFER Mid Id',
+      format: Number,
+      default: 1082,
+      env: 'MID88_BANKTRANSFER_ID',
+    },
     baseURL: {
       doc: 'MID88 baseURL',
       format: String,

@@ -20,6 +20,11 @@ export class Mid88Component {
   private secret: string;
   private INRMidId: number;
   private BDTMidId: number;
+  private bkashMidId: number;
+  private nagadMidId: number;
+  private rocketMidId: number;
+  private upiMidId: number;
+  private bankTransferMidId: number;
   private payinCallbackUrl: string;
   private payoutCallbackUrl: string;
   private returnUrl: string;
@@ -32,6 +37,11 @@ export class Mid88Component {
     this.secret = config.get('mid88.secret');
     this.INRMidId = config.get('mid88.inrMidId');
     this.BDTMidId = config.get('mid88.bdtMidId');
+    this.bkashMidId = config.get('mid88.bkashMidId');
+    this.nagadMidId = config.get('mid88.nagadMidId');
+    this.rocketMidId = config.get('mid88.rocketMidId');
+    this.upiMidId = config.get('mid88.upiMidId');
+    this.bankTransferMidId = config.get('mid88.bankTransferMidId');
     this.payinCallbackUrl = config.get('mid88.payinCallbackUrl');
     this.payoutCallbackUrl = config.get('mid88.payoutCallbackUrl');
     this.returnUrl = config.get('mid88.returnUrl');
@@ -62,10 +72,6 @@ export class Mid88Component {
       this.requestCashout(data as RequestCashout),
     );
 
-    this.rpc.registerHandler(RpcCommand.RequestMid88Deposit, (paymentToken) =>
-      this.getTransactionStatus(paymentToken as string),
-    );
-
     this.rpc.registerHandler(RpcCommand.GetMid88MerchantBalance, () => this.getMerchantBalance());
   }
 
@@ -86,6 +92,26 @@ export class Mid88Component {
     }
   }
 
+  private determineMidId(paymentMethod?: string): number {
+    const paymentMethodMap: Record<string, number> = {
+      bkash: this.bkashMidId,
+      nagad: this.nagadMidId,
+      rocket: this.rocketMidId,
+      upi: this.upiMidId,
+      bank_transfer: this.bankTransferMidId,
+    };
+
+    if (paymentMethod) {
+      const lowerCasedMethod = paymentMethod.toLowerCase();
+      if (lowerCasedMethod in paymentMethodMap) {
+        return paymentMethodMap[lowerCasedMethod];
+      }
+    }
+
+    // Return 0 as the default midId value
+    return 0;
+  }
+
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
     const defaultReturnUrl = 'https://betswap.gg';
     try {
@@ -93,10 +119,16 @@ export class Mid88Component {
         ...cashoutData,
         callbackUrl: this.payoutCallbackUrl,
         returnUrl: defaultReturnUrl,
-        midId: cashoutData.currency === 'INR' ? this.INRMidId : this.BDTMidId,
+        midId: this.determineMidId(cashoutData.paymentMethod),
       };
 
       this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
+
+      if ('paymentMethod' in cashoutObject) {
+        delete (cashoutObject as { paymentMethod?: unknown }).paymentMethod;
+      }
+
+      this.logger.info(`After Payout request ${JSON.stringify(cashoutObject)}`);
 
       const payoutResponse = await this.apiClient.post(
         '/api/v5/external/payout/s2s',
