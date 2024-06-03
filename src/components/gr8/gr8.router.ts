@@ -70,7 +70,7 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
   );
 
   app.get(
-    `wallet/:playerId/transactions/:transactionId`,
+    `/wallet/:playerId/transactions/:transactionId`,
     {
       // schema: userDetailsSchema,
       preHandler: [authMiddleware],
