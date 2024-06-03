@@ -273,8 +273,8 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     const payload = {
       casino_id: this.casinoId,
       issue_id: issueId,
-      // games,
-      games: ['softswiss:AlienFruits'],
+      games,
+      // games: ['softswiss:AlienFruits'],
       freespins_quantity: freespinsQuantity,
       valid_until: validUntil,
       currency: currencyCode,
