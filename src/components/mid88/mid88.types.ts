@@ -38,6 +38,7 @@ export interface RequestCashout {
   orderId: string;
   callbackUrl: string;
   data: BankDetails;
+  paymentMethod: string;
 }
 
 interface BankDetails {
@@ -48,19 +49,10 @@ interface BankDetails {
   ifsc?: string;
 }
 export interface CashOutCallbackBody {
-  token: string;
-  type: string;
+  id: string;
+  orderId: string;
   status: string;
-  extraReturnParam: string;
-  orderNumber: string;
   amount: number;
   currency: string;
-  gatewayAmount: number;
-  gatewayCurrency: string;
-  gatewayDetails: Record<string, unknown>;
-  parent_token: string;
-  walletToken: string;
-  metadata: Record<string, unknown>;
-  customer_ip: string;
-  signature: string;
+  hash: string;
 }
