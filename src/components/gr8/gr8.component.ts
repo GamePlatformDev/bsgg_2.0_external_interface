@@ -117,7 +117,6 @@ export class GR8Component {
       });
   }
   async getTransaction(params: GR8GetTransactionParams) {
-    console.log('get transaction: ', params);
     const { playerId, transactionId } = params;
     const { userId } = GR8Component.parsePlayerId(playerId);
     const reqData = { userId, transactionId };
