@@ -439,7 +439,7 @@ const config = convict({
     bankTransferMidId: {
       doc: 'BANK TRANSFER Mid Id',
       format: Number,
-      default: 1082,
+      default: 1430,
       env: 'MID88_BANKTRANSFER_ID',
     },
     baseURL: {
