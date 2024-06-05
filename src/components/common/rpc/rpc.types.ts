@@ -60,6 +60,8 @@ export enum RpcCommand {
   UnauthorizeInstagramAccount = 'UnauthorizeInstagramAccount',
   // GR8
   GetGR8Token = 'GetGR8Token',
+  // Fingerprint
+  VerifyVisitorRequest = 'VerifyVisitorRequest',
 }
 
 export type RpcErrorResponse = {
