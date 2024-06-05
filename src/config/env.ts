@@ -711,6 +711,20 @@ const config = convict({
       env: 'AFFILIATE_API_URL',
     },
   },
+  fingerprint: {
+    baseURL: {
+      doc: `FingerprintJS API url`,
+      format: String,
+      default: 'https://eu.api.fpjs.io',
+      env: 'FINGERPRINT_API_URL',
+    },
+    secretKey: {
+      doc: `FingerprintJS secret key`,
+      format: String,
+      default: '',
+      env: 'FINGERPRINT_API_SECRET',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });
