@@ -23,6 +23,8 @@ import {
   SoftswissErrorBody,
   SoftswissFreespinCancelInput,
   SoftswissFreespinIssueInput,
+  SoftswissFreespinsRequest,
+  SoftswissFreespinsResponse,
   SoftswissGame,
   SoftswissRequest,
   SoftswissResponse,
@@ -113,6 +115,17 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     } catch (err) {
       console.log(JSON.stringify(err, null, 2));
       return SoftswissComponent.convertError(err);
+    }
+  }
+
+  async processFreespinsRequest(
+    request: SoftswissFreespinsRequest,
+  ): Promise<SoftswissFreespinsResponse | SoftswissError> {
+    try {
+      return await this.betswap.processCasinoFreespinsRequest(request);
+    } catch (err) {
+      console.log(JSON.stringify(err, null, 2));
+      throw SoftswissComponent.convertError(err);
     }
   }
 

@@ -19,6 +19,12 @@ export type SoftswissRequest = {
   actions?: SoftswissAction[];
 };
 
+export type SoftswissFreespinsRequest = {
+  issue_id: string;
+  status: 'active' | 'expired' | 'played';
+  total_amount: number;
+};
+
 export type SoftswissFreespinIssueInput = {
   issueId: string;
   currencyCode: string;
@@ -58,6 +64,10 @@ export type SoftswissResponse = {
   balance: number;
   game_id: string;
   transactions: SoftswissTransaction[];
+};
+
+export type SoftswissFreespinsResponse = {
+  balance: number;
 };
 
 export type SoftswissTransaction = {

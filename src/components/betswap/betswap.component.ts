@@ -1,5 +1,9 @@
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { IncomingRpcMessage } from '@bsgg/components/common/rabbitmq/rabbitmq.types';
+import {
+  SoftswissFreespinsRequest,
+  SoftswissFreespinsResponse,
+} from '@bsgg/components/softswiss/softswiss.types';
 import { BetswapCommands } from '@bsgg/constants/betswap';
 import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
@@ -45,6 +49,15 @@ export class BetswapComponent implements BetswapComponentInterface {
 
   async processCasinoRequest(request: CasinoRequest): Promise<CasinoResponse> {
     return this.sendRequest<CasinoResponse>(BetswapCommands.ProcessCasinoRequest, request);
+  }
+
+  async processCasinoFreespinsRequest(
+    request: SoftswissFreespinsRequest,
+  ): Promise<SoftswissFreespinsResponse> {
+    return this.sendRequest<SoftswissFreespinsResponse>(
+      BetswapCommands.ProcessCasinoFreespinsRequest,
+      request,
+    );
   }
 
   async processBitgoDeposit<T>(data: unknown): Promise<T> {
