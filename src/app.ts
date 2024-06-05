@@ -11,6 +11,7 @@ import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
+import { FingerprintComponent } from '@bsgg/components/fingerprint';
 import { GR8Component, GR8Router } from '@bsgg/components/gr8';
 import { InstagramComponent } from '@bsgg/components/instagram';
 import { InterkassaComponent, InterkassaRouter } from '@bsgg/components/interkassa';
@@ -64,6 +65,7 @@ export default class App {
   private readonly instagram: InstagramComponent;
   private readonly authorization: AuthorizationComponent;
   private readonly gr8: GR8Component;
+  private readonly fingerprint: FingerprintComponent;
 
   constructor() {
     this.server = Fastify({
@@ -96,6 +98,7 @@ export default class App {
     this.mid88 = new Mid88Component(this.rpc, this.betswap);
     this.authorization = new AuthorizationComponent(this.rabbitmq);
     this.gr8 = new GR8Component(this.rpc, this.betswap, {});
+    this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);

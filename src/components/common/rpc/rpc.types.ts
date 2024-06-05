@@ -63,6 +63,8 @@ export enum RpcCommand {
   // Free spins
   GetFreeSpins = 'GetFreeSpins',
   CanselFreeSpins = 'CanselFreeSpins',
+  // Fingerprint
+  VerifyVisitorRequest = 'VerifyVisitorRequest',
 }
 
 export type RpcErrorResponse = {
