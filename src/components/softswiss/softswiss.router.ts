@@ -84,7 +84,7 @@ export const SoftswissRouter: FastifyPluginAsync = async (app: AppServer) => {
   );
 
   app.post(
-    '/rollback',
+    '/freespins',
     {
       preHandler: [
         // (app.adapter as AdapterComponent).authMiddleware,
