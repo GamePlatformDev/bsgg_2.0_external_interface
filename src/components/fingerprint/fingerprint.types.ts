@@ -17,8 +17,8 @@ export type GetVisitorsResponse = {
 
 export type Visit = {
   requestId: string;
-  browserDetails: unknown;
-  incognito: BrowserDetails;
+  browserDetails: BrowserDetails;
+  incognito: boolean;
   ip: string;
   timestamp: number;
   time: string;
