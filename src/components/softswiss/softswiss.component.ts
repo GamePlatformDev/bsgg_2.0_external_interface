@@ -240,6 +240,8 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       },
     };
 
+    console.log(payload);
+
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
     const endpoint = isDemo ? '/demo' : '/sessions';
@@ -280,21 +282,18 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     } = request;
     const { dateOfBirth } = profile;
     this.logger.debug(
-      `Get free spins for user ${userId}. Currencies: ${currencyCode}. Game: ${games.join(', ')}`,
+      `Get free spins for user ${userId}. Currencies: ${currencyCode}/${gameCurrencyCode}. Game: ${games.join(', ')}`,
     );
 
     const payload = {
       casino_id: this.casinoId,
       issue_id: issueId,
       games,
-      // games: ['softswiss:AlienFruits'],
       freespins_quantity: freespinsQuantity,
       valid_until: validUntil,
       currency: currencyCode,
       user: {
-        // id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
-        id: `${userId}`,
-        // id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
+        id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
         email: profile.email,
         firstname: profile.firstName,
         lastname: profile.lastName,
@@ -305,24 +304,6 @@ export class SoftswissComponent implements SoftswissComponentInterface {
         gender: profile.gender,
         registered_at: profile.registeredAt,
       },
-      // issue_id: 'iii3746',
-      // currency: 'EUR',
-      // games: ['softswiss:AlienFruits'],
-      // valid_until: '2016-01-18T20:03:19Z',
-      // bet_level: 3,
-      // freespins_quantity: 10,
-      // user: {
-      //   id: '550e8400-e29b-41d4-a716-446655440000',
-      //   email: 'user@example.com',
-      //   firstname: 'John',
-      //   lastname: 'Doe',
-      //   nickname: 'spinmaster',
-      //   city: 'Berlin',
-      //   country: 'DE',
-      //   date_of_birth: '1980-12-26',
-      //   gender: 'm',
-      //   registered_at: '2018-10-11',
-      // },
     };
 
     console.log(payload);
