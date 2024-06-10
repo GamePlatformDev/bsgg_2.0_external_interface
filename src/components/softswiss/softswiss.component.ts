@@ -291,7 +291,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       games,
       freespins_quantity: freespinsQuantity,
       valid_until: validUntil,
-      currency: currencyCode,
+      currency: gameCurrencyCode,
       user: {
         id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
         email: profile.email,
