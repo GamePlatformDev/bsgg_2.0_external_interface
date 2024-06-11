@@ -41,6 +41,12 @@ export enum RpcCommand {
   RequestInterkassaDeposit = 'RequestInterkassaDeposit',
   RequestInterkassaCashout = 'RequestInterkassaCashout',
   GetInterkassaTransactionStatus = 'GetInterkassaTransactionStatus',
+  GetMid88MerchantBalance = 'GetMid88MerchantBalance',
+
+  //Mid88
+  RequestMid88Deposit = 'RequestMid88Deposit',
+  RequestMid88Cashout = 'RequestMid88Cashout',
+  GetMid88TransactionStatus = 'GetMid88TransactionStatus',
   // Affilka
   ExportAffilkaPlayers = 'ExportAffilkaPlayers',
   ExportAffilkaActivity = 'ExportAffilkaActivity',
@@ -54,6 +60,9 @@ export enum RpcCommand {
   UnauthorizeInstagramAccount = 'UnauthorizeInstagramAccount',
   // GR8
   GetGR8Token = 'GetGR8Token',
+  // Free spins
+  GetFreeSpins = 'GetFreeSpins',
+  CanselFreeSpins = 'CanselFreeSpins',
   // Fingerprint
   VerifyVisitorRequest = 'VerifyVisitorRequest',
 }

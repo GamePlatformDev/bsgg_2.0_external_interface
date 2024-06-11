@@ -5,6 +5,7 @@ export enum BetswapCommands {
   UpdateUserBalance = 'UpdateUserBalance',
   TerminateUserSession = 'TerminateUserSession',
   ProcessCasinoRequest = 'ProcessCasinoRequest',
+  ProcessCasinoFreespinsRequest = 'ProcessCasinoFreespinsRequest',
   ProcessBitgoCallback = 'ProcessBitgoCallback',
   ProcessBitgoDeposit = 'ProcessBitgoDeposit',
   ProcessBitgoWithdrawal = 'ProcessBitgoWithdrawal',
@@ -21,6 +22,8 @@ export enum BetswapCommands {
   ProcessBetapayDeposit = 'ProcessBetapayDeposit',
   ProcessInterkassaDeposit = 'ProcessInterkassaDeposit',
   ProcessInterkassaWithdrawal = 'ProcessInterkassaWithdrawal',
+  ProcessMid88Deposit = 'ProcessMid88Deposit',
+  ProcessMid88Withdrawal = 'ProcessMid88Withdrawal',
   GetGR8Transaction = 'GetGR8Transaction',
   ProcessGR8Transaction = 'ProcessGR8Transaction',
 }

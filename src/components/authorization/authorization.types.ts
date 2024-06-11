@@ -62,4 +62,18 @@ export type PartnerDetails = {
   skype?: string;
   traffic_sources?: string;
   referral_source?: string;
+  stack?: string;
 };
+
+export type AffiliateResponse = {
+  registration: {
+    verified: boolean;
+  };
+  authorization?: {
+    token: string;
+  };
+  stagInstallation?: {
+    status: string;
+  };
+};
+

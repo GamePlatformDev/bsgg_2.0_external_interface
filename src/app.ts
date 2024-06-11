@@ -15,6 +15,7 @@ import { FingerprintComponent } from '@bsgg/components/fingerprint';
 import { GR8Component, GR8Router } from '@bsgg/components/gr8';
 import { InstagramComponent } from '@bsgg/components/instagram';
 import { InterkassaComponent, InterkassaRouter } from '@bsgg/components/interkassa';
+import { Mid88Component, Mid88Router } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
@@ -59,6 +60,7 @@ export default class App {
   private readonly paycos: PaycosComponent;
   private readonly betapay: BetapayComponent;
   private readonly interkassa: InterkassaComponent;
+  private readonly mid88: Mid88Component;
   private readonly twitter: TwitterComponent;
   private readonly instagram: InstagramComponent;
   private readonly authorization: AuthorizationComponent;
@@ -93,6 +95,7 @@ export default class App {
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
     this.betapay = new BetapayComponent(this.rpc, this.betswap);
     this.interkassa = new InterkassaComponent(this.rpc, this.betswap);
+    this.mid88 = new Mid88Component(this.rpc, this.betswap);
     this.authorization = new AuthorizationComponent(this.rabbitmq);
     this.gr8 = new GR8Component(this.rpc, this.betswap, {});
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
@@ -131,6 +134,7 @@ export default class App {
     this.server.decorate('paycos', this.paycos);
     this.server.decorate('betapay', this.betapay);
     this.server.decorate('interkassa', this.interkassa);
+    this.server.decorate('mid88', this.mid88);
     this.server.decorate('authorization', this.authorization);
     this.server.decorate('gr8', this.gr8);
   }
@@ -148,6 +152,7 @@ export default class App {
     this.server.register(PaycosRouter, { prefix: '/paycos' });
     this.server.register(BetapayRouter, { prefix: '/betapay' });
     this.server.register(InterkassaRouter, { prefix: '/interkassa' });
+    this.server.register(Mid88Router, { prefix: '/mid88' });
     this.server.register(AuthorizationRouter, { prefix: '/auth' });
     this.server.register(GR8Router, { prefix: '/gr8' });
     this.server.get('/health', (req, reply) => {
@@ -172,6 +177,7 @@ export default class App {
     await this.paycos.init();
     await this.betapay.init();
     await this.interkassa.init();
+    await this.mid88.init();
     await this.authorization.init();
     await this.gr8.init();
   }

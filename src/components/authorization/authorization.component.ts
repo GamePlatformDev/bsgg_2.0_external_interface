@@ -5,6 +5,7 @@ import {
 } from '@bsgg/components/authorization/authorization.constants';
 import {
   ActivateAccountType,
+  AffiliateResponse,
   CustodialRegistrationInput,
   PartnerDetails,
 } from '@bsgg/components/authorization/authorization.types';
@@ -48,14 +49,58 @@ export default class AuthorizationComponent {
     this.logger.info('RPC server is up and running');
   }
 
-  public async createAffiliate(partnerDetails: PartnerDetails): Promise<void> {
+  /**
+   * The function creates an affiliate partner by registering, authorizing, and installing stag if provided.
+   * @param {PartnerDetails} partnerDetails - partnerDetails is an object containing details of a partner, including their
+   * user information such as email, password, and stack information.
+   * @returns The `createAffiliate` function returns a Promise that resolves to an `AffiliateResponse` object. The
+   * `AffiliateResponse` object contains information about the registration status, authorization token (if applicable),
+   * and stag installation status for the affiliate partner.
+   */
+  public async createAffiliate(partnerDetails: PartnerDetails): Promise<AffiliateResponse> {
     try {
-      const response = await this.apiClient.post('/client/partner', {
+      // Step 1: Register the partner
+      const registrationResponse = await this.apiClient.post('/api/client/partner', {
         partner_user: partnerDetails,
       });
-      this.logger.info('Affiliate partner created successfully');
+
+      this.logger.info('Affiliate partner registered successfully');
+
+      const responseData: AffiliateResponse = {
+        registration: {
+          verified: registrationResponse.data.verified,
+        },
+      };
+
+      if (partnerDetails.stack) {
+        // Step 2: Authorize the partner (login)
+        const authResponse = await this.apiClient.post('/api/client/partner/sign_in', {
+          partner_user: {
+            email: partnerDetails.email,
+            password: partnerDetails.password,
+          },
+        });
+
+        this.logger.info('Affiliate partner authorized successfully');
+        responseData.authorization = {
+          token: authResponse.data.token,
+        };
+
+        // Step 3: Install stag
+        const stagResponse = await this.apiClient.post('/api/client/partner/track_stag', {
+          stag: partnerDetails.stack,
+        });
+
+        this.logger.info('Stag installed successfully');
+        responseData.stagInstallation = {
+          status: stagResponse.status === 204 ? 'success' : 'failure',
+        };
+      }
+
+      return responseData;
     } catch (error) {
       this.logger.error('Error creating affiliate partner:', error);
+      throw new Error('Failed to create affiliate partner. Check logs for details.');
     }
   }
 

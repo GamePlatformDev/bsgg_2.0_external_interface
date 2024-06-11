@@ -52,6 +52,7 @@ export class GR8Component {
   }
 
   getToken(payload: GR8TokenPayload) {
+    console.log('get token: ', payload);
     const { userId, currencyCode: defaultCurrency } = payload;
     const convertedCurrency = GR8Component.convertRealCurrencyCode(defaultCurrency);
 

@@ -19,9 +19,11 @@ export class InterkassaComponent {
   private readonly userId: string;
   private readonly secret: string;
   private readonly trustedSecret: string;
+  private readonly apayGpaySecret: string;
   private readonly checkoutId: string;
   private readonly trustedCheckoutId: string;
   private readonly payoutCheckoutId: string;
+  private readonly apayGpayCheckoutId: string;
   private readonly purseId: string;
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
@@ -35,9 +37,11 @@ export class InterkassaComponent {
     this.userId = config.get('interkassa.userId');
     this.secret = config.get('interkassa.secret');
     this.trustedSecret = config.get('interkassa.trustedSecret');
+    this.apayGpaySecret = config.get('interkassa.apayGpaySecret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
     this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
+    this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
@@ -101,11 +105,19 @@ export class InterkassaComponent {
   }
 
   async generateSignature(dataSet) {
-    const currentSecret = dataSet.is_trusted ? this.trustedSecret : this.secret;
+    const currentSecret =
+      dataSet.method === 'apay' || dataSet.method === 'gpay'
+        ? this.apayGpaySecret
+        : dataSet.is_trusted
+          ? this.trustedSecret
+          : this.secret;
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
-    // delete dataSet['ik_suc_u'];
-    // delete dataSet['ik_fal_u'];
+    delete dataSet['method'];
+    if (dataSet.method === 'apay' || dataSet.method === 'gpay') {
+      delete dataSet['ik_suc_u'];
+      delete dataSet['ik_fal_u'];
+    }
     dataSet = this.sortByKeyRecursive(dataSet);
     dataSet['secret_key'] = currentSecret;
     this.logger.debug(`Data set: ${JSON.stringify(dataSet)}`);
@@ -136,19 +148,30 @@ export class InterkassaComponent {
   }
 
   async requestDeposit(depositData: RequestDeposit) {
+    let params = {};
     try {
-      const params = {
+      params = {
         ...depositData,
-        ik_co_id: depositData.is_trusted ? this.trustedCheckoutId : this.checkoutId,
+        ik_co_id:
+          depositData.method === 'apay' || depositData.method === 'gpay'
+            ? this.apayGpayCheckoutId
+            : depositData.is_trusted
+              ? this.trustedCheckoutId
+              : this.checkoutId,
         ik_int: 'json',
         ik_act: 'process',
-        ik_payment_method: 'mastercard',
+        ik_payment_method: depositData.method.toLowerCase(),
         ik_payment_currency: 'EUR',
       };
 
+      if (depositData.method === 'apay' || depositData.method === 'gpay') {
+        delete params['ik_suc_u'];
+        delete params['ik_fal_u'];
+      }
+
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
-      this.logger.debug(`${JSON.stringify(response)}`);
+      this.logger.info(`Payment response => ${JSON.stringify(response)}`);
       return response;
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
@@ -165,10 +188,21 @@ export class InterkassaComponent {
         action: 'process',
         useShortAlias: true,
         method: 'card',
+        amount: cashoutData.amount,
         comment: 'withdrawal to card',
+        'details[card]': cashoutData.details.card,
+        'details[first_name]': cashoutData.details.first_name,
+        'details[last_name]': cashoutData.details.last_name,
       };
-      const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', params);
 
+      this.logger.info(`Request from cashout: ${JSON.stringify(params)}`);
+
+      const response = await this.sendInterkassaRequest(
+        'https://api.interkassa.com/v1/withdraw',
+        params,
+      );
+
+      this.logger.info(`Response from cashout: ${response}`);
       if (response.data && response.data.errorMsg === 'Internal Error') {
         throw new Error('Failed to process cashout due to an internal error');
       }
@@ -188,12 +222,20 @@ export class InterkassaComponent {
   }
 
   async callBackHandler(callbackData: CallbackBody): Promise<void> {
-    this.logger.info(JSON.stringify(callbackData));
-    await this.betswap.processInterkassaDeposit<unknown>(callbackData);
+    try {
+      this.logger.debug(`data: ${JSON.stringify(callbackData)}`);
+      await this.betswap.processInterkassaDeposit<unknown>(callbackData);
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+    }
   }
 
   async cashoutCallBackHandler(callbackData: CashOutCallbackBody): Promise<void> {
-    this.logger.info(JSON.stringify(callbackData));
-    await this.betswap.processInterkassaWithdrawal<unknown>(callbackData);
+    try {
+      this.logger.debug(`data: ${JSON.stringify(callbackData)}`);
+      await this.betswap.processInterkassaWithdrawal<unknown>(callbackData);
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+    }
   }
 }

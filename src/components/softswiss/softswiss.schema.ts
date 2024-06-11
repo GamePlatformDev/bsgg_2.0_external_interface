@@ -64,5 +64,30 @@ export const schema = {
         503: errorSchema,
       },
     },
+    freespins: {
+      request: {
+        body: {
+          type: 'object',
+          properties: {
+            issue_id: { type: 'string' },
+            status: {
+              type: 'string',
+              enum: ['active', 'expired', 'played'],
+            },
+            total_amount: { type: 'integer' },
+          },
+          required: ['issue_id', 'status'],
+        },
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            balance: { type: 'integer' },
+          },
+          required: ['balance'],
+        },
+      },
+    },
   },
 };

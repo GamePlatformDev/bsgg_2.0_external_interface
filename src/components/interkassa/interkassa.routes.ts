@@ -1,3 +1,5 @@
+import * as console from 'node:console';
+
 import { AppServer } from '@bsgg/app.types';
 import { CashOutCallbackBody } from '@bsgg/components/interkassa';
 import { InterkassaComponent } from '@bsgg/components/interkassa/interkassa.component';
@@ -14,9 +16,10 @@ const timingSafeCompare = (a: string, b: string): boolean => {
 };
 
 const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
-  const requestBody = JSON.parse(request.rawBody as string) as CallbackBody;
+  const requestBody = request.body as CallbackBody;
 
-  console.log('Intervals body - ', requestBody);
+  console.log('Request body:', requestBody);
+
   const { ik_sign, ...requestParams } = requestBody;
 
   const sortedKeys = Object.keys(requestParams)
@@ -37,7 +40,6 @@ const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Pro
     reply.code(200).send({ status: 'ok' });
     throw new Error('Execution interrupted due to signature verification failure');
   }
-  return;
 };
 
 const headersSchema = {
@@ -66,7 +68,6 @@ const generateCallbackSchema = (requiredFields: string[]) => ({
       ik_customer_first_name: { type: 'string' },
       ik_sign: { type: 'string' },
     },
-    required: requiredFields,
   },
   headers: headersSchema,
 });
@@ -75,6 +76,8 @@ export const InterkassaRouter: FastifyPluginAsync = async (
   app: AppServer,
   options: FastifyPluginOptions,
 ) => {
+  app.register(import('@fastify/formbody'));
+
   const depositCallbackSchema = generateCallbackSchema([
     'ik_payment_method',
     'ik_payment_currency',
@@ -105,15 +108,15 @@ export const InterkassaRouter: FastifyPluginAsync = async (
     'ik_sign',
   ]);
 
-  app.post(
+  app.post<{ Body: CallbackBody }>(
     '/callback',
     {
-      // preHandler: authMiddleware,
       schema: depositCallbackSchema,
     },
-    async (request, reply) => {
+    async (request: FastifyRequest<{ Body: CallbackBody }>, reply: FastifyReply) => {
+      const callbackBody = request.body; // Access the parsed form data
       const response = await (app.interkassa as InterkassaComponent).callBackHandler(
-        request.body as CallbackBody,
+        callbackBody as CallbackBody,
       );
       reply.code(200).send(response);
     },
@@ -122,12 +125,12 @@ export const InterkassaRouter: FastifyPluginAsync = async (
   app.post(
     '/cashout-callback',
     {
-      // preHandler: authMiddleware,
       schema: cashoutCallbackSchema,
     },
-    async (request, reply) => {
+    async (request: FastifyRequest<{ Body: CashOutCallbackBody }>, reply: FastifyReply) => {
+      const cashoutCallbackBody = request.body; // Access the parsed form data
       const response = await (app.interkassa as InterkassaComponent).cashoutCallBackHandler(
-        request.body as CashOutCallbackBody,
+        cashoutCallbackBody as CashOutCallbackBody,
       );
       reply.code(200).send(response);
     },
