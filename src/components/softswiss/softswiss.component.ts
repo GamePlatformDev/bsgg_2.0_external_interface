@@ -329,16 +329,23 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     const { issueId } = request;
     this.logger.debug(`Cancel free spins issue ${issueId}`);
     const payload = { casino_id: this.casinoId, issue_id: issueId };
+
+    console.log(payload);
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
     const endpoint = '/freespins/cancel';
 
-    await this.softswissClient.post(endpoint, buffer, {
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Request-Sign': signature,
-      },
-    });
+    await this.softswissClient
+      .post(endpoint, buffer, {
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Request-Sign': signature,
+        },
+      })
+      .catch((err) => {
+        this.logger.error(`Failed to cancel free spins: ${err.message}`);
+        throw err;
+      });
   }
 
   static convertRequest(request: SoftswissRequest): CasinoRequest {
