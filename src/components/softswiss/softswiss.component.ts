@@ -328,7 +328,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
   async cancelFreeSpins(request: SoftswissFreespinCancelInput): Promise<void> {
     const { issueId } = request;
     this.logger.debug(`Cancel free spins issue ${issueId}`);
-    const payload = { casino_id: this.casinoId, issue_id: issueId };
+    const payload = { casino_id: this.casinoId, issue_id: issueId.toString() };
 
     console.log(payload);
     const buffer = Buffer.from(JSON.stringify(payload));
