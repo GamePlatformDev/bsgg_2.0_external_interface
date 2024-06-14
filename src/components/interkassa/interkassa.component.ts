@@ -118,6 +118,9 @@ export class InterkassaComponent {
       delete dataSet['ik_suc_u'];
       delete dataSet['ik_fal_u'];
     }
+    if (dataSet.method === 'eurbanking') {
+      delete dataSet[''];
+    }
     dataSet = this.sortByKeyRecursive(dataSet);
     dataSet['secret_key'] = currentSecret;
     this.logger.debug(`Data set: ${JSON.stringify(dataSet)}`);
@@ -147,20 +150,30 @@ export class InterkassaComponent {
     );
   }
 
+  determineDepositCheckoutId(method: string, isTrusted) {
+    switch (method) {
+      case 'apay':
+      case 'gpay':
+        return this.apayGpayCheckoutId;
+      case 'visa':
+      case 'mastercard':
+      case 'eurbanking':
+        return isTrusted ? this.trustedCheckoutId : this.checkoutId;
+      default:
+        throw new Error('Not a valid payment method error');
+    }
+  }
+
   async requestDeposit(depositData: RequestDeposit) {
     let params = {};
+    const method = depositData.method.toLowerCase();
     try {
       params = {
         ...depositData,
-        ik_co_id:
-          depositData.method === 'apay' || depositData.method === 'gpay'
-            ? this.apayGpayCheckoutId
-            : depositData.is_trusted
-              ? this.trustedCheckoutId
-              : this.checkoutId,
+        ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
         ik_int: 'json',
         ik_act: 'process',
-        ik_payment_method: depositData.method.toLowerCase(),
+        ik_payment_method: method,
         ik_payment_currency: 'EUR',
       };
 

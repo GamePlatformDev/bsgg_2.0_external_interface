@@ -11,6 +11,9 @@ export interface RequestDeposit {
   ik_suc_u: string;
   ik_fal_u: string;
   is_trusted: boolean;
+  ik_customer_last_name: string;
+  ik_customer_first_name: string;
+  ik_customer_email: string;
   method: string;
 }
 
