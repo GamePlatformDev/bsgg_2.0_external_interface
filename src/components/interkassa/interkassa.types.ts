@@ -72,5 +72,10 @@ export interface RequestCashout {
     first_name: string;
     last_name: string;
     phone: string;
+    country: string;
+    city: string;
+    customer_address: string;
+    post_code: string;
+    iban: string;
   };
 }

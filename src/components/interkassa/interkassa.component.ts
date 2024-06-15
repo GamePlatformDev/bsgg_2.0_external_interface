@@ -25,6 +25,7 @@ export class InterkassaComponent {
   private readonly payoutCheckoutId: string;
   private readonly apayGpayCheckoutId: string;
   private readonly purseId: string;
+  private readonly sepaPurseId: string;
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
   private externalIntrfaceBaseUrl: string;
@@ -43,6 +44,7 @@ export class InterkassaComponent {
     this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
     this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
     this.purseId = config.get('interkassa.purseId');
+    this.sepaPurseId = config.get('interkassa.sepaPurseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
     this.logger.info(`base url: ${config.get('interkassa.baseURL')}`);
@@ -194,18 +196,35 @@ export class InterkassaComponent {
 
   async requestCashout(cashoutData: RequestCashout): Promise<any> {
     try {
-      const params = {
-        ...cashoutData,
+      const commonParams = {
         purseId: this.purseId,
         calcKey: 'psPayeeAmount',
         action: 'process',
         useShortAlias: true,
-        method: 'card',
         amount: cashoutData.amount,
         comment: 'withdrawal to card',
-        'details[card]': cashoutData.details.card,
         'details[first_name]': cashoutData.details.first_name,
         'details[last_name]': cashoutData.details.last_name,
+      };
+
+      const cardDetails = {
+        method: 'card',
+        'details[card]': cashoutData.details.card,
+      };
+
+      const euBankingDetails = {
+        purseId: this.sepaPurseId,
+        method: 'eubanking',
+        'details[iban]': cashoutData.details.iban,
+        'details[country]': cashoutData.details.country,
+        'details[city]': cashoutData.details.city,
+        'details[customer_address]': cashoutData.details.customer_address,
+        'details[post_code]': cashoutData.details.post_code,
+      };
+
+      const params = {
+        ...commonParams,
+        ...(cashoutData.method === 'eubanking' ? euBankingDetails : cardDetails),
       };
 
       this.logger.info(`Request from cashout: ${JSON.stringify(params)}`);
@@ -216,7 +235,8 @@ export class InterkassaComponent {
       );
 
       this.logger.info(`Response from cashout: ${response}`);
-      if (response.data && response.data.errorMsg === 'Internal Error') {
+
+      if (response.data?.errorMsg === 'Internal Error') {
         throw new Error('Failed to process cashout due to an internal error');
       }
 
@@ -226,6 +246,7 @@ export class InterkassaComponent {
       throw error;
     }
   }
+
 
   async getTransactionStatus(transactions_id: number[]): Promise<any> {
     const response = await this.apiClient.post(`/api/v3/get-status-transaction/`, {
