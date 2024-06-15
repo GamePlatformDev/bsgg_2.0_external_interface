@@ -350,6 +350,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_PURSE_ID',
     },
+    sepaPurseId: {
+      doc: 'Purse Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_SEPA_PURSE_ID',
+    },
     userId: {
       doc: 'Secret',
       format: String,
