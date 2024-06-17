@@ -3,6 +3,8 @@ import { OddinProcessResult } from '@bsgg/components/oddin/oddin.types';
 
 export const OddinCurrencyMapping: { [key: string]: string } = {
   BSGG: 'USD',
+  BRL: 'USD',
+  BSGD: 'USD',
 };
 
 export const OddinResultsMap: { [key: string]: { message?: string; code: number } } = {
