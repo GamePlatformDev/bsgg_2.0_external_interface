@@ -123,7 +123,7 @@ export class InterkassaComponent {
 
 
   async generateSignature(dataSet) {
-    const currentSecret = this.determineRequestDepositSecret(dataSet)
+    const currentSecret = await this.determineRequestDepositSecret(dataSet)
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
     delete dataSet['method'];
