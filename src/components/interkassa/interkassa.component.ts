@@ -20,10 +20,12 @@ export class InterkassaComponent {
   private readonly secret: string;
   private readonly trustedSecret: string;
   private readonly apayGpaySecret: string;
+  private readonly apayGpayTrustedSecret: string;
   private readonly checkoutId: string;
   private readonly trustedCheckoutId: string;
   private readonly payoutCheckoutId: string;
   private readonly apayGpayCheckoutId: string;
+  private readonly apayGpayTrustedCheckoutId: string;
   private readonly purseId: string;
   private readonly sepaPurseId: string;
   private readonly apiClient: AxiosInstance;
@@ -39,10 +41,12 @@ export class InterkassaComponent {
     this.secret = config.get('interkassa.secret');
     this.trustedSecret = config.get('interkassa.trustedSecret');
     this.apayGpaySecret = config.get('interkassa.apayGpaySecret');
+    this.apayGpayTrustedSecret = config.get('interkassa.apayGpayTrustedSecret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
     this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
     this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
+    this.apayGpayTrustedCheckoutId = config.get('interkassa.apayGpayTrustedCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.sepaPurseId = config.get('interkassa.sepaPurseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
@@ -106,22 +110,27 @@ export class InterkassaComponent {
       .join(separator);
   }
 
+  async determineRequestDepositSecret(depositData) {
+    const isApayOrGpay = depositData.method === "apay" || depositData.method === "gpay";
+    const isTrusted = depositData.is_trusted;
+
+    if (isApayOrGpay) {
+      return isTrusted ? this.apayGpayTrustedSecret : this.apayGpaySecret;
+    } else {
+      return isTrusted ? this.trustedSecret : this.secret;
+    }
+  }
+
+
   async generateSignature(dataSet) {
-    const currentSecret =
-      dataSet.method === 'apay' || dataSet.method === 'gpay'
-        ? this.apayGpaySecret
-        : dataSet.is_trusted
-          ? this.trustedSecret
-          : this.secret;
+    const currentSecret = await this.determineRequestDepositSecret(dataSet)
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
     delete dataSet['method'];
+    delete dataSet['is_affiliate'];
     if (dataSet.method === 'apay' || dataSet.method === 'gpay') {
       delete dataSet['ik_suc_u'];
       delete dataSet['ik_fal_u'];
-    }
-    if (dataSet.method === 'eurbanking') {
-      delete dataSet[''];
     }
     dataSet = this.sortByKeyRecursive(dataSet);
     dataSet['secret_key'] = currentSecret;
@@ -152,11 +161,11 @@ export class InterkassaComponent {
     );
   }
 
-  determineDepositCheckoutId(method: string, isTrusted) {
+  determineDepositCheckoutId(method: string, isTrusted: boolean) {
     switch (method) {
       case 'apay':
       case 'gpay':
-        return this.apayGpayCheckoutId;
+        return isTrusted ? this.apayGpayTrustedCheckoutId: this.apayGpayCheckoutId;
       case 'visa':
       case 'mastercard':
       case 'eurbanking':
@@ -197,6 +206,8 @@ export class InterkassaComponent {
   async requestCashout(cashoutData: RequestCashout): Promise<any> {
     try {
       const commonParams = {
+        currency: cashoutData.currency,
+        paymentNo: cashoutData.paymentNo,
         purseId: this.purseId,
         calcKey: 'psPayeeAmount',
         action: 'process',
@@ -210,6 +221,7 @@ export class InterkassaComponent {
       const cardDetails = {
         method: 'card',
         'details[card]': cashoutData.details.card,
+        'details[phone]': cashoutData.details.phone,
       };
 
       const euBankingDetails = {

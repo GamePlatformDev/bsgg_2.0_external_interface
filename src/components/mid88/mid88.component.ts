@@ -108,8 +108,8 @@ export class Mid88Component {
       }
     }
 
-    // Return 0 as the default midId value
-    return 0;
+    // Return 1430 as the default midId value
+    return 1430;
   }
 
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
