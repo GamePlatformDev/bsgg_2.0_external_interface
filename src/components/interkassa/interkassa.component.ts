@@ -197,6 +197,8 @@ export class InterkassaComponent {
   async requestCashout(cashoutData: RequestCashout): Promise<any> {
     try {
       const commonParams = {
+        currency: cashoutData.currency,
+        paymentNo: cashoutData.paymentNo,
         purseId: this.purseId,
         calcKey: 'psPayeeAmount',
         action: 'process',
@@ -210,6 +212,7 @@ export class InterkassaComponent {
       const cardDetails = {
         method: 'card',
         'details[card]': cashoutData.details.card,
+        'details[phone]': cashoutData.details.phone,
       };
 
       const euBankingDetails = {
