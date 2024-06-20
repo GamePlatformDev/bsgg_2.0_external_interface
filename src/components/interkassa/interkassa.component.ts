@@ -199,9 +199,9 @@ export class InterkassaComponent {
           ik_cur: defaultCurrency,
           ik_payment_method: method,
           ik_payment_currency: defaultCurrency,
+          is_trusted: depositData.is_trusted,
         };
       }
-
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
       this.logger.info(`Payment response => ${JSON.stringify(response)}`);
