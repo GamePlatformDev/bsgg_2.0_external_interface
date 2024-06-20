@@ -167,7 +167,7 @@ export class InterkassaComponent {
         return isTrusted ? this.apayGpayTrustedCheckoutId : this.apayGpayCheckoutId;
       case 'visa':
       case 'mastercard':
-      case 'eurbanking':
+      case 'eubanking':
         return isTrusted ? this.trustedCheckoutId : this.checkoutId;
       default:
         throw new Error('Not a valid payment method error');
@@ -186,6 +186,7 @@ export class InterkassaComponent {
         ik_act: 'process',
         ik_payment_method: method,
         ik_payment_currency: defaultCurrency,
+        ik_customer_ip: depositData.ik_browser_ip_address,
       };
 
       if (depositData.method === 'apay' || depositData.method === 'gpay') {
