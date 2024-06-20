@@ -111,7 +111,7 @@ export class InterkassaComponent {
   }
 
   async determineRequestDepositSecret(depositData) {
-    const isApayOrGpay = depositData.method === "apay" || depositData.method === "gpay";
+    const isApayOrGpay = depositData.method === 'apay' || depositData.method === 'gpay';
     const isTrusted = depositData.is_trusted;
 
     if (isApayOrGpay) {
@@ -121,9 +121,8 @@ export class InterkassaComponent {
     }
   }
 
-
   async generateSignature(dataSet) {
-    const currentSecret = await this.determineRequestDepositSecret(dataSet)
+    const currentSecret = await this.determineRequestDepositSecret(dataSet);
     delete dataSet['ik_sign'];
     delete dataSet['is_trusted'];
     delete dataSet['method'];
@@ -165,7 +164,7 @@ export class InterkassaComponent {
     switch (method) {
       case 'apay':
       case 'gpay':
-        return isTrusted ? this.apayGpayTrustedCheckoutId: this.apayGpayCheckoutId;
+        return isTrusted ? this.apayGpayTrustedCheckoutId : this.apayGpayCheckoutId;
       case 'visa':
       case 'mastercard':
       case 'eurbanking':
@@ -178,6 +177,7 @@ export class InterkassaComponent {
   async requestDeposit(depositData: RequestDeposit) {
     let params = {};
     const method = depositData.method.toLowerCase();
+    const defaultCurrency = 'EUR';
     try {
       params = {
         ...depositData,
@@ -185,14 +185,24 @@ export class InterkassaComponent {
         ik_int: 'json',
         ik_act: 'process',
         ik_payment_method: method,
-        ik_payment_currency: 'EUR',
+        ik_payment_currency: defaultCurrency,
       };
 
       if (depositData.method === 'apay' || depositData.method === 'gpay') {
-        delete params['ik_suc_u'];
-        delete params['ik_fal_u'];
+        params = {
+          ik_act: 'process',
+          ik_desc: `deposit for order ${depositData.ik_pm_no}`,
+          ik_int: 'json',
+          ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
+          ik_pm_no: depositData.ik_pm_no,
+          ik_am: depositData.ik_am,
+          ik_cur: defaultCurrency,
+          ik_payment_method: method,
+          ik_payment_currency: defaultCurrency,
+          is_trusted: depositData.is_trusted,
+          method: depositData.method,
+        };
       }
-
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
       this.logger.info(`Payment response => ${JSON.stringify(response)}`);
@@ -221,7 +231,7 @@ export class InterkassaComponent {
       const cardDetails = {
         method: 'card',
         'details[card]': cashoutData.details.card,
-        'details[phone]': cashoutData.details.phone,
+        'details[phone]': cashoutData.details.phone?.replace('+', ''),
       };
 
       const euBankingDetails = {
@@ -258,7 +268,6 @@ export class InterkassaComponent {
       throw error;
     }
   }
-
 
   async getTransactionStatus(transactions_id: number[]): Promise<any> {
     const response = await this.apiClient.post(`/api/v3/get-status-transaction/`, {
