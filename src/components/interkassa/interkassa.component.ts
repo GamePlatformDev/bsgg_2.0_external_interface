@@ -189,6 +189,7 @@ export class InterkassaComponent {
       };
 
       if (depositData.method === 'apay' || depositData.method === 'gpay') {
+        const localMethod = `${depositData.method}m`;
         params = {
           ik_act: 'process',
           ik_desc: `deposit for order ${depositData.ik_pm_no}`,
@@ -197,7 +198,7 @@ export class InterkassaComponent {
           ik_pm_no: depositData.ik_pm_no,
           ik_am: depositData.ik_am,
           ik_cur: defaultCurrency,
-          ik_payment_method: method,
+          ik_payment_method: localMethod,
           ik_payment_currency: defaultCurrency,
           is_trusted: depositData.is_trusted,
           method: depositData.method,
