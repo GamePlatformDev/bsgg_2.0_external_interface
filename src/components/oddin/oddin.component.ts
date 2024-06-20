@@ -45,7 +45,7 @@ export class OddinComponent implements OddinInterface {
     });
     const currency = OddinCurrencyMapping[currencyCode] ?? currencyCode;
     return {
-      userId: `${userId}_${currencyCode}`,
+      userId,
       nickname: user.userName,
       language: 'en',
       currency,
