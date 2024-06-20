@@ -350,6 +350,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_APAY_GPAY_TRUSTED_CHECKOUT_ID',
     },
+    openBankingCheckoutId: {
+      doc: 'Open banking Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_OPENBANKING_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
@@ -397,6 +403,12 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_APAY_GPAY_TRUSTED_SECRET',
+    },
+    openBankingSecret: {
+      doc: 'Open banking secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_OPENBANKING_SECRET',
     },
     baseURL: {
       doc: 'Interkassa baseURL',
