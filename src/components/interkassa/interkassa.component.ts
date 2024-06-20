@@ -30,6 +30,7 @@ export class InterkassaComponent {
   private readonly openBankingCheckoutId: string;
   private readonly purseId: string;
   private readonly sepaPurseId: string;
+  private readonly returnUrl: string;
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
   private externalIntrfaceBaseUrl: string;
@@ -58,6 +59,7 @@ export class InterkassaComponent {
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
     this.logger.info(`base url: ${config.get('interkassa.baseURL')}`);
     this.externalIntrfaceBaseUrl = config.get('app.baseUrl');
+    this.returnUrl = config.get('interkassa.interkassaReturnURL');
   }
 
   generateAuthHeader() {
@@ -196,6 +198,7 @@ export class InterkassaComponent {
         ik_payment_method: method,
         ik_payment_currency: defaultCurrency,
         ik_customer_ip: depositData.ik_browser_ip_address,
+        ik_result_url: this.returnUrl,
       };
 
       if (depositData.method === 'apay' || depositData.method === 'gpay') {

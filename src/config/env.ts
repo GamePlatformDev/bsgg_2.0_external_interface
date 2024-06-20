@@ -410,6 +410,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_OPENBANKING_SECRET',
     },
+    interkassaReturnURL: {
+      doc: 'Interkassa Return url',
+      format: String,
+      default: 'https://api.interkassa.com',
+      env: 'INTERKASSA_RETURN_URL',
+    },
     baseURL: {
       doc: 'Interkassa baseURL',
       format: String,
