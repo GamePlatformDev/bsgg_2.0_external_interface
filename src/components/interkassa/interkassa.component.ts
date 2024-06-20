@@ -221,7 +221,7 @@ export class InterkassaComponent {
       const cardDetails = {
         method: 'card',
         'details[card]': cashoutData.details.card,
-        'details[phone]': cashoutData.details.phone,
+        'details[phone]': cashoutData.details.phone?.replace('+', ''),
       };
 
       const euBankingDetails = {
