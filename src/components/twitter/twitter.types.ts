@@ -7,7 +7,7 @@ export type TwitterConfig = {
 
 export type TwitterOAuth2LinkInput = {
   userId: string;
-  callbackPath: string;
+  callbackUrl: string;
 };
 
 export type TwitterOAuth2Input = {

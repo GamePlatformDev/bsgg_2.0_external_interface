@@ -22,12 +22,6 @@ const config = convict({
       env: 'BASE_URL',
       default: '',
     },
-    platformUrl: {
-      doc: 'Main frontend url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
-    },
   },
   env: {
     doc: 'The application environment.',
@@ -798,12 +792,6 @@ const config = convict({
       default: '',
       env: 'TWITTER_BRAND_ID',
     },
-    platformUrl: {
-      doc: 'Copy of app.platform url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
-    },
   },
   instagram: {
     clientId: {
@@ -823,12 +811,6 @@ const config = convict({
       format: String,
       default: '/callbacks/instagram',
       env: 'INSTAGRAM_CALLBACK_PATH',
-    },
-    platformUrl: {
-      doc: 'Copy of app.platform url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
     },
   },
   affiliateAPI: {
