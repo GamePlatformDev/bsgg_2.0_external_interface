@@ -23,5 +23,5 @@ export type InstagramOAuth2Response = {
   access_token: string;
 };
 
-export type InstagramOAuth2LinkInput = { userId: string };
+export type InstagramOAuth2LinkInput = { userId: string; origin: string };
 export type InstagramOAuth2Input = { userId: string; code: string };

@@ -48,10 +48,10 @@ export class InstagramComponent {
   }
 
   async getOAuth2Link(input: InstagramOAuth2LinkInput) {
-    const { userId } = input;
+    const { userId, origin } = input;
     this.logger.debug(`Getting oAuth2 link for user ${userId}`);
     const { clientId: client_id } = this.config;
-    const redirectUrl = `${this.config.platformUrl}${this.config.callbackPath}`;
+    const redirectUrl = `${origin}${this.config.callbackPath}`;
     const expiresAt = dayjs().add(3600, 's').unix();
     const session: InstagramSession = {
       redirectUrl,
