@@ -21,13 +21,16 @@ export class InterkassaComponent {
   private readonly trustedSecret: string;
   private readonly apayGpaySecret: string;
   private readonly apayGpayTrustedSecret: string;
+  private readonly openBankingSecret: string;
   private readonly checkoutId: string;
   private readonly trustedCheckoutId: string;
   private readonly payoutCheckoutId: string;
   private readonly apayGpayCheckoutId: string;
   private readonly apayGpayTrustedCheckoutId: string;
+  private readonly openBankingCheckoutId: string;
   private readonly purseId: string;
   private readonly sepaPurseId: string;
+  private readonly returnUrl: string;
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
   private externalIntrfaceBaseUrl: string;
@@ -42,17 +45,21 @@ export class InterkassaComponent {
     this.trustedSecret = config.get('interkassa.trustedSecret');
     this.apayGpaySecret = config.get('interkassa.apayGpaySecret');
     this.apayGpayTrustedSecret = config.get('interkassa.apayGpayTrustedSecret');
+    this.openBankingSecret = config.get('interkassa.openBankingSecret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
     this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
     this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
+    this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
     this.apayGpayTrustedCheckoutId = config.get('interkassa.apayGpayTrustedCheckoutId');
+    this.openBankingCheckoutId = config.get('interkassa.openBankingCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.sepaPurseId = config.get('interkassa.sepaPurseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
     this.logger.info(`base url: ${config.get('interkassa.baseURL')}`);
     this.externalIntrfaceBaseUrl = config.get('app.baseUrl');
+    this.returnUrl = config.get('interkassa.interkassaReturnURL');
   }
 
   generateAuthHeader() {
@@ -116,6 +123,8 @@ export class InterkassaComponent {
 
     if (isApayOrGpay) {
       return isTrusted ? this.apayGpayTrustedSecret : this.apayGpaySecret;
+    } else if (depositData.method === 'eubanking') {
+      return this.openBankingSecret;
     } else {
       return isTrusted ? this.trustedSecret : this.secret;
     }
@@ -167,8 +176,10 @@ export class InterkassaComponent {
         return isTrusted ? this.apayGpayTrustedCheckoutId : this.apayGpayCheckoutId;
       case 'visa':
       case 'mastercard':
-      case 'eurbanking':
         return isTrusted ? this.trustedCheckoutId : this.checkoutId;
+      case 'eubanking':
+        return this.openBankingCheckoutId;
+
       default:
         throw new Error('Not a valid payment method error');
     }
@@ -186,9 +197,12 @@ export class InterkassaComponent {
         ik_act: 'process',
         ik_payment_method: method,
         ik_payment_currency: defaultCurrency,
+        ik_customer_ip: depositData.ik_browser_ip_address,
+        ik_result_url: this.returnUrl,
       };
 
       if (depositData.method === 'apay' || depositData.method === 'gpay') {
+        const localMethod = `${depositData.method}m`;
         params = {
           ik_act: 'process',
           ik_desc: `deposit for order ${depositData.ik_pm_no}`,
@@ -197,7 +211,7 @@ export class InterkassaComponent {
           ik_pm_no: depositData.ik_pm_no,
           ik_am: depositData.ik_am,
           ik_cur: defaultCurrency,
-          ik_payment_method: method,
+          ik_payment_method: localMethod,
           ik_payment_currency: defaultCurrency,
           is_trusted: depositData.is_trusted,
           method: depositData.method,

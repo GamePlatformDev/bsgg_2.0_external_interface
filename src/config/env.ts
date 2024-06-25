@@ -22,12 +22,6 @@ const config = convict({
       env: 'BASE_URL',
       default: '',
     },
-    platformUrl: {
-      doc: 'Main frontend url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
-    },
   },
   env: {
     doc: 'The application environment.',
@@ -350,6 +344,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_APAY_GPAY_TRUSTED_CHECKOUT_ID',
     },
+    openBankingCheckoutId: {
+      doc: 'Open banking Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_OPENBANKING_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
@@ -397,6 +397,18 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_APAY_GPAY_TRUSTED_SECRET',
+    },
+    openBankingSecret: {
+      doc: 'Open banking secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_OPENBANKING_SECRET',
+    },
+    interkassaReturnURL: {
+      doc: 'Interkassa Return url',
+      format: String,
+      default: 'https://api.interkassa.com',
+      env: 'INTERKASSA_RETURN_URL',
     },
     baseURL: {
       doc: 'Interkassa baseURL',
@@ -780,12 +792,6 @@ const config = convict({
       default: '',
       env: 'TWITTER_BRAND_ID',
     },
-    platformUrl: {
-      doc: 'Copy of app.platform url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
-    },
   },
   instagram: {
     clientId: {
@@ -805,12 +811,6 @@ const config = convict({
       format: String,
       default: '/callbacks/instagram',
       env: 'INSTAGRAM_CALLBACK_PATH',
-    },
-    platformUrl: {
-      doc: 'Copy of app.platform url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
     },
   },
   affiliateAPI: {
