@@ -2,7 +2,6 @@ export type InstagramConfig = {
   clientId: string;
   clientSecret: string;
   callbackPath: string;
-  platformUrl: string;
 };
 
 export type InstagramSession = {
