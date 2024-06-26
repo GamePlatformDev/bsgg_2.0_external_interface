@@ -2,12 +2,11 @@ export type TwitterConfig = {
   clientId: string;
   clientSecret: string;
   brandId: string;
-  platformUrl: string;
 };
 
 export type TwitterOAuth2LinkInput = {
   userId: string;
-  callbackPath: string;
+  callbackUrl: string;
 };
 
 export type TwitterOAuth2Input = {
