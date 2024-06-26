@@ -153,6 +153,7 @@ export class InterkassaComponent {
     const response = await this.apiClient.post(url, encodedData, {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     });
+    this.logger.info(`Log from Deposit Request ${JSON.stringify(response)}`);
     return response.data;
   }
 
