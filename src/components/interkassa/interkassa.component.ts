@@ -139,6 +139,7 @@ export class InterkassaComponent {
     if (dataSet.method === 'apay' || dataSet.method === 'gpay') {
       delete dataSet['ik_suc_u'];
       delete dataSet['ik_fal_u'];
+      delete dataSet['ik_int'];
     }
     dataSet = this.sortByKeyRecursive(dataSet);
     dataSet['secret_key'] = currentSecret;
@@ -206,7 +207,7 @@ export class InterkassaComponent {
         params = {
           ik_act: 'process',
           ik_desc: `deposit for order ${depositData.ik_pm_no}`,
-          ik_int: 'json',
+          // ik_int: 'json',
           ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
           ik_pm_no: depositData.ik_pm_no,
           ik_am: depositData.ik_am,
