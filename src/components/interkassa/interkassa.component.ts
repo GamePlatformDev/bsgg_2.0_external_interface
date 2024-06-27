@@ -140,6 +140,7 @@ export class InterkassaComponent {
       delete dataSet['ik_suc_u'];
       delete dataSet['ik_fal_u'];
       delete dataSet['ik_int'];
+      delete dataSet['ik_act'];
     }
     dataSet = this.sortByKeyRecursive(dataSet);
     dataSet['secret_key'] = currentSecret;
@@ -148,13 +149,49 @@ export class InterkassaComponent {
     return crypto.createHash('sha256').update(signString).digest('base64');
   }
 
+  // private async sendInterkassaRequest(url: string, requestData: any): Promise<any> {
+  //   const encodedData = querystring.stringify(requestData);
+  //   const response = await this.apiClient.post(url, encodedData, {
+  //     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  //   });
+  //   this.logger.info(`Response ${response.data}`);
+  //   const location = response.headers['Location'];
+  //   this.logger.info(`Location 1 ${location}`);
+  //   this.logger.info(`Location ${JSON.stringify(response.headers)}`);
+  //   return response.data;
+  // }
+
   private async sendInterkassaRequest(url: string, requestData: any): Promise<any> {
     const encodedData = querystring.stringify(requestData);
-    const response = await this.apiClient.post(url, encodedData, {
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    });
-    this.logger.info(`Log from Deposit Request ${JSON.stringify(response)}`);
-    return response.data;
+    try {
+      const response = await this.apiClient.post(url, encodedData, {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        maxRedirects: 0, // Disable automatic redirect following
+      });
+
+      const location = response.headers['location'];
+      this.logger.info(`Response ${response.data}`);
+      this.logger.info(`Location ${location}`);
+
+      return {
+        data: response.data,
+        location: location,
+      };
+    } catch (error) {
+      // @ts-ignore
+      if (error.response && error.response.status >= 300 && error.response.status < 400) {
+        // Handle redirect response
+        // @ts-ignore
+        const location = error.response.headers['location'];
+        this.logger.info(`Redirect location ${location}`);
+        // @ts-ignore
+        const data = error.response.data;
+        return {
+          data,
+          location,
+        };
+      }
+    }
   }
 
   async init() {
@@ -206,7 +243,7 @@ export class InterkassaComponent {
       if (depositData.method === 'apay' || depositData.method === 'gpay') {
         const localMethod = `${depositData.method}m`;
         params = {
-          ik_act: 'process',
+          // ik_act: 'process',
           ik_desc: `deposit for order ${depositData.ik_pm_no}`,
           // ik_int: 'json',
           ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
@@ -222,7 +259,20 @@ export class InterkassaComponent {
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
       this.logger.info(`Payment response => ${JSON.stringify(response)}`);
-      return response;
+      if (response && response.location) {
+        return {
+          resultCode: 0,
+          resultMsg: 'Success',
+          resultData: {
+            paymentForm: {
+              action: response.location,
+              method: 'get',
+            },
+          },
+        };
+      } else {
+        return response.data;
+      }
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
       throw error;
