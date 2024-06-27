@@ -312,7 +312,10 @@ export class InterkassaComponent {
 
       const params = {
         ...commonParams,
-        ...(cashoutData.method === 'eubanking' ? euBankingDetails : cardDetails),
+        ...(cashoutData.method === 'eubanking' ||
+        cashoutData.method?.toLowerCase() === 'bank transfer'
+          ? euBankingDetails
+          : cardDetails),
       };
 
       this.logger.info(`Request from cashout: ${JSON.stringify(params)}`);
