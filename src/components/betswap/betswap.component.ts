@@ -1,5 +1,9 @@
 import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { IncomingRpcMessage } from '@bsgg/components/common/rabbitmq/rabbitmq.types';
+import {
+  SoftswissFreespinsRequest,
+  SoftswissFreespinsResponse,
+} from '@bsgg/components/softswiss/softswiss.types';
 import { BetswapCommands } from '@bsgg/constants/betswap';
 import { BETSWAP_REQUEST, BETSWAP_RESPONSE } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
@@ -45,6 +49,15 @@ export class BetswapComponent implements BetswapComponentInterface {
 
   async processCasinoRequest(request: CasinoRequest): Promise<CasinoResponse> {
     return this.sendRequest<CasinoResponse>(BetswapCommands.ProcessCasinoRequest, request);
+  }
+
+  async processCasinoFreespinsRequest(
+    request: SoftswissFreespinsRequest,
+  ): Promise<SoftswissFreespinsResponse> {
+    return this.sendRequest<SoftswissFreespinsResponse>(
+      BetswapCommands.ProcessCasinoFreespinsRequest,
+      request,
+    );
   }
 
   async processBitgoDeposit<T>(data: unknown): Promise<T> {
@@ -100,6 +113,16 @@ export class BetswapComponent implements BetswapComponentInterface {
 
   async processInterkassaWithdrawal<T>(data: unknown): Promise<T> {
     const response = await this.sendRequest(BetswapCommands.ProcessInterkassaWithdrawal, data);
+    return (response as { data: T }).data;
+  }
+
+  async processMid88Deposit<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.ProcessMid88Deposit, data);
+    return (response as { data: T }).data;
+  }
+
+  async processMid88Withdrawal<T>(data: unknown): Promise<T> {
+    const response = await this.sendRequest(BetswapCommands.ProcessMid88Withdrawal, data);
     return (response as { data: T }).data;
   }
 }

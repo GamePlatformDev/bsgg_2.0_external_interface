@@ -44,7 +44,6 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
       preHandler: [authMiddleware],
     },
     async (request: FastifyRequest, reply) => {
-      console.log('there we are');
       const balanceData = await (app.gr8 as GR8Component).getPlayerBalance(
         request.params as GR8GetBalanceInput,
       );
@@ -60,29 +59,32 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
       preHandler: [authMiddleware],
     },
     async (request: FastifyRequest, reply) => {
-      console.log('there we are');
-      const balanceData = await (app.gr8 as GR8Component).performTransaction(
+      const txData = await (app.gr8 as GR8Component).performTransaction(
         request.params as GR8PerformTransactionParams,
         request.body as GR8PerformTransactionBody,
       );
+      const statusCode = txData.error ? 400 : 200;
 
-      reply.code(200).send(balanceData);
+      reply.code(statusCode).send(txData);
     },
   );
 
   app.get(
-    `wallet/:playerId/transactions/:transactionId`,
+    `/wallet/:playerId/transactions/:transactionId`,
     {
       // schema: userDetailsSchema,
       preHandler: [authMiddleware],
     },
     async (request: FastifyRequest, reply) => {
-      console.log('there we are');
-      const balanceData = await (app.gr8 as GR8Component).getTransaction(
+      const txData = await (app.gr8 as GR8Component).getTransaction(
         request.params as GR8GetTransactionParams,
       );
+      let statusCode = txData.error ? 400 : 200;
+      if (txData.error?.code === 'decline.rollback.nobetfound') {
+        statusCode = 204;
+      }
 
-      reply.code(200).send(balanceData);
+      reply.code(statusCode).send(txData);
     },
   );
 };

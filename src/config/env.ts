@@ -22,12 +22,6 @@ const config = convict({
       env: 'BASE_URL',
       default: '',
     },
-    platformUrl: {
-      doc: 'Main frontend url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
-    },
   },
   env: {
     doc: 'The application environment.',
@@ -344,11 +338,29 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_APAY_GPAY_CHECKOUT_ID',
     },
+    apayGpayTrustedCheckoutId: {
+      doc: 'Apple Google Pay Trusted Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_APAY_GPAY_TRUSTED_CHECKOUT_ID',
+    },
+    openBankingCheckoutId: {
+      doc: 'Open banking Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_OPENBANKING_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
       default: '',
       env: 'INTERKASSA_PURSE_ID',
+    },
+    sepaPurseId: {
+      doc: 'Purse Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_SEPA_PURSE_ID',
     },
     userId: {
       doc: 'Secret',
@@ -380,11 +392,109 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_APAY_GPAY_SECRET',
     },
+    apayGpayTrustedSecret: {
+      doc: 'Apple Google Pay Trusted secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_APAY_GPAY_TRUSTED_SECRET',
+    },
+    openBankingSecret: {
+      doc: 'Open banking secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_OPENBANKING_SECRET',
+    },
+    interkassaReturnURL: {
+      doc: 'Interkassa Return url',
+      format: String,
+      default: 'https://api.interkassa.com',
+      env: 'INTERKASSA_RETURN_URL',
+    },
     baseURL: {
       doc: 'Interkassa baseURL',
       format: String,
       default: 'https://api.interkassa.com',
       env: 'INTERKASSA_BASE_URL',
+    },
+  },
+  mid88: {
+    apiKey: {
+      doc: 'MID 88 Api Key',
+      format: String,
+      default: '',
+      env: 'MID88_API_KEY',
+    },
+    secret: {
+      doc: 'Secret',
+      format: String,
+      default: '',
+      env: 'MID88_SECRET',
+    },
+    inrMidId: {
+      doc: 'INR Mid Id',
+      format: Number,
+      default: 1076,
+      env: 'MID88_INR_ID',
+    },
+    bdtMidId: {
+      doc: 'BDT Mid Id',
+      format: Number,
+      default: 1076,
+      env: 'MID88_BDT_ID',
+    },
+    bkashMidId: {
+      doc: 'BKASH Mid Id',
+      format: Number,
+      default: 1426,
+      env: 'MID88_BKASH_ID',
+    },
+    nagadMidId: {
+      doc: 'NAGAD Mid Id',
+      format: Number,
+      default: 1427,
+      env: 'MID88_NAGAD_ID',
+    },
+    rocketMidId: {
+      doc: 'ROCKET Mid Id',
+      format: Number,
+      default: 1428,
+      env: 'MID88_NAGAD_ID',
+    },
+    upiMidId: {
+      doc: 'UPI Mid Id',
+      format: Number,
+      default: 1430,
+      env: 'MID88_UPI_ID',
+    },
+    bankTransferMidId: {
+      doc: 'BANK TRANSFER Mid Id',
+      format: Number,
+      default: 1430,
+      env: 'MID88_BANKTRANSFER_ID',
+    },
+    baseURL: {
+      doc: 'MID88 baseURL',
+      format: String,
+      default: 'https://prod10.88mids.com',
+      env: 'MID88_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'MID88 callback url',
+      format: String,
+      default: '',
+      env: 'MID88_PAYIN_CALLBACK_URL',
+    },
+    payoutCallbackUrl: {
+      doc: 'MID88 payout callback url',
+      format: String,
+      default: '',
+      env: 'MID88_PAYOUT_CALLBACK_URL',
+    },
+    returnUrl: {
+      doc: 'MID88 return url',
+      format: String,
+      default: '',
+      env: 'MID88_RETURN_URL',
     },
   },
   oddin: {
@@ -682,12 +792,6 @@ const config = convict({
       default: '',
       env: 'TWITTER_BRAND_ID',
     },
-    platformUrl: {
-      doc: 'Copy of app.platform url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
-    },
   },
   instagram: {
     clientId: {
@@ -708,12 +812,6 @@ const config = convict({
       default: '/callbacks/instagram',
       env: 'INSTAGRAM_CALLBACK_PATH',
     },
-    platformUrl: {
-      doc: 'Copy of app.platform url',
-      format: String,
-      env: 'PLATFORM_URL',
-      default: 'https://betswap.gg',
-    },
   },
   affiliateAPI: {
     baseURL: {
@@ -721,6 +819,20 @@ const config = convict({
       format: String,
       default: '',
       env: 'AFFILIATE_API_URL',
+    },
+  },
+  fingerprint: {
+    baseURL: {
+      doc: `FingerprintJS API url`,
+      format: String,
+      default: 'https://eu.api.fpjs.io',
+      env: 'FINGERPRINT_API_URL',
+    },
+    secretKey: {
+      doc: `FingerprintJS secret key`,
+      format: String,
+      default: '',
+      env: 'FINGERPRINT_API_SECRET',
     },
   },
 });

@@ -11,6 +11,11 @@ export interface RequestDeposit {
   ik_suc_u: string;
   ik_fal_u: string;
   is_trusted: boolean;
+  ik_customer_last_name: string;
+  ik_customer_first_name: string;
+  ik_customer_email: string;
+  ik_customer_ip: string;
+  ik_browser_ip_address: string;
   method: string;
 }
 
@@ -69,5 +74,10 @@ export interface RequestCashout {
     first_name: string;
     last_name: string;
     phone: string;
+    country: string;
+    city: string;
+    customer_address: string;
+    post_code: string;
+    iban: string;
   };
 }

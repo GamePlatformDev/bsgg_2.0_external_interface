@@ -39,7 +39,7 @@ export class TwitterComponent {
   }
 
   async getOAuth2Link(input: TwitterOAuth2LinkInput): Promise<{ url: string }> {
-    const callbackUrl = `${this.config.platformUrl}${input.callbackPath}`;
+    const { callbackUrl } = input;
     const { url, codeVerifier, state } = this.api.generateOAuth2AuthLink(callbackUrl, {
       scope: ['tweet.read', 'users.read', 'follows.write'],
     });

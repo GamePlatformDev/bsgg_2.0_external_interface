@@ -21,6 +21,10 @@ import {
   SoftswissComponentConfig,
   SoftswissError,
   SoftswissErrorBody,
+  SoftswissFreespinCancelInput,
+  SoftswissFreespinIssueInput,
+  SoftswissFreespinsRequest,
+  SoftswissFreespinsResponse,
   SoftswissGame,
   SoftswissRequest,
   SoftswissResponse,
@@ -93,6 +97,14 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     rpc.registerHandler(RpcCommand.CreateCasinoSessionLink, (data) =>
       this.createCasinoSessionLink(data as CreateCasinoSessionInput),
     );
+
+    rpc.registerHandler(RpcCommand.GetFreeSpins, (data) =>
+      this.getFreeSpins(data as SoftswissFreespinIssueInput),
+    );
+
+    rpc.registerHandler(RpcCommand.CanselFreeSpins, (data) =>
+      this.cancelFreeSpins(data as SoftswissFreespinCancelInput),
+    );
   }
 
   async processPlay(request: SoftswissRequest): Promise<SoftswissResponse | SoftswissError> {
@@ -103,6 +115,17 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     } catch (err) {
       console.log(JSON.stringify(err, null, 2));
       return SoftswissComponent.convertError(err);
+    }
+  }
+
+  async processFreespinsRequest(
+    request: SoftswissFreespinsRequest,
+  ): Promise<SoftswissFreespinsResponse | SoftswissError> {
+    try {
+      return await this.betswap.processCasinoFreespinsRequest(request);
+    } catch (err) {
+      console.log(JSON.stringify(err, null, 2));
+      throw SoftswissComponent.convertError(err);
     }
   }
 
@@ -217,6 +240,8 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       },
     };
 
+    console.log(payload);
+
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
     const endpoint = isDemo ? '/demo' : '/sessions';
@@ -242,6 +267,85 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       throw new Error('Game is unavailable');
     }
     return { link };
+  }
+
+  async getFreeSpins(request: SoftswissFreespinIssueInput): Promise<void> {
+    const {
+      games,
+      currencyCode,
+      gameCurrencyCode,
+      freespinsQuantity,
+      validUntil,
+      userId,
+      issueId,
+      profile,
+    } = request;
+    const { dateOfBirth } = profile;
+    this.logger.debug(
+      `Get free spins for user ${userId}. Currencies: ${currencyCode}/${gameCurrencyCode}. Game: ${games.join(', ')}`,
+    );
+
+    const payload = {
+      casino_id: this.casinoId,
+      issue_id: issueId,
+      games,
+      freespins_quantity: freespinsQuantity,
+      valid_until: validUntil,
+      currency: gameCurrencyCode,
+      user: {
+        id: `${userId}_${currencyCode}_${gameCurrencyCode}`,
+        email: profile.email,
+        firstname: profile.firstName,
+        lastname: profile.lastName,
+        nickname: profile.userName,
+        city: profile.city,
+        country: profile.country,
+        date_of_birth: dateOfBirth,
+        gender: profile.gender,
+        registered_at: profile.registeredAt,
+      },
+    };
+
+    console.log(payload);
+
+    const buffer = Buffer.from(JSON.stringify(payload));
+    const signature = this.generateSignature(buffer);
+    const endpoint = '/freespins/issue';
+
+    await this.softswissClient
+      .post(endpoint, buffer, {
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Request-Sign': signature,
+        },
+      })
+      .catch((err) => {
+        this.logger.error(`Failed to issue free spins: ${err.message}`);
+        throw err;
+      });
+  }
+
+  async cancelFreeSpins(request: SoftswissFreespinCancelInput): Promise<void> {
+    const { issueId } = request;
+    this.logger.debug(`Cancel free spins issue ${issueId}`);
+    const payload = { casino_id: this.casinoId, issue_id: issueId.toString() };
+
+    console.log(payload);
+    const buffer = Buffer.from(JSON.stringify(payload));
+    const signature = this.generateSignature(buffer);
+    const endpoint = '/freespins/cancel';
+
+    await this.softswissClient
+      .post(endpoint, buffer, {
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Request-Sign': signature,
+        },
+      })
+      .catch((err) => {
+        this.logger.error(`Failed to cancel free spins: ${err.message}`);
+        throw err;
+      });
   }
 
   static convertRequest(request: SoftswissRequest): CasinoRequest {
