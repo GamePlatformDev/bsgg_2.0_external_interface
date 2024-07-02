@@ -61,7 +61,7 @@ export const TestBaseCoins: { [network: string]: BaseCoin } = {
   TON: { id: 'tton', decimals: 9, name: 'TON', gasTank: false, deposit: false, withdraw: false },
 };
 
-export const AllTokenNetworks = new Set(['ETH', 'STELLAR', 'POLYGON', 'SOL', 'TRON', 'BSC', 'TON']);
+export const AllTokenNetworks = new Set(['ETH', 'STELLAR', 'POLYGON', 'SOL', 'TRON', 'BSC']);
 export const ConfirmationsCount: { [network: string]: number | undefined } = {
   BTC: 2,
 };
