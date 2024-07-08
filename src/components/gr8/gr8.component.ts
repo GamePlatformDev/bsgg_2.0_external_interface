@@ -55,7 +55,8 @@ export class GR8Component {
     const { userId, currencyCode: defaultCurrency } = payload;
     const convertedCurrency = GR8Component.convertRealCurrencyCode(defaultCurrency);
 
-    const externalUserId = `bsgg-${convertedCurrency}-${userId}`;
+    const externalUserId = GR8Component.getPlayerId(defaultCurrency, convertedCurrency, userId);
+    // const externalUserId = `bsgg-${convertedCurrency}-${userId}`;
     return jwt.sign({ externalUserId, defaultCurrency: convertedCurrency }, this._privateKey, {
       algorithm: 'RS256',
       expiresIn: '1d',
@@ -66,12 +67,14 @@ export class GR8Component {
     const { currencyCode: gr8currency, userId } = GR8Component.parsePlayerId(payload.playerId);
     const currencyCode = GR8Component.convertVirtualCurrencyCode(gr8currency);
 
-    // TODO: remove mock
-    const { currencyCode: responseCurrencyCode, availableBalance } =
-      await this.betswap.getUserWallet({
-        userId,
-        currencyCode,
-      });
+    const {
+      currencyCode: responseCurrencyCode,
+      availableBalance,
+      availableBalanceUsd,
+    } = await this.betswap.getUserWallet({
+      userId,
+      currencyCode,
+    });
 
     const gr8ResponseCurrency = GR8Component.convertRealCurrencyCode(responseCurrencyCode);
 
@@ -79,7 +82,11 @@ export class GR8Component {
       sport: {
         sportsbook: {
           [gr8ResponseCurrency]: {
-            cash: GR8Component.convertRealCurrencyAmount(responseCurrencyCode, availableBalance),
+            cash: GR8Component.convertRealCurrencyAmount(
+              responseCurrencyCode,
+              availableBalance,
+              availableBalanceUsd,
+            ),
             bonus: 0,
             locked: 0,
             pending: 0,
@@ -91,18 +98,19 @@ export class GR8Component {
   async performTransaction(params: GR8PerformTransactionParams, body: GR8PerformTransactionBody) {
     console.log('perform transaction: ', params);
 
-    const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(params.playerId);
+    // const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(params.playerId);
+    const { userId, currencyCode } = GR8Component.parsePlayerId(params.playerId);
     console.log('userId: ', userId);
     console.log('body: ', body);
-    const currencyCode = GR8Component.convertVirtualCurrencyCode(gr8currency);
+    // const currencyCode = GR8Component.convertVirtualCurrencyCode(gr8currency);
 
-    const transactionData = GR8Component.convertBodyCurrencyAmount(body);
+    // const transactionData = GR8Component.convertBodyCurrencyAmount(body);
 
-    const reqData = { userId, currencyCode, transactionData };
+    const reqData = { userId, currencyCode, transactionData: body };
     return await this.betswap
       .sendRequest<GR8RpcResponse>(BetswapCommands.ProcessGR8Transaction, reqData)
       .then((resData) => {
-        return GR8Component.convertRpcResponse(resData, body);
+        return GR8Component.convertRpcResponse(resData);
       })
       .catch((err: RpcError) => {
         const errorMessage = err.details?.message ?? err.message;
@@ -122,7 +130,7 @@ export class GR8Component {
     return await this.betswap
       .sendRequest<GR8RpcResponse>(BetswapCommands.GetGR8Transaction, reqData)
       .then((resData) => {
-        return GR8Component.convertRpcResponse(resData, null);
+        return GR8Component.convertRpcResponse(resData);
       })
       .catch((err: RpcError) => {
         const errorMessage = err.details?.message ?? err.message;
@@ -143,10 +151,7 @@ export class GR8Component {
 
   static CurrencyMap: { [key: string]: string | undefined } = {};
 
-  static convertRpcResponse(
-    response: GR8RpcResponse,
-    body: GR8PerformTransactionBody | null,
-  ): ProcessGR8TxResult {
+  static convertRpcResponse(response: GR8RpcResponse): ProcessGR8TxResult {
     const { responsePayload, result, errorMessage } = response;
 
     if (!responsePayload || result !== GR8ProcessResult.OK) {
@@ -160,74 +165,85 @@ export class GR8Component {
       } as ProcessGR8TxResult;
     }
 
-    const {
-      balance,
-      betId,
-      currencyCode,
-      amount,
-      reason,
-      transactionId,
-      transactionType,
-      createdAt,
-      initiatedAt,
-    } = responsePayload;
-
-    return {
-      currency: GR8Component.convertRealCurrencyCode(currencyCode),
-      platform: 'sport',
-      id: transactionId,
-      type: transactionType,
-      initiatedAt: (initiatedAt && new Date(initiatedAt).toUTCString()) || body?.initiatedAt,
-      createdAt: (createdAt && new Date(createdAt).toUTCString()) || body?.createdAt,
-      context: {
-        product: 'sportsbook',
-        reason: reason,
-        betId: betId,
-      },
-      amountBreakdown: {
-        bonus: 0,
-        cash: +GR8Component.convertRealCurrencyAmount(currencyCode, amount),
-        locked: 0,
-      },
-      balances: {
-        [GR8Component.convertRealCurrencyCode(currencyCode)]: {
-          cash: +GR8Component.convertRealCurrencyAmount(currencyCode, balance),
-          bonus: 0,
-          locked: 0,
-        },
-      },
-      status: 'success',
-      error: null,
-      alreadyProcessed: null,
-    };
+    // const {
+    //   balance,
+    //   betId,
+    //   currencyCode,
+    //   amount,
+    //   reason,
+    //   transactionId,
+    //   transactionType,
+    //   createdAt,
+    //   initiatedAt,
+    // } = responsePayload;
+    //
+    // return {
+    //   currency: GR8Component.convertRealCurrencyCode(currencyCode),
+    //   platform: 'sport',
+    //   id: transactionId,
+    //   type: transactionType,
+    //   initiatedAt: (initiatedAt && new Date(initiatedAt).toUTCString()) || body?.initiatedAt,
+    //   createdAt: (createdAt && new Date(createdAt).toUTCString()) || body?.createdAt,
+    //   context: {
+    //     product: 'sportsbook',
+    //     reason: reason,
+    //     betId: betId,
+    //   },
+    //   amountBreakdown: {
+    //     bonus: 0,
+    //     cash: +GR8Component.convertRealCurrencyAmount(currencyCode, amount),
+    //     locked: 0,
+    //   },
+    //   balances: {
+    //     [GR8Component.convertRealCurrencyCode(currencyCode)]: {
+    //       cash: +GR8Component.convertRealCurrencyAmount(currencyCode, balance),
+    //       bonus: 0,
+    //       locked: 0,
+    //     },
+    //   },
+    //   status: 'success',
+    //   error: null,
+    //   alreadyProcessed: null,
+    // };
+    return responsePayload;
   }
-  static convertBodyCurrencyAmount(body) {
-    const { amountBreakdown, currency } = body;
-    const realCurrency = this.convertVirtualCurrencyCode(currency);
-    body.currency = realCurrency;
-    if (+amountBreakdown?.cash > 0) {
-      const convertedAmount = this.convertVirtualCurrencyAmount(realCurrency, amountBreakdown.cash);
-      console.log('converted amount: ', convertedAmount);
-      body.amountBreakdown.cash = convertedAmount;
-    }
-    return body;
-  }
+  // static convertBodyCurrencyAmount(body) {
+  //   const { amountBreakdown, currency } = body;
+  //   const realCurrency = this.convertVirtualCurrencyCode(currency);
+  //   body.currency = realCurrency;
+  //   if (+amountBreakdown?.cash > 0) {
+  //     const convertedAmount = this.convertVirtualCurrencyAmount(realCurrency, amountBreakdown.cash);
+  //     console.log('converted amount: ', convertedAmount);
+  //     body.amountBreakdown.cash = convertedAmount;
+  //   }
+  //   return body;
+  // }
 
   static convertRealCurrencyCode(currency) {
     const currencyMap = {
       ETH: 'METH',
       BTC: 'UBTC',
+      BSGG: 'USD',
+      TON: 'USD',
+      LTC: 'USD',
     };
     return currencyMap[currency] || currency;
   }
 
-  static convertRealCurrencyAmount(currency, amount) {
+  static convertRealCurrencyAmount(currency, amount, usdAmount) {
     console.log('convertRealCurrencyAmount: ', currency, amount);
     const currencyMultiplier = {
       ETH: 1000,
       BTC: 1000000,
     };
-    return multiply(+amount, currencyMultiplier[currency] || 1).toFixed(2);
+    const usdAmountMap = {
+      BSGG: +usdAmount,
+      TON: +usdAmount,
+      LTC: +usdAmount,
+    };
+    return multiply(usdAmountMap[currency] || +amount, currencyMultiplier[currency] || 1).toFixed(
+      2,
+    );
   }
 
   static convertVirtualCurrencyCode(currency) {
@@ -238,12 +254,25 @@ export class GR8Component {
     return currencyMap[currency] || currency;
   }
 
-  static convertVirtualCurrencyAmount(currency, amount) {
-    console.log('convertVirtualCurrencyAmount: ', currency, amount);
-    const currencyMultiplier = {
-      ETH: 0.001,
-      BTC: 0.000001,
+  // static convertVirtualCurrencyAmount(currency, amount) {
+  //   console.log('convertVirtualCurrencyAmount: ', currency, amount);
+  //   const currencyMultiplier = {
+  //     ETH: 0.001,
+  //     BTC: 0.000001,
+  //   };
+  //   return multiply(+amount, currencyMultiplier[currency] || 1);
+  // }
+
+  static getPlayerId(defaultCurrency, convertedCurrency, userId) {
+    console.log('getPlayerId: ', defaultCurrency, convertedCurrency, userId);
+    const keepDefaultCurrencyList = {
+      BSGG: true,
+      LTC: true,
+      TON: true,
     };
-    return multiply(+amount, currencyMultiplier[currency] || 1);
+    const playerIdCurrency =
+      (keepDefaultCurrencyList[defaultCurrency] && defaultCurrency) || convertedCurrency;
+    console.log('playerIdCurrency: ', playerIdCurrency);
+    return `bsgg-${playerIdCurrency}-${userId}`;
   }
 }
