@@ -67,7 +67,7 @@ class GR8TxResponse {
 
 export type GR8RpcResponse = {
   result: GR8ProcessResult;
-  responsePayload?: GR8TxResponse;
+  responsePayload?: ProcessGR8TxResult;
   errorMessage?: string;
 };
 
