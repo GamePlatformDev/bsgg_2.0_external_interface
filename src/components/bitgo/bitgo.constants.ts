@@ -24,6 +24,8 @@ export const BaseCoins: { [network: string]: BaseCoin } = {
   },
   STELLAR: { id: 'xlm', decimals: 7, name: 'XLM', gasTank: false, deposit: false, withdraw: false },
   BTC: { id: 'btc', decimals: 8, name: 'BTC', gasTank: false, deposit: false, withdraw: false },
+  TON: { id: 'ton', decimals: 9, name: 'TON', gasTank: false, deposit: false, withdraw: false },
+  LTC: { id: 'ltc', decimals: 8, name: 'LTC', gasTank: false, deposit: false, withdraw: false },
 };
 
 export const TestBaseCoins: { [network: string]: BaseCoin } = {
@@ -57,6 +59,8 @@ export const TestBaseCoins: { [network: string]: BaseCoin } = {
     withdraw: false,
   },
   BTC: { id: 'tbtc', decimals: 8, name: 'BTC', gasTank: false, deposit: false, withdraw: false },
+  TON: { id: 'tton', decimals: 9, name: 'TON', gasTank: false, deposit: false, withdraw: false },
+  LTC: { id: 'tltc', decimals: 8, name: 'LTC', gasTank: false, deposit: false, withdraw: false },
 };
 
 export const AllTokenNetworks = new Set(['ETH', 'STELLAR', 'POLYGON', 'SOL', 'TRON', 'BSC']);
