@@ -114,7 +114,7 @@ export class GR8Component {
           error: {
             code: 'RPC.error',
             message: errorMessage ?? 'Unknown Error',
-            origin: 'xWallet',
+            origin: 'Betswap',
           },
         } as ProcessGR8TxResult;
       });
@@ -134,7 +134,7 @@ export class GR8Component {
           error: {
             code: 'RPC.error',
             message: errorMessage ?? 'Unknown Error',
-            origin: 'xWallet',
+            origin: 'Betswap',
           },
         } as ProcessGR8TxResult;
       });
@@ -154,7 +154,7 @@ export class GR8Component {
         error: {
           code,
           message: errorMessage ?? message ?? 'Unknown Error',
-          origin: 'xWallet',
+          origin: 'Betswap',
         },
       } as ProcessGR8TxResult;
     }
