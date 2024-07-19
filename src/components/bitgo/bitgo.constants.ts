@@ -67,3 +67,5 @@ export const AllTokenNetworks = new Set(['ETH', 'STELLAR', 'POLYGON', 'SOL', 'TR
 export const ConfirmationsCount: { [network: string]: number | undefined } = {
   BTC: 2,
 };
+
+export const MpcNetworks = new Set<string>(['TON']);
