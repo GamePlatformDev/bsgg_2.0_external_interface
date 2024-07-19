@@ -1,5 +1,5 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
-import { BaseCoins, TestBaseCoins } from '@bsgg/components/bitgo/bitgo.constants';
+import { BaseCoins, MpcNetworks, TestBaseCoins } from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
   BaseCoin,
@@ -236,11 +236,13 @@ export class BitgoComponent implements BitgoInterface {
 
     const safeAmount = floor(input.amount, coin.decimals);
     const amount = parseUnits(safeAmount.toString(), coin.decimals).toString();
+    const mpcPayload = MpcNetworks.has(network.id) ? { type: 'transfer' } : {};
     const transfer = await this.post<BitgoTransfer>(`/${coin.id}/wallet/${wallet.id}/sendcoins`, {
       address: input.address,
       amount,
       walletPassphrase: wallet.passphrase,
       sequenceId: input.sequenceId,
+      ...mpcPayload,
     });
     console.log('######## TRANSFER ##################');
     console.log(transfer);
