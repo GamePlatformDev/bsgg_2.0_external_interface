@@ -6,7 +6,7 @@ import { Logger } from '@bsgg/lib/logger';
 import { doWhilst, mapLimit, mapSeries } from 'async';
 import dayjs from 'dayjs';
 import { formatUnits } from 'ethers/lib/utils';
-import { keyBy } from 'lodash';
+import { keyBy, sortBy } from 'lodash';
 import { minus, plus } from 'number-precision';
 
 import {
@@ -208,7 +208,7 @@ export class ConsolidationManager {
       async (addressesLength: number) =>
         countedBalance < config.totalAmount && prevId && addressesLength,
     );
-    return addresses;
+    return sortBy(addresses, (address) => -address.coinBalance);
   }
 
   async startConsolidation(input: StartConsolidationInput): Promise<ConsolidationItem> {
