@@ -835,6 +835,14 @@ const config = convict({
       env: 'FINGERPRINT_API_SECRET',
     },
   },
+  sumsub: {
+    secretKey: {
+      doc: `SumSub Secret Key`,
+      format: String,
+      default: '',
+      env: 'SUM_SUB_SECRET_KEY',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });
