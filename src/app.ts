@@ -15,6 +15,8 @@ import { FingerprintComponent } from '@bsgg/components/fingerprint';
 import { GR8Component, GR8Router } from '@bsgg/components/gr8';
 import { InstagramComponent } from '@bsgg/components/instagram';
 import { InterkassaComponent, InterkassaRouter } from '@bsgg/components/interkassa';
+import { KYCComponent } from '@bsgg/components/kyc/kyc.component';
+import { KYCRouter } from '@bsgg/components/kyc/kyc.routes';
 import { Mid88Component, Mid88Router } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
@@ -66,6 +68,7 @@ export default class App {
   private readonly authorization: AuthorizationComponent;
   private readonly gr8: GR8Component;
   private readonly fingerprint: FingerprintComponent;
+  private readonly kyc: KYCComponent;
 
   constructor() {
     this.server = Fastify({
@@ -99,6 +102,7 @@ export default class App {
     this.authorization = new AuthorizationComponent(this.rabbitmq);
     this.gr8 = new GR8Component(this.rpc, this.betswap, {});
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
+    this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
@@ -137,6 +141,7 @@ export default class App {
     this.server.decorate('mid88', this.mid88);
     this.server.decorate('authorization', this.authorization);
     this.server.decorate('gr8', this.gr8);
+    this.server.decorate('kyc', this.kyc);
   }
 
   private async registerRouters() {
@@ -155,6 +160,7 @@ export default class App {
     this.server.register(Mid88Router, { prefix: '/mid88' });
     this.server.register(AuthorizationRouter, { prefix: '/auth' });
     this.server.register(GR8Router, { prefix: '/gr8' });
+    this.server.register(KYCRouter, { prefix: '/kyc' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -180,6 +186,7 @@ export default class App {
     await this.mid88.init();
     await this.authorization.init();
     await this.gr8.init();
+    await this.kyc.init();
   }
 
   /**
