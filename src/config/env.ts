@@ -860,6 +860,12 @@ const config = convict({
       default: '',
       env: 'SUM_SUB_SECRET_KEY',
     },
+    webHookSecretKey: {
+      doc: `SumSub WebHook Secret Key`,
+      format: String,
+      default: '',
+      env: 'SUM_SUB_WEB_HOOK_SECRET_KEY',
+    },
     appToken: {
       doc: `SumSub App Token`,
       format: String,
