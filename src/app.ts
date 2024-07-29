@@ -102,7 +102,7 @@ export default class App {
     this.authorization = new AuthorizationComponent(this.rabbitmq);
     this.gr8 = new GR8Component(this.rpc, this.betswap, {});
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
-    this.kyc = new KYCComponent(this.rabbitmq);
+    this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
