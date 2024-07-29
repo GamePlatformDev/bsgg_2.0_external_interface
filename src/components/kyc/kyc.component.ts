@@ -111,13 +111,13 @@ export class KYCComponent implements KYCInterface {
     const { userId } = data;
     const levelName = this.levelName;
     const ttlInSecs = this.accessTokenTtlInSecs;
-    const externalActionId = userId;
-    const url = `/resources/accessTokens?userId=${encodeURIComponent(userId)}&levelName=${encodeURIComponent(levelName)}&ttlInSecs=${ttlInSecs}&externalActionId=${encodeURIComponent(externalActionId)}`;
+    const url = `/resources/accessTokens?userId=${encodeURIComponent(userId)}&levelName=${encodeURIComponent(levelName)}&ttlInSecs=${ttlInSecs}`;
 
     try {
       const response = await this.apiClient.post<{ token: string; userId: string }>(url);
       this.logger.info(
-        `Access token generated for user ${userId} with externalActionId ${externalActionId}`,
+        // `Access token generated for user ${userId} with externalActionId ${externalActionId}`,
+        `Access token generated for user ${userId}`,
       );
       return response.data;
     } catch (error) {
