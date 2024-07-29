@@ -17,5 +17,5 @@ export const KYC_RESPONSE_INTERNAL = {
 
 export enum KYCRpcCommands {
   HandleWebhook = 'handleWebhook',
-  WebhookHandler = 'webhookHandler',
+  WebHookHandler = 'webHookHandler',
 }

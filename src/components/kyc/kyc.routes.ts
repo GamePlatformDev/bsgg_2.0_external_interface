@@ -5,7 +5,7 @@ import config from '@bsgg/config';
 import crypto from 'crypto';
 import { FastifyPluginAsync, FastifyRequest } from 'fastify';
 
-const secretKey = config.get('sumsub.secretKey');
+const secretKey = config.get('sumsub.webHookSecretKey');
 
 const verifyWebhookSender = (req: FastifyRequest): boolean => {
   const payloadDigest = req.headers['x-payload-digest'] as string;
