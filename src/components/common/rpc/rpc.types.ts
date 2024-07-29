@@ -62,6 +62,9 @@ export enum RpcCommand {
   GetGR8Token = 'GetGR8Token',
   // Fingerprint
   VerifyVisitorRequest = 'VerifyVisitorRequest',
+
+  // KYC verification
+  GetSumSubAccessToken = 'GetSumSubAccessToken',
 }
 
 export type RpcErrorResponse = {
