@@ -251,7 +251,7 @@ export class KYCComponent implements KYCInterface {
     return this.rabbitmq.rpc(
       KYC_REQUEST_WORKER,
       {
-        cmd: KYCRpcCommands.WebhookHandler,
+        cmd: KYCRpcCommands.WebHookHandler,
         data: webhookBody,
       },
       KYC_RESPONSE_INTERNAL.queue,
