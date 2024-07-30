@@ -27,6 +27,7 @@ import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { PittbossComponent } from '@bsgg/components/pittboss';
 import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
+import { TigerGamesComponent, TigerGamesRouter } from '@bsgg/components/tigergames';
 import { TwitterComponent } from '@bsgg/components/twitter';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { bitgoConfig } from '@bsgg/config/bitgo';
@@ -49,6 +50,7 @@ export default class App {
   private readonly sentryDsn: string;
   private readonly currency: CurrencyComponent;
   private readonly softswiss: SoftswissComponent;
+  private readonly tigerGames: TigerGamesComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly payaza: PayazaComponent;
   private readonly payKassma: PaykassmaComponent;
@@ -85,6 +87,7 @@ export default class App {
     this.sentryDsn = config.get('sentry');
     this.currency = new CurrencyComponent(this.rpc, this.feed, this.redis, config.get('currency'));
     this.softswiss = new SoftswissComponent(config.get('softswiss'), this.betswap, this.rpc);
+    this.tigerGames = new TigerGamesComponent(config.get('softswiss'), this.betswap, this.rpc);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.payaza = new PayazaComponent(this.rpc, this.betswap);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
@@ -126,6 +129,7 @@ export default class App {
     this.logger.info(`Registering components`);
     this.server.decorate('redis', this.redis);
     this.server.decorate('softswiss', this.softswiss);
+    this.server.decorate('tigerGames', this.tigerGames);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('astroPay', this.astroPay);
     this.server.decorate('payKassma', this.payKassma);
@@ -147,6 +151,7 @@ export default class App {
   private async registerRouters() {
     this.logger.info('Registering routers');
     this.server.register(SoftswissRouter, { prefix: '/softswiss' });
+    this.server.register(TigerGamesRouter, { prefix: '/tigergames' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
