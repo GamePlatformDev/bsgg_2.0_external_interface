@@ -22,11 +22,11 @@ function authMiddleware(
 export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post(
     '/player',
-    {
-      preHandler: [authMiddleware],
-      schema: schema.tiger.player,
-      config: { rawBody: true },
-    },
+    // {
+    //   preHandler: [authMiddleware],
+    //   schema: schema.tiger.player,
+    //   config: { rawBody: true },
+    // },
     async (request, reply) => {
       console.log(request.body);
       console.log(request.rawBody);
@@ -50,7 +50,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     },
   );
 
-  app.get('test', async (request, reply) => {
+  app.get('/test', async (request, reply) => {
     reply.code(200).send({ status: { code: 200, status: 'success', message: 'ok' } });
   });
 };

@@ -137,7 +137,7 @@ export default class App {
 
   private async registerComponents() {
     this.logger.info(`Registering components`);
-    // this.server.decorate('redis', this.redis);
+    this.server.decorate('redis', this.redis);
     this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('tigerGames', this.tigerGames);
     this.server.decorate('betswap', this.betswap);
@@ -184,7 +184,7 @@ export default class App {
   private async initComponents() {
     this.logger.info('Initializing components');
     await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
-    // await this.redis.connect();
+    await this.redis.connect();
     await this.betswap.init();
     await this.feed.init();
     await this.rpc.init();
