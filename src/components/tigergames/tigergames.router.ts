@@ -72,7 +72,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   );
 
   app.post(
-    'fund',
+    '/fund',
     // fund player url
     async (request, reply) => {
       console.log(request.body);
