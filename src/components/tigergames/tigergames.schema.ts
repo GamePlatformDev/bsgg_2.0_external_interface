@@ -9,7 +9,7 @@ const errorSchema = {
 };
 
 export const schema = {
-  softswiss: {
+  tiger: {
     player: {
       body: {
         type: 'object',

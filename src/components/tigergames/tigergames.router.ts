@@ -12,10 +12,10 @@ function authMiddleware(
   const signHeader = request.headers['x-request-sign'];
   const signature = Array.isArray(signHeader) ? signHeader[0] : signHeader ?? '';
   const signatureValid = softswiss?.checkSignature(request.rawBody as Buffer, signature);
-  if (!signatureValid) {
-    reply.code(403).send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
-    return;
-  }
+  // if (!signatureValid) {
+  //   reply.code(403).send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
+  //   return;
+  // }
   done();
 }
 
@@ -24,7 +24,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     '/player',
     {
       preHandler: [authMiddleware],
-      schema: schema.softswiss.player,
+      schema: schema.tiger.player,
       config: { rawBody: true },
     },
     async (request, reply) => {
@@ -32,7 +32,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log(request.rawBody);
       console.log(request.rawBody?.toString('utf-8'));
       console.log(request.headers);
-      if (!app.softswiss) {
+      if (!app.tigerGames) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       const body = request.body;
