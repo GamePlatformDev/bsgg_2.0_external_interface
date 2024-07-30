@@ -71,6 +71,36 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     },
   );
 
+  app.post(
+    'fund',
+    // fund player url
+    async (request, reply) => {
+      console.log(request.body);
+      console.log(request.rawBody);
+      console.log(request.rawBody?.toString('utf-8'));
+      console.log(request.headers);
+      if (!app.tigerGames) {
+        return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
+      }
+      const body = request.body;
+      console.log('/tigergames/player', JSON.stringify(body, null, 2));
+
+      //@ts-ignore
+      const { playerdetailsrequest } = body;
+      reply.code(200).send({
+        fundtransferresponse: {
+          status: {
+            code: 200,
+            status: 'SUCCESS',
+            message: 'Transaction successful.',
+          },
+          balance: 2038.1,
+          currencycode: 'USD',
+        },
+      });
+    },
+  );
+
   app.get('/test', async (request, reply) => {
     reply.code(200).send({ status: { code: 200, status: 'success', message: 'ok' } });
   });
