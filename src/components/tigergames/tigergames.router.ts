@@ -37,6 +37,8 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
       const body = request.body;
       console.log('/tigergames/player', JSON.stringify(body, null, 2));
+      //@ts-ignore
+      const { playerdetailsrequest } = body;
       // const response = await app.softswiss.processPlay(body);
       // handle error
       // if ((response as SoftswissError).status) {
@@ -45,7 +47,26 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //   return;
       // }
       // response normally
-      reply.code(200).send({ status: { code: 200, status: 'success', message: 'ok' } });
+      reply.code(200).send({
+        playerdetailsresponse: {
+          status: {
+            code: 200,
+            status: 'OK',
+            message: 'The request was successfully completed.',
+          },
+          accountid: '1',
+          accountname: 'rian',
+          username: 'rian',
+          email: 'riandraft@gmail.com',
+          balance: 27.0,
+          currencycode: 'USD',
+          country_code: 'PH',
+          firstname: 'Rian',
+          lastname: 'Draft',
+          gender: 'male',
+          refreshtoken: playerdetailsrequest.token,
+        },
+      });
       // reply.code(200).send(response as SoftswissResponse);
     },
   );
