@@ -107,6 +107,16 @@ export default class App {
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
     this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
 
+    this.server.addHook('onRequest', async (request, reply) => {
+      this.logger.info(`Incoming request: ${request.method} ${request.url}`);
+      this.logger.info(`Headers: ${JSON.stringify(request.headers)}`);
+      this.logger.info(`Body: ${JSON.stringify(request.body)}`);
+    });
+
+    this.server.addHook('onError', async (request, reply, error) => {
+      this.logger.error(`Error in request ${request.method} ${request.url} - ${error.message}`);
+    });
+
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
       next();
@@ -127,7 +137,7 @@ export default class App {
 
   private async registerComponents() {
     this.logger.info(`Registering components`);
-    this.server.decorate('redis', this.redis);
+    // this.server.decorate('redis', this.redis);
     this.server.decorate('softswiss', this.softswiss);
     this.server.decorate('tigerGames', this.tigerGames);
     this.server.decorate('betswap', this.betswap);
@@ -174,7 +184,7 @@ export default class App {
   private async initComponents() {
     this.logger.info('Initializing components');
     await this.rabbitmq.connect(rmqConnectionOptions, rmqChannelOptions);
-    await this.redis.connect();
+    // await this.redis.connect();
     await this.betswap.init();
     await this.feed.init();
     await this.rpc.init();
