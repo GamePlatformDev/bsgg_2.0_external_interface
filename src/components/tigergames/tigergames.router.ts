@@ -49,4 +49,8 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       // reply.code(200).send(response as SoftswissResponse);
     },
   );
+
+  app.get('test', async (request, reply) => {
+    reply.code(200).send({ status: { code: 200, status: 'success', message: 'ok' } });
+  });
 };
