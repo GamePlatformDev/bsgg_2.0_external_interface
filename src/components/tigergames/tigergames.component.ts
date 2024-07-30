@@ -23,6 +23,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     this.logger = new Logger('TigerGamesAdapter');
     this.betswap = betswap;
 
+    this.logger.info('TigerGamesComponent created');
+
     this.secretKey = config.secretKey;
     this.casinoId = config.casinoId;
 
