@@ -65,6 +65,9 @@ export enum RpcCommand {
   CanselFreeSpins = 'CanselFreeSpins',
   // Fingerprint
   VerifyVisitorRequest = 'VerifyVisitorRequest',
+
+  // KYC verification
+  GetSumSubAccessToken = 'GetSumSubAccessToken',
 }
 
 export type RpcErrorResponse = {

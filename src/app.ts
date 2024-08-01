@@ -15,6 +15,8 @@ import { FingerprintComponent } from '@bsgg/components/fingerprint';
 import { GR8Component, GR8Router } from '@bsgg/components/gr8';
 import { InstagramComponent } from '@bsgg/components/instagram';
 import { InterkassaComponent, InterkassaRouter } from '@bsgg/components/interkassa';
+import { KYCComponent } from '@bsgg/components/kyc/kyc.component';
+import { KYCRouter } from '@bsgg/components/kyc/kyc.routes';
 import { Mid88Component, Mid88Router } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
@@ -25,6 +27,7 @@ import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { PittbossComponent } from '@bsgg/components/pittboss';
 import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
+import { TigerGamesComponent, TigerGamesRouter } from '@bsgg/components/tigergames';
 import { TwitterComponent } from '@bsgg/components/twitter';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { bitgoConfig } from '@bsgg/config/bitgo';
@@ -47,6 +50,7 @@ export default class App {
   private readonly sentryDsn: string;
   private readonly currency: CurrencyComponent;
   private readonly softswiss: SoftswissComponent;
+  private readonly tigerGames: TigerGamesComponent;
   private readonly astroPay: AstroPayComponent;
   private readonly payaza: PayazaComponent;
   private readonly payKassma: PaykassmaComponent;
@@ -66,6 +70,7 @@ export default class App {
   private readonly authorization: AuthorizationComponent;
   private readonly gr8: GR8Component;
   private readonly fingerprint: FingerprintComponent;
+  private readonly kyc: KYCComponent;
 
   constructor() {
     this.server = Fastify({
@@ -82,6 +87,7 @@ export default class App {
     this.sentryDsn = config.get('sentry');
     this.currency = new CurrencyComponent(this.rpc, this.feed, this.redis, config.get('currency'));
     this.softswiss = new SoftswissComponent(config.get('softswiss'), this.betswap, this.rpc);
+    this.tigerGames = new TigerGamesComponent(config.get('softswiss'), this.betswap, this.rpc);
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.payaza = new PayazaComponent(this.rpc, this.betswap);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
@@ -99,6 +105,17 @@ export default class App {
     this.authorization = new AuthorizationComponent(this.rabbitmq);
     this.gr8 = new GR8Component(this.rpc, this.betswap, {});
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
+    this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
+
+    this.server.addHook('onRequest', async (request, reply) => {
+      this.logger.info(`Incoming request: ${request.method} ${request.url}`);
+      this.logger.info(`Headers: ${JSON.stringify(request.headers)}`);
+      this.logger.info(`Body: ${JSON.stringify(request.body)}`);
+    });
+
+    this.server.addHook('onError', async (request, reply, error) => {
+      this.logger.error(`Error in request ${request.method} ${request.url} - ${error.message}`);
+    });
 
     this.server.addHook('onSend', (request, reply, payload, next) => {
       this.logger.info(`[${request.method}] ${request.url} ${reply.statusCode}`);
@@ -122,6 +139,7 @@ export default class App {
     this.logger.info(`Registering components`);
     this.server.decorate('redis', this.redis);
     this.server.decorate('softswiss', this.softswiss);
+    this.server.decorate('tigerGames', this.tigerGames);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('astroPay', this.astroPay);
     this.server.decorate('payKassma', this.payKassma);
@@ -137,11 +155,13 @@ export default class App {
     this.server.decorate('mid88', this.mid88);
     this.server.decorate('authorization', this.authorization);
     this.server.decorate('gr8', this.gr8);
+    this.server.decorate('kyc', this.kyc);
   }
 
   private async registerRouters() {
     this.logger.info('Registering routers');
     this.server.register(SoftswissRouter, { prefix: '/softswiss' });
+    this.server.register(TigerGamesRouter, { prefix: '/tigergames' });
     this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
@@ -155,6 +175,7 @@ export default class App {
     this.server.register(Mid88Router, { prefix: '/mid88' });
     this.server.register(AuthorizationRouter, { prefix: '/auth' });
     this.server.register(GR8Router, { prefix: '/gr8' });
+    this.server.register(KYCRouter, { prefix: '/kyc' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -180,6 +201,7 @@ export default class App {
     await this.mid88.init();
     await this.authorization.init();
     await this.gr8.init();
+    await this.kyc.init();
   }
 
   /**

@@ -1,0 +1,107 @@
+import { AppServer } from '@bsgg/app.types';
+import { FastifyPluginAsync, FastifyReply, FastifyRequest, HookHandlerDoneFunction } from 'fastify';
+
+import { schema } from './tigergames.schema';
+
+function authMiddleware(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  done: HookHandlerDoneFunction,
+) {
+  const { softswiss } = request.server as AppServer;
+  const signHeader = request.headers['x-request-sign'];
+  const signature = Array.isArray(signHeader) ? signHeader[0] : signHeader ?? '';
+  const signatureValid = softswiss?.checkSignature(request.rawBody as Buffer, signature);
+  // if (!signatureValid) {
+  //   reply.code(403).send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
+  //   return;
+  // }
+  done();
+}
+
+export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
+  app.post(
+    '/player',
+    // {
+    //   preHandler: [authMiddleware],
+    //   schema: schema.tiger.player,
+    //   config: { rawBody: true },
+    // },
+    async (request, reply) => {
+      console.log(request.body);
+      console.log(request.rawBody);
+      console.log(request.rawBody?.toString('utf-8'));
+      console.log(request.headers);
+      if (!app.tigerGames) {
+        return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
+      }
+      const body = request.body;
+      console.log('/tigergames/player', JSON.stringify(body, null, 2));
+      //@ts-ignore
+      const { playerdetailsrequest } = body;
+      // const response = await app.softswiss.processPlay(body);
+      // handle error
+      // if ((response as SoftswissError).status) {
+      //   const error = response as SoftswissError;
+      //   reply.code(error.status).send(error.body);
+      //   return;
+      // }
+      // response normally
+      reply.code(200).send({
+        playerdetailsresponse: {
+          status: {
+            code: 200,
+            status: 'OK',
+            message: 'The request was successfully completed.',
+          },
+          accountid: '1',
+          accountname: 'rian',
+          username: 'rian',
+          email: 'riandraft@gmail.com',
+          balance: 27.0,
+          currencycode: 'USD',
+          country_code: 'PH',
+          firstname: 'Rian',
+          lastname: 'Draft',
+          gender: 'male',
+          refreshtoken: playerdetailsrequest.token,
+        },
+      });
+      // reply.code(200).send(response as SoftswissResponse);
+    },
+  );
+
+  app.post(
+    '/fund',
+    // fund player url
+    async (request, reply) => {
+      console.log(request.body);
+      console.log(request.rawBody);
+      console.log(request.rawBody?.toString('utf-8'));
+      console.log(request.headers);
+      if (!app.tigerGames) {
+        return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
+      }
+      const body = request.body;
+      console.log('/tigergames/player', JSON.stringify(body, null, 2));
+
+      //@ts-ignore
+      const { playerdetailsrequest } = body;
+      reply.code(200).send({
+        fundtransferresponse: {
+          status: {
+            code: 200,
+            status: 'SUCCESS',
+            message: 'Transaction successful.',
+          },
+          balance: 2038.1,
+          currencycode: 'USD',
+        },
+      });
+    },
+  );
+
+  app.get('/test', async (request, reply) => {
+    reply.code(200).send({ status: { code: 200, status: 'success', message: 'ok' } });
+  });
+};

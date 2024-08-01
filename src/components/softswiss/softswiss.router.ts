@@ -19,7 +19,7 @@ function authMiddleware(
   const signature = Array.isArray(signHeader) ? signHeader[0] : signHeader ?? '';
   const signatureValid = softswiss?.checkSignature(request.rawBody as Buffer, signature);
   if (!signatureValid) {
-    reply.code(403).send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
+    reply.code(403).send({ code: 403, message: 'Forbidden', description: 'Invalid Signature1' });
     return;
   }
   done();

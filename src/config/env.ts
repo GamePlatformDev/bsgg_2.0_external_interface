@@ -835,6 +835,44 @@ const config = convict({
       env: 'FINGERPRINT_API_SECRET',
     },
   },
+  sumsub: {
+    baseURL: {
+      doc: `SumSub Base URL`,
+      format: String,
+      default: '',
+      env: 'SUM_SUB_BASE_URL',
+    },
+    levelName: {
+      doc: `SumSub Level Name`,
+      format: String,
+      default: '',
+      env: 'SUM_SUB_LEVEL_NAME',
+    },
+    accessTokenTtlInSecs: {
+      doc: `SumSub Access Token TTL`,
+      format: Number,
+      default: 600,
+      env: 'SUM_SUB_ACCESS_TOKEN_TTL',
+    },
+    secretKey: {
+      doc: `SumSub Secret Key`,
+      format: String,
+      default: '',
+      env: 'SUM_SUB_SECRET_KEY',
+    },
+    webHookSecretKey: {
+      doc: `SumSub WebHook Secret Key`,
+      format: String,
+      default: '',
+      env: 'SUM_SUB_WEB_HOOK_SECRET_KEY',
+    },
+    appToken: {
+      doc: `SumSub App Token`,
+      format: String,
+      default: '',
+      env: 'SUM_SUB_APP_TOKEN',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });
