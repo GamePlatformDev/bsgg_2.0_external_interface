@@ -4,6 +4,7 @@ export enum RpcCommand {
   GetCasinoGame = 'GetCasinoGame',
   CreateCasinoSession = 'CreateCasinoSession',
   CreateCasinoSessionLink = 'CreateCasinoSessionLink',
+  TigerCreateCasinoSessionLink = 'TigerCreateCasinoSessionLink',
   // Currency
   GetCurrencyRates = 'GetCurrencyRates',
   GetCurrencyRate = 'GetCurrencyRate',
@@ -65,6 +66,9 @@ export enum RpcCommand {
   CanselFreeSpins = 'CanselFreeSpins',
   // Fingerprint
   VerifyVisitorRequest = 'VerifyVisitorRequest',
+
+  // KYC verification
+  GetSumSubAccessToken = 'GetSumSubAccessToken',
 }
 
 export type RpcErrorResponse = {

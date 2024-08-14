@@ -5,6 +5,7 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent } from '@bsgg/components/bitgo';
 import { GR8Component } from '@bsgg/components/gr8';
 import { InterkassaComponent } from '@bsgg/components/interkassa';
+import { KYCComponent } from '@bsgg/components/kyc/kyc.component';
 import { Mid88Component } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { PayazaComponent } from '@bsgg/components/payaza';
@@ -16,9 +17,11 @@ import { FastifyInstance } from 'fastify';
 import { BitbloxComponent } from './components/bitblox';
 import { RedisComponent } from './components/common/redis';
 import { SoftswissComponent } from './components/softswiss';
+import { TigerGamesComponent } from './components/tigergames';
 
 export type AppServer = FastifyInstance & {
   redis?: RedisComponent;
+  tigerGames?: TigerGamesComponent;
   softswiss?: SoftswissComponent;
   betswap?: BetswapComponent;
   astroPay?: AstroPayComponent;
@@ -34,4 +37,5 @@ export type AppServer = FastifyInstance & {
   mid88?: Mid88Component;
   authorization?: AuthorizationComponent;
   gr8?: GR8Component;
+  kyc?: KYCComponent;
 };

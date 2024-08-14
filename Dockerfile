@@ -1,4 +1,4 @@
-FROM public.ecr.aws/c0w8j6b7/bsgg-alpine-node:bsgg-alpine-node-18-alpine AS builder
+FROM public.ecr.aws/c0w8j6b7/bsgg-alpine-node:20.16.0-alpine AS builder
 WORKDIR /app
 COPY ./package.json ./
 COPY ./yarn.lock ./
@@ -8,7 +8,7 @@ COPY . .
 
 RUN yarn build
 
-FROM public.ecr.aws/c0w8j6b7/bsgg-alpine-node:bsgg-alpine-node-18-alpine
+FROM public.ecr.aws/c0w8j6b7/bsgg-alpine-node:20.16.0-alpine
 WORKDIR /app
 
 USER node

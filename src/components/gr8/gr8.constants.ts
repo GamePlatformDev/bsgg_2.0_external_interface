@@ -29,7 +29,7 @@ export const GR8ResultsMap: { [key: string]: { message?: string; code: string } 
     message: 'User is over their betting limit',
   },
   [GR8ProcessResult.OtherError]: {
-    code: 'error.other',
+    code: 'error.general',
     message: 'Unknown error has occurred',
   },
 };

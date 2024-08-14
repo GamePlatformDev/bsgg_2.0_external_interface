@@ -101,11 +101,6 @@ export class GR8Component {
 
     // const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(params.playerId);
     const { userId, currencyCode } = GR8Component.parsePlayerId(params.playerId);
-    console.log('userId: ', userId);
-    console.log('body: ', body);
-    // const currencyCode = GR8Component.convertVirtualCurrencyCode(gr8currency);
-
-    // const transactionData = GR8Component.convertBodyCurrencyAmount(body);
 
     const reqData = { userId, currencyCode, transactionData: body };
     return await this.betswap
@@ -119,7 +114,7 @@ export class GR8Component {
           error: {
             code: 'RPC.error',
             message: errorMessage ?? 'Unknown Error',
-            origin: 'xWallet',
+            origin: 'Betswap',
           },
         } as ProcessGR8TxResult;
       });
@@ -139,7 +134,7 @@ export class GR8Component {
           error: {
             code: 'RPC.error',
             message: errorMessage ?? 'Unknown Error',
-            origin: 'xWallet',
+            origin: 'Betswap',
           },
         } as ProcessGR8TxResult;
       });
@@ -150,8 +145,6 @@ export class GR8Component {
     return { currencyCode, userId };
   }
 
-  static CurrencyMap: { [key: string]: string | undefined } = {};
-
   static convertRpcResponse(response: GR8RpcResponse): ProcessGR8TxResult {
     const { responsePayload, result, errorMessage } = response;
 
@@ -161,64 +154,13 @@ export class GR8Component {
         error: {
           code,
           message: errorMessage ?? message ?? 'Unknown Error',
-          origin: 'xWallet',
+          origin: 'Betswap',
         },
       } as ProcessGR8TxResult;
     }
 
-    // const {
-    //   balance,
-    //   betId,
-    //   currencyCode,
-    //   amount,
-    //   reason,
-    //   transactionId,
-    //   transactionType,
-    //   createdAt,
-    //   initiatedAt,
-    // } = responsePayload;
-    //
-    // return {
-    //   currency: GR8Component.convertRealCurrencyCode(currencyCode),
-    //   platform: 'sport',
-    //   id: transactionId,
-    //   type: transactionType,
-    //   initiatedAt: (initiatedAt && new Date(initiatedAt).toUTCString()) || body?.initiatedAt,
-    //   createdAt: (createdAt && new Date(createdAt).toUTCString()) || body?.createdAt,
-    //   context: {
-    //     product: 'sportsbook',
-    //     reason: reason,
-    //     betId: betId,
-    //   },
-    //   amountBreakdown: {
-    //     bonus: 0,
-    //     cash: +GR8Component.convertRealCurrencyAmount(currencyCode, amount),
-    //     locked: 0,
-    //   },
-    //   balances: {
-    //     [GR8Component.convertRealCurrencyCode(currencyCode)]: {
-    //       cash: +GR8Component.convertRealCurrencyAmount(currencyCode, balance),
-    //       bonus: 0,
-    //       locked: 0,
-    //     },
-    //   },
-    //   status: 'success',
-    //   error: null,
-    //   alreadyProcessed: null,
-    // };
     return responsePayload;
   }
-  // static convertBodyCurrencyAmount(body) {
-  //   const { amountBreakdown, currency } = body;
-  //   const realCurrency = this.convertVirtualCurrencyCode(currency);
-  //   body.currency = realCurrency;
-  //   if (+amountBreakdown?.cash > 0) {
-  //     const convertedAmount = this.convertVirtualCurrencyAmount(realCurrency, amountBreakdown.cash);
-  //     console.log('converted amount: ', convertedAmount);
-  //     body.amountBreakdown.cash = convertedAmount;
-  //   }
-  //   return body;
-  // }
 
   static convertRealCurrencyCode(currency) {
     const currencyMap = {
@@ -254,15 +196,6 @@ export class GR8Component {
     };
     return currencyMap[currency] || currency;
   }
-
-  // static convertVirtualCurrencyAmount(currency, amount) {
-  //   console.log('convertVirtualCurrencyAmount: ', currency, amount);
-  //   const currencyMultiplier = {
-  //     ETH: 0.001,
-  //     BTC: 0.000001,
-  //   };
-  //   return multiply(+amount, currencyMultiplier[currency] || 1);
-  // }
 
   static getPlayerId(defaultCurrency, convertedCurrency, userId) {
     console.log('getPlayerId: ', defaultCurrency, convertedCurrency, userId);
