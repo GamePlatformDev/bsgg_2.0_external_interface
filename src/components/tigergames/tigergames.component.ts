@@ -121,6 +121,9 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       'Content-Type': 'multipart/form-data',
     };
 
+    console.log('gameLaunch');
+    console.log(input);
+
     const clientPlayerId = input.userId;
     const gameCode = input.gameCode || '';
     const gameProvider = input.gameProvider || '';
@@ -134,6 +137,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     formData.append('currency_code', input.currencyCode);
     formData.append('lang', input.session.locale);
     formData.append('token', token);
+
+    console.log(formData);
 
     try {
       const response = await axios.post(url, formData, { headers });
