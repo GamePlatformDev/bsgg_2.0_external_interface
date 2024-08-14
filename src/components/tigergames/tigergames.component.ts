@@ -2,6 +2,7 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosError, AxiosInstance } from 'axios';
+import qs from 'qs';
 
 import { RpcCommand, RpcComponent } from '../common/rpc';
 import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
