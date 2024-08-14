@@ -125,7 +125,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     console.log('gameLaunch');
     console.log(input);
 
-    const uuid = uuidv4();
+    const uuid = uuidv4().replace(/-/g, '');
 
     const clientPlayerId = input.userId;
     const gameCode = input.gameCode || '';
