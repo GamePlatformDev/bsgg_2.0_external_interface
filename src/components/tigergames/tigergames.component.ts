@@ -3,6 +3,7 @@ import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosError, AxiosInstance } from 'axios';
 import qs from 'qs';
+import { v4 as uuidv4 } from 'uuid';
 
 import { RpcCommand, RpcComponent } from '../common/rpc';
 import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
@@ -124,6 +125,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     console.log('gameLaunch');
     console.log(input);
 
+    const uuid = uuidv4();
+
     const clientPlayerId = input.userId;
     const gameCode = input.gameCode || '';
     const gameProvider = input.gameProvider || '';
@@ -136,7 +139,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     formData.append('country_code', input.session.country);
     formData.append('currency_code', input.currencyCode);
     formData.append('lang', input.session.locale);
-    formData.append('token', token);
+    formData.append('token', uuid);
 
     console.log(formData);
 

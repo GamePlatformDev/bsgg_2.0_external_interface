@@ -48,7 +48,7 @@
     "qs": "^6.13.0",
     "tronweb": "5.3.1",
     "twitter-api-v2": "1.16.1",
-    "uuid": "9.0.1",
+    "uuid": "^10.0.0",
     "winston": "3.12.0",
     "ws": "8.16.0"
   },
@@ -59,6 +59,7 @@
     "@types/lodash": "4.17.0",
     "@types/node": "20.11.26",
     "@types/qs": "^6.9.15",
+    "@types/uuid": "^10.0.0",
     "@types/ws": "8.5.10",
     "@typescript-eslint/eslint-plugin": "7.2.0",
     "@typescript-eslint/parser": "7.2.0",
