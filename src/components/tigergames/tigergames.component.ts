@@ -119,7 +119,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     const url = 'https://gameportal-staging.tiger-games.com/api/game/launchurl';
     const headers = {
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'multipart/form-data',
+      'Content-Type': 'application/x-www-form-urlencoded',
     };
 
     console.log('gameLaunch');
