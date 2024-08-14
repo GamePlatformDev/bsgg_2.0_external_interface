@@ -73,7 +73,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     const token = await this.createCasinoSession();
     const data = await this.gameLaunch(input, token);
 
-    const { link } = data;
+    const { url: link } = data;
 
     // const link = SoftswissComponent.pickCasinoGameLink(data);
     if (!link) {
