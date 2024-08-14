@@ -17,6 +17,8 @@ export interface RequestDeposit {
   ik_customer_ip: string;
   ik_browser_ip_address: string;
   method: string;
+  ik_p_card_mask?: string;
+  ik_p_card_token?: string;
 }
 
 export interface CallbackBody {
@@ -37,6 +39,8 @@ export interface CallbackBody {
   ik_customer_last_name: string;
   ik_customer_first_name: string;
   ik_sign: string;
+  ik_p_card_mask?: string;
+  ik_p_card_token?: string;
 }
 
 export interface CashOutCallbackBody {
