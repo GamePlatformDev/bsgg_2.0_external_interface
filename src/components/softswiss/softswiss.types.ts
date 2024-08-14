@@ -132,6 +132,8 @@ export type SoftswissGame = {
 
 export type CreateCasinoSessionInput = {
   game: string;
+  gameCode?: string;
+  gameProvider?: string;
   userId: string;
   currencyCode: string;
   gameCurrencyCode: string;
