@@ -1,7 +1,9 @@
-import { BetswapComponent } from '@bsgg/components/betswap';
+import { BetswapComponent, CasinoAction } from '@bsgg/components/betswap';
+import { CasinoRequest } from '@bsgg/components/betswap/betswap.types';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosError, AxiosInstance } from 'axios';
+import { camelCase, mapKeys } from 'lodash';
 import qs from 'qs';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -126,8 +128,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     console.log(input);
 
     const uuid = uuidv4().replace(/-/g, '');
-
-    const clientPlayerId = input.userId;
+    const clientPlayerId = `${input.userId}_${input.currencyCode}_${input.currencyCode}`;
     const gameCode = input.gameCode || '';
     const gameProvider = input.gameProvider || '';
 
@@ -151,5 +152,33 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       console.error('Error launching game:', error.response ? error.response.data : error.message);
       throw error;
     }
+  }
+
+  async processPlay(request: any): Promise<any> {
+    const casinoRequest = TigerGamesComponent.convertRequest(request);
+    try {
+      const response = await this.betswap.processCasinoRequest(casinoRequest);
+      console.log('response');
+      console.log(response);
+      // return SoftswissComponent.convertResponse(response);
+    } catch (err) {
+      console.log(JSON.stringify(err, null, 2));
+      // return SoftswissComponent.convertError(err);
+    }
+  }
+
+  static convertRequest(request: any): any {
+    const { actions, currency, ...other } = request;
+    const converted = mapKeys(other, (v, k) => camelCase(k)) as unknown as CasinoRequest;
+    const [userId, walletCurrencyCode] = converted.userId.split('_');
+    converted.userId = userId;
+    converted.walletCurrencyCode = walletCurrencyCode;
+    converted.gameCurrencyCode = currency;
+    if (actions) {
+      converted.actions = actions.map((action) =>
+        mapKeys(action, (v, k) => camelCase(k)),
+      ) as unknown as CasinoAction[];
+    }
+    return converted;
   }
 }
