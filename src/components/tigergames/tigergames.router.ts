@@ -47,7 +47,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //   return;
       // }
 
-      const response = await app.tigerGames.processPlayer(playerdetailsrequest);
+      const response = await app.tigerGames.processPlay(playerdetailsrequest);
       console.log('tigergames response', response);
 
       // response normally
