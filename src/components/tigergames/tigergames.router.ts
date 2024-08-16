@@ -117,6 +117,17 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       const response = await app.tigerGames.processPlay(body);
       console.log('tigergames response', response);
+      console.log('tigergames response', {
+        fundtransferresponse: {
+          status: {
+            code: 200,
+            status: 'SUCCESS',
+            message: 'Transaction successful.',
+          },
+          balance: (response.balance / 100).toFixed(2),
+          currencycode: 'USD',
+        },
+      });
 
       reply.code(200).send({
         fundtransferresponse: {
@@ -125,7 +136,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
             status: 'SUCCESS',
             message: 'Transaction successful.',
           },
-          balance: response.balance / 100,
+          balance: (response.balance / 100).toFixed(2),
           currencycode: 'USD',
         },
       });
