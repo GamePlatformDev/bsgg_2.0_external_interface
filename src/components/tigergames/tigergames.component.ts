@@ -206,12 +206,12 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   }
 
   static convertRequest(request: any): any {
-    const { currency, ...other } = request;
-    const converted = mapKeys(other, (v, k) => camelCase(k)) as unknown as CasinoRequest;
-    const [userId, walletCurrencyCode] = converted.userId.split('_');
-    converted.userId = userId;
-    converted.walletCurrencyCode = walletCurrencyCode;
-    converted.gameCurrencyCode = currency;
+    // const { currency, ...other } = request;
+    const converted = mapKeys(request, (v, k) => camelCase(k)) as unknown as CasinoRequest;
+    // const [userId, walletCurrencyCode] = converted.userId.split('_');
+    // converted.userId = userId;
+    // converted.walletCurrencyCode = walletCurrencyCode;
+    // converted.gameCurrencyCode = currency;
     // if (actions) {
     //   converted.actions = actions.map((action) =>
     //     mapKeys(action, (v, k) => camelCase(k)),
