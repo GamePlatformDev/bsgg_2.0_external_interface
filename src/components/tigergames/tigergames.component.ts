@@ -199,23 +199,24 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       console.log(response);
       // return SoftswissComponent.convertResponse(response);
     } catch (err) {
+      console.log(err);
       console.log(JSON.stringify(err, null, 2));
       // return SoftswissComponent.convertError(err);
     }
   }
 
   static convertRequest(request: any): any {
-    const { actions, currency, ...other } = request;
+    const { currency, ...other } = request;
     const converted = mapKeys(other, (v, k) => camelCase(k)) as unknown as CasinoRequest;
     const [userId, walletCurrencyCode] = converted.userId.split('_');
     converted.userId = userId;
     converted.walletCurrencyCode = walletCurrencyCode;
     converted.gameCurrencyCode = currency;
-    if (actions) {
-      converted.actions = actions.map((action) =>
-        mapKeys(action, (v, k) => camelCase(k)),
-      ) as unknown as CasinoAction[];
-    }
+    // if (actions) {
+    //   converted.actions = actions.map((action) =>
+    //     mapKeys(action, (v, k) => camelCase(k)),
+    //   ) as unknown as CasinoAction[];
+    // }
     return converted;
   }
 }
