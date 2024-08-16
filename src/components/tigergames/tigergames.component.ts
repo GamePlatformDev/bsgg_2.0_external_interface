@@ -197,6 +197,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       const response = await this.betswap.processCasinoRequest(request);
       console.log('processPlay response');
       console.log(response);
+
+      return response;
       // return SoftswissComponent.convertResponse(response);
     } catch (err) {
       console.log(err);

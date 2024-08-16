@@ -125,7 +125,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
             status: 'SUCCESS',
             message: 'Transaction successful.',
           },
-          balance: 2038.1,
+          balance: response.balance / 100,
           currencycode: 'USD',
         },
       });
