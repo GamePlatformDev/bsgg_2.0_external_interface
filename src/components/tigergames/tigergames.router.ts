@@ -51,6 +51,28 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       // const response = await app.tigerGames.processPlay(playerdetailsrequest);
       console.log('tigergames response', response);
 
+      console.log('send to tiger');
+      console.log({
+        playerdetailsresponse: {
+          status: {
+            code: 200,
+            status: 'OK',
+            message: 'The request was successfully completed.',
+          },
+          accountid: response.userId,
+          accountname: 'test',
+          username: 'test',
+          email: 'sergey.brezetskiy@gmail.com',
+          balance: response.balance / 100,
+          currencycode: 'USD',
+          country_code: 'UA',
+          firstname: 'test',
+          lastname: 'test',
+          gender: 'male',
+          refreshtoken: playerdetailsrequest.token,
+        },
+      });
+
       // response normally
       reply.code(200).send({
         playerdetailsresponse: {
@@ -59,15 +81,15 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
             status: 'OK',
             message: 'The request was successfully completed.',
           },
-          accountid: '1',
-          accountname: 'rian',
-          username: 'rian',
-          email: 'riandraft@gmail.com',
-          balance: 27.0,
+          accountid: response.userId,
+          accountname: 'test',
+          username: 'test',
+          email: 'sergey.brezetskiy@gmail.com',
+          balance: response.balance / 100,
           currencycode: 'USD',
-          country_code: 'PH',
-          firstname: 'Rian',
-          lastname: 'Draft',
+          country_code: 'UA',
+          firstname: 'test',
+          lastname: 'test',
           gender: 'male',
           refreshtoken: playerdetailsrequest.token,
         },
