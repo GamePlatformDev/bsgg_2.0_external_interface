@@ -154,6 +154,21 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     }
   }
 
+  async processPlayer(request: any): Promise<any> {
+    console.log('processPlayer');
+    console.log(request);
+    // const casinoRequest = TigerGamesComponent.convertRequest(request);
+    try {
+      const response = await this.betswap.processPlayerInfoRequest(request);
+      console.log('response');
+      console.log(response);
+      // return SoftswissComponent.convertResponse(response);
+    } catch (err) {
+      console.log(JSON.stringify(err, null, 2));
+      // return SoftswissComponent.convertError(err);
+    }
+  }
+
   async processPlay(request: any): Promise<any> {
     const casinoRequest = TigerGamesComponent.convertRequest(request);
     try {
