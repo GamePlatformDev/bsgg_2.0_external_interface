@@ -114,6 +114,10 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       //@ts-ignore
       const { playerdetailsrequest } = body;
+
+      const response = await app.tigerGames.processPlay(playerdetailsrequest);
+      console.log('tigergames response', response);
+
       reply.code(200).send({
         fundtransferresponse: {
           status: {

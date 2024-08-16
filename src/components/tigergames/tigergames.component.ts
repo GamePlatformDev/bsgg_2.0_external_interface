@@ -1,5 +1,5 @@
 import { BetswapComponent, CasinoAction } from '@bsgg/components/betswap';
-import { CasinoRequest } from '@bsgg/components/betswap/betswap.types';
+import { CasinoActionType, CasinoRequest } from '@bsgg/components/betswap/betswap.types';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosError, AxiosInstance } from 'axios';
@@ -173,8 +173,29 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   async processPlay(request: any): Promise<any> {
     const casinoRequest = TigerGamesComponent.convertRequest(request);
     try {
-      const response = await this.betswap.processCasinoRequest(casinoRequest);
-      console.log('response');
+      console.log('processPlay casinoRequest, ', casinoRequest);
+
+      const clientPlayerId = casinoRequest.fundtransferrequest.playerinfo.client_player_id;
+
+      const request: CasinoRequest = {
+        userId: clientPlayerId.split('_')[0],
+        // currency: 'USD',
+        walletCurrencyCode: 'USD',
+        gameCurrencyCode: 'USD',
+        game: 'kagaming:777Vegas',
+        finished: true,
+        gameId: casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
+        actions: [
+          {
+            action: CasinoActionType.Bet,
+            actionId: casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
+            amount: casinoRequest.fundtransferrequest.fundinfo.amount * 100,
+          } as CasinoAction,
+        ],
+      };
+
+      const response = await this.betswap.processCasinoRequest(request);
+      console.log('processPlay response');
       console.log(response);
       // return SoftswissComponent.convertResponse(response);
     } catch (err) {
