@@ -17,8 +17,7 @@ export interface RequestDeposit {
   ik_customer_ip: string;
   ik_browser_ip_address: string;
   method: string;
-  ik_p_card_mask?: string;
-  ik_p_card_token?: string;
+  ik_pay_token?: string;
 }
 
 export interface CallbackBody {
