@@ -74,6 +74,7 @@ export default class App {
     this.server = Fastify({
       logger: false,
       trustProxy: true,
+      maxParamLength: 200,
     }) as AppServer;
     this.logger = new Logger('App');
     this.environment = config.get('env');
