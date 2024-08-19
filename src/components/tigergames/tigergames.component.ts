@@ -132,10 +132,13 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     const gameCode = input.gameCode || '';
     const gameProvider = input.gameProvider || '';
 
+    const isDemoMode = input.isDemo || false;
+
     const formData = new URLSearchParams();
     formData.append('client_id', '11101');
     formData.append('client_player_id', clientPlayerId);
     formData.append('game_code', gameCode);
+    formData.append('demo', isDemoMode.toString());
     formData.append('game_provider', gameProvider);
     formData.append('country_code', input.session.country);
     formData.append('currency_code', input.currencyCode);
