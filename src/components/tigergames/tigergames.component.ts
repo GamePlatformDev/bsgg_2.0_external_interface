@@ -3,7 +3,7 @@ import { CasinoActionType, CasinoRequest } from '@bsgg/components/betswap/betswa
 import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosError, AxiosInstance } from 'axios';
-import { camelCase, mapKeys } from 'lodash';
+import { camelCase, isNil, mapKeys } from 'lodash';
 import qs from 'qs';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -169,7 +169,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       // return SoftswissComponent.convertResponse(response);
     } catch (err) {
       console.log(JSON.stringify(err, null, 2));
-      // return SoftswissComponent.convertError(err);
+      return TigerGamesComponent.convertError(err);
     }
   }
 
@@ -223,5 +223,27 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     //   ) as unknown as CasinoAction[];
     // }
     return converted;
+  }
+
+  static convertError(err: unknown): any {
+    const errorDetails: any = (err instanceof RpcError && (err as RpcError).details) || {
+      message: 'Unknown error',
+      code: 500,
+      description: '',
+    };
+    // const error: { status: number; message: string } =
+    //   SoftswissErrorsMap[errorDetails.code] ?? SoftswissErrorsMap[500];
+    const body: any = {
+      code: errorDetails.code,
+      message: errorDetails.message,
+      description: errorDetails.description,
+    };
+    if (!isNil(errorDetails.balance)) {
+      body.balance = errorDetails.balance;
+    }
+    return {
+      status: errorDetails.code,
+      body,
+    };
   }
 }
