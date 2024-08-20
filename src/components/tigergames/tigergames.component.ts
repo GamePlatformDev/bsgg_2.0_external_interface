@@ -206,7 +206,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     } catch (err) {
       console.log(err);
       console.log(JSON.stringify(err, null, 2));
-      // return SoftswissComponent.convertError(err);
+      return TigerGamesComponent.convertError(err);
     }
   }
 
