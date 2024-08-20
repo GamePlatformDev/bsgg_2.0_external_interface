@@ -187,11 +187,15 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         gameCurrencyCode: 'USD',
         game: 'kagaming:777Vegas',
         finished: true,
-        gameId: casinoRequest.gamedetails.gameid,
+        gameId:
+          casinoRequest.fundtransferrequest.fundinfo.gamesessionid ||
+          casinoRequest.gamedetails.gameid,
         actions: [
           {
             action: CasinoActionType.Bet,
-            actionId: casinoRequest.fundtransferrequest.fundinfo.transactionId,
+            actionId:
+              casinoRequest.fundtransferrequest.fundinfo.gamesessionid ||
+              casinoRequest.fundtransferrequest.fundinfo.transactionId,
             amount: casinoRequest.fundtransferrequest.fundinfo.amount * 100,
           } as CasinoAction,
         ],
