@@ -44,8 +44,8 @@ export type GR8PerformTransactionBody = {
     product: string;
     reason: string;
     betId?: string;
-    bonusId?: string;
-    playerOfferId?: string;
+    SportBonusOfferId?: string;
+    SportBonusPlayerOfferId?: string;
   };
   amountBreakdown: {
     bonus: number;
@@ -94,8 +94,8 @@ export type ProcessGR8TxResult = {
     reason: string;
     betId?: string;
     parentId?: string;
-    bonusId?: string;
-    playerOfferId?: string;
+    SportBonusOfferId?: string;
+    SportBonusPlayerOfferId?: string;
   };
   amountBreakdown: {
     bonus: number;
