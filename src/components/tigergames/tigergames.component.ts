@@ -191,8 +191,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         action = CasinoActionType.Rollback;
       }
 
-      const transactionId =
-        casinoRequest.fundtransferrequest.fundinfo.transactionId + '_' + transactiontype;
+      const transactionId = casinoRequest.fundtransferrequest.fundinfo.transactionId;
 
       const request: CasinoRequest = {
         userId: clientPlayerId.split('_')[0],
