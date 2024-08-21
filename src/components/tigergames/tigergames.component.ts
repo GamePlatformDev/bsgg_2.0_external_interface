@@ -191,6 +191,9 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         action = CasinoActionType.Rollback;
       }
 
+      const transactionId =
+        casinoRequest.fundtransferrequest.fundinfo.transactionId + '_' + transactiontype;
+
       const request: CasinoRequest = {
         userId: clientPlayerId.split('_')[0],
         // currency: 'USD',
@@ -198,15 +201,11 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         gameCurrencyCode: 'USD',
         game: 'kagaming:777Vegas',
         finished: true,
-        gameId:
-          casinoRequest.fundtransferrequest.fundinfo.transactionId ||
-          casinoRequest.gamedetails.gameid,
+        gameId: transactionId || casinoRequest.gamedetails.gameid,
         actions: [
           {
             action,
-            actionId:
-              casinoRequest.fundtransferrequest.fundinfo.transactionId ||
-              casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
+            actionId: transactionId || casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
             amount: casinoRequest.fundtransferrequest.fundinfo.amount * 100,
           } as CasinoAction,
         ],
