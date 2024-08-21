@@ -211,6 +211,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         ],
       };
 
+      console.log('processPlay request', request);
+
       const response = await this.betswap.processCasinoRequest(request);
       console.log('processPlay response');
       console.log(response);
