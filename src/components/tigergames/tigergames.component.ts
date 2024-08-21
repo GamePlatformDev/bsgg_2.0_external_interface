@@ -178,6 +178,19 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     try {
       console.log('processPlay casinoRequest, ', casinoRequest);
 
+      if (casinoRequest.fundtransferrequest.fundinfo.amount == 0) {
+        const balanceData = await this.processPlayer({
+          client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
+        });
+
+        return {
+          status: 200,
+          body: {
+            balance: balanceData.balance / 100,
+          },
+        };
+      }
+
       const clientPlayerId = casinoRequest.fundtransferrequest.playerinfo.client_player_id;
 
       const transactiontype = casinoRequest.fundtransferrequest.fundinfo.transactiontype;
