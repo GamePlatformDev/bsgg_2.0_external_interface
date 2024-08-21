@@ -185,9 +185,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
         return {
           status: 200,
-          body: {
-            balance: balanceData.balance / 100,
-          },
+          balance: balanceData.balance,
         };
       }
 
