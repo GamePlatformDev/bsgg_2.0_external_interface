@@ -188,14 +188,14 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         game: 'kagaming:777Vegas',
         finished: true,
         gameId:
-          casinoRequest.fundtransferrequest.fundinfo.gamesessionid ||
+          casinoRequest.fundtransferrequest.fundinfo.transactionId ||
           casinoRequest.gamedetails.gameid,
         actions: [
           {
             action: CasinoActionType.Bet,
             actionId:
-              casinoRequest.fundtransferrequest.fundinfo.gamesessionid ||
-              casinoRequest.fundtransferrequest.fundinfo.transactionId,
+              casinoRequest.fundtransferrequest.fundinfo.transactionId ||
+              casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
             amount: casinoRequest.fundtransferrequest.fundinfo.amount * 100,
           } as CasinoAction,
         ],
