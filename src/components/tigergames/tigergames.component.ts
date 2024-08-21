@@ -180,6 +180,17 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
       const clientPlayerId = casinoRequest.fundtransferrequest.playerinfo.client_player_id;
 
+      const transactiontype = casinoRequest.fundtransferrequest.fundinfo.transactiontype;
+      let action = CasinoActionType.Bet;
+      if (transactiontype == 'credit') {
+        action = CasinoActionType.Win;
+      }
+
+      const rollback = casinoRequest.fundtransferrequest.fundinfo.rollback;
+      if (rollback) {
+        action = CasinoActionType.Rollback;
+      }
+
       const request: CasinoRequest = {
         userId: clientPlayerId.split('_')[0],
         // currency: 'USD',
@@ -192,7 +203,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
           casinoRequest.gamedetails.gameid,
         actions: [
           {
-            action: CasinoActionType.Bet,
+            action,
             actionId:
               casinoRequest.fundtransferrequest.fundinfo.transactionId ||
               casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
