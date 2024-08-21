@@ -193,6 +193,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
       const transactionId = casinoRequest.fundtransferrequest.fundinfo.transactionId;
       const actionId = transactionId + '_' + transactiontype;
+      const roundId = casinoRequest.fundtransferrequest.fundinfo.roundId;
 
       const request: CasinoRequest = {
         userId: clientPlayerId.split('_')[0],
@@ -201,7 +202,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         gameCurrencyCode: 'USD',
         game: 'kagaming:777Vegas', // game identifier in database
         finished: true,
-        gameId: transactionId || casinoRequest.gamedetails.gameid,
+        gameId: roundId || transactionId || casinoRequest.gamedetails.gameid,
         actions: [
           {
             action,
