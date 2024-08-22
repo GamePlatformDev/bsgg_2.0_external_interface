@@ -169,6 +169,7 @@ export class GR8Component {
       BSGG: 'USD',
       TON: 'USD',
       LTC: 'USD',
+      BSD: 'USD',
     };
     return currencyMap[currency] || currency;
   }
@@ -183,6 +184,7 @@ export class GR8Component {
       BSGG: +usdAmount,
       TON: +usdAmount,
       LTC: +usdAmount,
+      BSD: +usdAmount,
     };
     return multiply(usdAmountMap[currency] || +amount, currencyMultiplier[currency] || 1).toFixed(
       2,
@@ -203,6 +205,7 @@ export class GR8Component {
       BSGG: true,
       LTC: true,
       TON: true,
+      BSD: true,
     };
     const playerIdCurrency =
       (keepDefaultCurrencyList[defaultCurrency] && defaultCurrency) || convertedCurrency;
