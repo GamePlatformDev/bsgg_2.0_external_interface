@@ -211,7 +211,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         // currency: 'USD',
         walletCurrencyCode: 'USD',
         gameCurrencyCode: 'USD',
-        game: 'kagaming:777Vegas', // game identifier in database
+        // game: 'kagaming:777Vegas', // game identifier in database
+        game: casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid,
         finished: true,
         gameId: roundId || transactionId || casinoRequest.gamedetails.gameid,
         actions: [
