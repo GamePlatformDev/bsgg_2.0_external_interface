@@ -193,6 +193,9 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         game = `${storedData.gameProvider}:${storedData.gameCode}`;
         console.log('game: ', game);
         console.log('storedData: ', storedData);
+
+        console.log('storedData.gameProvider:', storedData.gameProvider);
+        console.log('storedData.gameCode:', storedData.gameCode);
       } catch (error) {
         console.error('Error getting stored data:', error);
       }
