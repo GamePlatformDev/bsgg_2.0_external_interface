@@ -1,12 +1,14 @@
 import { BetswapComponent, CasinoAction } from '@bsgg/components/betswap';
 import { CasinoActionType, CasinoRequest } from '@bsgg/components/betswap/betswap.types';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
+import Cache from '@bsgg/lib/cache';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosError, AxiosInstance } from 'axios';
 import { camelCase, isNil, mapKeys } from 'lodash';
 import qs from 'qs';
 import { v4 as uuidv4 } from 'uuid';
 
+import { RedisComponent } from '../common/redis';
 import { RpcCommand, RpcComponent } from '../common/rpc';
 import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
 import {
@@ -21,10 +23,17 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   private readonly casinoId: string;
   private readonly betswap: BetswapComponent;
   private readonly tigerGamesClient: AxiosInstance;
+  private readonly cache: Cache;
 
   private cmsCache: { version: number | null; exp: number } = { version: null, exp: 0 };
 
-  constructor(config: TigerGamesComponentConfig, betswap: BetswapComponent, rpc: RpcComponent) {
+  private static defaultTTL = 600;
+  constructor(
+    config: TigerGamesComponentConfig,
+    betswap: BetswapComponent,
+    rpc: RpcComponent,
+    redis: RedisComponent,
+  ) {
     this.logger = new Logger('TigerGamesAdapter');
     this.betswap = betswap;
 
@@ -36,6 +45,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     this.tigerGamesClient = axios.create({
       baseURL: config.baseUrl,
     });
+
+    this.cache = new Cache(redis.client, { ttl: TigerGamesComponent.defaultTTL });
 
     rpc.registerHandler(RpcCommand.TigerCreateCasinoSessionLink, (data) =>
       this.createCasinoSessionLink(data as CreateCasinoSessionInput),
@@ -145,6 +156,19 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     formData.append('lang', input.session.locale);
     formData.append('token', uuid);
 
+    this.cache.set(
+      uuid,
+      JSON.stringify({
+        clientPlayerId,
+        gameCode,
+        gameProvider,
+        isDemoMode,
+        countryCode: input.session.country,
+        currencyCode: input.currencyCode,
+        lang: input.session.locale,
+      }),
+    );
+
     console.log(formData);
 
     try {
@@ -162,7 +186,20 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     console.log(request);
     // const casinoRequest = TigerGamesComponent.convertRequest(request);
     try {
-      const response = await this.betswap.processPlayerInfoRequest(request);
+      let game = '';
+      let storedData;
+      try {
+        storedData = await this.cache.get(request.playerdetailsrequest.token);
+      } catch (error) {
+        game = `${storedData.gameProvider}:${storedData.gameCode}`;
+        console.log('game: ', game);
+        console.log('storedData: ', storedData);
+      }
+
+      const response = await this.betswap.processPlayerInfoRequest({
+        ...request,
+        game,
+      });
       console.log('response');
       console.log(response);
       return response;
