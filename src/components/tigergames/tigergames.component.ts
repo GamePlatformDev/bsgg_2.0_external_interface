@@ -190,6 +190,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       let storedData;
       try {
         storedData = await this.cache.get(request.token);
+        storedData = JSON.parse(storedData);
         game = `${storedData.gameProvider}:${storedData.gameCode}`;
         console.log('game: ', game);
         console.log('storedData: ', storedData);
