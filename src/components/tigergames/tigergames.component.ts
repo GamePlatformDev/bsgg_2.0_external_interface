@@ -150,7 +150,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     } = input;
 
     const uuid = uuidv4().replace(/-/g, '');
-    const clientPlayerId = `${input.userId}_${gameCurrencyCode}_${currencyCode}`;
+    const clientPlayerId = `${input.userId}_${currencyCode}_${gameCurrencyCode}`;
 
     const isDemoMode = isDemo || false;
 
