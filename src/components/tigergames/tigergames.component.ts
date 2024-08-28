@@ -83,7 +83,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   async createCasinoSessionLink(
     input: CreateCasinoSessionInput,
   ): Promise<CreateCasinoSessionResponse> {
-    const token = await this.createCasinoSession();
+    const token = await this.createCasinoSession(input);
     const data = await this.gameLaunch(input, token);
 
     const { url: link } = data;
@@ -96,7 +96,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     return { link };
   }
 
-  async createCasinoSession() {
+  async createCasinoSession(input: any) {
     const authorizationToken = 'be0de60bd6bc0eeea323ec4b9af8fb75178131e1ca42dcc8fcdcbc346633452a';
     const url = 'https://gameportal-staging.tiger-games.com/api/oauth/access_token';
     const headers = {
@@ -104,10 +104,12 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       Authorization: authorizationToken,
     };
 
+    const { currencyCode } = input;
+
     const data = qs.stringify({
       password: 'fZEFsQrvPs',
       client_secret: '7wXZqpjYhQs5xpcfic2qg3QpnNJXJyxjtA1VyGc8',
-      client_id: '11101',
+      client_id: TigerGamesComponent.getClientId(currencyCode),
       username: 'betswapp@tiger-games.com',
       grant_type: 'password',
     });
@@ -138,22 +140,29 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     console.log('gameLaunch');
     console.log(input);
 
-    const uuid = uuidv4().replace(/-/g, '');
-    const clientPlayerId = `${input.userId}_${input.currencyCode}_${input.currencyCode}`;
-    const gameCode = input.gameCode || '';
-    const gameProvider = input.gameProvider || '';
+    const {
+      currencyCode,
+      gameCurrencyCode,
+      session,
+      isDemo,
+      gameCode = '',
+      gameProvider = '',
+    } = input;
 
-    const isDemoMode = input.isDemo || false;
+    const uuid = uuidv4().replace(/-/g, '');
+    const clientPlayerId = `${input.userId}_${gameCurrencyCode}_${currencyCode}`;
+
+    const isDemoMode = isDemo || false;
 
     const formData = new URLSearchParams();
-    formData.append('client_id', '11101');
+    formData.append('client_id', TigerGamesComponent.getClientId(currencyCode));
     formData.append('client_player_id', clientPlayerId);
     formData.append('game_code', gameCode);
     formData.append('demo', isDemoMode.toString());
     formData.append('game_provider', gameProvider);
-    formData.append('country_code', input.session.country);
-    formData.append('currency_code', input.currencyCode);
-    formData.append('lang', input.session.locale);
+    formData.append('country_code', session.country);
+    formData.append('currency_code', gameCurrencyCode);
+    formData.append('lang', session.locale);
     formData.append('token', uuid);
 
     this.cache.set(
@@ -189,14 +198,13 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       let game = '';
       let storedData;
       try {
-        storedData = await this.cache.get(request.token);
-        storedData = JSON.parse(storedData);
-        game = `${storedData.gameProvider}:${storedData.gameCode}`;
-        console.log('game: ', game);
-        console.log('storedData: ', storedData);
-
-        console.log('storedData.gameProvider:', storedData.gameProvider);
-        console.log('storedData.gameCode:', storedData.gameCode);
+        if (!request.game) {
+          storedData = await this.cache.get(request.token);
+          storedData = JSON.parse(storedData);
+          game = `${storedData.gameProvider}:${storedData.gameCode}`;
+        } else {
+          game = request.game;
+        }
       } catch (error) {
         console.error('Error getting stored data:', error);
       }
@@ -219,10 +227,12 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     const casinoRequest = TigerGamesComponent.convertRequest(request);
     try {
       console.log('processPlay casinoRequest, ', casinoRequest);
+      const game = casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
 
       if (casinoRequest.fundtransferrequest.fundinfo.amount == 0) {
         const balanceData = await this.processPlayer({
           client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
+          game,
         });
 
         return {
@@ -317,5 +327,26 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       status: errorDetails.code,
       body,
     };
+  }
+
+  static getClientId(currencyCode: string): string {
+    switch (currencyCode) {
+      case 'PHP':
+        return '11114';
+      case 'BRL':
+        return '11113';
+      case 'NGN':
+        return '11112';
+      case 'INR':
+        return '11111';
+      case 'EUR':
+        return '11110';
+      case 'JPY':
+        return '11108';
+      case 'USD':
+        return '11101';
+      default:
+        return '11101';
+    }
   }
 }
