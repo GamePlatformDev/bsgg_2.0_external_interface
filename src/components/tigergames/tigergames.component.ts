@@ -112,6 +112,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       grant_type: 'password',
     });
 
+    console.log('createCasinoSession data: ', data);
+
     let accessToken = '';
 
     try {
