@@ -104,12 +104,10 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       Authorization: authorizationToken,
     };
 
-    const { currencyCode } = input;
-
     const data = qs.stringify({
       password: 'fZEFsQrvPs',
       client_secret: '7wXZqpjYhQs5xpcfic2qg3QpnNJXJyxjtA1VyGc8',
-      client_id: TigerGamesComponent.getClientId(currencyCode),
+      client_id: TigerGamesComponent.getClientId(),
       username: 'betswapp@tiger-games.com',
       grant_type: 'password',
     });
@@ -330,7 +328,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     };
   }
 
-  static getClientId(currencyCode: string): string {
+  static getClientId(currencyCode: string = ''): string {
     switch (currencyCode) {
       case 'PHP':
         return '11114';
