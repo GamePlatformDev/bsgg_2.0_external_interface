@@ -76,6 +76,7 @@ export default class App {
     this.server = Fastify({
       logger: false,
       trustProxy: true,
+      maxParamLength: 200,
     }) as AppServer;
     this.logger = new Logger('App');
     this.environment = config.get('env');
@@ -87,7 +88,12 @@ export default class App {
     this.sentryDsn = config.get('sentry');
     this.currency = new CurrencyComponent(this.rpc, this.feed, this.redis, config.get('currency'));
     this.softswiss = new SoftswissComponent(config.get('softswiss'), this.betswap, this.rpc);
-    this.tigerGames = new TigerGamesComponent(config.get('softswiss'), this.betswap, this.rpc);
+    this.tigerGames = new TigerGamesComponent(
+      config.get('softswiss'),
+      this.betswap,
+      this.rpc,
+      this.redis,
+    );
     this.astroPay = new AstroPayComponent(this.rabbitmq);
     this.payaza = new PayazaComponent(this.rpc, this.betswap);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);

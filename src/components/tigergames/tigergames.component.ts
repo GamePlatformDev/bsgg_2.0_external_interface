@@ -1,9 +1,16 @@
-import { BetswapComponent } from '@bsgg/components/betswap';
+import { BetswapComponent, CasinoAction } from '@bsgg/components/betswap';
+import { CasinoActionType, CasinoRequest } from '@bsgg/components/betswap/betswap.types';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
+import Cache from '@bsgg/lib/cache';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosError, AxiosInstance } from 'axios';
+import { camelCase, isNil, mapKeys } from 'lodash';
+import qs from 'qs';
+import { v4 as uuidv4 } from 'uuid';
 
-import { RpcComponent } from '../common/rpc';
+import { RedisComponent } from '../common/redis';
+import { RpcCommand, RpcComponent } from '../common/rpc';
+import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
 import {
   TigerGamesComponentConfig,
   TigerGamesComponentInterface,
@@ -16,10 +23,17 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   private readonly casinoId: string;
   private readonly betswap: BetswapComponent;
   private readonly tigerGamesClient: AxiosInstance;
+  private readonly cache: Cache;
 
   private cmsCache: { version: number | null; exp: number } = { version: null, exp: 0 };
 
-  constructor(config: TigerGamesComponentConfig, betswap: BetswapComponent, rpc: RpcComponent) {
+  private static defaultTTL = 600;
+  constructor(
+    config: TigerGamesComponentConfig,
+    betswap: BetswapComponent,
+    rpc: RpcComponent,
+    redis: RedisComponent,
+  ) {
     this.logger = new Logger('TigerGamesAdapter');
     this.betswap = betswap;
 
@@ -31,6 +45,12 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     this.tigerGamesClient = axios.create({
       baseURL: config.baseUrl,
     });
+
+    this.cache = new Cache(redis.client, { ttl: TigerGamesComponent.defaultTTL });
+
+    rpc.registerHandler(RpcCommand.TigerCreateCasinoSessionLink, (data) =>
+      this.createCasinoSessionLink(data as CreateCasinoSessionInput),
+    );
 
     const axiosErrorMiddleware = (error: AxiosError) => {
       const { response } = error as AxiosError<{ message: string }>;
@@ -58,5 +78,276 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       tigerGamesErrorMiddleware,
     );
     rpc;
+  }
+
+  async createCasinoSessionLink(
+    input: CreateCasinoSessionInput,
+  ): Promise<CreateCasinoSessionResponse> {
+    const token = await this.createCasinoSession(input);
+    const data = await this.gameLaunch(input, token);
+
+    const { url: link } = data;
+
+    // const link = SoftswissComponent.pickCasinoGameLink(data);
+    if (!link) {
+      this.logger.warn(`Empty ${input.game} game session: ${JSON.stringify(data)}`);
+      throw new Error('Game is unavailable');
+    }
+    return { link };
+  }
+
+  async createCasinoSession(input: any) {
+    const authorizationToken = 'be0de60bd6bc0eeea323ec4b9af8fb75178131e1ca42dcc8fcdcbc346633452a';
+    const url = 'https://gameportal-staging.tiger-games.com/api/oauth/access_token';
+    const headers = {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: authorizationToken,
+    };
+
+    const data = qs.stringify({
+      password: 'fZEFsQrvPs',
+      client_secret: '7wXZqpjYhQs5xpcfic2qg3QpnNJXJyxjtA1VyGc8',
+      client_id: TigerGamesComponent.getClientId(),
+      username: 'betswapp@tiger-games.com',
+      grant_type: 'password',
+    });
+
+    console.log('createCasinoSession data: ', data);
+
+    let accessToken = '';
+
+    try {
+      const response = await axios.post(url, data, { headers });
+      accessToken = response?.data?.access_token;
+    } catch (error: any) {
+      console.error(
+        'Error getting access token:',
+        error.response ? error.response.data : error.message,
+      );
+      throw error;
+    }
+
+    return accessToken;
+  }
+
+  async gameLaunch(input: CreateCasinoSessionInput, token: string) {
+    const url = 'https://gameportal-staging.tiger-games.com/api/game/launchurl';
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    };
+
+    console.log('gameLaunch');
+    console.log(input);
+
+    const {
+      currencyCode,
+      gameCurrencyCode,
+      session,
+      isDemo,
+      gameCode = '',
+      gameProvider = '',
+    } = input;
+
+    const uuid = uuidv4().replace(/-/g, '');
+    const clientPlayerId = `${input.userId}_${currencyCode}_${gameCurrencyCode}`;
+
+    const isDemoMode = isDemo || false;
+
+    const formData = new URLSearchParams();
+    formData.append('client_id', TigerGamesComponent.getClientId(currencyCode));
+    formData.append('client_player_id', clientPlayerId);
+    formData.append('game_code', gameCode);
+    formData.append('demo', isDemoMode.toString());
+    formData.append('game_provider', gameProvider);
+    formData.append('country_code', session.country);
+    formData.append('currency_code', gameCurrencyCode);
+    formData.append('lang', session.locale);
+    formData.append('token', uuid);
+
+    this.cache.set(
+      uuid,
+      JSON.stringify({
+        clientPlayerId,
+        gameCode,
+        gameProvider,
+        isDemoMode,
+        countryCode: input.session.country,
+        currencyCode: input.currencyCode,
+        lang: input.session.locale,
+      }),
+    );
+
+    console.log(formData);
+
+    try {
+      const response = await axios.post(url, formData, { headers });
+      console.log('Response:', response.data);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error launching game:', error.response ? error.response.data : error.message);
+      throw error;
+    }
+  }
+
+  async processPlayer(request: any): Promise<any> {
+    console.log('processPlayer');
+    console.log(request);
+    // const casinoRequest = TigerGamesComponent.convertRequest(request);
+    try {
+      let game = '';
+      let storedData;
+      try {
+        if (!request.game) {
+          storedData = await this.cache.get(request.token);
+          storedData = JSON.parse(storedData);
+          game = `${storedData.gameProvider}:${storedData.gameCode}`;
+        } else {
+          game = request.game;
+        }
+      } catch (error) {
+        console.error('Error getting stored data:', error);
+      }
+
+      const response = await this.betswap.processPlayerInfoRequest({
+        ...request,
+        game,
+      });
+      console.log('response');
+      console.log(response);
+      return response;
+      // return SoftswissComponent.convertResponse(response);
+    } catch (err) {
+      console.log(JSON.stringify(err, null, 2));
+      return TigerGamesComponent.convertError(err);
+    }
+  }
+
+  async processPlay(request: any): Promise<any> {
+    const casinoRequest = TigerGamesComponent.convertRequest(request);
+    try {
+      console.log('processPlay casinoRequest, ', casinoRequest);
+      const game = casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
+
+      if (casinoRequest.fundtransferrequest.fundinfo.amount == 0) {
+        const balanceData = await this.processPlayer({
+          client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
+          game,
+        });
+
+        return {
+          status: 200,
+          balance: balanceData.balance,
+        };
+      }
+
+      const clientPlayerId = casinoRequest.fundtransferrequest.playerinfo.client_player_id;
+
+      const transactiontype = casinoRequest.fundtransferrequest.fundinfo.transactiontype;
+      let action = CasinoActionType.Bet;
+      if (transactiontype == 'credit') {
+        action = CasinoActionType.Win;
+      }
+
+      const rollback = casinoRequest.fundtransferrequest.fundinfo.rollback;
+      if (rollback) {
+        action = CasinoActionType.Rollback;
+      }
+
+      const transactionId = casinoRequest.fundtransferrequest.fundinfo.transactionId;
+      const actionId = transactionId + '_' + transactiontype;
+      const roundId = casinoRequest.fundtransferrequest.fundinfo.roundId;
+      const [userId, walletCurrencyCode, gameCurrencyCode] = clientPlayerId.split('_');
+
+      const request: CasinoRequest = {
+        userId,
+        // currency: 'USD',
+        walletCurrencyCode,
+        gameCurrencyCode,
+        // game: 'kagaming:777Vegas', // game identifier in database
+        game: casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid,
+        finished: true,
+        gameId: roundId || transactionId || casinoRequest.gamedetails.gameid,
+        actions: [
+          {
+            action,
+            actionId,
+            // actionId: transactionId || casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
+            amount: casinoRequest.fundtransferrequest.fundinfo.amount * 100,
+          } as CasinoAction,
+        ],
+      };
+
+      console.log('processPlay request', request);
+
+      const response = await this.betswap.processCasinoRequest(request);
+      console.log('processPlay response');
+      console.log(response);
+
+      return response;
+      // return SoftswissComponent.convertResponse(response);
+    } catch (err) {
+      console.log(err);
+      console.log(JSON.stringify(err, null, 2));
+      return TigerGamesComponent.convertError(err);
+    }
+  }
+
+  static convertRequest(request: any): any {
+    // const { currency, ...other } = request;
+    const converted = mapKeys(request, (v, k) => camelCase(k)) as unknown as CasinoRequest;
+    // const [userId, walletCurrencyCode] = converted.userId.split('_');
+    // converted.userId = userId;
+    // converted.walletCurrencyCode = walletCurrencyCode;
+    // converted.gameCurrencyCode = currency;
+    // if (actions) {
+    //   converted.actions = actions.map((action) =>
+    //     mapKeys(action, (v, k) => camelCase(k)),
+    //   ) as unknown as CasinoAction[];
+    // }
+    return converted;
+  }
+
+  static convertError(err: unknown): any {
+    const errorDetails: any = (err instanceof RpcError && (err as RpcError).details) || {
+      message: 'Unknown error',
+      code: 500,
+      description: '',
+    };
+    // const error: { status: number; message: string } =
+    //   SoftswissErrorsMap[errorDetails.code] ?? SoftswissErrorsMap[500];
+    const body: any = {
+      code: errorDetails.code,
+      message: errorDetails.message,
+      description: errorDetails.description,
+    };
+    if (!isNil(errorDetails.balance)) {
+      body.balance = errorDetails.balance;
+    }
+    return {
+      status: errorDetails.code,
+      body,
+    };
+  }
+
+  static getClientId(currencyCode: string = ''): string {
+    switch (currencyCode) {
+      case 'PHP':
+        return '11114';
+      case 'BRL':
+        return '11113';
+      case 'NGN':
+        return '11112';
+      case 'INR':
+        return '11111';
+      case 'EUR':
+        return '11110';
+      case 'JPY':
+        return '11108';
+      case 'USD':
+        return '11101';
+      default:
+        return '11101';
+    }
   }
 }

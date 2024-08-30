@@ -5,6 +5,7 @@ export enum BetswapCommands {
   UpdateUserBalance = 'UpdateUserBalance',
   TerminateUserSession = 'TerminateUserSession',
   ProcessCasinoRequest = 'ProcessCasinoRequest',
+  ProcessPlayerInfoRequest = 'ProcessPlayerInfoRequest',
   ProcessCasinoFreespinsRequest = 'ProcessCasinoFreespinsRequest',
   ProcessBitgoCallback = 'ProcessBitgoCallback',
   ProcessBitgoDeposit = 'ProcessBitgoDeposit',

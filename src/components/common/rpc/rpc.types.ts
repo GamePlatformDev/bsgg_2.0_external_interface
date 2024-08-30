@@ -4,6 +4,7 @@ export enum RpcCommand {
   GetCasinoGame = 'GetCasinoGame',
   CreateCasinoSession = 'CreateCasinoSession',
   CreateCasinoSessionLink = 'CreateCasinoSessionLink',
+  TigerCreateCasinoSessionLink = 'TigerCreateCasinoSessionLink',
   // Currency
   GetCurrencyRates = 'GetCurrencyRates',
   GetCurrencyRate = 'GetCurrencyRate',

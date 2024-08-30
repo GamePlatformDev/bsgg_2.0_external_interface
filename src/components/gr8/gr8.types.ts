@@ -17,6 +17,7 @@ export enum GR8ProcessResult {
   InvalidArguments = 'InvalidArguments',
   OtherError = 'OtherError',
   NoParentId = 'NoParentId',
+  RequestInvalid = 'RequestInvalid',
 }
 
 export type GR8GetBalanceInput = {
@@ -42,12 +43,15 @@ export type GR8PerformTransactionBody = {
   context: {
     product: string;
     reason: string;
-    betId: string;
+    betId?: string;
+    SportBonusOfferId?: string;
+    SportBonusPlayerOfferId?: string;
   };
   amountBreakdown: {
     bonus: number;
     cash: number;
     locked: number;
+    retract?: number;
   };
 };
 
@@ -88,18 +92,23 @@ export type ProcessGR8TxResult = {
   context: {
     product: string;
     reason: string;
-    betId: string;
+    betId?: string;
+    parentId?: string;
+    SportBonusOfferId?: string;
+    SportBonusPlayerOfferId?: string;
   };
   amountBreakdown: {
     bonus: number;
     cash: number;
     locked: number;
+    retract?: number;
   };
   balances: {
     [key: string]: {
       cash: number;
       bonus: number;
       locked: number;
+      retract?: number;
     };
   };
   status: string;

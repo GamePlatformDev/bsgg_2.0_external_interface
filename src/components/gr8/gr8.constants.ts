@@ -32,4 +32,8 @@ export const GR8ResultsMap: { [key: string]: { message?: string; code: string } 
     code: 'error.general',
     message: 'Unknown error has occurred',
   },
+  [GR8ProcessResult.RequestInvalid]: {
+    code: 'error.request.invalid',
+    message: 'Ivalid Request(freebet was not found)',
+  },
 };
