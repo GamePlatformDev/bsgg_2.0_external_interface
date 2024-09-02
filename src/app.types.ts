@@ -18,6 +18,7 @@ import { BitbloxComponent } from './components/bitblox';
 import { RedisComponent } from './components/common/redis';
 import { SoftswissComponent } from './components/softswiss';
 import { TigerGamesComponent } from './components/tigergames';
+import { VpayComponent } from '@bsgg/components/vpay';
 
 export type AppServer = FastifyInstance & {
   redis?: RedisComponent;
@@ -35,6 +36,7 @@ export type AppServer = FastifyInstance & {
   betapay?: BetapayComponent;
   interkassa?: InterkassaComponent;
   mid88?: Mid88Component;
+  vpay?: VpayComponent;
   authorization?: AuthorizationComponent;
   gr8?: GR8Component;
   kyc?: KYCComponent;

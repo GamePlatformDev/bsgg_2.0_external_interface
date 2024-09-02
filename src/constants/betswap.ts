@@ -27,6 +27,8 @@ export enum BetswapCommands {
   ProcessMid88Withdrawal = 'ProcessMid88Withdrawal',
   GetGR8Transaction = 'GetGR8Transaction',
   ProcessGR8Transaction = 'ProcessGR8Transaction',
+  ProcessVpayDeposit = 'ProcessVpayDeposit',
+  ProcessVpayWithdrawal = 'ProcessVpayWithdrawal',
 }
 
 // From platform to vyking
