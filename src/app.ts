@@ -38,6 +38,7 @@ import { RedisOptions } from 'ioredis';
 
 import { BitbloxComponent, BitbloxRouter } from './components/bitblox';
 import { redisConnectionOptions } from './config/redis';
+import { VpayComponent, VpayRouter } from '@bsgg/components/vpay';
 
 export default class App {
   private readonly server: AppServer;
@@ -69,6 +70,7 @@ export default class App {
   private readonly gr8: GR8Component;
   private readonly fingerprint: FingerprintComponent;
   private readonly kyc: KYCComponent;
+  private readonly vpay: VpayComponent;
 
   constructor() {
     this.server = Fastify({
@@ -100,6 +102,7 @@ export default class App {
     this.betapay = new BetapayComponent(this.rpc, this.betswap);
     this.interkassa = new InterkassaComponent(this.rpc, this.betswap);
     this.mid88 = new Mid88Component(this.rpc, this.betswap);
+    this.vpay = new VpayComponent(this.rpc, this.betswap);
     this.authorization = new AuthorizationComponent(this.rabbitmq);
     this.gr8 = new GR8Component(this.rpc, this.betswap, {});
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
@@ -140,6 +143,7 @@ export default class App {
     this.server.decorate('betapay', this.betapay);
     this.server.decorate('interkassa', this.interkassa);
     this.server.decorate('mid88', this.mid88);
+    this.server.decorate('vpay', this.vpay);
     this.server.decorate('authorization', this.authorization);
     this.server.decorate('gr8', this.gr8);
     this.server.decorate('kyc', this.kyc);
@@ -159,6 +163,7 @@ export default class App {
     this.server.register(BetapayRouter, { prefix: '/betapay' });
     this.server.register(InterkassaRouter, { prefix: '/interkassa' });
     this.server.register(Mid88Router, { prefix: '/mid88' });
+    this.server.register(VpayRouter, { prefix: '/vpay' });
     this.server.register(AuthorizationRouter, { prefix: '/auth' });
     this.server.register(GR8Router, { prefix: '/gr8' });
     this.server.register(KYCRouter, { prefix: '/kyc' });
@@ -185,6 +190,7 @@ export default class App {
     await this.betapay.init();
     await this.interkassa.init();
     await this.mid88.init();
+    await this.vpay.init();
     await this.authorization.init();
     await this.gr8.init();
     await this.kyc.init();
