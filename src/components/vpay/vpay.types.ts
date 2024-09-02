@@ -12,40 +12,32 @@ export interface CallbackBody {
   message: string;
   data: {
     order_id: string
-    txn_id: string
+    txn_order_id: string
     status: string
-    txn_final_status: string
-    UTR: string
-    amount: string
+    txn_status: string
+    txn_amount: string
   }
 }
 
 export interface RequestCashout {
-  account: string;
+  merchant_id: string;
+  ac_no: string;
+  ac_holder_name: string;
+  ifsc: string;
   amount: string;
-  country: string;
-  currency: string;
-  email: string;
-  ip: string;
-  midId: string;
-  orderId: string;
-  callbackUrl: string;
-  data: BankDetails;
-  paymentMethod: string;
+  mobile_no: string;
+  webhook_url: string;
 }
 
-interface BankDetails {
-  accountName?: string;
-  bankAddress?: string;
-  bankBranch?: string;
-  bankName?: string;
-  ifsc?: string;
-}
 export interface CashOutCallbackBody {
-  id: string;
-  orderId: string;
   status: string;
-  amount: number;
-  currency: string;
-  hash: string;
+  message: string;
+  data: {
+    statuscode: string;
+    paymentStatus: string;
+    orderId: string;
+    txnId: string;
+    wallet_total_balance: number;
+    wallet_remaning_balance: number;
+  }
 }
