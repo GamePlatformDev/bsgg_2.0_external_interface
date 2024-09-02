@@ -575,6 +575,44 @@ const config = convict({
       env: 'MID88_RETURN_URL',
     },
   },
+  vpay: {
+    token: {
+      doc: 'VPAY Token',
+      format: String,
+      default: '',
+      env: 'VPAY_TOKEN',
+    },
+    merchantKey: {
+      doc: 'VPAY Merchant Key',
+      format: String,
+      default: '',
+      env: 'VPAY_MERCHANT_KEY',
+    },
+    baseURL: {
+      doc: 'VPAY baseURL',
+      format: String,
+      default: 'https://backend.vaamozdevelop.xyz',
+      env: 'VPAY_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'VPAY callback url',
+      format: String,
+      default: '',
+      env: 'VPAY_PAYIN_CALLBACK_URL',
+    },
+    payoutCallbackUrl: {
+      doc: 'VPAY payout callback url',
+      format: String,
+      default: '',
+      env: 'VPAY_PAYOUT_CALLBACK_URL',
+    },
+    returnUrl: {
+      doc: 'VPAY return url',
+      format: String,
+      default: '',
+      env: 'VPAY_RETURN_URL',
+    },
+  },
   oddin: {
     ipList: {
       doc: 'Oddin whitelisted urls',
