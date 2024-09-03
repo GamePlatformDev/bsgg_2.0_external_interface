@@ -53,7 +53,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         .update(`${clientSecret}${(body as any).access_token}`)
         .digest('hex');
 
-      if (hash !== (body as hashkey).hash) {
+      if (hash !== (body as any).hashkey) {
         return reply
           .code(403)
           .send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
