@@ -1,6 +1,6 @@
 import { AppServer } from '@bsgg/app.types';
-import { FastifyPluginAsync, FastifyReply, FastifyRequest, HookHandlerDoneFunction } from 'fastify';
 import crypto from 'crypto';
+import { FastifyPluginAsync, FastifyReply, FastifyRequest, HookHandlerDoneFunction } from 'fastify';
 
 function authMiddleware(
   request: FastifyRequest,
@@ -37,7 +37,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       const body = request.body;
       console.log('/tigergames/player', JSON.stringify(body, null, 2));
       //@ts-ignore
-      const { playerdetailsrequest } = body;
+      const { access_token, hashkey, playerdetailsrequest } = body;
       // const response = await app.softswiss.processPlay(body);
       // handle error
       // if ((response as SoftswissError).status) {
@@ -48,12 +48,9 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       // check for signature
       const clientSecret = '69TtR0RuvCrzvsEF5tBc50kWBqIOzD';
-      const hash = crypto
-        .createHash('md5')
-        .update(`${clientSecret}${(body as any).access_token}`)
-        .digest('hex');
+      const hash = crypto.createHash('md5').update(`${clientSecret}${access_token}`).digest('hex');
 
-      if (hash !== (body as any).hashkey) {
+      if (hash !== hashkey) {
         return reply
           .code(403)
           .send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
@@ -66,7 +63,6 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       if (response.code !== 200) {
         return reply.code(response.code).send(response);
       }
-
 
       console.log('send to tiger');
       console.log({
