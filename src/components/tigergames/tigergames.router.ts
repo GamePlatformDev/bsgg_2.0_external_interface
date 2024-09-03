@@ -174,6 +174,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
               code: response.body.code || 400,
               status: response.body.code || 'BAD_REQUEST',
               message: response.body.message || 'player exceed wallet points',
+              description: '',
             },
             code: 400,
           },
