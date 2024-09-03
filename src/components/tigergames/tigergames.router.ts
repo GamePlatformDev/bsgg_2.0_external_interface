@@ -149,6 +149,23 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       const response = await app.tigerGames.processPlay(body);
       console.log('tigergames response', response);
+
+      if (response.status === 100) {
+        return reply.code(402).send({
+          fundtransferresponse: {
+            status: {
+              code: 402,
+              status: 'INSUFFICIENT_BALANCE',
+              message: 'player exceed wallet points',
+            },
+            code: 402,
+            message: 'player exceed wallet points',
+            balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
+            currencycode: 'USD',
+          },
+        });
+      }
+
       console.log('tigergames response', {
         fundtransferresponse: {
           status: {
