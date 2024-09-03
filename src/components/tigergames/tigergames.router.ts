@@ -151,7 +151,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log('tigergames response', response);
 
       if (response.status === 100) {
-        return reply.code(402).send({
+        return reply.code(200).send({
           fundtransferresponse: {
             status: {
               code: 402,
@@ -166,8 +166,8 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         });
       }
 
-      if (response.status === 400) {
-        return reply.code(400).send({
+      if (response.status === 400 || response.status === 500) {
+        return reply.code(200).send({
           fundtransferresponse: {
             status: {
               ...response.body,
