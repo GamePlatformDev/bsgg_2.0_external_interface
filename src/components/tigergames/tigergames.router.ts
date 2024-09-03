@@ -166,6 +166,20 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         });
       }
 
+      if (response.status === 100) {
+        return reply.code(400).send({
+          fundtransferresponse: {
+            status: {
+              ...response.body,
+              code: response.body.code || 400,
+              status: response.body.code || 'BAD_REQUEST',
+              message: response.body.message || 'player exceed wallet points',
+            },
+            code: 400,
+          },
+        });
+      }
+
       console.log('tigergames response', {
         fundtransferresponse: {
           status: {
