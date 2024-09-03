@@ -50,6 +50,9 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       const clientSecret = '69TtR0RuvCrzvsEF5tBc50kWBqIOzD';
       const hash = crypto.createHash('md5').update(`${clientSecret}${access_token}`).digest('hex');
 
+      console.log('hash', hash);
+      console.log('hashkey', hashkey);
+
       if (hash !== hashkey) {
         return reply
           .code(403)
