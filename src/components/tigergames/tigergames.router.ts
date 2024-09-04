@@ -227,6 +227,28 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     },
   );
 
+  app.post('/inquiry', async (request, reply) => {
+    if (!app.tigerGames) {
+      return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
+    }
+    const body = request.body;
+    console.log('/tigergames/inquiry', JSON.stringify(body, null, 2));
+    //@ts-ignore
+    const { access_token, hashkey } = body;
+    const clientSecret = '69TtR0RuvCrzvsEF5tBc50kWBqIOzD';
+    const hash = crypto.createHash('md5').update(`${clientSecret}${access_token}`).digest('hex');
+
+    if (hash !== hashkey) {
+      return reply
+        .code(403)
+        .send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
+    }
+
+    const response = await app.tigerGames.processInjury(body);
+    console.log('tigergames response', response);
+    reply.code(200).send(response);
+  });
+
   app.get('/test', async (request, reply) => {
     reply.code(200).send({ status: { code: 200, status: 'success', message: 'ok' } });
   });
