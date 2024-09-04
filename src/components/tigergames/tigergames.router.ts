@@ -149,6 +149,8 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       // const { playerdetailsrequest } = body;
 
       const response = await app.tigerGames.processPlay(body);
+      const clientPlayerId = (body as any).fundtransferrequest.playerinfo.client_player_id;
+      const [userId, walletCurrencyCode, gameCurrencyCode] = clientPlayerId.split('_');
       console.log('tigergames response', response);
 
       if (response.status === 100) {
@@ -162,7 +164,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
             code: 402,
             message: 'player exceed wallet points',
             balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
-            currencycode: 'USD',
+            currencycode: gameCurrencyCode,
           },
         });
       }
@@ -194,6 +196,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
             },
             balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
             code,
+            currencycode: gameCurrencyCode,
           },
         });
       }
@@ -206,7 +209,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
             message: 'Transaction successful.',
           },
           balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
-          currencycode: 'USD',
+          currencycode: gameCurrencyCode,
         },
       });
 
@@ -218,7 +221,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
             message: 'Transaction successful.',
           },
           balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
-          currencycode: 'USD',
+          currencycode: gameCurrencyCode,
         },
       });
     },
