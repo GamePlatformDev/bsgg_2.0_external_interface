@@ -182,10 +182,10 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
               code,
               status,
               message: response.body.message || 'player exceed wallet points',
-              balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
               description: '',
             },
-            code: 400,
+            balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
+            code,
           },
         });
       }
