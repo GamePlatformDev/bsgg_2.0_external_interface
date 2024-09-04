@@ -170,9 +170,9 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
 
       if (response.status === 400 || response.status === 500) {
-        const isRoundNotFound = response.body.description?.includes(
-          'Bet transaction was not registered',
-        );
+        const isRoundNotFound =
+          response.body.description?.includes('Bet transaction was not registered') ||
+          response.body.description?.includes('Original transaction was not found');
 
         const isDuplicateTransaction = response.body.description?.includes(
           'Duplicate transaction detected',
