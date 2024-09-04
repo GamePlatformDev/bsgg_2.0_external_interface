@@ -272,7 +272,6 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
           {
             action,
             actionId,
-            originalActionId: rollback ? actionId : undefined,
             // actionId: transactionId || casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
             amount: casinoRequest.fundtransferrequest.fundinfo.amount * 100,
           } as CasinoAction,
