@@ -168,13 +168,21 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
 
       if (response.status === 400 || response.status === 500) {
+        const isRoundNotFound = response.body.description?.includes(
+          'Bet transaction was not registered',
+        );
+
+        const code = isRoundNotFound ? 402 : response.body.code || 400;
+        const status = isRoundNotFound ? 'ROUND_NOT_FOUND' : response.body.code || 'BAD_REQUEST';
+
         return reply.code(200).send({
           fundtransferresponse: {
             status: {
               ...response.body,
-              code: response.body.code || 400,
-              status: response.body.code || 'BAD_REQUEST',
+              code,
+              status,
               message: response.body.message || 'player exceed wallet points',
+              balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
               description: '',
             },
             code: 400,
