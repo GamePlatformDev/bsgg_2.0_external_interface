@@ -284,6 +284,14 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       console.log('processPlay response');
       console.log(response);
 
+      if (response.balance === undefined) {
+        const balanceData = await this.processPlayer({
+          client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
+          game,
+        });
+        response.balance = balanceData.balance;
+      }
+
       return response;
       // return SoftswissComponent.convertResponse(response);
     } catch (err) {
