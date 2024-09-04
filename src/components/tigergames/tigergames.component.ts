@@ -259,7 +259,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       const roundId = casinoRequest.fundtransferrequest.fundinfo.roundId;
       const [userId, walletCurrencyCode, gameCurrencyCode] = clientPlayerId.split('_');
 
-      const request: CasinoRequest = {
+      const casino_request: CasinoRequest = {
         userId,
         // currency: 'USD',
         walletCurrencyCode,
@@ -278,9 +278,9 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         ],
       };
 
-      console.log('processPlay request', request);
+      console.log('processPlay request', casino_request);
 
-      const response = await this.betswap.processCasinoRequest(request);
+      const response = await this.betswap.processCasinoRequest(casino_request);
       console.log('processPlay response');
       console.log(response);
 
