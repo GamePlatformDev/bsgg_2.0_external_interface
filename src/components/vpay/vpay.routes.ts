@@ -15,24 +15,25 @@ const schema = {
     body: {
       type: 'object',
       properties: {
-        status: { type: 'string' },
-        message: { type: 'string' },
-        data: { type: 'object' },
+        txn_status: { type: 'string' },
+        txn_order_id: { type: 'string' },
+        txn_amount: { type: 'string' },
+        response_time: { type: 'string' },
       },
-      required: ['status', 'message', 'data'],
+      required: ['txn_status', 'txn_order_id'],
     },
     headers: headersSchema,
   },
-
   cashoutCallback: {
     body: {
       type: 'object',
       properties: {
-        status: { type: 'string' },
-        message: { type: 'string' },
-        data: { type: 'object' },
+        txn_status: { type: 'string' },
+        txn_order_id: { type: 'string' },
+        txn_amount: { type: 'string' },
+        response_time: { type: 'string' },
       },
-      required: ['status', 'message', 'data'],
+      required: ['txn_status', 'txn_order_id'],
     },
     headers: headersSchema,
   },
