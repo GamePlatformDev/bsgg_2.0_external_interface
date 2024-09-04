@@ -313,7 +313,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   async processInjury(request: any): Promise<any> {
     console.log('processInjury');
     console.log(request);
-    const response = await this.betswap.processPlayerInfoRequest(request);
+    const response = await this.betswap.processInjuryRequest(request);
     console.log('response');
     console.log(response);
     return response;
