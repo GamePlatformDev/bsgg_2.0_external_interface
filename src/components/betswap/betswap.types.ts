@@ -6,6 +6,7 @@ export type CasinoRequest = {
   gameCurrencyCode: string;
   finished: boolean;
   actions?: CasinoAction[];
+  service?: string;
 };
 
 export enum CasinoActionType {
