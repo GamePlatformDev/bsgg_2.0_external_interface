@@ -55,6 +55,10 @@ export class BetswapComponent implements BetswapComponentInterface {
     return this.sendRequest<any>(BetswapCommands.ProcessPlayerInfoRequest, request);
   }
 
+  async processInjuryRequest(request: any): Promise<any> {
+    return this.sendRequest<any>(BetswapCommands.ProcessInjuryRequest, request);
+  }
+
   async processCasinoFreespinsRequest(
     request: SoftswissFreespinsRequest,
   ): Promise<SoftswissFreespinsResponse> {

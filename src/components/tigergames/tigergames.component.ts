@@ -310,6 +310,15 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     }
   }
 
+  async processInjury(request: any): Promise<any> {
+    console.log('processInjury');
+    console.log(request);
+    const response = await this.betswap.processPlayerInfoRequest(request);
+    console.log('response');
+    console.log(response);
+    return response;
+  }
+
   static convertRequest(request: any): any {
     // const { currency, ...other } = request;
     const converted = mapKeys(request, (v, k) => camelCase(k)) as unknown as CasinoRequest;
