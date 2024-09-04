@@ -297,7 +297,17 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     } catch (err) {
       console.log(err);
       console.log(JSON.stringify(err, null, 2));
-      return TigerGamesComponent.convertError(err);
+      const response = TigerGamesComponent.convertError(err);
+      if (response.balance === undefined) {
+        const game =
+          casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
+        const balanceData = await this.processPlayer({
+          client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
+          game,
+        });
+        response.balance = balanceData.balance;
+      }
+      return response;
     }
   }
 
