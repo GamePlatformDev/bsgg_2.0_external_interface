@@ -261,12 +261,11 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
       const casino_request: CasinoRequest = {
         userId,
-        // currency: 'USD',
         walletCurrencyCode,
         gameCurrencyCode,
-        // game: 'kagaming:777Vegas', // game identifier in database
         game: casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid,
         finished: true,
+        service: 'tigergames',
         gameId: roundId || transactionId || casinoRequest.gamedetails.gameid,
         actions: [
           {
