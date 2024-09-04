@@ -131,8 +131,8 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       const hash = crypto.createHash('md5').update(`${clientSecret}${access_token}`).digest('hex');
 
       if (hash !== hashkey) {
+        console.error('Invalid Signature');
         return reply.code(403).send({
-          console.error('Invalid Signature');
           fundtransferresponse: {
             status: {
               status: 'INVALID SIGNATURE',
