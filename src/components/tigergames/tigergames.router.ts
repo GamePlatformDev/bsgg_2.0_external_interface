@@ -172,8 +172,16 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
           'Bet transaction was not registered',
         );
 
-        const code = isRoundNotFound ? 402 : response.body.code || 400;
-        const status = isRoundNotFound ? 'ROUND_NOT_FOUND' : response.body.code || 'BAD_REQUEST';
+        const isDuplicateTransaction = response.body.description?.includes(
+          'Duplicate transaction detected',
+        );
+
+        const code = isRoundNotFound || isDuplicateTransaction ? 402 : response.body.code || 400;
+        const status = isRoundNotFound
+          ? 'ROUND_NOT_FOUND'
+          : isDuplicateTransaction
+            ? 'DUPLICATE_TRANSACTION'
+            : response.body.code || 'BAD_REQUEST';
 
         return reply.code(200).send({
           fundtransferresponse: {
