@@ -47,7 +47,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       // }
 
       // check for signature
-      const clientSecret = '69TtR0RuvCrzvsEF5tBc50kWBqIOzD';
+      const clientSecret = app.tigerGames.getClientApiKey();
       const hash = crypto.createHash('md5').update(`${clientSecret}${access_token}`).digest('hex');
 
       if (hash !== hashkey) {
@@ -127,7 +127,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       //@ts-ignore
       const { access_token, hashkey } = body;
-      const clientSecret = '69TtR0RuvCrzvsEF5tBc50kWBqIOzD';
+      const clientSecret = app.tigerGames.getClientApiKey();
       const hash = crypto.createHash('md5').update(`${clientSecret}${access_token}`).digest('hex');
 
       if (hash !== hashkey) {
@@ -235,7 +235,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     console.log('/tigergames/inquiry', JSON.stringify(body, null, 2));
     //@ts-ignore
     const { access_token, hashkey } = body;
-    const clientSecret = '69TtR0RuvCrzvsEF5tBc50kWBqIOzD';
+    const clientSecret = app.tigerGames.getClientApiKey();
     const hash = crypto.createHash('md5').update(`${clientSecret}${access_token}`).digest('hex');
 
     if (hash !== hashkey) {
