@@ -89,7 +89,7 @@ export default class App {
     this.currency = new CurrencyComponent(this.rpc, this.feed, this.redis, config.get('currency'));
     this.softswiss = new SoftswissComponent(config.get('softswiss'), this.betswap, this.rpc);
     this.tigerGames = new TigerGamesComponent(
-      config.get('softswiss'),
+      config.get('tigerGames'),
       this.betswap,
       this.rpc,
       this.redis,
