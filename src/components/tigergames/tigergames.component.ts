@@ -24,6 +24,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   private readonly betswap: BetswapComponent;
   private readonly tigerGamesClient: AxiosInstance;
   private readonly cache: Cache;
+  private readonly config: any;
 
   private cmsCache: { version: number | null; exp: number } = { version: null, exp: 0 };
 
@@ -41,6 +42,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
     this.secretKey = config.secretKey;
     this.casinoId = config.casinoId;
+
+    this.config = config;
 
     this.tigerGamesClient = axios.create({
       baseURL: config.baseUrl,
@@ -97,18 +100,16 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   }
 
   async createCasinoSession(input: any) {
-    const authorizationToken = 'be0de60bd6bc0eeea323ec4b9af8fb75178131e1ca42dcc8fcdcbc346633452a';
-    const url = 'https://gameportal-staging.tiger-games.com/api/oauth/access_token';
+    const url = `${this.config.baseUrl}/api/oauth/access_token`;
     const headers = {
       'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: authorizationToken,
     };
 
     const data = qs.stringify({
-      password: 'fZEFsQrvPs',
-      client_secret: '7wXZqpjYhQs5xpcfic2qg3QpnNJXJyxjtA1VyGc8',
-      client_id: TigerGamesComponent.getClientId(),
-      username: 'betswapp@tiger-games.com',
+      password: this.config.clientPassword,
+      client_secret: this.config.clientSecret,
+      client_id: this.getClientId(),
+      username: this.config.username,
       grant_type: 'password',
     });
 
@@ -131,7 +132,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   }
 
   async gameLaunch(input: CreateCasinoSessionInput, token: string) {
-    const url = 'https://gameportal-staging.tiger-games.com/api/game/launchurl';
+    const url = `${this.config.baseUrl}/api/game/launchurl`;
     const headers = {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -155,7 +156,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     const isDemoMode = isDemo || false;
 
     const formData = new URLSearchParams();
-    formData.append('client_id', TigerGamesComponent.getClientId(currencyCode));
+    formData.append('client_id', this.getClientId(currencyCode));
     formData.append('client_player_id', clientPlayerId);
     formData.append('game_code', gameCode);
     formData.append('demo', isDemoMode.toString());
@@ -356,24 +357,15 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     };
   }
 
-  static getClientId(currencyCode: string = ''): string {
-    switch (currencyCode) {
-      case 'PHP':
-        return '11114';
-      case 'BRL':
-        return '11113';
-      case 'NGN':
-        return '11112';
-      case 'INR':
-        return '11111';
-      case 'EUR':
-        return '11110';
-      case 'JPY':
-        return '11108';
-      case 'USD':
-        return '11101';
-      default:
-        return '11101';
+  getClientId(currencyCode: string = ''): string {
+    if (this.config[`client${currencyCode}Id`]) {
+      return this.config[`client${currencyCode}Id`];
     }
+
+    return this.config.clientId;
+  }
+
+  getClientApiKey(): string {
+    return this.config.clientApiKey;
   }
 }
