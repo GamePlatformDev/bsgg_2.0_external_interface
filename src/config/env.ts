@@ -123,6 +123,84 @@ const config = convict({
     },
   },
 
+  tigerGames: {
+    baseUrl: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_URL',
+    },
+    clientApiKey: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_API_KEY',
+    },
+    clientPassword: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_PASSWORD',
+    },
+    clientSecret: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_SECRET',
+    },
+    clientId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_ID',
+    },
+    username: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_USERNAME',
+    },
+    accessToken: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_ACCESS_TOKEN',
+    },
+    clientUSDId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_USD_ID',
+    },
+    clientEURId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_EUR_ID',
+    },
+    clientINRId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_INR_ID',
+    },
+    clientNGNId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_NGN_ID',
+    },
+    clientBRLId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_BRL_ID',
+    },
+    clientPHPId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_PHP_ID',
+    },
+    clientJPYId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_JPY_ID',
+    },
+    clientBDTId: {
+      format: String,
+      default: '',
+      env: 'TIGERGAMES_CLIENT_BDT_ID',
+    },
+  },
+
   astroPay: {
     apiKey: {
       doc: 'AstroPay ApiKey',
