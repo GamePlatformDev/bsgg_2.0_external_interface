@@ -29,12 +29,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   private cmsCache: { version: number | null; exp: number } = { version: null, exp: 0 };
 
   private static defaultTTL = 600;
-  constructor(
-    config: TigerGamesComponentConfig,
-    betswap: BetswapComponent,
-    rpc: RpcComponent,
-    redis: RedisComponent,
-  ) {
+  constructor(config: any, betswap: BetswapComponent, rpc: RpcComponent, redis: RedisComponent) {
     this.logger = new Logger('TigerGamesAdapter');
     this.betswap = betswap;
 
