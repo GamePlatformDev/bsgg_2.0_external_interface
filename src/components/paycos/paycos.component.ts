@@ -84,14 +84,29 @@ export class PaycosComponent {
         redirectFailUrl: defaultReturnUrl,
       };
 
-      this.logger.info(`Deposit data: ${JSON.stringify(depositData)}`);
       this.logger.info(`Request Data: ${JSON.stringify(requestData)}`);
 
       const response = await this.apiClient.post('/api/v1/init/pay', requestData);
 
+      if (depositData.currency === "INR" && response.data){
+        const url = response.data?.host_to_host_url
+        const postResponse = await axios.post(url, {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+        const postResponseData = postResponse.data
+        this.logger.info(JSON.stringify(postResponseData));
+        return {
+          ...postResponseData,
+          payment_page_url: {
+            methods: {
+              i_upi: postResponseData.processingUrl
+            }
+          }
+        }
+      }
       this.logger.info(JSON.stringify(response.data));
-
-      return response.data;
     } catch (e) {
       this.logger.error((e as Error).message);
     }
