@@ -176,10 +176,11 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
     console.log('TigergameLaunch formData ', formData);
     console.log('TigergameLaunch token ', token);
+    console.log('TigergameLaunch all formData parameters:', formData.toString());
 
     try {
       const response = await axios.post(url, formData, { headers });
-      console.log('Response:', response.data);
+      console.log('TigergameLaunch Response:', response.data);
       return response.data;
     } catch (error: any) {
       console.error('Error launching game:', error.response ? error.response.data : error.message);
