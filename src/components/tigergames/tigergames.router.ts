@@ -123,7 +123,7 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       const body = request.body;
-      console.log('/tigergames/player', JSON.stringify(body, null, 2));
+      console.log('tigergames fund', JSON.stringify(body, null, 2));
 
       //@ts-ignore
       const { access_token, hashkey } = body;
