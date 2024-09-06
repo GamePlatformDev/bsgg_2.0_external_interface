@@ -88,23 +88,23 @@ export class PaycosComponent {
 
       const response = await this.apiClient.post('/api/v1/init/pay', requestData);
 
-      if (depositData.currency === "INR" && response.data){
-        const url = response.data?.host_to_host_url
+      if (depositData.currency === 'INR' && response.data) {
+        const url = response.data?.host_to_host_url.i_upi;
         const postResponse = await axios.post(url, {
           headers: {
             'Content-Type': 'application/json',
           },
         });
-        const postResponseData = postResponse.data
+        const postResponseData = postResponse.data;
         this.logger.info(JSON.stringify(postResponseData));
         return {
           ...postResponseData,
           payment_page_url: {
             methods: {
-              i_upi: postResponseData.processingUrl
-            }
-          }
-        }
+              i_upi: postResponseData.processingUrl,
+            },
+          },
+        };
       }
       this.logger.info(JSON.stringify(response.data));
     } catch (e) {
