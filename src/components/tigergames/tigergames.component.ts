@@ -227,17 +227,17 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       console.log('processPlay casinoRequest, ', casinoRequest);
       const game = casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
 
-      // if (casinoRequest.fundtransferrequest.fundinfo.amount == 0) {
-      //   const balanceData = await this.processPlayer({
-      //     client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
-      //     game,
-      //   });
+      if (casinoRequest.fundtransferrequest.fundinfo.amount == 0) {
+        const balanceData = await this.processPlayer({
+          client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
+          game,
+        });
 
-      //   return {
-      //     status: 200,
-      //     balance: balanceData.balance,
-      //   };
-      // }
+        return {
+          status: 200,
+          balance: balanceData.balance,
+        };
+      }
 
       const clientPlayerId = casinoRequest.fundtransferrequest.playerinfo.client_player_id;
 
