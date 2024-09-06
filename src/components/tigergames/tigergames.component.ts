@@ -133,8 +133,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       'Content-Type': 'application/x-www-form-urlencoded',
     };
 
-    console.log('gameLaunch');
-    console.log(input);
+    // console.log('gameLaunch');
+    // console.log(input);
 
     const {
       currencyCode,
@@ -174,7 +174,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       }),
     );
 
-    console.log(formData);
+    console.log('TigergameLaunch formData ', formData);
+    console.log('TigergameLaunch token ', token);
 
     try {
       const response = await axios.post(url, formData, { headers });
