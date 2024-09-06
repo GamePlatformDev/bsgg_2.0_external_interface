@@ -313,7 +313,7 @@ export class InterkassaComponent {
       const params = {
         ...commonParams,
         ...(cashoutData.method === 'eubanking' ||
-        cashoutData.method?.toLowerCase() === 'bank transfer'
+        cashoutData.method?.toLowerCase()?.includes('bank')
           ? euBankingDetails
           : cardDetails),
       };
