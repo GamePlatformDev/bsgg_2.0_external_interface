@@ -133,7 +133,7 @@ export class PaycosComponent {
       if (payoutResponse.data.success) {
         const hostToHostUrls = payoutResponse.data.host_to_host_url || {};
 
-        const payoutMethods = ['pix', 'gcash', 'o_pay', 'imps'];
+        const payoutMethods = ['pix', 'gcash', 'o_pay', 'imps', 'i_imps'];
 
         for (const method of payoutMethods) {
           if (hostToHostUrls[method]) {
