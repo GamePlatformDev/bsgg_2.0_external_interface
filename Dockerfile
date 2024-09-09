@@ -3,7 +3,7 @@ WORKDIR /app
 COPY ./package.json ./
 COPY ./yarn.lock ./
 RUN apk update && apk add --no-cache python3 make g++
-RUN yarn install
+RUN yarn install && yarn fix:vulnerabilities
 COPY . .
 
 RUN yarn build
