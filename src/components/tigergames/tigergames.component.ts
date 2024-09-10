@@ -262,7 +262,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         walletCurrencyCode,
         gameCurrencyCode,
         game: casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid,
-        finished: true,
+        finished: casinoRequest.fundtransferrequest.fundinfo.endround || false,
         service: 'tigergames',
         gameId: roundId || transactionId || casinoRequest.gamedetails.gameid,
         actions: [
