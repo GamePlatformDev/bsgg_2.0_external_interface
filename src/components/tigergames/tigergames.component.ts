@@ -224,7 +224,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   async processPlay(request: any): Promise<any> {
     const casinoRequest = TigerGamesComponent.convertRequest(request);
     try {
-      console.log('processPlay casinoRequest, ', casinoRequest);
+      console.log('processPlay casinoRequest ', JSON.stringify(casinoRequest));
       const game = casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
 
       if (casinoRequest.fundtransferrequest.fundinfo.amount == 0) {
