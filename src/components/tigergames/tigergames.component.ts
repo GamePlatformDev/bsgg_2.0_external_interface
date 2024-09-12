@@ -151,7 +151,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     const isDemoMode = isDemo || false;
 
     const formData = new URLSearchParams();
-    formData.append('client_id', this.getClientId(currencyCode));
+    formData.append('client_id', this.getClientId(gameCurrencyCode));
     formData.append('client_player_id', clientPlayerId);
     formData.append('game_code', gameCode);
     formData.append('demo', isDemoMode.toString());
