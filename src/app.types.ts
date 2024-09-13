@@ -12,6 +12,7 @@ import { PayazaComponent } from '@bsgg/components/payaza';
 import { PaycosComponent } from '@bsgg/components/paycos';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PittbossComponent } from '@bsgg/components/pittboss';
+import { VpayComponent } from '@bsgg/components/vpay';
 import { FastifyInstance } from 'fastify';
 
 import { BitbloxComponent } from './components/bitblox';
@@ -21,8 +22,8 @@ import { TigerGamesComponent } from './components/tigergames';
 
 export type AppServer = FastifyInstance & {
   redis?: RedisComponent;
-  tigerGames?: TigerGamesComponent;
   softswiss?: SoftswissComponent;
+  tigerGames?: TigerGamesComponent;
   betswap?: BetswapComponent;
   astroPay?: AstroPayComponent;
   payKassma?: PaykassmaComponent;
@@ -35,6 +36,7 @@ export type AppServer = FastifyInstance & {
   betapay?: BetapayComponent;
   interkassa?: InterkassaComponent;
   mid88?: Mid88Component;
+  vpay?: VpayComponent;
   authorization?: AuthorizationComponent;
   gr8?: GR8Component;
   kyc?: KYCComponent;

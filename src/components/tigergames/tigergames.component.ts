@@ -151,7 +151,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     const isDemoMode = isDemo || false;
 
     const formData = new URLSearchParams();
-    formData.append('client_id', this.getClientId(currencyCode));
+    formData.append('client_id', this.getClientId(gameCurrencyCode));
     formData.append('client_player_id', clientPlayerId);
     formData.append('game_code', gameCode);
     formData.append('demo', isDemoMode.toString());
@@ -224,7 +224,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   async processPlay(request: any): Promise<any> {
     const casinoRequest = TigerGamesComponent.convertRequest(request);
     try {
-      console.log('processPlay casinoRequest, ', casinoRequest);
+      console.log('processPlay casinoRequest ', JSON.stringify(casinoRequest));
       const game = casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
 
       // if (casinoRequest.fundtransferrequest.fundinfo.amount == 0) {
@@ -262,7 +262,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         walletCurrencyCode,
         gameCurrencyCode,
         game: casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid,
-        finished: true,
+        finished: casinoRequest.fundtransferrequest.fundinfo.endround || false,
         service: 'tigergames',
         gameId: roundId || transactionId || casinoRequest.gamedetails.gameid,
         actions: [
