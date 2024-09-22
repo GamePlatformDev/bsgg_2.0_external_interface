@@ -29,7 +29,6 @@ import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import { TigerGamesComponent, TigerGamesRouter } from '@bsgg/components/tigergames';
 import { TwitterComponent } from '@bsgg/components/twitter';
-import { VpayComponent, VpayRouter } from '@bsgg/components/vpay';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
 import { bitgoConfig } from '@bsgg/config/bitgo';
 import { Logger } from '@bsgg/lib/logger';
