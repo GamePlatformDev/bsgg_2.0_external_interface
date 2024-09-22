@@ -112,6 +112,45 @@ export class PaycosComponent {
     }
   }
 
+  // public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
+  //   const defaultReturnUrl = 'https://betswap.gg';
+  //   try {
+  //     const cashoutObject = {
+  //       ...cashoutData,
+  //       product: 'Payment',
+  //       amount: Math.floor(cashoutData.amount * 100),
+  //       callback_url: this.payoutCallbackUrl,
+  //       return_url: defaultReturnUrl,
+  //       redirect_fail_url: defaultReturnUrl,
+  //       redirect_success_url: defaultReturnUrl,
+  //       locale: 'en',
+  //     };
+  //
+  //     this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
+  //
+  //     const payoutResponse = await this.apiClient.post('api/v1/init/payout', cashoutObject);
+  //
+  //     if (payoutResponse.data.success) {
+  //       const hostToHostUrls = payoutResponse.data.host_to_host_url || {};
+  //
+  //       const payoutMethods = ['pix', 'gcash', 'o_pay', 'imps', 'i_imps'];
+  //
+  //       for (const method of payoutMethods) {
+  //         if (hostToHostUrls[method]) {
+  //           this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse.data)}`);
+  //           await this.sendHostToHostRequest(hostToHostUrls[method], JSON.stringify({}));
+  //         }
+  //       }
+  //     }
+  //
+  //     this.logger.info(`Payout request ${JSON.stringify(payoutResponse.data)}`);
+  //     return payoutResponse.data;
+  //   } catch (error) {
+  //     this.logger.error((error as Error).message);
+  //     throw error;
+  //   }
+  // }
+
   public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
     const defaultReturnUrl = 'https://betswap.gg';
     try {
@@ -132,21 +171,34 @@ export class PaycosComponent {
 
       if (payoutResponse.data.success) {
         const hostToHostUrls = payoutResponse.data.host_to_host_url || {};
-
         const payoutMethods = ['pix', 'gcash', 'o_pay', 'imps', 'i_imps'];
 
-        for (const method of payoutMethods) {
-          if (hostToHostUrls[method]) {
-            this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse.data)}`);
-            await this.sendHostToHostRequest(hostToHostUrls[method], JSON.stringify({}));
-          }
-        }
+        // Collect promises for all host-to-host requests, with individual error handling
+        const hostToHostPromises = payoutMethods
+          .filter((method) => hostToHostUrls[method]) // Filter out methods without a URL
+          .map(async (method) => {
+            try {
+              this.logger.info(
+                `Sending Paycos payout request to ${method}: ${hostToHostUrls[method]}`,
+              );
+              return await this.sendHostToHostRequest(hostToHostUrls[method], JSON.stringify({}));
+            } catch (error) {
+              // Log the error but don't interrupt the other requests
+              this.logger.error(
+                `Failed to send payout request for ${method}: ${(error as Error).message}`,
+              );
+              return null; // Optionally return null or other placeholder to handle the failure
+            }
+          });
+
+        // Wait for all host-to-host requests to complete in parallel, regardless of individual failures
+        await Promise.all(hostToHostPromises);
       }
 
-      this.logger.info(`Payout request ${JSON.stringify(payoutResponse.data)}`);
+      this.logger.info(`Payout response: ${JSON.stringify(payoutResponse.data)}`);
       return payoutResponse.data;
     } catch (error) {
-      this.logger.error((error as Error).message);
+      this.logger.error(`Cashout request failed: ${(error as Error).message}`);
       throw error;
     }
   }
