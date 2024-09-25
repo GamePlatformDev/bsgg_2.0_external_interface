@@ -119,7 +119,8 @@ export class Mid88Component {
         ...cashoutData,
         callbackUrl: this.payoutCallbackUrl,
         returnUrl: defaultReturnUrl,
-        midId: this.determineMidId(cashoutData.paymentMethod),
+        method: 'UPI',
+        // midId: this.determineMidId(cashoutData.paymentMethod),
       };
 
       this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
