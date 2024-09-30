@@ -29,7 +29,7 @@ export const BaseCoins: { [network: string]: BaseCoin } = {
 };
 
 export const TestBaseCoins: { [network: string]: BaseCoin } = {
-  ETH: { id: 'gteth', decimals: 18, name: 'ETH', gasTank: true, deposit: false, withdraw: false },
+  ETH: { id: 'hteth', decimals: 18, name: 'ETH', gasTank: true, deposit: false, withdraw: false },
   POLYGON: {
     id: 'tpolygon',
     decimals: 18,
