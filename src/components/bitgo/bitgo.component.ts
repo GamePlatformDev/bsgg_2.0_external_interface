@@ -12,6 +12,7 @@ import {
   BitgoPublicWallet,
   BitgoRecipient,
   BitgoTransfer,
+  BitgoTransferEntry,
   BitgoTransferState,
   BitgoWallet,
   CheckTransferInput,
@@ -27,6 +28,7 @@ import {
   PubicBitgoNetwork,
   PublicCoinBalance,
   SystemInfoResponse,
+  TransactionEntry,
   TransactionResponse,
   TransactionStatus,
   TransferEventBody,
@@ -261,6 +263,7 @@ export class BitgoComponent implements BitgoInterface {
       usdAmount: 0,
       fee: 0,
       status: BitgoComponent.stateToStatusMap[transfer.state],
+      entries: [],
     };
   }
 
@@ -318,7 +321,37 @@ export class BitgoComponent implements BitgoInterface {
       return { code: ProcessTransferResult.UnsupportedCoin };
     }
 
-    const { id, txid, type, sequenceId, label, feeString, payGoFeeString } = transfer;
+    const { id, txid, type, sequenceId, feeString, payGoFeeString } = transfer;
+
+    const labeledEntries = transfer.entries.filter(
+      ({ label, value, failed }) => label && value && !failed,
+    );
+
+    if (type === 'receive' && !labeledEntries.length)
+      return { code: ProcessTransferResult.MissingDepositAddress };
+
+    const isSolDeposit = type === 'receive' && wallet.network === 'SOL';
+
+    const entries = await mapSeries(labeledEntries, async (entry: BitgoTransferEntry) => {
+      const { valueString, label, address } = entry;
+      const amount = +formatUnits(valueString, coin.decimals);
+      const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
+      const originalAddress = isSolDeposit
+        ? await this.getOriginalAddress({ wallet: wallet.id, coin: coin.id, label: <string>label })
+        : null;
+      if (originalAddress) {
+        this.logger.debug(
+          `Original deposit address detected: ${originalAddress?.address ?? 'N/A'}`,
+        );
+      }
+      return <TransactionEntry>{
+        label,
+        address: originalAddress?.address ?? address,
+        amount,
+        usdAmount,
+      };
+    });
+
     const valueString =
       type === 'receive' ? transfer.baseValueWithoutFeesString : transfer.valueString;
     const amount = +formatUnits(valueString, coin.decimals);
@@ -328,22 +361,7 @@ export class BitgoComponent implements BitgoInterface {
       formatUnits(payGoFeeString, baseCoin.decimals),
     );
 
-    if (type === 'receive' && !label) return { code: ProcessTransferResult.MissingDepositAddress };
-    const labeledEntry = transfer.entries.find((entry) => entry.label === label);
-
-    if (type === 'receive' && !labeledEntry)
-      return { code: ProcessTransferResult.MissingDepositAddress };
     if (type === 'receive' && !amount) return { code: ProcessTransferResult.ZeroAmount };
-    let originalAddress: BitgoAddress | null = null;
-    if (type === 'receive' && wallet.network === 'SOL') {
-      this.logger.info('Getting original deposit address');
-      originalAddress = await this.getOriginalAddress({
-        wallet: wallet.id,
-        coin: coin.id,
-        label: <string>label,
-      });
-      this.logger.info(`Original deposit address: ${originalAddress?.address ?? 'N/A'}`);
-    }
 
     const payload: TransactionResponse = {
       id,
@@ -353,12 +371,12 @@ export class BitgoComponent implements BitgoInterface {
       feeCoinName: baseCoin.name,
       wallet: wallet.id,
       network: wallet.network,
-      address: originalAddress?.address ?? labeledEntry?.address,
       amount,
       usdAmount,
       fee,
       sequenceId,
       status: BitgoComponent.stateToStatusMap[transfer.state],
+      entries,
     };
 
     let response: ProcessTransferResponse = { code: ProcessTransferResult.UnknownTx };
