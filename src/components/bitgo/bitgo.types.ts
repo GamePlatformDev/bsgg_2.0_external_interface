@@ -132,7 +132,7 @@ export type BitgoTransferEntry = {
   valueString: string;
   token: string;
   label?: string;
-  failed: boolean;
+  failed?: boolean;
 };
 
 export enum BitgoTransferState {
@@ -174,11 +174,17 @@ export enum ProcessTransferResult {
   Processed = 'Processed',
 }
 
+export type ProcessTransferEntryResponse = {
+  label: string;
+  code: ProcessTransferResult;
+  id?: string;
+};
+
 export type ProcessTransferResponse = {
   code: ProcessTransferResult | string;
-  id?: string;
   type?: 'Deposit' | 'Withdraw' | 'Consolidation' | 'Unknown';
   status?: string;
+  entries?: ProcessTransferEntryResponse[];
 };
 
 export enum TransactionStatus {
@@ -186,6 +192,13 @@ export enum TransactionStatus {
   Confirmed = 'Confirmed',
   Failed = 'Failed',
 }
+
+export type TransactionEntry = {
+  label: string;
+  address: string;
+  amount: number;
+  usdAmount: number;
+};
 
 export type TransactionResponse = {
   id: string;
@@ -195,12 +208,12 @@ export type TransactionResponse = {
   feeCoinName: string;
   wallet: string;
   network: string;
-  address?: string;
   amount: number;
   usdAmount: number;
   fee: number;
   sequenceId: string;
   status: TransactionStatus;
+  entries: TransactionEntry[];
 };
 
 export type CheckTransferInput = {
