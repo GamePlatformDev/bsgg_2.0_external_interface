@@ -51,22 +51,16 @@ export class MandatoComponent {
   }
 
   public async init(): Promise<void> {
-    this.rpc.registerHandler(RpcCommand.RequestMandatoDeposit, async (data: unknown) => {
-      const { depositData } = data as {
-        depositData: RequestDeposit;
-      };
-
-      this.logger.info(`Received data: ${JSON.stringify(data)}`);
-
-      return this.requestDeposit(depositData);
-    });
+    this.rpc.registerHandler(RpcCommand.RequestMandatoDeposit, (data) =>
+      this.requestDeposit(data as RequestDeposit),
+    );
   }
 
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
     try {
       this.logger.info(`Request deposit data: ${JSON.stringify(depositData)}`);
       const loginResponse = await this.performLoginRequest(depositData);
-      this.logger.info(`Request deposit data: ${JSON.stringify(loginResponse)}`);
+      this.logger.info(`Request response data: ${JSON.stringify(loginResponse)}`);
       if (loginResponse?.PaymentAuthCode) {
         return this.performTransactionRequest(loginResponse.PaymentAuthCode, depositData);
       }
