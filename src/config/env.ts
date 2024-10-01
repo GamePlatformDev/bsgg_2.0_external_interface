@@ -613,6 +613,44 @@ const config = convict({
       env: 'VPAY_RETURN_URL',
     },
   },
+  mandato: {
+    apiUsername: {
+      doc: 'Mandato API Username',
+      format: String,
+      default: '',
+      env: 'MANDATO_API_USERNAME',
+    },
+    apiPassword: {
+      doc: 'Mandato API Password',
+      format: String,
+      default: '',
+      env: 'MANDATO_API_PASSWORD',
+    },
+    baseURL: {
+      doc: 'MANDATO baseURL',
+      format: String,
+      default: 'https://pay65.mandato.global',
+      env: 'MANDATO_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'MANDATO callback url',
+      format: String,
+      default: '',
+      env: 'MANDATO_PAYIN_CALLBACK_URL',
+    },
+    returnUrl: {
+      doc: 'MANDATO return url',
+      format: String,
+      default: '',
+      env: 'MANDATO_RETURN_URL',
+    },
+    test: {
+      doc: 'MANDATO test',
+      format: String,
+      default: '',
+      env: 'MANDATO_TEST',
+    },
+  },
   oddin: {
     ipList: {
       doc: 'Oddin whitelisted urls',

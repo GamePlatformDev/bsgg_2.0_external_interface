@@ -74,6 +74,9 @@ export enum RpcCommand {
 
   // KYC verification
   GetSumSubAccessToken = 'GetSumSubAccessToken',
+
+  //Mandato
+  RequestMandatoDeposit = 'RequestMandatoDeposit',
 }
 
 export type RpcErrorResponse = {
