@@ -11,6 +11,8 @@ import { RabbitmqComponent } from '@bsgg/components/common/rabbitmq';
 import { RedisComponent } from '@bsgg/components/common/redis';
 import { RpcComponent } from '@bsgg/components/common/rpc';
 import { CurrencyComponent } from '@bsgg/components/currency';
+import { FastTrackComponent } from '@bsgg/components/fast-track/fast-track.component';
+import { FastTrackRouter } from '@bsgg/components/fast-track/fast-track.routes';
 import { FingerprintComponent } from '@bsgg/components/fingerprint';
 import { GR8Component, GR8Router } from '@bsgg/components/gr8';
 import { InstagramComponent } from '@bsgg/components/instagram';
@@ -75,6 +77,7 @@ export default class App {
   private readonly kyc: KYCComponent;
   private readonly vpay: VpayComponent;
   private readonly mandato: MandatoComponent;
+  private readonly fastTrack: FastTrackComponent;
 
   constructor() {
     this.server = Fastify({
@@ -118,6 +121,7 @@ export default class App {
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
     this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
     this.mandato = new MandatoComponent(this.rpc, this.betswap);
+    this.fastTrack = new FastTrackComponent(this.rabbitmq);
 
     this.server.addHook('onRequest', async (request, reply) => {
       this.logger.info(`Incoming request: ${request.method} ${request.url}`);
@@ -170,6 +174,7 @@ export default class App {
     this.server.decorate('gr8', this.gr8);
     this.server.decorate('kyc', this.kyc);
     this.server.decorate('mandato', this.mandato);
+    this.server.decorate('fastTrack', this.fastTrack);
   }
 
   private async registerRouters() {
@@ -192,6 +197,7 @@ export default class App {
     this.server.register(GR8Router, { prefix: '/gr8' });
     this.server.register(KYCRouter, { prefix: '/kyc' });
     this.server.register(MandatoRouter, { prefix: '/mandato' });
+    this.server.register(FastTrackRouter, { prefix: '/fast-track' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -220,6 +226,7 @@ export default class App {
     await this.gr8.init();
     await this.kyc.init();
     await this.mandato.init();
+    await this.fastTrack.init();
   }
 
   /**

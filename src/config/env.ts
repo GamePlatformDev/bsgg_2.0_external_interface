@@ -1027,6 +1027,14 @@ const config = convict({
       env: 'SUM_SUB_APP_TOKEN',
     },
   },
+  fastTrack: {
+    apiKey: {
+      doc: `FastTrack API Key`,
+      format: String,
+      default: 'tyuuy67868630120$%7979',
+      env: 'FAST_TRACK_API_KEY',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });
