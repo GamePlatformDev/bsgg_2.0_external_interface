@@ -84,7 +84,7 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
   app.get<{ Params: { userid: string } }>(
     '/userconsents/:userid',
     {
-      // schema: userConsentsSchema,
+      schema: userConsentsSchema,
       preHandler,
     },
     async (request, reply) => {
