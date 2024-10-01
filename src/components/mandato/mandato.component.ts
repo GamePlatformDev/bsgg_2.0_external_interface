@@ -2,236 +2,118 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import {
   CallbackBody,
-  CashOutCallbackBody,
-  RequestCashout,
+  LoginResponse,
   RequestDeposit,
-} from '@bsgg/components/paycos/paycos.types';
+} from '@bsgg/components/mandato/mandato.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
-import axios, { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
-export class PaycosComponent {
+export class MandatoComponent {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
   private readonly betswap: BetswapComponent;
   private apiClient: AxiosInstance;
-  private payinCallbackUrl: string;
-  private payoutCallbackUrl: string;
+  private readonly payinCallbackUrl: string;
+  private readonly defaultReturnUrl: string = 'https://betswap.gg';
+  private readonly loginEndpoint: string = '/gateway/v1/login.php?scope=trx';
+  private readonly transactionEndpoint: string = '/gateway/v1/trxrequest.php';
 
   constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.rpc = rpc;
     this.betswap = betswap;
-    this.logger = new Logger('paycos');
-    this.payinCallbackUrl = config.get('paycos.payinCallbackUrl');
-    this.payoutCallbackUrl = config.get('paycos.payoutCallbackUrl');
-    this.apiClient = axios.create({
-      baseURL: config.get('paycos.baseURL'),
+    this.logger = new Logger('mandato');
+    this.payinCallbackUrl = config.get('mandato.payinCallbackUrl');
+
+    this.apiClient = this.createApiClient();
+    this.logger.info(
+      `Initialized MandatoComponent with base URL: ${config.get('mandato.baseURL')}`,
+    );
+  }
+
+  private createApiClient(): AxiosInstance {
+    const client = axios.create({
+      baseURL: config.get('mandato.baseURL'),
     });
-    this.logger.info(`base url: ${config.get('paycos.baseURL')}`);
-    this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
+    client.interceptors.request.use(this.requestInterceptor.bind(this));
+    return client;
   }
 
   private requestInterceptor(
     requestConfig: InternalAxiosRequestConfig,
   ): InternalAxiosRequestConfig {
-    const currency = requestConfig.data.currency;
-    const token = this.getToken(currency);
+    requestConfig.headers.set('Content-Type', 'application/json');
+    requestConfig.headers.set('Accept', 'application/json');
 
-    requestConfig.headers['Content-Type'] = 'application/json';
-    requestConfig.headers['Accept'] = 'application/json';
-    requestConfig.headers['Authorization'] = `Bearer ${token}`;
-
-    this.logger.info(JSON.stringify(requestConfig.headers));
+    this.logger.debug(`Request headers: ${JSON.stringify(requestConfig.headers)}`);
 
     return requestConfig;
   }
 
-  private getToken(currency: string): string {
-    const tokenConfigs = {
-      PHP: config.get('paycos.phpToken'),
-      INR: config.get('paycos.inrToken'),
-      CLP: config.get('paycos.clpToken'),
-      default: config.get('paycos.token'),
-    };
+  public async init(): Promise<void> {
+    this.rpc.registerHandler(RpcCommand.RequestMandatoDeposit, async (data: unknown) => {
+      const { depositData } = data as {
+        depositData: RequestDeposit;
+      };
 
-    return tokenConfigs[currency] || tokenConfigs['default'];
-  }
-  async init() {
-    this.rpc.registerHandler(RpcCommand.RequestPaycosDeposit, (data) =>
-      this.requestDeposit(data as RequestDeposit),
-    );
-
-    this.rpc.registerHandler(RpcCommand.RequestPaycosCashout, (data) =>
-      this.requestCashout(data as RequestCashout),
-    );
-
-    this.rpc.registerHandler(RpcCommand.GetPaycosTransactionStatus, (paymentToken) =>
-      this.getTransactionStatus(paymentToken as string),
-    );
-
-    this.rpc.registerHandler(RpcCommand.GetPaycosMerchantBalance, () => this.getMerchantBalance());
+      return this.requestDeposit(depositData);
+    });
   }
 
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
-    const defaultReturnUrl = 'https://betswap.gg';
-
     try {
-      const requestData = {
-        ...depositData,
-        amount: depositData.amount * 100,
-        callback_url: this.payinCallbackUrl,
-        redirectSuccessUrl: defaultReturnUrl,
-        redirectFailUrl: defaultReturnUrl,
-      };
-
-      this.logger.info(`Request Data: ${JSON.stringify(requestData)}`);
-
-      const response = await this.apiClient.post('/api/v1/init/pay', requestData);
-
-      if (depositData.currency === 'INR' && response.data) {
-        const url = response.data?.host_to_host_url.i_upi;
-        const postResponse = await axios.post(url, {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-        const postResponseData = postResponse.data;
-        this.logger.info(JSON.stringify(postResponseData));
-        return {
-          ...postResponseData,
-          payment_page_url: {
-            methods: {
-              i_upi: postResponseData.processingUrl,
-            },
-          },
-        };
+      const loginResponse = await this.performLoginRequest(depositData);
+      if (loginResponse?.PaymentAuthCode) {
+        return this.performTransactionRequest(loginResponse.PaymentAuthCode, depositData);
       }
-      this.logger.info(JSON.stringify(response.data));
-    } catch (e) {
-      this.logger.error((e as Error).message);
-    }
-  }
-
-  // public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
-  //   const defaultReturnUrl = 'https://betswap.gg';
-  //   try {
-  //     const cashoutObject = {
-  //       ...cashoutData,
-  //       product: 'Payment',
-  //       amount: Math.floor(cashoutData.amount * 100),
-  //       callback_url: this.payoutCallbackUrl,
-  //       return_url: defaultReturnUrl,
-  //       redirect_fail_url: defaultReturnUrl,
-  //       redirect_success_url: defaultReturnUrl,
-  //       locale: 'en',
-  //     };
-  //
-  //     this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
-  //
-  //     const payoutResponse = await this.apiClient.post('api/v1/init/payout', cashoutObject);
-  //
-  //     if (payoutResponse.data.success) {
-  //       const hostToHostUrls = payoutResponse.data.host_to_host_url || {};
-  //
-  //       const payoutMethods = ['pix', 'gcash', 'o_pay', 'imps', 'i_imps'];
-  //
-  //       for (const method of payoutMethods) {
-  //         if (hostToHostUrls[method]) {
-  //           this.logger.info(`Paycos payout response ${JSON.stringify(payoutResponse.data)}`);
-  //           await this.sendHostToHostRequest(hostToHostUrls[method], JSON.stringify({}));
-  //         }
-  //       }
-  //     }
-  //
-  //     this.logger.info(`Payout request ${JSON.stringify(payoutResponse.data)}`);
-  //     return payoutResponse.data;
-  //   } catch (error) {
-  //     this.logger.error((error as Error).message);
-  //     throw error;
-  //   }
-  // }
-
-  public async requestCashout(cashoutData: RequestCashout): Promise<unknown> {
-    const defaultReturnUrl = 'https://betswap.gg';
-    try {
-      const cashoutObject = {
-        ...cashoutData,
-        product: 'Payment',
-        amount: Math.floor(cashoutData.amount * 100),
-        callback_url: this.payoutCallbackUrl,
-        return_url: defaultReturnUrl,
-        redirect_fail_url: defaultReturnUrl,
-        redirect_success_url: defaultReturnUrl,
-        locale: 'en',
-      };
-
-      this.logger.info(`Payout request ${JSON.stringify(cashoutObject)}`);
-
-      const payoutResponse = await this.apiClient.post('api/v1/init/payout', cashoutObject);
-
-      if (payoutResponse.data.success) {
-        const hostToHostUrls = payoutResponse.data.host_to_host_url || {};
-        const payoutMethods = ['pix', 'gcash', 'o_pay', 'imps', 'i_imps'];
-
-        // Collect promises for all host-to-host requests, with individual error handling
-        const hostToHostPromises = payoutMethods
-          .filter((method) => hostToHostUrls[method]) // Filter out methods without a URL
-          .map(async (method) => {
-            try {
-              this.logger.info(
-                `Sending Paycos payout request to ${method}: ${hostToHostUrls[method]}`,
-              );
-              return await this.sendHostToHostRequest(hostToHostUrls[method], JSON.stringify({}));
-            } catch (error) {
-              // Log the error but don't interrupt the other requests
-              this.logger.error(
-                `Failed to send payout request for ${method}: ${(error as Error).message}`,
-              );
-              return null; // Optionally return null or other placeholder to handle the failure
-            }
-          });
-
-        // Wait for all host-to-host requests to complete in parallel, regardless of individual failures
-        await Promise.all(hostToHostPromises);
-      }
-
-      this.logger.info(`Payout response: ${JSON.stringify(payoutResponse.data)}`);
-      return payoutResponse.data;
+      throw new Error('No PaymentAuthCode received from login response');
     } catch (error) {
-      this.logger.error(`Cashout request failed: ${(error as Error).message}`);
+      this.logger.error('Request deposit failed:', (error as Error).message);
       throw error;
     }
   }
 
-  private async sendHostToHostRequest(pixUrl: string, pixData: string): Promise<AxiosResponse> {
-    try {
-      return await axios.post(pixUrl, pixData, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-    } catch (error) {
-      this.logger.error((error as Error).message);
-      throw error;
-    }
-  }
+  private async performLoginRequest(depositData: RequestDeposit): Promise<LoginResponse> {
+    const loginRequestData = {
+      ApiUserName: config.get('mandato.apiUsername'),
+      ApiPassword: config.get('mandato.apiPassword'),
+      Amount: depositData.Amount,
+      Currency: depositData.Currency,
+      MerchantTransactionID: depositData.MerchantTransactionID,
+      RedirectUrl: this.defaultReturnUrl,
+      callbackUrl: this.payinCallbackUrl,
+      TrxType: 'DirectBanking',
+      Test: config.get('mandato.test'),
+    };
 
-  public async getTransactionStatus(paymentToken: string): Promise<unknown> {
-    const response = await this.apiClient.get(`/api/v2/merchant/payment/${paymentToken}`);
+    this.logger.info(`Sending login request: ${JSON.stringify(loginRequestData)}`);
+
+    const response = await this.apiClient.post(this.loginEndpoint, loginRequestData);
+    this.logger.debug(`Login response: ${JSON.stringify(response.data)}`);
     return response.data;
   }
 
-  public async getMerchantBalance(): Promise<unknown> {
-    const response = await this.apiClient.get('/api/v1/balance');
+  private async performTransactionRequest(
+    authCode: string,
+    depositData: RequestDeposit,
+  ): Promise<unknown> {
+    const transactionRequestData = {
+      ...depositData,
+      callbackUrl: this.payinCallbackUrl,
+      redirectSuccessUrl: this.defaultReturnUrl,
+      redirectFailUrl: this.defaultReturnUrl,
+      Ptoken: authCode,
+    };
+
+    this.logger.info(`Sending transaction request with authCode: ${authCode}`);
+
+    const response = await this.apiClient.post(this.transactionEndpoint, transactionRequestData);
+    this.logger.debug(`Transaction response: ${JSON.stringify(response.data)}`);
     return response.data;
   }
 
   public async callBackHandler(callbackData: CallbackBody): Promise<void> {
-    this.logger.info(JSON.stringify(callbackData));
-    await this.betswap.processPaycosDeposit<unknown>(callbackData);
-  }
-
-  public async cashOutCallBackHandler(data: CashOutCallbackBody): Promise<void> {
-    await this.betswap.processPaycosWithdrawal<unknown>(data);
+    this.logger.info(`Processing callback data: ${JSON.stringify(callbackData)}`);
+    await this.betswap.processMandatoDeposit<unknown>(callbackData);
   }
 }
