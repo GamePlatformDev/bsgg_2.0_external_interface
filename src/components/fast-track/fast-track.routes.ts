@@ -72,7 +72,7 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
           return reply.code(404).send({ error: 'User not found' });
         }
 
-        return reply.code(200).send({ blocks });
+        return reply.code(200).send(blocks);
       } catch (error) {
         app.log.error(error, `Error fetching user blocks for user ${userid}`);
         return reply.code(500).send({ error: 'Internal Server Error' });
@@ -84,7 +84,7 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
   app.get<{ Params: { userid: string } }>(
     '/userconsents/:userid',
     {
-      schema: userConsentsSchema,
+      // schema: userConsentsSchema,
       preHandler,
     },
     async (request, reply) => {
@@ -95,7 +95,7 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
           userId: userid,
         });
 
-        return reply.code(200).send({ consents });
+        return reply.code(200).send(consents);
       } catch (error) {
         app.log.error(error, `Error fetching user consents for user ${userid}`);
         return reply.code(500).send({ error: 'Internal Server Error' });
