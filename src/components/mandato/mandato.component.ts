@@ -56,6 +56,8 @@ export class MandatoComponent {
         depositData: RequestDeposit;
       };
 
+      this.logger.info(`Received data: ${JSON.stringify(data)}`);
+
       return this.requestDeposit(depositData);
     });
   }
