@@ -1,72 +1,47 @@
 // Request Deposit Type
 export interface RequestDeposit {
-  product: string;
-  amount: number;
-  currency: string;
-  redirectSuccessUrl: string;
-  redirectFailUrl: string;
-  callback_url: string;
-  customer: {
-    first_name: string;
-    last_name: string;
-    id: string;
-  };
+  MerchantTransactionID: string;
+  Amount: string;
+  Currency: string;
+  Ptoken: string;
+  firstname: string;
+  lastname: string;
+  Address: string;
+  City: string;
+  Zip: string;
+  State: string;
+  PhoneNumber: string;
+  Email: string;
+  Market: string;
+  locale: string;
+  ip: string;
+}
+
+interface TransactionHistory {
+  TrxLogTypeName: string;
+  TrxLogDatetime: string;
 }
 
 export interface CallbackBody {
-  token: string;
-  type: string;
-  status: string;
-  extraReturnParam: string;
-  orderNumber: string;
-  amount: number;
-  currency: string;
-  gatewayAmount: number;
-  gatewayCurrency: string;
-  gatewayDetails: Record<string, unknown>;
-  parent_token: string;
-  walletToken: string;
-  metadata: Record<string, unknown>;
-  customer_ip: string;
-  signature: string;
+  Result: number;
+  CurrentStatus: string;
+  CurrentStatusTime: string;
+  History: TransactionHistory[];
+  Response: string;
+  PaymentID: number;
+  Amount: string;
+  Currency: string;
+  Company: string;
+  Descriptor: string;
+  'Depositor Name': string;
+  IBAN: string;
+  'IBAN Holder Name': string;
+  'Bank Issuer': string;
+  'Reference Number': string;
+  Signature: string;
 }
 
-export interface RequestCashout {
-  product: string;
-  amount: number;
-  currency: string;
-  redirectSuccessUrl: string;
-  redirectFailUrl: string;
-  callback_url: string;
-  customer: {
-    pix_key: string;
-  };
-}
-
-export interface CashOutCallbackBody {
-  token: string;
-  type: string;
-  status: string;
-  extraReturnParam: string;
-  orderNumber: string;
-  amount: number;
-  currency: string;
-  gatewayAmount: number;
-  gatewayCurrency: string;
-  gatewayDetails: Record<string, unknown>;
-  parent_token: string;
-  walletToken: string;
-  metadata: Record<string, unknown>;
-  customer_ip: string;
-  signature: string;
-}
-
-export interface SignatureVerificationCallbackBody {
-  token: string;
-  type: string;
-  status: string;
-  amount: string;
-  currency: string;
-  gatewayAmount: string;
-  gatewayCurrency: string;
+export interface LoginResponse {
+  Result: string;
+  PaymentAuthCode: string;
 }

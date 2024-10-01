@@ -1,3 +1,3 @@
-export * from './paycos.component';
-export * from './paycos.routes';
-export * from './paycos.types';
+export * from './mandato.component';
+export * from './mandato.routes';
+export * from './mandato.types';
