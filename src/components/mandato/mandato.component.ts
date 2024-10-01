@@ -64,7 +64,9 @@ export class MandatoComponent {
 
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
     try {
+      this.logger.info(`Request deposit data: ${JSON.stringify(depositData)}`);
       const loginResponse = await this.performLoginRequest(depositData);
+      this.logger.info(`Request deposit data: ${JSON.stringify(loginResponse)}`);
       if (loginResponse?.PaymentAuthCode) {
         return this.performTransactionRequest(loginResponse.PaymentAuthCode, depositData);
       }
@@ -99,6 +101,8 @@ export class MandatoComponent {
     authCode: string,
     depositData: RequestDeposit,
   ): Promise<unknown> {
+    this.logger.info(`Transaction request deposit data: ${JSON.stringify(depositData)}`);
+
     const transactionRequestData = {
       ...depositData,
       callbackUrl: this.payinCallbackUrl,
