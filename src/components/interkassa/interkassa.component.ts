@@ -22,6 +22,7 @@ export class InterkassaComponent {
   private readonly apayGpaySecret: string;
   private readonly apayGpayTrustedSecret: string;
   private readonly openBankingSecret: string;
+  private readonly upiSecret: string;
   private readonly checkoutId: string;
   private readonly trustedCheckoutId: string;
   private readonly payoutCheckoutId: string;
@@ -47,6 +48,7 @@ export class InterkassaComponent {
     this.apayGpaySecret = config.get('interkassa.apayGpaySecret');
     this.apayGpayTrustedSecret = config.get('interkassa.apayGpayTrustedSecret');
     this.openBankingSecret = config.get('interkassa.openBankingSecret');
+    this.upiSecret = config.get('interkassa.upiSecret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
     this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
@@ -127,6 +129,8 @@ export class InterkassaComponent {
       return isTrusted ? this.apayGpayTrustedSecret : this.apayGpaySecret;
     } else if (depositData.method === 'eubanking') {
       return this.openBankingSecret;
+    } else if (depositData.method === 'indupi') {
+      return this.upiSecret;
     } else {
       return isTrusted ? this.trustedSecret : this.secret;
     }
