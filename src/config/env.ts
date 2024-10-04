@@ -428,6 +428,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_OPENBANKING_CHECKOUT_ID',
     },
+    upiCheckoutId: {
+      doc: 'Upi Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_UPI_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,

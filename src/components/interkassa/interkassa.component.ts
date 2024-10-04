@@ -28,6 +28,7 @@ export class InterkassaComponent {
   private readonly apayGpayCheckoutId: string;
   private readonly apayGpayTrustedCheckoutId: string;
   private readonly openBankingCheckoutId: string;
+  private readonly upiCheckoutId: string;
   private readonly purseId: string;
   private readonly sepaPurseId: string;
   private readonly returnUrl: string;
@@ -53,6 +54,7 @@ export class InterkassaComponent {
     this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
     this.apayGpayTrustedCheckoutId = config.get('interkassa.apayGpayTrustedCheckoutId');
     this.openBankingCheckoutId = config.get('interkassa.openBankingCheckoutId');
+    this.upiCheckoutId = config.get('interkassa.upiCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.sepaPurseId = config.get('interkassa.sepaPurseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
@@ -218,6 +220,8 @@ export class InterkassaComponent {
         return isTrusted ? this.trustedCheckoutId : this.checkoutId;
       case 'eubanking':
         return this.openBankingCheckoutId;
+      case 'indupi':
+        return this.upiCheckoutId;
 
       default:
         throw new Error('Not a valid payment method error');
