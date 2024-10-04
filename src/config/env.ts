@@ -488,6 +488,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_OPENBANKING_SECRET',
     },
+    upiSecret: {
+      doc: 'upi secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_UPI_SECRET',
+    },
     interkassaReturnURL: {
       doc: 'Interkassa Return url',
       format: String,
