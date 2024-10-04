@@ -243,7 +243,7 @@ export class InterkassaComponent {
         ik_int: 'json',
         ik_act: 'process',
         ik_payment_method: method,
-        ik_payment_currency: defaultCurrency,
+        ik_payment_currency: depositData.ik_cur,
         ik_customer_ip: depositData.ik_browser_ip_address,
         ik_result_url: this.returnUrl,
       };
@@ -257,9 +257,9 @@ export class InterkassaComponent {
           ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
           ik_pm_no: depositData.ik_pm_no,
           ik_am: depositData.ik_am,
-          ik_cur: defaultCurrency,
+          ik_cur: depositData.ik_cur,
           ik_payment_method: localMethod,
-          ik_payment_currency: defaultCurrency,
+          ik_payment_currency: depositData.ik_cur,
           is_trusted: depositData.is_trusted,
           method: depositData.method,
         };
