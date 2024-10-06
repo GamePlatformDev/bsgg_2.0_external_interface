@@ -15,7 +15,7 @@ export class MandatoComponent {
   private readonly betswap: BetswapComponent;
   private apiClient: AxiosInstance;
   private readonly payinCallbackUrl: string;
-  private readonly defaultReturnUrl: string = 'https://betswap.gg';
+  private readonly defaultReturnUrl: string;
   private readonly loginEndpoint: string = '/gateway/v1/login.php?scope=trx';
   private readonly transactionEndpoint: string = '/gateway/v1/trxrequest.php';
 
@@ -24,6 +24,7 @@ export class MandatoComponent {
     this.betswap = betswap;
     this.logger = new Logger('mandato');
     this.payinCallbackUrl = config.get('mandato.payinCallbackUrl');
+    this.defaultReturnUrl = config.get('mandato.returnUrl');
 
     this.apiClient = this.createApiClient();
     this.logger.info(
