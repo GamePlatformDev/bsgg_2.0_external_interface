@@ -300,12 +300,12 @@ export class InterkassaComponent {
         useShortAlias: true,
         amount: cashoutData.amount,
         comment: 'withdrawal',
+        'details[first_name]': cashoutData.details.first_name,
+        'details[last_name]': cashoutData.details.last_name,
       };
 
       const cardDetails = {
         method: 'card',
-        'details[first_name]': cashoutData.details.first_name,
-        'details[last_name]': cashoutData.details.last_name,
         'details[card]': cashoutData.details.card,
         'details[phone]': cashoutData.details.phone?.replace('+', ''),
       };
@@ -313,8 +313,6 @@ export class InterkassaComponent {
       const euBankingDetails = {
         purseId: this.sepaPurseId,
         method: 'eubanking',
-        'details[first_name]': cashoutData.details.first_name,
-        'details[last_name]': cashoutData.details.last_name,
         'details[iban]': cashoutData.details.iban,
         'details[country]': cashoutData.details.country,
         'details[city]': cashoutData.details.city,
@@ -326,7 +324,7 @@ export class InterkassaComponent {
         purseId: this.indBankingPurseId,
         method: 'indbanking',
         'details[account_number]': cashoutData.details.account_number,
-        'details[ifsc_code]': cashoutData.details.ifsc_code,
+        'details[ifsc]': cashoutData.details.ifsc_code,
       };
 
       const params = {
