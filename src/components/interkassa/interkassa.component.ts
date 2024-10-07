@@ -346,7 +346,7 @@ export class InterkassaComponent {
         params,
       );
 
-      this.logger.info(`Response from cashout: ${response}`);
+      this.logger.info(`Response from cashout: ${JSON.stringify(response)}`);
 
       if (response.data?.errorMsg === 'Internal Error') {
         throw new Error('Failed to process cashout due to an internal error');
