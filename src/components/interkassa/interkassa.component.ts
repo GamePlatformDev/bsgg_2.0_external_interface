@@ -32,6 +32,7 @@ export class InterkassaComponent {
   private readonly upiCheckoutId: string;
   private readonly purseId: string;
   private readonly sepaPurseId: string;
+  private readonly indBankingPurseId: string;
   private readonly returnUrl: string;
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
@@ -59,6 +60,7 @@ export class InterkassaComponent {
     this.upiCheckoutId = config.get('interkassa.upiCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.sepaPurseId = config.get('interkassa.sepaPurseId');
+    this.indBankingPurseId = config.get('interkassa.indBankingPurseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
     this.logger.info(`base url: ${config.get('interkassa.baseURL')}`);
@@ -297,13 +299,13 @@ export class InterkassaComponent {
         action: 'process',
         useShortAlias: true,
         amount: cashoutData.amount,
-        comment: 'withdrawal to card',
-        'details[first_name]': cashoutData.details.first_name,
-        'details[last_name]': cashoutData.details.last_name,
+        comment: 'withdrawal',
       };
 
       const cardDetails = {
         method: 'card',
+        'details[first_name]': cashoutData.details.first_name,
+        'details[last_name]': cashoutData.details.last_name,
         'details[card]': cashoutData.details.card,
         'details[phone]': cashoutData.details.phone?.replace('+', ''),
       };
@@ -311,6 +313,8 @@ export class InterkassaComponent {
       const euBankingDetails = {
         purseId: this.sepaPurseId,
         method: 'eubanking',
+        'details[first_name]': cashoutData.details.first_name,
+        'details[last_name]': cashoutData.details.last_name,
         'details[iban]': cashoutData.details.iban,
         'details[country]': cashoutData.details.country,
         'details[city]': cashoutData.details.city,
@@ -318,12 +322,21 @@ export class InterkassaComponent {
         'details[post_code]': cashoutData.details.post_code,
       };
 
+      const indBankingDetails = {
+        purseId: this.indBankingPurseId,
+        method: 'indbanking',
+        'details[account_number]': cashoutData.details.account_number,
+        'details[ifsc_code]': cashoutData.details.ifsc_code,
+      };
+
       const params = {
         ...commonParams,
-        ...(cashoutData.method === 'eubanking' ||
-        cashoutData.method?.toLowerCase()?.includes('bank')
-          ? euBankingDetails
-          : cardDetails),
+        ...(cashoutData.currency === 'INR'
+          ? indBankingDetails
+          : cashoutData.method === 'eubanking' ||
+              cashoutData.method?.toLowerCase()?.includes('bank')
+            ? euBankingDetails
+            : cardDetails),
       };
 
       this.logger.info(`Request from cashout: ${JSON.stringify(params)}`);

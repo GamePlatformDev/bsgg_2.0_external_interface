@@ -82,5 +82,7 @@ export interface RequestCashout {
     customer_address: string;
     post_code: string;
     iban: string;
+    account_number: string;
+    ifsc_code: string;
   };
 }
