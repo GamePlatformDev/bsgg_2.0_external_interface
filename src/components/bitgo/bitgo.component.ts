@@ -1,5 +1,10 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
-import { BaseCoins, MpcNetworks, TestBaseCoins } from '@bsgg/components/bitgo/bitgo.constants';
+import {
+  BaseCoins,
+  MpcNetworks,
+  NetworkAddressMemoFields,
+  TestBaseCoins,
+} from '@bsgg/components/bitgo/bitgo.constants';
 import { BitgoInterface } from '@bsgg/components/bitgo/bitgo.interface';
 import {
   BaseCoin,
@@ -214,6 +219,9 @@ export class BitgoComponent implements BitgoInterface {
     const data = await this.post<BitgoAddress>(`/${wallet.coin}/wallet/${wallet.id}/address`, {
       label: input.label,
     });
+    const { address, memo } = BitgoComponent.parseAddress(network.id, data.address);
+    data.address = address;
+    data.memo = memo;
     this.logger.debug(`Address created for wallet ${wallet.id}`);
     return data;
   }
@@ -674,6 +682,16 @@ export class BitgoComponent implements BitgoInterface {
       walletPassphrase: wallet.passphrase,
     });
     console.log(result);
+  }
+
+  static parseAddress(
+    network: string,
+    rawAddress: string,
+  ): { address: string; memo: string | null } {
+    const memoField = NetworkAddressMemoFields[network];
+    if (!memoField) return { address: rawAddress, memo: null };
+    const [address, memo = null] = rawAddress.split(`?${memoField}=`);
+    return { address, memo };
   }
 
   static stateToStatusMap = {

@@ -91,6 +91,7 @@ export type BitgoAddress = {
     type: string;
   };
   balance: BitgoCoinBalance;
+  memo: string | null;
 };
 
 export type BitgoCoinBalance = {
