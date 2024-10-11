@@ -688,7 +688,7 @@ export class BitgoComponent implements BitgoInterface {
     network: string,
     rawAddress: string,
   ): { address: string; memo: string | null } {
-    const memoField = NetworkAddressMemoFields[network];
+    const memoField = NetworkAddressMemoFields.get(network);
     if (!memoField) return { address: rawAddress, memo: null };
     const [address, memo = null] = rawAddress.split(`?${memoField}=`);
     return { address, memo };
