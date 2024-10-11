@@ -197,6 +197,7 @@ export enum TransactionStatus {
 export type TransactionEntry = {
   label: string;
   address: string;
+  memo: string | null;
   amount: number;
   usdAmount: number;
 };

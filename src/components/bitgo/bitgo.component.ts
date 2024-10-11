@@ -341,9 +341,10 @@ export class BitgoComponent implements BitgoInterface {
     const isSolDeposit = type === 'receive' && wallet.network === 'SOL';
 
     const entries = await mapSeries(labeledEntries, async (entry: BitgoTransferEntry) => {
-      const { valueString, label, address } = entry;
+      const { valueString, label } = entry;
       const amount = +formatUnits(valueString, coin.decimals);
       const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
+      const { address, memo } = BitgoComponent.parseAddress(network.id, entry.address);
       const originalAddress = isSolDeposit
         ? await this.getOriginalAddress({ wallet: wallet.id, coin: coin.id, label: <string>label })
         : null;
@@ -355,6 +356,7 @@ export class BitgoComponent implements BitgoInterface {
       return <TransactionEntry>{
         label,
         address: originalAddress?.address ?? address,
+        memo,
         amount,
         usdAmount,
       };
