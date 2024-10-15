@@ -69,3 +69,5 @@ export const ConfirmationsCount: { [network: string]: number | undefined } = {
 };
 
 export const MpcNetworks = new Set<string>(['TON']);
+
+export const NetworkAddressMemoFields = new Map<string, string>([['TON', 'memoId']]);
