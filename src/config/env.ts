@@ -434,6 +434,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_UPI_CHECKOUT_ID',
     },
+    blikCheckoutId: {
+      doc: 'Blik Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_BLIK_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
@@ -451,6 +457,12 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_IND_BANKING_PURSE_ID',
+    },
+    blikPurseId: {
+      doc: 'BLIK Purse Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_BLIK_PURSE_ID',
     },
     userId: {
       doc: 'Secret',
@@ -499,6 +511,12 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_UPI_SECRET',
+    },
+    blikSecret: {
+      doc: 'blik secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_BLIK_SECRET',
     },
     interkassaReturnURL: {
       doc: 'Interkassa Return url',
