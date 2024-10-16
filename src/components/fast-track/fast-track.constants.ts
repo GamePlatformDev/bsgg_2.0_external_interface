@@ -11,8 +11,8 @@ export const FAST_TRACK_RESPONSE_INTERNAL = {
 };
 
 export enum FASTrackRpcCommands {
-  GetUserDetails = 'getUserDetails',
-  GetUserBlocks = 'getUserBlocks',
-  GetUserConsents = 'getUserConsents',
-  UpdateUserConsents = 'updateUserConsents',
+  GetUserDetails = 'GetUserDetails',
+  GetUserBlocks = 'GetUserBlocks',
+  GetUserConsents = 'GetUserConsents',
+  UpdateUserConsents = 'UpdateUserConsents',
 }
