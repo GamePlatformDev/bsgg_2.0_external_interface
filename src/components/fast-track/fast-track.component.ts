@@ -6,7 +6,6 @@ import {
   RpcMessagePayload,
 } from '@bsgg/components/common/rabbitmq/rabbitmq.types';
 import {
-  FAST_TRACK_PAY_REQUEST_WORKER,
   FAST_TRACK_RESPONSE_INTERNAL,
   FASTrackRpcCommands,
 } from '@bsgg/components/fast-track/fast-track.constants';
@@ -17,6 +16,7 @@ import {
   UserConsent,
   UserDetails,
 } from '@bsgg/components/fast-track/fast-track-types';
+import { BETSWAP_REQUEST } from '@bsgg/constants/rabbitMq';
 import { Logger } from '@bsgg/lib/logger';
 
 interface RpcResponse<T> {
@@ -76,7 +76,7 @@ export class FastTrackComponent implements FastTrackInterface {
   ): Promise<T> {
     this.logger.info(`Sending RPC request: ${cmd}`);
     const response = (await this.rabbitmq.rpc(
-      FAST_TRACK_PAY_REQUEST_WORKER,
+      BETSWAP_REQUEST,
       { cmd, data },
       FAST_TRACK_RESPONSE_INTERNAL.queue,
     )) as RpcResponse<T>;
