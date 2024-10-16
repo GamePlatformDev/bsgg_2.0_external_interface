@@ -167,7 +167,7 @@ export class GR8Component {
       ETH: 'METH',
       BTC: 'UBTC',
       BSGG: 'USD',
-      TON: 'USD',
+      // TON: 'USD',
       LTC: 'USD',
       BSD: 'USD',
     };
@@ -182,7 +182,7 @@ export class GR8Component {
     };
     const usdAmountMap = {
       BSGG: +usdAmount,
-      TON: +usdAmount,
+      // TON: +usdAmount,
       LTC: +usdAmount,
       BSD: +usdAmount,
     };
@@ -204,7 +204,7 @@ export class GR8Component {
     const keepDefaultCurrencyList = {
       BSGG: true,
       LTC: true,
-      TON: true,
+      // TON: true,
       BSD: true,
     };
     const playerIdCurrency =
