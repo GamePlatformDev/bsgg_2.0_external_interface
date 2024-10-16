@@ -327,7 +327,7 @@ export class InterkassaComponent {
     return {
       currency: cashoutData.currency,
       paymentNo: cashoutData.paymentNo,
-      purseId: this.getPurseId(cashoutData.currency),
+      purseId: this.getPurseId(cashoutData),
       calcKey: 'psPayeeAmount',
       action: 'process',
       useShortAlias: true,
@@ -338,27 +338,23 @@ export class InterkassaComponent {
     };
   }
 
-  private getPurseId(currency: string): string {
-    switch (currency) {
-      case 'PLN':
-        return this.blikPurseId;
-      case 'INR':
-        return this.indBankingPurseId;
-      case 'EUR':
-        return this.sepaPurseId;
-      default:
-        return this.purseId;
+  private getPurseId(cashoutData: RequestCashout): string {
+    if (cashoutData.currency === 'INR') {
+      return this.indBankingPurseId;
+    } else if (cashoutData.method === EUBANKING) {
+      return this.sepaPurseId;
+    } else {
+      return this.purseId;
     }
   }
 
   private getMethodSpecificParams(cashoutData: RequestCashout) {
-    switch (cashoutData.currency) {
-      case 'INR':
-        return this.getIndBankingDetails(cashoutData);
-      case 'EUR':
-        return this.getEuBankingDetails(cashoutData);
-      default:
-        return this.getCardDetails(cashoutData);
+    if (cashoutData.currency === 'INR') {
+      return this.getIndBankingDetails(cashoutData);
+    } else if (cashoutData.method === EUBANKING) {
+      return this.getEuBankingDetails(cashoutData);
+    } else {
+      return this.getCardDetails(cashoutData);
     }
   }
 
