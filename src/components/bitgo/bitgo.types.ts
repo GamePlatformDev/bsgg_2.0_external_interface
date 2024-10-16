@@ -91,6 +91,7 @@ export type BitgoAddress = {
     type: string;
   };
   balance: BitgoCoinBalance;
+  memo: string | null;
 };
 
 export type BitgoCoinBalance = {
@@ -196,6 +197,7 @@ export enum TransactionStatus {
 export type TransactionEntry = {
   label: string;
   address: string;
+  memo: string | null;
   amount: number;
   usdAmount: number;
 };
