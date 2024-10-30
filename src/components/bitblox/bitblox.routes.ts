@@ -45,6 +45,7 @@ export const BitbloxRouter: FastifyPluginAsync = async (app: AppServer) => {
         );
         reply.code(200).send({ id: Number(data.id) });
       } catch (err) {
+        console.error(err);
         reply.code(500).send({ message: (err as Error).message, code: 500 });
       }
     },
