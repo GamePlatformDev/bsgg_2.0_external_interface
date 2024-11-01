@@ -341,7 +341,10 @@ export class InterkassaComponent {
   private getPurseId(cashoutData: RequestCashout): string {
     if (cashoutData.currency === 'INR') {
       return this.indBankingPurseId;
-    } else if (cashoutData.method === EUBANKING) {
+    } else if (
+      cashoutData.method === EUBANKING ||
+      cashoutData.method.toLowerCase().includes('bank')
+    ) {
       return this.sepaPurseId;
     } else {
       return this.purseId;
