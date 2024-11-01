@@ -351,7 +351,10 @@ export class InterkassaComponent {
   private getMethodSpecificParams(cashoutData: RequestCashout) {
     if (cashoutData.currency === 'INR') {
       return this.getIndBankingDetails(cashoutData);
-    } else if (cashoutData.method === EUBANKING) {
+    } else if (
+      cashoutData.method === EUBANKING ||
+      cashoutData.method.toLowerCase().includes('bank')
+    ) {
       return this.getEuBankingDetails(cashoutData);
     } else {
       return this.getCardDetails(cashoutData);
