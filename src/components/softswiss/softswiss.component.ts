@@ -279,6 +279,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       userId,
       issueId,
       profile,
+      betLevel,
     } = request;
     const { dateOfBirth } = profile;
     this.logger.debug(
@@ -290,6 +291,7 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       issue_id: issueId,
       games,
       freespins_quantity: freespinsQuantity,
+      bet_level: betLevel,
       valid_until: validUntil,
       currency: gameCurrencyCode,
       user: {
