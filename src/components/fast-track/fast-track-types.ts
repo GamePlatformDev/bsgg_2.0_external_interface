@@ -45,3 +45,19 @@ export interface UserConsent {
 }
 
 export type UpdateUserConsentsResponse = 'OK' | { error: string };
+
+export type ReconciliationField =
+  | 'blocked'
+  | 'excluded'
+  | 'consent_email'
+  | 'consent_sms'
+  | 'consent_telephone'
+  | 'consent_post_mail'
+  | 'consent_site_notification'
+  | 'consent_push_notification';
+
+export interface ReconciliationResponse {
+  users: string[];
+  timestamp: string;
+  error?: string;
+}

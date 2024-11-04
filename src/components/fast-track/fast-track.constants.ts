@@ -15,4 +15,5 @@ export enum FASTrackRpcCommands {
   GetUserBlocks = 'GetUserBlocks',
   GetUserConsents = 'GetUserConsents',
   UpdateUserConsents = 'UpdateUserConsents',
+  GetReconciliation = 'GetReconciliation',
 }

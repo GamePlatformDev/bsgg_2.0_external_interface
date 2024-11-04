@@ -190,3 +190,46 @@ export const userBlocksSchema = {
     },
   },
 };
+
+export const reconciliationSchema: FastifySchema = {
+  body: {
+    type: 'object',
+    properties: {
+      field: {
+        type: 'string',
+        enum: [
+          'blocked',
+          'excluded',
+          'consent_email',
+          'consent_sms',
+          'consent_telephone',
+          'consent_post_mail',
+          'consent_site_notification',
+          'consent_push_notification',
+        ],
+      },
+    },
+    required: ['field'],
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        users: {
+          type: 'array',
+          items: { type: 'string' },
+        },
+        timestamp: { type: 'string', format: 'date-time' },
+        error: { type: 'string' },
+      },
+      required: ['users', 'timestamp'],
+    },
+    501: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' },
+      },
+      required: ['error'],
+    },
+  },
+};
