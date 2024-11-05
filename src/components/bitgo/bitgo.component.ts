@@ -604,7 +604,8 @@ export class BitgoComponent implements BitgoInterface {
       return { id, name, totalBalance, spendableBalance } as PublicCoinBalance;
     });
 
-    return [baseCoinBalance].concat(coins);
+    const head = network.coins[baseCoin.id] ? [] : [baseCoinBalance];
+    return head.concat(coins);
   }
 
   private async getRate(code: string) {
