@@ -1,12 +1,13 @@
 import { AppServer } from '@bsgg/app.types';
 import { FastTrackComponent } from '@bsgg/components/fast-track/fast-track.component';
 import {
+  reconciliationSchema,
   updateConsentsSchema,
   userBlocksSchema,
   userConsentsSchema,
   userDetailsSchema,
 } from '@bsgg/components/fast-track/fast-track.schema';
-import { UserConsent } from '@bsgg/components/fast-track/fast-track-types';
+import { ReconciliationField, UserConsent } from '@bsgg/components/fast-track/fast-track-types';
 import config from '@bsgg/config';
 import { FastifyPluginAsync } from 'fastify';
 
@@ -123,6 +124,48 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
       } catch (error) {
         app.log.error(error, `Error updating user consents for user ${userid}`);
         return reply.code(500).send({ error: 'Internal Server Error' });
+      }
+    },
+  );
+
+  // Reconciliation Route
+  app.post<{ Body: { field: ReconciliationField } }>(
+    '/reconciliation',
+    {
+      schema: reconciliationSchema,
+      preHandler,
+    },
+    async (request, reply) => {
+      const { field } = request.body;
+
+      try {
+        const result = await (app.fastTrack as FastTrackComponent).getReconciliation(field);
+
+        // If there's an error in the response, send it with 200 status as per requirements
+        if (result.error) {
+          return reply.code(200).send({
+            error: result.error,
+          });
+        }
+
+        return reply.code(200).send({
+          users: result.users,
+          timestamp: result.timestamp,
+        });
+      } catch (error) {
+        app.log.error(error, `Error in reconciliation for field ${field}`);
+
+        // For unknown fields, return 501 as per requirements
+        if ((error as Error).message?.includes('Unknown field')) {
+          return reply.code(501).send({
+            error: 'Not implemented - unknown field',
+          });
+        }
+
+        // For other errors, return 200 with error message as per requirements
+        return reply.code(200).send({
+          error: 'Internal processing error',
+        });
       }
     },
   );

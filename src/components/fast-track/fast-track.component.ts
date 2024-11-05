@@ -11,6 +11,8 @@ import {
 } from '@bsgg/components/fast-track/fast-track.constants';
 import { FastTrackInterface } from '@bsgg/components/fast-track/fast-track.interface';
 import {
+  ReconciliationField,
+  ReconciliationResponse,
   UpdateUserConsentsResponse,
   UserBlock,
   UserConsent,
@@ -127,5 +129,28 @@ export class FastTrackComponent implements FastTrackInterface {
       userId,
       consents,
     });
+  }
+
+  /**
+   * Retrieves users with specified status or consent for reconciliation between platform and FT CRM.
+   * Used for verification purposes only - does not trigger any events or lifecycle changes.
+   *
+   * @param field - Type of data to reconcile (e.g., 'blocked', 'consent_email')
+   * @returns User IDs and timestamp, or error message with empty users array
+   */
+  public async getReconciliation(field: ReconciliationField): Promise<ReconciliationResponse> {
+    try {
+      return await this.sendRpcRequest<ReconciliationResponse>(
+        FASTrackRpcCommands.GetReconciliation,
+        { field },
+      );
+    } catch (error) {
+      this.logger.error('Error in reconciliation request', error);
+      return {
+        users: [],
+        timestamp: new Date().toISOString(),
+        error: error instanceof Error ? error.message : 'Unknown error occurred',
+      };
+    }
   }
 }
