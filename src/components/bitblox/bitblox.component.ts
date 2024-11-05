@@ -62,8 +62,13 @@ export class BitbloxComponent implements BitbloxInterface {
 
   async updateTransaction(
     data: BitbloxUpdateTransactionInput,
+    token: string,
   ): Promise<BitbloxUpdateTransactionResponse> {
-    const userData = this.betswap.updateTransaction(data);
+    const jwtData = jwt.verify(token, this.secret);
+    const userData = this.betswap.updateTransaction({
+      ...data,
+      userCurrency: jwtData.currencyCode,
+    });
     return userData as unknown as BitbloxUpdateTransactionResponse;
   }
 }
