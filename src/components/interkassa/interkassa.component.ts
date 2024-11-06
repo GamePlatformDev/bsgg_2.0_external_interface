@@ -423,7 +423,12 @@ export class InterkassaComponent {
 
   async getMerchantBalance(): Promise<MerchantBalanceData> {
     try {
-      const response = await this.apiClient.get('/v1/purse');
+      const response = await this.apiClient.get('/v1/purse', {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      });
       return response.data;
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
