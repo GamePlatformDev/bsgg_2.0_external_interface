@@ -15,12 +15,11 @@ const schema = {
     body: {
       type: 'object',
       properties: {
-        Result: { type: 'string' },
-        CurrentStatus: { type: 'string' },
-        PaymentID: { type: 'string' },
-        'Reference Number': { type: 'string' },
-        Amount: { type: 'string' },
-        Currency: { type: 'string' },
+        amountInMinorUnit: { type: 'string' },
+        currency: { type: 'string' },
+        country: { type: 'string' },
+        merchantReferenceId: { type: 'string' },
+        status: { type: 'string' },
         Signature: { type: 'string' },
       },
       required: ['Result', 'Signature'],
