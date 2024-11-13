@@ -43,6 +43,7 @@ import { RedisOptions } from 'ioredis';
 
 import { BitbloxComponent, BitbloxRouter } from './components/bitblox';
 import { redisConnectionOptions } from './config/redis';
+import { ContiantComponent } from '@bsgg/components/contiant';
 
 export default class App {
   private readonly server: AppServer;
@@ -78,6 +79,7 @@ export default class App {
   private readonly vpay: VpayComponent;
   private readonly mandato: MandatoComponent;
   private readonly fastTrack: FastTrackComponent;
+  private readonly contiant: ContiantComponent;
 
   constructor() {
     this.server = Fastify({
@@ -122,6 +124,7 @@ export default class App {
     this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
     this.mandato = new MandatoComponent(this.rpc, this.betswap);
     this.fastTrack = new FastTrackComponent(this.rabbitmq);
+    this.contiant = new ContiantComponent(this.rpc, this.betswap);
 
     this.server.addHook('onRequest', async (request, reply) => {
       this.logger.info(`Incoming request: ${request.method} ${request.url}`);
@@ -175,6 +178,7 @@ export default class App {
     this.server.decorate('kyc', this.kyc);
     this.server.decorate('mandato', this.mandato);
     this.server.decorate('fastTrack', this.fastTrack);
+    this.server.decorate('contiant', this.contiant);
   }
 
   private async registerRouters() {

@@ -21,6 +21,7 @@ import { BitbloxComponent } from './components/bitblox';
 import { RedisComponent } from './components/common/redis';
 import { SoftswissComponent } from './components/softswiss';
 import { TigerGamesComponent } from './components/tigergames';
+import { ContiantComponent } from '@bsgg/components/contiant';
 
 export type AppServer = FastifyInstance & {
   redis?: RedisComponent;
@@ -44,5 +45,5 @@ export type AppServer = FastifyInstance & {
   kyc?: KYCComponent;
   mandato?: MandatoComponent;
   fastTrack?: FastTrackComponent;
-
+  contiant?: ContiantComponent;
 };
