@@ -43,7 +43,7 @@ import { RedisOptions } from 'ioredis';
 
 import { BitbloxComponent, BitbloxRouter } from './components/bitblox';
 import { redisConnectionOptions } from './config/redis';
-import { ContiantComponent } from '@bsgg/components/contiant';
+import { ContiantComponent, ContiantRouter } from '@bsgg/components/contiant';
 
 export default class App {
   private readonly server: AppServer;
@@ -202,6 +202,7 @@ export default class App {
     this.server.register(KYCRouter, { prefix: '/kyc' });
     this.server.register(MandatoRouter, { prefix: '/mandato' });
     this.server.register(FastTrackRouter, { prefix: '/fast-track' });
+    this.server.register(ContiantRouter, { prefix: '/contiant' });
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
@@ -231,6 +232,7 @@ export default class App {
     await this.kyc.init();
     await this.mandato.init();
     await this.fastTrack.init();
+    await this.contiant.init();
   }
 
   /**
