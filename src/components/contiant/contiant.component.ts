@@ -1,10 +1,10 @@
+import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
 import { CallbackBody, ContiantRequestPayload } from './contiant.types';
-import { BetswapComponent } from '@bsgg/components/betswap';
 
 export class ContiantComponent {
   private readonly logger: Logger;
@@ -43,9 +43,15 @@ export class ContiantComponent {
   ): InternalAxiosRequestConfig {
     requestConfig.headers.set('Accept', 'application/json');
     if (this.accessToken) {
-      requestConfig.headers.set('Content-Type', 'application/json');
       requestConfig.headers.set('Authorization', `Bearer ${this.accessToken}`);
     }
+    // Set Content-Type dynamically
+    requestConfig.headers.set(
+      'Content-Type',
+      requestConfig.url === this.loginEndpoint
+        ? 'application/x-www-form-urlencoded'
+        : 'application/json',
+    );
     this.logger.debug(`Request headers: ${JSON.stringify(requestConfig.headers)}`);
     return requestConfig;
   }
@@ -77,7 +83,7 @@ export class ContiantComponent {
       client_secret: config.get('contiant.clientSecret'),
     });
 
-    this.logger.info(`Sending login request with client credentials => (${JSON.stringify(loginRequestData)}));`);
+    this.logger.info(`Sending login request with client credentials.`);
     const response = await this.apiClient.post(this.loginEndpoint, loginRequestData.toString());
     this.logger.debug(`Login response: ${JSON.stringify(response.data)}`);
     return response.data;
