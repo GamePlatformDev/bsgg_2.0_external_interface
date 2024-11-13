@@ -77,6 +77,9 @@ export enum RpcCommand {
 
   //Mandato
   RequestMandatoDeposit = 'RequestMandatoDeposit',
+
+  //Contiant
+  RequestContiantDeposit = 'RequestContiantDeposit',
 }
 
 export type RpcErrorResponse = {

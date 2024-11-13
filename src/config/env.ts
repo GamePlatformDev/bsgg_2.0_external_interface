@@ -687,6 +687,38 @@ const config = convict({
       env: 'MANDATO_TEST',
     },
   },
+  contiant: {
+    clientId: {
+      doc: 'Contiant Client ID',
+      format: String,
+      default: '',
+      env: 'CONTIANT_CLIENT_ID',
+    },
+    clientSecret: {
+      doc: 'Contiant Client Secret',
+      format: String,
+      default: '',
+      env: 'CONTIANT_CLIENT_SECRET',
+    },
+    baseURL: {
+      doc: 'CONTIANT baseURL',
+      format: String,
+      default: 'https://api.staging.contiant.com',
+      env: 'CONTIANT_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'CONTIANT callback url',
+      format: String,
+      default: '',
+      env: 'CONTIANT_PAYIN_CALLBACK_URL',
+    },
+    returnUrl: {
+      doc: 'CONTIANT return url',
+      format: String,
+      default: '',
+      env: 'CONTIANT_RETURN_URL',
+    },
+  },
   oddin: {
     ipList: {
       doc: 'Oddin whitelisted urls',
