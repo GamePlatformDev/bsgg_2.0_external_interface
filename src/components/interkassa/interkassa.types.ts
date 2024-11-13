@@ -86,3 +86,24 @@ export interface RequestCashout {
     ifsc_code: string;
   };
 }
+export interface Settings {
+  co: string;
+}
+
+export interface Currency {
+  id: string;
+  accountId: string;
+  type: string;
+  name: string;
+  status: string;
+  balance: string;
+  frozen: string;
+  turnover: string;
+  settings: Settings;
+  created: string;
+  blockedAmount: string;
+}
+
+export interface MerchantBalanceData {
+  [key: string]: Currency;
+}

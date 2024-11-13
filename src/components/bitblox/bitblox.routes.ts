@@ -40,8 +40,10 @@ export const BitbloxRouter: FastifyPluginAsync = async (app: AppServer) => {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       try {
+        const authToken = request.headers.authorization?.replace('Bearer ', '') as string;
         const data = await app.bitblox.updateTransaction(
           request.body as BitbloxUpdateTransactionInput,
+          authToken,
         );
         reply.code(200).send({ id: Number(data.id) });
       } catch (err) {

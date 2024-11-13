@@ -14,6 +14,7 @@ import {
 import {
   CallbackBody,
   CashOutCallbackBody,
+  MerchantBalanceData,
   RequestDeposit,
 } from '@bsgg/components/interkassa/interkassa.types';
 import config from '@bsgg/config';
@@ -220,6 +221,10 @@ export class InterkassaComponent {
     this.rpc.registerHandler(RpcCommand.RequestInterkassaCashout, (data) =>
       this.requestCashout(data as RequestCashout),
     );
+
+    this.rpc.registerHandler(RpcCommand.GetInterkassaMerchantBalance, () =>
+      this.getMerchantBalance(),
+    );
   }
 
   determineDepositCheckoutId(method: string, isTrusted: boolean) {
@@ -413,6 +418,21 @@ export class InterkassaComponent {
       await this.betswap.processInterkassaWithdrawal<unknown>(callbackData);
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+    }
+  }
+
+  async getMerchantBalance(): Promise<MerchantBalanceData> {
+    try {
+      const response = await this.apiClient.get('/v1/purse', {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      });
+      return response.data;
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+      throw error;
     }
   }
 }
