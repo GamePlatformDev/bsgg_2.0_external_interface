@@ -77,7 +77,7 @@ export class ContiantComponent {
       client_secret: config.get('contiant.clientSecret'),
     });
 
-    this.logger.info(`Sending login request with client credentials.`);
+    this.logger.info(`Sending login request with client credentials => (${JSON.stringify(loginRequestData)}));`);
     const response = await this.apiClient.post(this.loginEndpoint, loginRequestData.toString());
     this.logger.debug(`Login response: ${JSON.stringify(response.data)}`);
     return response.data;
