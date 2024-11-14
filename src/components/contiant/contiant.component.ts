@@ -42,6 +42,7 @@ export class ContiantComponent {
     requestConfig: InternalAxiosRequestConfig,
   ): InternalAxiosRequestConfig {
     requestConfig.headers.set('Accept', 'application/json');
+    requestConfig.headers.set('Content-Type', 'application/json');
     if (this.accessToken) {
       requestConfig.headers.set('Content-Type', 'application/json');
       requestConfig.headers.set('Authorization', `Bearer ${this.accessToken}`);
@@ -88,8 +89,8 @@ export class ContiantComponent {
 
     const transactionRequestData = {
       ...depositData,
-      returnUrl: this.defaultReturnUrl,
-      failUrl: this.defaultReturnUrl,
+      returnUrl: depositData.returnUrl,
+      failUrl: depositData.returnUrl,
     };
 
     this.logger.info(`Sending transaction request with bearer token authorization`);
