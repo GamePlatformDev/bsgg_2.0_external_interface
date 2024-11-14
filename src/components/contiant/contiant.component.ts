@@ -44,9 +44,9 @@ export class ContiantComponent {
     requestConfig.headers.set('Accept', 'application/json');
     requestConfig.headers.set('Content-Type', 'application/json');
     if (this.accessToken) {
-      requestConfig.headers.set('Content-Type', 'application/json');
       requestConfig.headers.set('Authorization', `Bearer ${this.accessToken}`);
     }
+
     this.logger.debug(`Request headers: ${JSON.stringify(requestConfig.headers)}`);
     return requestConfig;
   }
