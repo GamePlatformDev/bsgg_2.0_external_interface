@@ -32,7 +32,10 @@ export default class Logger {
         winston.format.label({ label: module }),
         Logger.colorize ? winston.format.colorize() : winston.format.uncolorize(),
         winston.format.printf((info) => {
-          const timestamp = dayjs(info.timestamp).format('YYYY-MM-DD HH:mm:ss');
+          // const timestamp = dayjs(info.timestamp).format('YYYY-MM-DD HH:mm:ss');
+          const timestamp = dayjs(info.timestamp as string | number | Date).format(
+            'YYYY-MM-DD HH:mm:ss',
+          );
           const label = info.label ? ` [${info.label}]` : '';
           return `[${timestamp}] ${info.level}${label} ${info.message}`;
         }),
