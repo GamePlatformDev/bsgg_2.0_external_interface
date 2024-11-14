@@ -46,7 +46,13 @@ export class ContiantComponent {
     if (this.accessToken) {
       requestConfig.headers.set('Authorization', `Bearer ${this.accessToken}`);
     }
-
+    // Set Content-Type dynamically
+    requestConfig.headers.set(
+      'Content-Type',
+      requestConfig.url === this.loginEndpoint
+        ? 'application/x-www-form-urlencoded'
+        : 'application/json',
+    );
     this.logger.debug(`Request headers: ${JSON.stringify(requestConfig.headers)}`);
     return requestConfig;
   }
@@ -94,7 +100,9 @@ export class ContiantComponent {
     };
 
     this.logger.info(`Sending transaction request with bearer token authorization`);
-    const response = await this.apiClient.post(this.transactionEndpoint, transactionRequestData);
+    const response = await this.apiClient.post(this.transactionEndpoint, transactionRequestData, {
+      headers: { 'Content-Type': 'application/json' },
+    });
     this.logger.debug(`Transaction response: ${JSON.stringify(response.data)}`);
     return response.data;
   }
