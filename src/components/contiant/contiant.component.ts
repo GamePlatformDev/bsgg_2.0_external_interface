@@ -46,13 +46,7 @@ export class ContiantComponent {
     if (this.accessToken) {
       requestConfig.headers.set('Authorization', `Bearer ${this.accessToken}`);
     }
-    // Set Content-Type dynamically
-    requestConfig.headers.set(
-      'Content-Type',
-      requestConfig.url === this.loginEndpoint
-        ? 'application/x-www-form-urlencoded'
-        : 'application/json',
-    );
+
     this.logger.debug(`Request headers: ${JSON.stringify(requestConfig.headers)}`);
     return requestConfig;
   }
