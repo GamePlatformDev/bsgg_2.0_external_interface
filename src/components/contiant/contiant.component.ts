@@ -42,18 +42,10 @@ export class ContiantComponent {
     requestConfig: InternalAxiosRequestConfig,
   ): InternalAxiosRequestConfig {
     requestConfig.headers.set('Accept', 'application/json');
-    requestConfig.headers.set('Content-Type', 'application/json');
     if (this.accessToken) {
       requestConfig.headers.set('Authorization', `Bearer ${this.accessToken}`);
     }
-    // Set Content-Type dynamically
-    requestConfig.headers.set(
-      'Content-Type',
-      requestConfig.url === this.loginEndpoint
-        ? 'application/x-www-form-urlencoded'
-        : 'application/json',
-    );
-    this.logger.debug(`Request headers: ${JSON.stringify(requestConfig.headers)}`);
+    this.logger.debug(`Request headers before specific request adjustments: ${JSON.stringify(requestConfig.headers)}`);
     return requestConfig;
   }
 
@@ -85,7 +77,9 @@ export class ContiantComponent {
     });
 
     this.logger.info(`Sending login request with client credentials.`);
-    const response = await this.apiClient.post(this.loginEndpoint, loginRequestData.toString());
+    const response = await this.apiClient.post(this.loginEndpoint, loginRequestData.toString(), {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    });
     this.logger.debug(`Login response: ${JSON.stringify(response.data)}`);
     return response.data;
   }
