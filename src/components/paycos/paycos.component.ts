@@ -222,8 +222,23 @@ export class PaycosComponent {
   }
 
   public async getMerchantBalance(): Promise<unknown> {
-    const response = await this.apiClient.get('/api/v1/balance');
-    return response.data;
+    try {
+      const response = await axios.get(
+        `${config.get('paycos.baseBalanceURL')}/api/v2/merchant/balance/extended`,
+        {
+          headers: {
+            Authorization: `Bearer ${config.get('paycos.inrToken')}`,
+          },
+          params: {
+            currency: 'INR',
+          },
+        },
+      );
+      return response.data;
+    } catch (error) {
+      this.logger.error((error as Error).message);
+      throw error;
+    }
   }
 
   public async callBackHandler(callbackData: CallbackBody): Promise<void> {

@@ -358,6 +358,12 @@ const config = convict({
       default: '',
       env: 'PAYCOS_PAYOUT_CALLBACK_URL',
     },
+    baseBalanceURL: {
+      doc: 'Paycos base balance url',
+      format: String,
+      default: 'https://business-api.paycos.com',
+      env: 'PAYCOS_BASE_BALANCE_URL',
+    },
   },
   betapay: {
     token: {
