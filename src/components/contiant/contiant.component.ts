@@ -42,10 +42,10 @@ export class ContiantComponent {
     requestConfig: InternalAxiosRequestConfig,
   ): InternalAxiosRequestConfig {
     requestConfig.headers.set('Accept', 'application/json');
-    if (this.accessToken) {
+
+    if (requestConfig.url === this.transactionEndpoint) {
       requestConfig.headers.set('Authorization', `Bearer ${this.accessToken}`);
     }
-    this.logger.debug(`Request headers before specific request adjustments: ${JSON.stringify(requestConfig.headers)}`);
     return requestConfig;
   }
 
@@ -65,6 +65,7 @@ export class ContiantComponent {
       }
       throw new Error('No access_token received from login response');
     } catch (error) {
+      this.logger.error('Request deposit failed:', error);
       this.logger.error('Request deposit failed:', (error as Error).message);
       throw error;
     }
@@ -89,8 +90,8 @@ export class ContiantComponent {
 
     const transactionRequestData = {
       ...depositData,
-      returnUrl: depositData.returnUrl,
-      failUrl: depositData.returnUrl,
+      returnUrl: depositData.failUrl,
+      failUrl: depositData.failUrl,
     };
 
     this.logger.info(`Sending transaction request with bearer token authorization`);
