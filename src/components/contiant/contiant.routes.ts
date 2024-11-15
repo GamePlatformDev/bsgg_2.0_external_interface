@@ -1,6 +1,6 @@
 import { AppServer } from '@bsgg/app.types';
 import { ContiantComponent } from '@bsgg/components/contiant/contiant.component';
-import { CallbackBody } from '@bsgg/components/contiant/contiant.types';
+import { CallbackBody, ContiantRequestPayload } from '@bsgg/components/contiant/contiant.types';
 import { FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
 
 const headersSchema = {
