@@ -53,7 +53,7 @@ export class BitbloxComponent implements BitbloxInterface {
     console.log('userWallet: ', userWallet);
 
     const main = Math.floor(times(Math.max(userWallet.availableBalanceUsd, 0), 1, 10 ** 2));
-    const bonus = Math.floor(times(Math.max(userWallet.availableBalanceUsd, 0), 1, 10 ** 2));
+    const bonus = Math.floor(times(Math.max(userWallet.casinoBonusBalanceUsd, 0), 1, 10 ** 2));
     const totalBalance = plus(main, bonus);
 
     return {
