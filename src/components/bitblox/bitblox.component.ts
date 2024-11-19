@@ -52,6 +52,8 @@ export class BitbloxComponent implements BitbloxInterface {
       throw new Error('Could not find user');
     }
 
+    console.log('userWallet: ', userWallet);
+
     return {
       id: userData.id,
       username: userData.userName,
