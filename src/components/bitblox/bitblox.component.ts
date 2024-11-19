@@ -1,17 +1,15 @@
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import jwt from 'jsonwebtoken';
+import { plus, times } from 'number-precision';
 
 import { BetswapComponent } from '../betswap';
 import { RpcCommand, RpcComponent } from '../common/rpc';
-import { CurrencyComponent } from '../currency';
 import { BitbloxInterface } from './bitblox.interface';
 import {
   BitbloxCreateTokenInput,
   BitbloxUpdateTransactionInput,
   BitbloxUpdateTransactionResponse,
-  BitbloxUser,
-  UserWallets,
 } from './bitblox.types';
 
 export class BitbloxComponent implements BitbloxInterface {
@@ -54,11 +52,16 @@ export class BitbloxComponent implements BitbloxInterface {
 
     console.log('userWallet: ', userWallet);
 
+    const main = Math.floor(times(Math.max(userWallet.availableBalanceUsd, 0), 1, 10 ** 2));
+    const bonus = Math.floor(times(Math.max(userWallet.availableBalanceUsd, 0), 1, 10 ** 2));
+    const totalBalance = plus(main, bonus);
+
     return {
       id: userData.id,
       username: userData.userName,
       email: userData.email ?? '',
-      balance: userWallet.availableBalanceUsd,
+      // balance: userWallet.availableBalanceUsd,
+      balance: totalBalance,
     } as unknown;
   }
 
