@@ -50,17 +50,14 @@ export class BitbloxComponent implements BitbloxInterface {
       throw new Error('Could not find user');
     }
 
-    console.log('userWallet: ', userWallet);
-
-    const main = Math.floor(times(Math.max(userWallet.availableBalanceUsd, 0), 1, 10 ** 1));
-    const bonus = Math.floor(times(Math.max(userWallet.casinoBonusBalanceUsd, 0), 1, 10 ** 1));
+    const main = userWallet.availableBalanceUsd || 0;
+    const bonus = userWallet.bitbloxBonusBalanceUsd || 0;
     const totalBalance = plus(main, bonus);
 
     return {
       id: userData.id,
       username: userData.userName,
       email: userData.email ?? '',
-      // balance: userWallet.availableBalanceUsd,
       balance: totalBalance,
     } as unknown;
   }
