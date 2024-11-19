@@ -68,4 +68,5 @@ export type BetswapUserWallet = {
   lockedBonusBalanceUsd: number;
   sportsbookBonusBalance: number;
   sportsbookBonusBalanceUsd: number;
+  casinoBonusBalanceUsd: number;
 };
