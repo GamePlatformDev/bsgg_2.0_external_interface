@@ -69,4 +69,5 @@ export type BetswapUserWallet = {
   sportsbookBonusBalance: number;
   sportsbookBonusBalanceUsd: number;
   casinoBonusBalanceUsd: number;
+  bitbloxBonusBalanceUsd: number;
 };
