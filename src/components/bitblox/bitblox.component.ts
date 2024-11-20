@@ -1,17 +1,15 @@
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import jwt from 'jsonwebtoken';
+import { plus, times } from 'number-precision';
 
 import { BetswapComponent } from '../betswap';
 import { RpcCommand, RpcComponent } from '../common/rpc';
-import { CurrencyComponent } from '../currency';
 import { BitbloxInterface } from './bitblox.interface';
 import {
   BitbloxCreateTokenInput,
   BitbloxUpdateTransactionInput,
   BitbloxUpdateTransactionResponse,
-  BitbloxUser,
-  UserWallets,
 } from './bitblox.types';
 
 export class BitbloxComponent implements BitbloxInterface {
@@ -52,11 +50,15 @@ export class BitbloxComponent implements BitbloxInterface {
       throw new Error('Could not find user');
     }
 
+    const main = userWallet.availableBalanceUsd || 0;
+    const bonus = userWallet.bitbloxBonusBalanceUsd || 0;
+    const totalBalance = plus(main, bonus);
+
     return {
       id: userData.id,
       username: userData.userName,
       email: userData.email ?? '',
-      balance: userWallet.availableBalanceUsd,
+      balance: totalBalance,
     } as unknown;
   }
 
