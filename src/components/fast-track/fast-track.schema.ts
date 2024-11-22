@@ -46,7 +46,7 @@ export const userDetailsSchema: FastifySchema = {
           properties: {
             vip_level: { type: 'number' },
             rank_name: { type: 'string' },
-            xp: { type: 'string' },
+            xp: { type: 'number' },
           },
           additionalProperties: false,
         },
