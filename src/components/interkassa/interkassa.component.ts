@@ -259,7 +259,7 @@ export class InterkassaComponent {
         ik_payment_method: method,
         ik_payment_currency: depositData.ik_cur,
         ik_customer_ip: depositData.ik_browser_ip_address,
-        ik_result_url: this.returnUrl,
+        ik_result_url: depositData.ik_suc_u,
       };
 
       if (depositData.method === APAY || depositData.method === GPAY) {

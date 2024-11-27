@@ -15,6 +15,7 @@ export interface RequestDeposit {
   Market: string;
   locale: string;
   ip: string;
+  redirectSuccessUrl: string;
 }
 
 interface TransactionHistory {

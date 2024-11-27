@@ -79,7 +79,7 @@ export class MandatoComponent {
       Amount: depositData.Amount,
       Currency: depositData.Currency,
       MerchantTransactionID: depositData.MerchantTransactionID,
-      RedirectUrl: this.defaultReturnUrl,
+      RedirectUrl: depositData.redirectSuccessUrl,
       CallbackUrl: this.payinCallbackUrl,
       TrxType: 'eWallet',
       Test: config.get('mandato.test'),

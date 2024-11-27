@@ -80,8 +80,8 @@ export class PaycosComponent {
         ...depositData,
         amount: depositData.amount * 100,
         callback_url: this.payinCallbackUrl,
-        redirectSuccessUrl: defaultReturnUrl,
-        redirectFailUrl: defaultReturnUrl,
+        redirectSuccessUrl: depositData.redirectSuccessUrl,
+        redirectFailUrl: depositData.redirectFailUrl,
       };
 
       this.logger.info(`Request Data: ${JSON.stringify(requestData)}`);

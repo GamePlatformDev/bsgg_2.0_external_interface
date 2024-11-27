@@ -80,7 +80,7 @@ export class Mid88Component {
       const requestData = {
         ...depositData,
         callbackUrl: this.payinCallbackUrl,
-        returnUrl: this.returnUrl,
+        returnUrl: depositData.returnUrl,
       };
 
       console.log(`Request Desposit Data: ${JSON.stringify(requestData)}`);
