@@ -46,6 +46,7 @@ export class InterkassaComponent {
   private readonly purseId: string;
   private readonly sepaPurseId: string;
   private readonly indBankingPurseId: string;
+  private readonly germanyBankingPurseId: string;
   private readonly blikPurseId: string;
   private readonly returnUrl: string;
   private readonly apiClient: AxiosInstance;
@@ -77,6 +78,7 @@ export class InterkassaComponent {
     this.purseId = config.get('interkassa.purseId');
     this.sepaPurseId = config.get('interkassa.sepaPurseId');
     this.indBankingPurseId = config.get('interkassa.indBankingPurseId');
+    this.germanyBankingPurseId = config.get('interkassa.germanyBankingPurseId');
     this.blikPurseId = config.get('interkassa.blikPurseId');
     this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
@@ -348,9 +350,12 @@ export class InterkassaComponent {
       return this.indBankingPurseId;
     } else if (
       cashoutData.method === EUBANKING ||
-      cashoutData.method.toLowerCase().includes('bank')
+      (cashoutData.method.toLowerCase().includes('bank') &&
+        !cashoutData.method.toLowerCase().includes('online banking'))
     ) {
       return this.sepaPurseId;
+    } else if (cashoutData.method.toLowerCase().includes('online banking')) {
+      return this.germanyBankingPurseId;
     } else {
       return this.purseId;
     }

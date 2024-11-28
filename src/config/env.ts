@@ -470,6 +470,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_BLIK_PURSE_ID',
     },
+    germanyBankingPurseId: {
+      doc: 'Germany Purse Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_GERMANY_PURSE_ID',
+    },
     userId: {
       doc: 'Secret',
       format: String,
