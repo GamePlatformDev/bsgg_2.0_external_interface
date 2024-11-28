@@ -278,6 +278,7 @@ export class InterkassaComponent {
           method: depositData.method,
         };
       }
+      console.log('Params', params);
       const requestData = { ...params, ik_sign: await this.generateSignature(params) };
       const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
       this.logger.info(`Payment response => ${JSON.stringify(response)}`);
