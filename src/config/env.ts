@@ -446,6 +446,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_BLIK_CHECKOUT_ID',
     },
+    onlineBankingCheckoutId: {
+      doc: 'Online Banking Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_ONLINE_BANKING_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
@@ -529,6 +535,12 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_BLIK_SECRET',
+    },
+    onlineBankingSecret: {
+      doc: 'online banking secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_ONLINE_BANKING_SECRET',
     },
     interkassaReturnURL: {
       doc: 'Interkassa Return url',
