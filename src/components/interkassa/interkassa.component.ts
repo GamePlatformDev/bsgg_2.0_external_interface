@@ -8,8 +8,7 @@ import {
   GPAY,
   INDBANKING,
   INDUPI,
-  MASTERCARD,
-  ONLINEBANKING,
+  MASTERCARD, ONLINEBANKING,
   VISA,
 } from '@bsgg/components/interkassa/interkassa.constants';
 import {
@@ -260,15 +259,14 @@ export class InterkassaComponent {
 
   async requestDeposit(depositData: RequestDeposit) {
     let params = {};
-    const method =
-      depositData.method === ONLINEBANKING ? EUBANKING : depositData.method.toLowerCase();
+    const method = depositData.method.toLowerCase();
     try {
       params = {
         ...depositData,
         ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
         ik_int: 'json',
         ik_act: 'process',
-        ik_payment_method: method,
+        ik_payment_method: method === ONLINEBANKING ? EUBANKING : method,
         ik_payment_currency: depositData.ik_cur,
         ik_customer_ip: depositData.ik_browser_ip_address,
         ik_result_url: depositData.ik_suc_u,
