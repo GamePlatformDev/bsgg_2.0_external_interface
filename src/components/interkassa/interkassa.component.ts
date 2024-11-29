@@ -8,7 +8,7 @@ import {
   GPAY,
   INDBANKING,
   INDUPI,
-  MASTERCARD,
+  MASTERCARD, ONLINEBANKING,
   VISA,
 } from '@bsgg/components/interkassa/interkassa.constants';
 import {
@@ -35,6 +35,7 @@ export class InterkassaComponent {
   private readonly openBankingSecret: string;
   private readonly upiSecret: string;
   private readonly blikSecret: string;
+  private readonly onlineBankingSecret: string;
   private readonly checkoutId: string;
   private readonly trustedCheckoutId: string;
   private readonly payoutCheckoutId: string;
@@ -43,6 +44,7 @@ export class InterkassaComponent {
   private readonly openBankingCheckoutId: string;
   private readonly upiCheckoutId: string;
   private readonly blikCheckoutId: string;
+  private readonly onlineBankingCheckoutId: string;
   private readonly purseId: string;
   private readonly sepaPurseId: string;
   private readonly indBankingPurseId: string;
@@ -66,6 +68,7 @@ export class InterkassaComponent {
     this.openBankingSecret = config.get('interkassa.openBankingSecret');
     this.upiSecret = config.get('interkassa.upiSecret');
     this.blikSecret = config.get('interkassa.blikSecret');
+    this.onlineBankingSecret = config.get('interkassa.onlineBankingSecret');
     this.checkoutId = config.get('interkassa.checkoutId');
     this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
     this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
@@ -75,6 +78,7 @@ export class InterkassaComponent {
     this.openBankingCheckoutId = config.get('interkassa.openBankingCheckoutId');
     this.upiCheckoutId = config.get('interkassa.upiCheckoutId');
     this.blikCheckoutId = config.get('interkassa.blikCheckoutId');
+    this.onlineBankingCheckoutId = config.get('interkassa.onlineBankingCheckoutId');
     this.purseId = config.get('interkassa.purseId');
     this.sepaPurseId = config.get('interkassa.sepaPurseId');
     this.indBankingPurseId = config.get('interkassa.indBankingPurseId');
@@ -154,6 +158,8 @@ export class InterkassaComponent {
       return this.upiSecret;
     } else if (depositData.method === BLIK) {
       return this.blikSecret;
+    } else if (depositData.method === ONLINEBANKING) {
+      return this.onlineBankingSecret;
     } else {
       return isTrusted ? this.trustedSecret : this.secret;
     }
@@ -243,6 +249,8 @@ export class InterkassaComponent {
         return this.upiCheckoutId;
       case BLIK:
         return this.blikCheckoutId;
+      case ONLINEBANKING:
+        return this.onlineBankingCheckoutId;
 
       default:
         throw new Error('Not a valid payment method error');

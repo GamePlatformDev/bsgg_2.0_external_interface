@@ -6,3 +6,4 @@ export const APAY = 'apay';
 export const INDBANKING = 'indbanking';
 export const INDUPI = 'indupi';
 export const BLIK = 'blik';
+export const ONLINEBANKING = 'online banking';
