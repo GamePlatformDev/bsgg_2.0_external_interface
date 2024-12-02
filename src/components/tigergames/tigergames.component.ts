@@ -399,6 +399,11 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     this.logger.debug(requestBody);
 
     try {
+      console.log({
+        headers,
+        url,
+        requestBody,
+      });
       const response = await axios.post(url, requestBody, { headers });
       this.logger.info('Free spins granted successfully');
       this.logger.info(response.data);
