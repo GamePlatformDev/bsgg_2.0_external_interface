@@ -372,13 +372,51 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     return this.config.clientApiKey;
   }
 
-  getFreeSpins(data: any): any {
-    console.log('getFreeSpins');
-    console.log(data);
-    return {};
+  async getFreeSpins(data: any): any {
+    this.logger.info('Granting free spins to player');
+
+    const url = `${this.config.baseUrl}/game/freeround/give`;
+    const headers = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${await this.createCasinoSession(data)}`,
+    };
+
+    const requestBody = {
+      client_id: this.getClientId(data.currency),
+      client_player_id: data.clientPlayerId,
+      game_code: data.gameCode,
+      total_rounds: data.totalRounds,
+      value: data.value,
+      currency: data.currency,
+      start_at: data.startAt,
+      expired_at: data.expiredAt,
+      freeroundid: uuidv4().replace(/-/g, ''), // Generate unique freeround ID
+      ...(data.lines && { lines: data.lines }),
+      ...(data.coins && { coins: data.coins }),
+    };
+
+    this.logger.debug('Sending free spins request');
+    this.logger.debug(requestBody);
+
+    try {
+      const response = await axios.post(url, requestBody, { headers });
+      this.logger.info('Free spins granted successfully');
+      this.logger.info(response.data);
+      return response.data;
+    } catch (error: any) {
+      this.logger.error(
+        'Error granting free spins',
+        error.response ? error.response.data : error.message,
+      );
+      throw new RpcError('Failed to grant free spins', {
+        code: error.response?.status ?? 500,
+        message: error.response?.data?.message ?? 'Unknown error',
+        description: error.response?.data?.description ?? '',
+      });
+    }
   }
 
-  cancelFreeSpins(data: any): any {
+  async cancelFreeSpins(data: any): any {
     console.log('cancelFreeSpins');
     console.log(data);
     return {};
