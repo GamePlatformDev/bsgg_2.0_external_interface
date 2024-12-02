@@ -372,7 +372,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     return this.config.clientApiKey;
   }
 
-  async getFreeSpins(data: any): any {
+  async getFreeSpins(data: any) {
     this.logger.info('Granting free spins to player');
 
     const url = `${this.config.baseUrl}/game/freeround/give`;
@@ -416,7 +416,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     }
   }
 
-  async cancelFreeSpins(data: any): any {
+  async cancelFreeSpins(data: any) {
     console.log('cancelFreeSpins');
     console.log(data);
     return {};
