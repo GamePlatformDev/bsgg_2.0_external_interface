@@ -70,6 +70,8 @@ export enum RpcCommand {
   // Free spins
   GetFreeSpins = 'GetFreeSpins',
   CanselFreeSpins = 'CanselFreeSpins',
+  GetTigerFreeSpins = 'GetTigerFreeSpins',
+  CanselTigerFreeSpins = 'CanselTigerFreeSpins',
   // Fingerprint
   VerifyVisitorRequest = 'VerifyVisitorRequest',
 

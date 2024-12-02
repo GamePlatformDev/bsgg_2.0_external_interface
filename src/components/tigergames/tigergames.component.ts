@@ -50,6 +50,12 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       this.createCasinoSessionLink(data as CreateCasinoSessionInput),
     );
 
+    rpc.registerHandler(RpcCommand.GetTigerFreeSpins, (data) => this.getFreeSpins(data as any));
+
+    rpc.registerHandler(RpcCommand.CanselTigerFreeSpins, (data) =>
+      this.cancelFreeSpins(data as any),
+    );
+
     const axiosErrorMiddleware = (error: AxiosError) => {
       const { response } = error as AxiosError<{ message: string }>;
       const message = response?.data?.message ?? response?.statusText ?? error.message;
@@ -364,5 +370,17 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
   getClientApiKey(): string {
     return this.config.clientApiKey;
+  }
+
+  getFreeSpins(data: any): any {
+    console.log('getFreeSpins');
+    console.log(data);
+    return {};
+  }
+
+  cancelFreeSpins(data: any): any {
+    console.log('cancelFreeSpins');
+    console.log(data);
+    return {};
   }
 }
