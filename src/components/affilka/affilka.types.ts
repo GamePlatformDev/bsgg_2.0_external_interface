@@ -48,7 +48,16 @@ export interface ActivityReport {
   items: UserActivity[];
 }
 
+export type AffilkaPlayerInfo = {
+  id: string;
+  stag: string;
+};
+
 export type AffilkaExportResponse = {
   result: 'Success' | 'Failure';
   message?: string;
+};
+
+export type AffilkaPlayersExportResponse = AffilkaExportResponse & {
+  mapping: { [key: string]: string };
 };
