@@ -130,20 +130,20 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       const clientSecret = app.tigerGames.getClientApiKey();
       const hash = crypto.createHash('md5').update(`${clientSecret}${access_token}`).digest('hex');
 
-      if (hash !== hashkey) {
-        console.error('Invalid Signature');
-        return reply.code(403).send({
-          fundtransferresponse: {
-            status: {
-              status: 'INVALID SIGNATURE',
-              code: 403,
-              message: 'Invalid Signature',
-            },
-            code: 403,
-            message: 'Forbidden',
-          },
-        });
-      }
+      // if (hash !== hashkey) {
+      //   console.error('Invalid Signature');
+      //   return reply.code(403).send({
+      //     fundtransferresponse: {
+      //       status: {
+      //         status: 'INVALID SIGNATURE',
+      //         code: 403,
+      //         message: 'Invalid Signature',
+      //       },
+      //       code: 403,
+      //       message: 'Forbidden',
+      //     },
+      //   });
+      // }
 
       //@ts-ignore
       // const { playerdetailsrequest } = body;
