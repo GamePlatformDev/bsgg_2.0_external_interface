@@ -8,7 +8,8 @@ import {
   GPAY,
   INDBANKING,
   INDUPI,
-  MASTERCARD, ONLINEBANKING,
+  MASTERCARD,
+  ONLINEBANKING,
   VISA,
 } from '@bsgg/components/interkassa/interkassa.constants';
 import {
@@ -354,16 +355,22 @@ export class InterkassaComponent {
   }
 
   private getPurseId(cashoutData: RequestCashout): string {
-    if (cashoutData.currency === 'INR') {
+    const isINR = cashoutData.currency === 'INR';
+    const isEUBanking = cashoutData.method === EUBANKING;
+    const isEuroBanking =
+      cashoutData.method.toLowerCase().includes('bank') && cashoutData.currency === 'EUR';
+    const isOnlineBanking = cashoutData.method.toLowerCase().includes('online banking');
+    const isNotOnlineBanking =
+      cashoutData.method.toLowerCase().includes('bank') && !isOnlineBanking;
+
+    if (isINR) {
       return this.indBankingPurseId;
-    } else if (
-      cashoutData.method === EUBANKING ||
-      (cashoutData.method.toLowerCase().includes('bank') &&
-        !cashoutData.method.toLowerCase().includes('online banking'))
-    ) {
+    } else if (isEUBanking || isEuroBanking) {
       return this.sepaPurseId;
-    } else if (cashoutData.method.toLowerCase().includes('online banking')) {
+    } else if (isOnlineBanking) {
       return this.germanyBankingPurseId;
+    } else if (isNotOnlineBanking) {
+      return this.sepaPurseId;
     } else {
       return this.purseId;
     }
