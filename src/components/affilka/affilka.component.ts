@@ -3,6 +3,8 @@ import {
   ActivityReport,
   AffilkaExportResponse,
   AffilkaPlayer,
+  AffilkaPlayerInfo,
+  AffilkaPlayersExportResponse,
 } from '@bsgg/components/affilka/affilka.types';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import config from '@bsgg/config';
@@ -59,18 +61,21 @@ export class AffilkaComponent implements AffilkaInterface {
    */
   public async exportPlayers(payload: {
     players: AffilkaPlayer[];
-  }): Promise<AffilkaExportResponse> {
+  }): Promise<AffilkaPlayersExportResponse> {
     try {
-      const response = await this.apiClient.post('v1/players', payload);
-      this.logger.info(
-        `Response[${response.status}-${response.statusText}], data: ${JSON.stringify(
-          response.data,
-        )}`,
+      const { status, statusText, data } = await this.apiClient.post<AffilkaPlayerInfo[]>(
+        'v1/players',
+        payload,
       );
-      return { result: 'Success' };
+      this.logger.info(`Response[${status}-${statusText}], data: ${JSON.stringify(data)}`);
+      const mapping = data.reduce((map, item) => {
+        map[item.id] = item.stag;
+        return map;
+      }, {});
+      return { result: 'Success', mapping };
     } catch (e) {
       this.logger.info(e);
-      return { result: 'Failure', message: (e as Error).message };
+      return { result: 'Failure', message: (e as Error).message, mapping: {} };
     }
   }
 
