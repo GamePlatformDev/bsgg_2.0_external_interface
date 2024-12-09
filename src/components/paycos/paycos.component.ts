@@ -87,7 +87,7 @@ export class PaycosComponent {
       this.logger.info(`Request Data: ${JSON.stringify(requestData)}`);
 
       const response = await this.apiClient.post('/api/v1/init/pay', requestData);
-
+      this.logger.info(`Response => ${JSON.stringify(response.data)}`);
       if (depositData.currency === 'INR' && response.data) {
         const url = response.data?.host_to_host_url.upi;
         const postResponse = await axios.post(url, {
