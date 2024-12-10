@@ -1,3 +1,13 @@
+export type GR8Config = {
+  kafkaHost: string;
+  kafkaSRHost: string;
+  kafkaUsername: string;
+  kafkaSRUsername: string;
+  kafkaPassword: string;
+  kafkaSRPassword: string;
+  kafkaTopic: string;
+};
+
 export type GR8TokenPayload = {
   userId: string;
   currencyCode: string;

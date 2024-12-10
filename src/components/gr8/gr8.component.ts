@@ -5,12 +5,15 @@ import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { GR8ResultsMap } from '@bsgg/components/gr8/gr8.constants';
 import { BetswapCommands } from '@bsgg/constants/betswap';
+import { SchemaRegistry } from '@kafkajs/confluent-schema-registry';
 import { readFile } from 'fs/promises';
 import jwt from 'jsonwebtoken';
+import { Kafka } from 'kafkajs';
 import { multiply } from 'lodash';
 import path from 'path';
 
 import {
+  GR8Config,
   GR8GetTransactionParams,
   GR8PerformTransactionBody,
   GR8PerformTransactionParams,
@@ -22,11 +25,11 @@ import {
 
 export class GR8Component {
   private readonly betswap: BetswapComponent;
-  config: unknown;
+  private readonly config: GR8Config;
   private _privateKey: string;
   private _publicKey: string;
 
-  constructor(rpc: RpcComponent, betswap: BetswapComponent, config: unknown) {
+  constructor(rpc: RpcComponent, betswap: BetswapComponent, config: GR8Config) {
     this.config = config;
     this.betswap = betswap;
 
@@ -34,6 +37,52 @@ export class GR8Component {
       const token = this.getToken(data as GR8TokenPayload);
       return { gr8Token: token };
     });
+
+    const kafka = new Kafka({
+      clientId: 'my-app',
+      brokers: [this.config.kafkaHost],
+      // authenticationTimeout: 10000,
+      // reauthenticationThreshold: 10000,
+      ssl: true,
+      sasl: {
+        mechanism: 'plain', // scram-sha-256 or scram-sha-512
+        username: this.config.kafkaUsername,
+        password: this.config.kafkaPassword,
+      },
+    });
+
+    const registry = new SchemaRegistry({
+      host: this.config.kafkaSRHost,
+      auth: {
+        username: this.config.kafkaSRUsername,
+        password: this.config.kafkaSRPassword,
+      },
+    });
+
+    // const producer = kafka.producer();
+    const consumer = kafka.consumer({ groupId: this.config.kafkaTopic });
+
+    const run = async () => {
+      // Consuming
+      await consumer.connect();
+
+      await consumer.subscribe({ topic: this.config.kafkaTopic });
+
+      await consumer.run({
+        eachMessage: async ({ topic, partition, message }) => {
+          console.log(topic, partition);
+          if (!message) return console.log('no message');
+          console.log('message: ', message.toString());
+          const messageData = JSON.parse(message.toString());
+          console.log('messageData: ', JSON.stringify(messageData, null, 2));
+          const decodedKey = await registry.decode(messageData.key);
+          const decodedValue = await registry.decode(messageData.value);
+          console.log({ decodedKey, decodedValue });
+        },
+      });
+    };
+
+    run().catch(console.error);
   }
   async init() {
     const privatePath = path.resolve('./keys/gr8.pem');
