@@ -61,3 +61,35 @@ export interface ReconciliationResponse {
   timestamp: string;
   error?: string;
 }
+
+export interface BonusCredit {
+  user_id: string;
+  bonus_code: string;
+}
+
+export interface GrantCrmDropBonusRpcInput {
+  userId: string;
+  bonusCode: string;
+}
+
+
+export interface BonusCreditFunds extends BonusCredit {
+  amount: number;
+  currency: string;
+}
+
+export interface BonusListWorkerResponse {
+  bonuses: Array<{
+    text: string;
+    value: string;
+  }>;
+}
+
+export interface BonusListResponse {
+  Data: Array<{
+    text: string;
+    value: string;
+  }>;
+  Success: boolean;
+  Errors: string[];
+}

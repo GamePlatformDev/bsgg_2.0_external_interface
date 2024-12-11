@@ -11,6 +11,11 @@ import {
 } from '@bsgg/components/fast-track/fast-track.constants';
 import { FastTrackInterface } from '@bsgg/components/fast-track/fast-track.interface';
 import {
+  BonusCredit,
+  BonusCreditFunds,
+  BonusListResponse,
+  BonusListWorkerResponse,
+  GrantCrmDropBonusRpcInput,
   ReconciliationField,
   ReconciliationResponse,
   UpdateUserConsentsResponse,
@@ -110,6 +115,75 @@ export class FastTrackComponent implements FastTrackInterface {
    */
   public async getUserConsents({ userId }: { userId: string }): Promise<UserConsent[]> {
     return this.sendRpcRequest<UserConsent[]>(FASTrackRpcCommands.GetUserConsents, { userId });
+  }
+
+  /**
+   * Credits a bonus to a user's account.
+   * This should immediately activate or make the player eligible for the bonus.
+   * If the player needs to opt-in on the site for the bonus, this should make the player eligible to opt-in.
+   *
+   * @param data - Object containing user_id and bonus_code
+   * @returns A promise that resolves to true if the bonus was credited successfully
+   */
+  public async creditBonus(data: BonusCredit): Promise<boolean> {
+    const response = await this.sendRpcRequest<GrantCrmDropBonusRpcInput>(
+      FASTrackRpcCommands.CreditBonus,
+      {
+        userId: data.user_id,
+        bonusCode: data.bonus_code,
+      } as unknown as Record<string, unknown>,
+    );
+
+    // Destructure the expected properties
+    const { userId, bonusCode } = response as Partial<GrantCrmDropBonusRpcInput>;
+
+    // Validate that userId is a non-empty string
+    if (typeof userId !== 'string' || userId.trim() === '') {
+      this.logger.warn('creditBonus: Invalid or missing userId.');
+      return false;
+    }
+
+    // Validate that bonusCode is a non-empty string
+    if (typeof bonusCode !== 'string' || bonusCode.trim() === '') {
+      this.logger.warn('creditBonus: Invalid or missing bonusCode.');
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * Credits funds immediately to the player's wallet.
+   * Can be used to automate the crediting of cashback or other direct fund transfers.
+   *
+   * @param data - Object containing user_id, bonus_code, amount, and currency
+   * @returns A promise that resolves to true if the funds were credited successfully
+   */
+  public async creditBonusFunds(data: BonusCreditFunds): Promise<boolean> {
+    return this.sendRpcRequest<boolean>(
+      FASTrackRpcCommands.CreditBonusFunds,
+      data as unknown as Record<string, unknown>,
+    );
+  }
+
+  /**
+   * Retrieves a list of available bonuses from the operator.
+   * This helps improve the flow of setting up bonus campaigns by loading available bonuses
+   * that can be used in the back-office with Dynamic Dropdown in field configurations.
+   *
+   * @returns A promise that resolves to an object containing array of bonuses with text/value pairs
+   */
+  public async getBonusList(): Promise<BonusListResponse> {
+    const { bonuses } = await this.sendRpcRequest<BonusListWorkerResponse>(
+      FASTrackRpcCommands.GetBonusList,
+      {},
+    );
+
+    return {
+      Data: bonuses,
+      Success: true,
+      Errors: [],
+    };
   }
 
   /**
