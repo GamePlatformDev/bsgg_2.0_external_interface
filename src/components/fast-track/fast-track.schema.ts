@@ -234,3 +234,94 @@ export const reconciliationSchema: FastifySchema = {
     },
   },
 };
+
+export const bonusCreditSchema: FastifySchema = {
+  body: {
+    type: 'object',
+    properties: {
+      user_id: { type: 'string' },
+      bonus_code: { type: 'string' },
+    },
+    required: ['user_id', 'bonus_code'],
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+      },
+    },
+    400: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' },
+      },
+    },
+    500: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' },
+      },
+    },
+  },
+};
+
+export const bonusCreditFundsSchema: FastifySchema = {
+  body: {
+    type: 'object',
+    properties: {
+      user_id: { type: 'string' },
+      bonus_code: { type: 'string' },
+      amount: { type: 'number' },
+      currency: { type: 'string' },
+    },
+    required: ['user_id', 'bonus_code', 'amount', 'currency'],
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+      },
+    },
+    400: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' },
+      },
+    },
+    500: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' },
+      },
+    },
+  },
+};
+
+export const bonusListSchema: FastifySchema = {
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        Data: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              text: { type: 'string' },
+              value: { type: 'string' },
+            },
+            required: ['text', 'value'],
+          },
+        },
+        Success: { type: 'boolean' },
+        Errors: {
+          type: 'array',
+          items: { type: 'string' },
+        },
+      },
+      required: ['Data', 'Success', 'Errors'],
+    },
+  },
+};

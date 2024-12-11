@@ -1,13 +1,21 @@
 import { AppServer } from '@bsgg/app.types';
 import { FastTrackComponent } from '@bsgg/components/fast-track/fast-track.component';
 import {
+  bonusCreditFundsSchema,
+  bonusCreditSchema,
+  bonusListSchema,
   reconciliationSchema,
   updateConsentsSchema,
   userBlocksSchema,
   userConsentsSchema,
   userDetailsSchema,
 } from '@bsgg/components/fast-track/fast-track.schema';
-import { ReconciliationField, UserConsent } from '@bsgg/components/fast-track/fast-track-types';
+import {
+  BonusCredit,
+  BonusCreditFunds,
+  ReconciliationField,
+  UserConsent,
+} from '@bsgg/components/fast-track/fast-track-types';
 import config from '@bsgg/config';
 import { FastifyPluginAsync } from 'fastify';
 
@@ -166,6 +174,60 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
         return reply.code(200).send({
           error: 'Internal processing error',
         });
+      }
+    },
+  );
+
+  // Bonus Credit Route
+  app.post<{ Body: BonusCredit }>(
+    '/bonus/credit',
+    {
+      schema: bonusCreditSchema,
+      preHandler,
+    },
+    async (request, reply) => {
+      try {
+        const success = await (app.fastTrack as FastTrackComponent).creditBonus(request.body);
+        return reply.code(200).send({ success });
+      } catch (error) {
+        app.log.error(error, `Error crediting bonus for user ${request.body.user_id}`);
+        return reply.code(500).send({ error: 'Internal Server Error' });
+      }
+    },
+  );
+
+  // Bonus Credit Funds Route
+  app.post<{ Body: BonusCreditFunds }>(
+    '/bonus/credit/funds',
+    {
+      schema: bonusCreditFundsSchema,
+      preHandler,
+    },
+    async (request, reply) => {
+      try {
+        const success = await (app.fastTrack as FastTrackComponent).creditBonusFunds(request.body);
+        return reply.code(200).send({ success });
+      } catch (error) {
+        app.log.error(error, `Error crediting bonus funds for user ${request.body.user_id}`);
+        return reply.code(500).send({ error: 'Internal Server Error' });
+      }
+    },
+  );
+
+  // Bonus List Route
+  app.get(
+    '/bonus/list',
+    {
+      schema: bonusListSchema,
+      preHandler,
+    },
+    async (request, reply) => {
+      try {
+        const bonusList = await (app.fastTrack as FastTrackComponent).getBonusList();
+        return reply.code(200).send(bonusList);
+      } catch (error) {
+        app.log.error(error, 'Error fetching bonus list');
+        return reply.code(500).send({ error: 'Internal Server Error' });
       }
     },
   );
