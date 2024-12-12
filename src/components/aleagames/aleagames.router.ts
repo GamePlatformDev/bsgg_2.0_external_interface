@@ -86,7 +86,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       environmentId = 1085,
       locale = 'en',
       device = 'DESKTOP',
-      gameMode = 'DEMO',
+      gameMode = 'REAL',
       lobbyUrl = 'https://www.aleaplay.com',
       depositUrl = 'https://www.aleaplay.com/deposit',
       rcinterval,
