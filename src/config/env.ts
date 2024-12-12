@@ -201,6 +201,8 @@ const config = convict({
     },
   },
 
+  aleaGames: {},
+
   astroPay: {
     apiKey: {
       doc: 'AstroPay ApiKey',
