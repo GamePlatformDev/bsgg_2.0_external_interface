@@ -3,10 +3,9 @@ import { Logger } from '@bsgg/lib/logger';
 import { AxiosInstance } from 'axios';
 
 export interface AleaGamesComponentConfig {
-  secretKey: string;
-  casinoId: string;
-  cmsToken: string;
   baseUrl: string;
+  secretApiKey: string;
+  casinoId: string;
   environmentId: number;
   bearerToken: string;
 }
