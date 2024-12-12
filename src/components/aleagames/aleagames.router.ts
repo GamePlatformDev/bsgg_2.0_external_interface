@@ -16,7 +16,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     };
     const query = {
       query: `{
-        gamesReady(jurisdictionCode: "CAO", size: 10, page: 0) {
+        gamesReady(jurisdictionCode: "CAO", size: 10) {
           page {
             number
             size
@@ -57,7 +57,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log(data);
       const games = data.data.gamesReady.results;
 
-      reply.code(200).send({ status: { code: 200, status: 'success' }, games });
+      reply.code(200).send({ status: { code: 200, status: 'success' }, data });
     } catch (error: any) {
       const errorMessage = error.message || 'An unknown error occurred';
       reply.code(500).send({ status: { code: 500, status: 'error', message: errorMessage } });
