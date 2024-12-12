@@ -9,36 +9,49 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.get('/games', async (request, reply) => {
     const endpoint = 'https://customer-api.aleaplay.com/api/graphql';
     const headers = {
-      Authorization: `Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCZXRTd2FwR0ctMTYzXzE3MzI1Mjc4MTgiLCJpYXQiOjE3MzI1Mjc4MTgsImV4cCI6MjM2MzMyNzgxOCwiaXNHYXRld2F5Ijp0cnVlLCJkb21haW4iOiJodHRwOi8vcHJlcHJvZGV4dGVybmFsMjAuYmV0c3dhcC5nZyIsInR5cGUiOiJURVNUIiwidmVyc2lvbiI6InYyIiwib3BlcmF0b3IiOjE2M30.3Ud96kf0ar9Dt_zPHQr9-vbOrkiLOJ_Xg3yByXM24saTQtr0ZOOxI58ibSvTwdguevxTZO87ICOq3fHdEkIPTw`,
+      Authorization: `Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJCZXRTd2FwR0ctMTYzXzE3MzI1Mjc4ODIiLCJpYXQiOjE3MzI1Mjc4ODIsImV4cCI6MjM2MzMyNzg4MiwiaXNHYXRld2F5Ijp0cnVlLCJkb21haW4iOiJodHRwOi8vZGV2ZXh0ZXJuYWwyMC5iZXRzd2FwLmdnIiwidHlwZSI6IlRFU1QiLCJ2ZXJzaW9uIjoidjIiLCJvcGVyYXRvciI6MTYzfQ.INamxARPix5cejFOU0OmoBdgC9EWohvEOH_bKzwE0RwpKYt9jcXx7kws6r76v5kfUzDbZt1k9nN7SefIauNVfA`,
       'Alea-CasinoId': '1734',
       'Content-Type': 'application/json',
-      'Alea-EnvironmentId': '1084',
+      'Alea-EnvironmentId': '1085',
     };
     const query = {
       query: `{
-        gamesReady(jurisdictionCode: "CAO", size: 10) {
-          page {
-            number
-            size
-            totalPages
-            totalElements
-          }
-          results {
-            id
-            name
-            software {
+          gamesAvailable(jurisdictionCode: "CAO", size:1) {
+            page {
+              number
+              size
+              totalPages
+              totalElements
+            }
+            results {
               id
               name
+              software {
+                  id
+                  name
+              }
+              type
+              status
+              genre
+              jackpot
+              freeSpinsCurrencies
+              ratio
+              rtp
+              volatility
+              minBet
+              maxBet
+              maxExposure
+              maxWinMultiplier
+              lines
+              hitFrequency
+              buyFeature
+              releaseDate
+              features
+              assetsLink
+              thumbnailLinks
+              demoAvailable
             }
-            type
-            status
-            genre
-            rtp
-            releaseDate
-            features
-            thumbnailLinks
           }
-        }
       }`,
     };
 
