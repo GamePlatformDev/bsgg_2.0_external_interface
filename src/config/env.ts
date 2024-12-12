@@ -207,7 +207,7 @@ const config = convict({
       default: '',
       env: 'ALEAGAMES_URL',
     },
-    secretApiKey: {
+    secretKey: {
       format: String,
       default: '',
       env: 'ALEAGAMES_SECRET_API_KEY',
