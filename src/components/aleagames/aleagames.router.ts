@@ -1,5 +1,7 @@
 import { AppServer } from '@bsgg/app.types';
 import { FastifyPluginAsync } from 'fastify';
+import { v4 as uuidv4 } from 'uuid';
+
 
 export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.get('/test', async (request, reply) => {
@@ -80,11 +82,11 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.get('/launch/:gameId', async (request, reply) => {
     const { gameId } = request.params as { gameId: string };
     const {
-      casinoSessionId,
+      casinoSessionId = uuidv4(),
       environmentId = 1085,
       locale = 'en',
       device = 'DESKTOP',
-      gameMode = 'REAL',
+      gameMode = 'DEMO',
       lobbyUrl = 'https://www.aleaplay.com',
       depositUrl = 'https://www.aleaplay.com/deposit',
       rcinterval,
