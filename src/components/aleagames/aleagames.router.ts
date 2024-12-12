@@ -54,6 +54,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
 
       const data = (await response.json()) as any;
+      console.log(data);
       const games = data.data.gamesReady.results;
 
       reply.code(200).send({ status: { code: 200, status: 'success' }, games });
