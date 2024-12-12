@@ -7,6 +7,8 @@ export interface AleaGamesComponentConfig {
   casinoId: string;
   cmsToken: string;
   baseUrl: string;
+  environmentId: number;
+  bearerToken: string;
 }
 
 export interface AleaGamesComponentInterface {
@@ -23,6 +25,58 @@ export interface AleaGamesErrorBody {
   code?: number;
   message?: string;
   description?: string;
+}
+
+export interface AleaGamesSoftware {
+  id: string;
+  name: string;
+}
+
+export interface AleaGamesGameResult {
+  id: string;
+  name: string;
+  software: AleaGamesSoftware;
+  type: string;
+  status: string;
+  genre: string;
+  jackpot: string;
+  freeSpinsCurrencies: string[];
+  ratio: number;
+  rtp: number;
+  volatility: string;
+  minBet: number;
+  maxBet: number;
+  maxExposure: number;
+  maxWinMultiplier: number;
+  lines: number;
+  hitFrequency: number;
+  buyFeature: boolean;
+  releaseDate: string;
+  features: string;
+  assetsLink: string;
+  thumbnailLinks: Record<string, string>;
+  demoAvailable: boolean;
+}
+
+export interface AleaGamesPageInfo {
+  number: number;
+  size: number;
+  totalPages: number;
+  totalElements: number;
+}
+
+export interface AleaGamesAvailableResponse {
+  data: {
+    gamesAvailable: {
+      page: AleaGamesPageInfo;
+      results: AleaGamesGameResult[];
+    };
+  };
+}
+
+export interface AleaGamesError {
+  message: string;
+  status: number;
 }
 
 export { RpcError } from '@bsgg/components/common/rabbitmq';
