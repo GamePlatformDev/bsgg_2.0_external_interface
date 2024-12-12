@@ -201,7 +201,33 @@ const config = convict({
     },
   },
 
-  aleaGames: {},
+  aleaGames: {
+    baseUrl: {
+      format: String,
+      default: '',
+      env: 'ALEAGAMES_URL',
+    },
+    secretApiKey: {
+      format: String,
+      default: '',
+      env: 'ALEAGAMES_SECRET_API_KEY',
+    },
+    casinoId: {
+      format: String,
+      default: '',
+      env: 'ALEAGAMES_CASINO_ID',
+    },
+    environmentId: {
+      format: Number,
+      default: 0,
+      env: 'ALEAGAMES_ENVIRONMENT_ID',
+    },
+    bearerToken: {
+      format: String,
+      default: '',
+      env: 'ALEAGAMES_BEARER_TOKEN',
+    },
+  },
 
   astroPay: {
     apiKey: {

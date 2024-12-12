@@ -12,6 +12,8 @@ import { RedisComponent } from '../common/redis';
 import { RpcCommand, RpcComponent } from '../common/rpc';
 // import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
 import {
+  AleaGamesAvailableResponse,
+  AleaGamesComponentConfig,
   // TigerGamesComponentConfig,
   AleaGamesComponentInterface,
   // TigerGamesErrorBody,
@@ -24,12 +26,17 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   private readonly betswap: BetswapComponent;
   private readonly aleaGamesClient: AxiosInstance;
   private readonly cache: Cache;
-  private readonly config: any;
+  private readonly config: AleaGamesComponentConfig;
 
   private cmsCache: { version: number | null; exp: number } = { version: null, exp: 0 };
 
   private static defaultTTL = 600;
-  constructor(config: any, betswap: BetswapComponent, rpc: RpcComponent, redis: RedisComponent) {
+  constructor(
+    config: AleaGamesComponentConfig,
+    betswap: BetswapComponent,
+    rpc: RpcComponent,
+    redis: RedisComponent,
+  ) {
     this.logger = new Logger('AleaGamesAdapter');
     this.betswap = betswap;
 
@@ -45,5 +52,103 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     });
 
     this.cache = new Cache(redis.client, { ttl: AleaGamesComponent.defaultTTL });
+  }
+
+  public async availableGames(): Promise<AleaGamesAvailableResponse | null> {
+    const endpoint = `${this.config.baseUrl}/api/graphql`;
+    const headers = {
+      Authorization: `Bearer ${this.config.bearerToken}`,
+      'Alea-CasinoId': this.config.casinoId.toString(),
+      'Content-Type': 'application/json',
+      'Alea-EnvironmentId': this.config.environmentId.toString(),
+    };
+
+    const query = {
+      query: `{
+        gamesAvailable(jurisdictionCode: "CAO", size: 1) {
+          page {
+            number
+            size
+            totalPages
+            totalElements
+          }
+          results {
+            id
+            name
+            software {
+              id
+              name
+            }
+            type
+            status
+            genre
+            jackpot
+            freeSpinsCurrencies
+            ratio
+            rtp
+            volatility
+            minBet
+            maxBet
+            maxExposure
+            maxWinMultiplier
+            lines
+            hitFrequency
+            buyFeature
+            releaseDate
+            features
+            assetsLink
+            thumbnailLinks
+            demoAvailable
+          }
+        }
+      }`,
+    };
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(query),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data: AleaGamesAvailableResponse =
+        (await response.json()) as AleaGamesAvailableResponse;
+      return data;
+    } catch (error) {
+      console.error('Error fetching AleaGames available games:', (error as Error).message);
+      return null;
+    }
+  }
+
+  public async launchGame(
+    gameId: string,
+    casinoSessionId: string,
+    environmentId: string,
+    locale: string,
+    device: string,
+    gameMode: string,
+    lobbyUrl: string,
+    depositUrl: string,
+    rcinterval?: string,
+    rcelapsed?: string,
+    historyUrl?: string,
+  ): Promise<string> {
+    const launchUrl = new URL(`${this.config.baseUrl}/api/v1/games/${gameId}`);
+    launchUrl.searchParams.set('casinoSessionId', casinoSessionId);
+    launchUrl.searchParams.set('environmentId', environmentId);
+    launchUrl.searchParams.set('locale', locale);
+    launchUrl.searchParams.set('device', device);
+    launchUrl.searchParams.set('gameMode', gameMode);
+    launchUrl.searchParams.set('lobbyUrl', encodeURIComponent(lobbyUrl));
+    launchUrl.searchParams.set('depositUrl', encodeURIComponent(depositUrl));
+
+    if (rcinterval) launchUrl.searchParams.set('rcinterval', rcinterval);
+    if (rcelapsed) launchUrl.searchParams.set('rcelapsed', rcelapsed);
+    if (historyUrl) launchUrl.searchParams.set('historyUrl', encodeURIComponent(historyUrl));
+
+    return launchUrl.toString();
   }
 }
