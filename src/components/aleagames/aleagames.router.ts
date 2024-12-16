@@ -34,12 +34,15 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       historyUrl,
     } = request.query as Record<string, string>;
 
-    console.log('Launching game:', gameId);
-    console.log(app.aleaGames?.launchGame);
-    console.log(app.aleaGames);
+    if (!app.aleaGames) {
+      reply
+        .code(503)
+        .send({ status: { code: 503, status: 'error', message: 'Service Unavailable' } });
+      return;
+    }
     reply.code(200).send({
       status: { code: 200, status: 'success' },
-      launchUrl: app.aleaGames?.launchGame(
+      launchUrl: await app.aleaGames.launchGame(
         gameId,
         casinoSessionId,
         environmentId.toString(),
