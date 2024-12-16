@@ -149,6 +149,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     if (rcelapsed) launchUrl.searchParams.set('rcelapsed', rcelapsed);
     if (historyUrl) launchUrl.searchParams.set('historyUrl', encodeURIComponent(historyUrl));
 
+    console.log('Launch URL:', launchUrl.toString());
     return launchUrl.toString();
   }
 }
