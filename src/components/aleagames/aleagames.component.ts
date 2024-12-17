@@ -276,7 +276,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       return {
         realBalance: balanceData.realBalance,
         bonusBalance: balanceData.bonusBalance,
-        realAmount: 0,
+        realAmount: request.amount * 100,
         bonusAmount: 0,
       };
     } catch (error) {
