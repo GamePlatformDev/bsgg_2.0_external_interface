@@ -183,7 +183,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       }),
     );
     const link = await this.launchGame(
-      gameCode,
+      sessionId,
       userId,
       this.config.environmentId.toString(),
       session.locale,
