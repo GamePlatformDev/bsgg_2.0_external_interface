@@ -103,5 +103,35 @@ export interface AleaGamesBalanceError {
   message: string;
 }
 
+export interface AleaGamesTransactionRequest {
+  id: string;
+  integratorTransactionId: string;
+  type: 'BET' | 'WIN' | 'BET_WIN' | 'ROLLBACK';
+  requestedAt: string;
+  game: { id: number };
+  software: { id: number };
+  integrator: { id: number };
+  player: { id: string; casinoPlayerId: string };
+  currency: string;
+  casinoSessionId: string;
+  round: { id: string; integratorRoundId: string; status: 'IN_PROGRESS' | 'COMPLETED' };
+  amount: number;
+}
+
+export interface AleaGamesTransactionResponse {
+  id?: string;
+  realBalance: number;
+  bonusBalance: number;
+  realAmount: number;
+  bonusAmount: number;
+  isAlreadyProcessed?: boolean;
+}
+
+export interface AleaGamesTransactionErrorResponse {
+  status: string;
+  code: string;
+  message: string;
+}
+
 export { RpcError } from '@bsgg/components/common/rabbitmq';
 export { Logger } from '@bsgg/lib/logger';
