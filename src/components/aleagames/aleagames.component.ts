@@ -266,7 +266,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       console.log('processPlay response');
       console.log(response);
 
-      const balanceData = await this.getPlayerBalance(request.player.id, request.currency);
+      const balanceData = await this.getPlayerBalance(
+        request.player.casinoPlayerId,
+        request.currency,
+      );
       console.log('processbalanceData response');
       console.log(balanceData);
 
