@@ -79,5 +79,18 @@ export interface AleaGamesError {
   status: number;
 }
 
+export interface AleaGamesAuthenticateResponse {
+  country: string;
+  currency: string;
+  casinoPlayerId: string;
+  isTest?: boolean;
+}
+
+export interface AleaGamesAuthenticateErrorResponse {
+  status: string;
+  code: string;
+  message: string;
+}
+
 export { RpcError } from '@bsgg/components/common/rabbitmq';
 export { Logger } from '@bsgg/lib/logger';
