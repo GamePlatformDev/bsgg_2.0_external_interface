@@ -207,6 +207,11 @@ const config = convict({
       default: '',
       env: 'ALEAGAMES_URL',
     },
+    playUrl: {
+      format: String,
+      default: '',
+      env: 'ALEAGAMES_PLAY_URL',
+    },
     secretKey: {
       format: String,
       default: '',

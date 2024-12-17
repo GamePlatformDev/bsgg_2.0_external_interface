@@ -4,6 +4,7 @@ import { AxiosInstance } from 'axios';
 
 export interface AleaGamesComponentConfig {
   baseUrl: string;
+  playUrl: string;
   secretKey: string;
   casinoId: string;
   environmentId: number;
