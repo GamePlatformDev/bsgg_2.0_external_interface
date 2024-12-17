@@ -84,26 +84,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //     message: 'Invalid signature',
       //   });
       // }
-
-      // Build the response
-      const session = {
-        country: 'FI',
-        currency: 'EUR',
-        casinoPlayerId: casinoSessionId,
-        isTest: false,
-      };
-      console.log({
-        status: 'OK',
-        code: 'SESSION_VALID',
-        message: 'Session is valid',
-        session,
-      });
-      const response: AleaGamesAuthenticateResponse = {
-        country: session.country || 'FI',
-        currency: session.currency || 'EUR',
-        casinoPlayerId: session.casinoPlayerId || '1234abc',
-        isTest: session.isTest || false,
-      };
+      const response = await app.aleaGames?.getUserSession(casinoSessionId);
       return reply.code(200).send(response);
     } catch (error) {
       return reply.code(500).send({
