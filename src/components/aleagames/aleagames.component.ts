@@ -136,7 +136,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     rcelapsed?: string,
     historyUrl?: string,
   ): Promise<string> {
-    const launchUrl = new URL(`${this.config.baseUrl}/api/v1/games/${gameId}`);
+    const launchUrl = new URL(`${this.config.playUrl}/api/v1/games/${gameId}`);
     launchUrl.searchParams.set('casinoSessionId', casinoSessionId);
     launchUrl.searchParams.set('environmentId', environmentId);
     launchUrl.searchParams.set('locale', locale);
