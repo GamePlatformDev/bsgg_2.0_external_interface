@@ -1,15 +1,11 @@
-import { BetswapComponent, CasinoAction } from '@bsgg/components/betswap';
-import { CasinoActionType, CasinoRequest } from '@bsgg/components/betswap/betswap.types';
-import { RpcError } from '@bsgg/components/common/rabbitmq';
+import { BetswapComponent } from '@bsgg/components/betswap';
 import Cache from '@bsgg/lib/cache';
 import { Logger } from '@bsgg/lib/logger';
-import axios, { AxiosError, AxiosInstance } from 'axios';
-import { camelCase, isNil, mapKeys } from 'lodash';
-import qs from 'qs';
-import { v4 as uuidv4 } from 'uuid';
+import axios, { AxiosInstance } from 'axios';
 
 import { RedisComponent } from '../common/redis';
 import { RpcCommand, RpcComponent } from '../common/rpc';
+import { CreateCasinoSessionInput } from '../softswiss';
 // import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
 import {
   AleaGamesAvailableResponse,
@@ -50,6 +46,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     this.aleaGamesClient = axios.create({
       baseURL: config.baseUrl,
     });
+
+    rpc.registerHandler(RpcCommand.AleaCreateCasinoSessionLink, (data) =>
+      this.createCasinoSessionLink(data as CreateCasinoSessionInput),
+    );
 
     this.cache = new Cache(redis.client, { ttl: AleaGamesComponent.defaultTTL });
   }
@@ -151,5 +151,20 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
     console.log('Launch URL:', launchUrl.toString());
     return launchUrl.toString();
+  }
+
+  public async createCasinoSessionLink(input: CreateCasinoSessionInput): Promise<string | null> {
+    const { gameCode = '', userId, session, urls } = input;
+    this.launchGame(
+      gameCode,
+      userId,
+      this.config.environmentId.toString(),
+      session.locale,
+      'DESKTOP',
+      'REAL',
+      urls.return,
+      urls.deposit,
+    );
+    return '';
   }
 }
