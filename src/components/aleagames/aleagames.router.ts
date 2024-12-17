@@ -2,7 +2,11 @@ import { AppServer } from '@bsgg/app.types';
 import { FastifyPluginAsync } from 'fastify';
 import { v4 as uuidv4 } from 'uuid';
 
-import { AleaGamesAuthenticateResponse, AleaGamesError } from './aleagames.types';
+import {
+  AleaGamesAuthenticateResponse,
+  AleaGamesBalanceResponse,
+  AleaGamesError,
+} from './aleagames.types';
 
 export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.get('/test', async (request, reply) => {
@@ -100,6 +104,75 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         casinoPlayerId: session.casinoPlayerId || '1234abc',
         isTest: session.isTest || false,
       };
+      return reply.code(200).send(response);
+    } catch (error) {
+      return reply.code(500).send({
+        status: 'ERROR',
+        code: 'GENERAL_ERROR',
+        message: 'Unable to process the request',
+      });
+    }
+  });
+
+  app.get('/players/:casinoPlayerId/balance', async (request, reply) => {
+    const { casinoPlayerId } = request.params as { casinoPlayerId: string };
+    const { currency, casinoSessionId, gameId, softwareId, integratorId } = request.query as {
+      currency: string;
+      casinoSessionId: string;
+      gameId: string;
+      softwareId: string;
+      integratorId: string;
+    };
+    // const providedDigest = request.headers['digest'] as string;
+
+    try {
+      // if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
+      //   return reply.code(403).send({
+      //     status: 'DENIED',
+      //     code: 'INVALID_SIGNATURE',
+      //     message: 'Missing or malformed signature',
+      //   });
+      // }
+
+      // const providedSignature = providedDigest.split('=')[1];
+
+      // if (
+      //   !validateBalanceSignature(
+      //     casinoSessionId,
+      //     currency,
+      //     gameId,
+      //     integratorId,
+      //     softwareId,
+      //     secretApiKey,
+      //     providedSignature,
+      //   )
+      // ) {
+      //   return reply.code(403).send({
+      //     status: 'DENIED',
+      //     code: 'INVALID_SIGNATURE',
+      //     message: 'Invalid signature',
+      //   });
+      // }
+
+      // const playerBalance = await app.playerService?.getPlayerBalance(casinoPlayerId, currency);
+
+      // if (!playerBalance) {
+      //   return reply.code(403).send({
+      //     status: 'ERROR',
+      //     code: 'INVALID_REQUEST',
+      //     message: 'Player or session not found',
+      //   });
+      // }
+
+      const playerBalance = {
+        real: 100.0,
+        bonus: 10.0,
+      };
+      const response: AleaGamesBalanceResponse = {
+        realBalance: playerBalance.real || 0.0,
+        bonusBalance: playerBalance.bonus || 0.0,
+      };
+
       return reply.code(200).send(response);
     } catch (error) {
       return reply.code(500).send({

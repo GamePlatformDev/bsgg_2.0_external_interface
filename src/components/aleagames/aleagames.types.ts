@@ -92,5 +92,16 @@ export interface AleaGamesAuthenticateErrorResponse {
   message: string;
 }
 
+export interface AleaGamesBalanceResponse {
+  realBalance: number;
+  bonusBalance: number;
+}
+
+export interface AleaGamesBalanceError {
+  status: string;
+  code: string;
+  message: string;
+}
+
 export { RpcError } from '@bsgg/components/common/rabbitmq';
 export { Logger } from '@bsgg/lib/logger';
