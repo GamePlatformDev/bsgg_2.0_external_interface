@@ -246,7 +246,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         action = CasinoActionType.Rollback;
       }
       const casino_request: CasinoRequest = {
-        userId: request.player.id,
+        userId: request.player.casinoPlayerId,
         walletCurrencyCode: request.currency,
         gameCurrencyCode: request.currency,
         game: 'pragmaticexternal:SugarRush1',
