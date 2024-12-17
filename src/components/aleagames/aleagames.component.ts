@@ -199,6 +199,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   public async getUserSession(sessionId: string): Promise<AleaGamesAuthenticateResponse> {
     const sessionString = await this.cache.get(sessionId);
     const session = sessionString ? JSON.parse(sessionString as string) : {};
+    console.log({
+      session,
+    });
     return {
       country: session.country || 'FI',
       currency: session.currency || 'EUR',
