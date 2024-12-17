@@ -12,6 +12,7 @@ import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softsw
 import {
   AleaGamesAuthenticateResponse,
   AleaGamesAvailableResponse,
+  AleaGamesBalanceResponse,
   AleaGamesComponentConfig,
   // TigerGamesComponentConfig,
   AleaGamesComponentInterface,
@@ -203,6 +204,20 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       currency: session.currency || 'EUR',
       casinoPlayerId: session.casinoPlayerId || '1234abc',
       isTest: session.isTest || false,
+    };
+  }
+
+  public async getPlayerBalance(
+    casinoPlayerId: string,
+    currency: string,
+  ): Promise<AleaGamesBalanceResponse> {
+    const response = await this.betswap.processPlayerInfoRequest({
+      client_player_id: `${casinoPlayerId}_${currency}_${currency}`,
+      game: 'pragmaticexternal:SugarRush1',
+    });
+    return {
+      realBalance: parseFloat((response.balance / 100).toFixed(2)) || 0,
+      bonusBalance: 0,
     };
   }
 }
