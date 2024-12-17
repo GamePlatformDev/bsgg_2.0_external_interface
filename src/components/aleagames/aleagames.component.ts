@@ -3,12 +3,14 @@ import Cache from '@bsgg/lib/cache';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance } from 'axios';
 import crypto from 'crypto';
+import { v4 as uuidv4 } from 'uuid';
 
 import { RedisComponent } from '../common/redis';
 import { RpcCommand, RpcComponent } from '../common/rpc';
 import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
 // import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
 import {
+  AleaGamesAuthenticateResponse,
   AleaGamesAvailableResponse,
   AleaGamesComponentConfig,
   // TigerGamesComponentConfig,
@@ -24,8 +26,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   private readonly aleaGamesClient: AxiosInstance;
   private readonly cache: Cache;
   private readonly config: AleaGamesComponentConfig;
-
-  private cmsCache: { version: number | null; exp: number } = { version: null, exp: 0 };
 
   private static defaultTTL = 600;
   constructor(
@@ -170,6 +170,18 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     input: CreateCasinoSessionInput,
   ): Promise<CreateCasinoSessionResponse> {
     const { gameCode = '', userId, session, urls, isDemo } = input;
+    const sessionId = uuidv4();
+    this.cache.set(
+      sessionId,
+      JSON.stringify({
+        userId,
+        gameCode,
+        isDemo,
+        countryCode: input.session.country,
+        currencyCode: input.currencyCode,
+        lang: input.session.locale,
+      }),
+    );
     const link = await this.launchGame(
       gameCode,
       userId,
@@ -181,5 +193,16 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       urls.deposit,
     );
     return { link };
+  }
+
+  public async getUserSession(sessionId: string): Promise<AleaGamesAuthenticateResponse> {
+    const sessionString = await this.cache.get(sessionId);
+    const session = sessionString ? JSON.parse(sessionString as string) : {};
+    return {
+      country: session.country || 'FI',
+      currency: session.currency || 'EUR',
+      casinoPlayerId: session.casinoPlayerId || '1234abc',
+      isTest: session.isTest || false,
+    };
   }
 }
