@@ -3,9 +3,9 @@ import { FastifyPluginAsync } from 'fastify';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
-  AleaGamesAuthenticateResponse,
   AleaGamesBalanceResponse,
   AleaGamesError,
+  AleaGamesTransactionRequest,
 } from './aleagames.types';
 
 export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
@@ -157,6 +157,24 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         status: 'ERROR',
         code: 'GENERAL_ERROR',
         message: 'Unable to process the request',
+      });
+    }
+  });
+
+  app.post('/transactions', async (request, reply) => {
+    // const providedDigest = request.headers['digest'] as string;
+    const body = request.body as AleaGamesTransactionRequest;
+
+    try {
+      console.log('aleagames transaction request', body);
+      const response = await app.aleaGames?.processPlay(body);
+
+      return reply.code(200).send(response);
+    } catch (error) {
+      return reply.code(500).send({
+        status: 'ERROR',
+        code: 'GENERAL_ERROR',
+        message: 'Unable to process the transaction',
       });
     }
   });

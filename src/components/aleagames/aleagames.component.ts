@@ -1,4 +1,4 @@
-import { BetswapComponent } from '@bsgg/components/betswap';
+import { BetswapComponent, CasinoActionType } from '@bsgg/components/betswap';
 import Cache from '@bsgg/lib/cache';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance } from 'axios';
@@ -227,5 +227,80 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       realBalance: parseFloat((response.balance / 100).toFixed(2)) || 0,
       bonusBalance: 0,
     };
+  }
+
+  async processPlay(request: any): Promise<any> {
+    // const casinoRequest = TigerGamesComponent.convertRequest(request);
+    // try {
+    //   console.log('processPlay casinoRequest ', JSON.stringify(casinoRequest));
+    //   const game = casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
+
+    //   const clientPlayerId = casinoRequest.fundtransferrequest.playerinfo.client_player_id;
+
+    //   const transactiontype = casinoRequest.fundtransferrequest.fundinfo.transactiontype;
+    //   let action = CasinoActionType.Bet;
+    //   if (transactiontype == 'credit') {
+    //     action = CasinoActionType.Win;
+    //   }
+
+    //   const rollback = casinoRequest.fundtransferrequest.fundinfo.rollback;
+    //   if (rollback) {
+    //     action = CasinoActionType.Rollback;
+    //   }
+
+    //   const transactionId = casinoRequest.fundtransferrequest.fundinfo.transactionId;
+    //   const actionId = transactionId + '_' + transactiontype;
+    //   const roundId = casinoRequest.fundtransferrequest.fundinfo.roundId;
+    //   const [userId, walletCurrencyCode, gameCurrencyCode] = clientPlayerId.split('_');
+
+    //   const casino_request: CasinoRequest = {
+    //     userId,
+    //     walletCurrencyCode,
+    //     gameCurrencyCode,
+    //     game: casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid,
+    //     finished: casinoRequest.fundtransferrequest.fundinfo.endround || false,
+    //     service: 'tigergames',
+    //     gameId: roundId || transactionId || casinoRequest.gamedetails.gameid,
+    //     actions: [
+    //       {
+    //         action,
+    //         actionId,
+    //         // actionId: transactionId || casinoRequest.fundtransferrequest.fundinfo.gamesessionid,
+    //         amount: casinoRequest.fundtransferrequest.fundinfo.amount * 100,
+    //       } as CasinoAction,
+    //     ],
+    //   };
+
+    //   console.log('processPlay request', casino_request);
+
+    //   const response = await this.betswap.processCasinoRequest(casino_request);
+    //   console.log('processPlay response');
+    //   console.log(response);
+
+    //   if (response.balance === undefined) {
+    //     const balanceData = await this.processPlayer({
+    //       client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
+    //       game,
+    //     });
+    //     response.balance = balanceData.balance;
+    //   }
+
+    //   return response;
+    //   // return SoftswissComponent.convertResponse(response);
+    // } catch (err) {
+    //   console.log(err);
+    //   console.log(JSON.stringify(err, null, 2));
+    //   // const response = TigerGamesComponent.convertError(err);
+    //   if (response.balance === undefined) {
+    //     const game =
+    //       casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
+    //     const balanceData = await this.getPlayerBalance({
+    //       client_player_id: casinoRequest.fundtransferrequest.playerinfo.client_player_id,
+    //       // game,
+    //     });
+    //     response.balance = balanceData.balance;
+    //   }
+    //   return response;
+    // }
   }
 }
