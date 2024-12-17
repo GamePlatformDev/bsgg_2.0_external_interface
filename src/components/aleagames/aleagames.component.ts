@@ -218,6 +218,11 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       client_player_id: `${casinoPlayerId}_${currency}_${currency}`,
       game: 'pragmaticexternal:SugarRush1',
     });
+    console.log({
+      response,
+      client_player_id: `${casinoPlayerId}_${currency}_${currency}`,
+      game: 'pragmaticexternal:SugarRush1',
+    });
     return {
       realBalance: parseFloat((response.balance / 100).toFixed(2)) || 0,
       bonusBalance: 0,
