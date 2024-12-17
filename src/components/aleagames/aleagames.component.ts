@@ -5,7 +5,7 @@ import axios, { AxiosInstance } from 'axios';
 
 import { RedisComponent } from '../common/redis';
 import { RpcCommand, RpcComponent } from '../common/rpc';
-import { CreateCasinoSessionInput } from '../softswiss';
+import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
 // import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
 import {
   AleaGamesAvailableResponse,
@@ -153,9 +153,11 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     return launchUrl.toString();
   }
 
-  public async createCasinoSessionLink(input: CreateCasinoSessionInput): Promise<string | null> {
+  public async createCasinoSessionLink(
+    input: CreateCasinoSessionInput,
+  ): Promise<CreateCasinoSessionResponse> {
     const { gameCode = '', userId, session, urls, isDemo } = input;
-    this.launchGame(
+    const link = await this.launchGame(
       gameCode,
       userId,
       this.config.environmentId.toString(),
@@ -165,6 +167,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       urls.return,
       urls.deposit,
     );
-    return '';
+    return { link };
   }
 }
