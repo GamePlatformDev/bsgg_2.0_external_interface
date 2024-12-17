@@ -5,6 +5,10 @@ export enum RpcCommand {
   CreateCasinoSession = 'CreateCasinoSession',
   CreateCasinoSessionLink = 'CreateCasinoSessionLink',
   TigerCreateCasinoSessionLink = 'TigerCreateCasinoSessionLink',
+
+  // Alea games
+  AleaCreateCasinoSessionLink = 'AleaCreateCasinoSessionLink',
+
   // Currency
   GetCurrencyRates = 'GetCurrencyRates',
   GetCurrencyRate = 'GetCurrencyRate',
