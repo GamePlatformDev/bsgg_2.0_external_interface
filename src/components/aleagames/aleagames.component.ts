@@ -154,14 +154,14 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   }
 
   public async createCasinoSessionLink(input: CreateCasinoSessionInput): Promise<string | null> {
-    const { gameCode = '', userId, session, urls } = input;
+    const { gameCode = '', userId, session, urls, isDemo } = input;
     this.launchGame(
       gameCode,
       userId,
       this.config.environmentId.toString(),
       session.locale,
       'DESKTOP',
-      'REAL',
+      isDemo ? 'DEMO' : 'REAL',
       urls.return,
       urls.deposit,
     );
