@@ -204,7 +204,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     });
     return {
       country: session.country || 'FI',
-      currency: session.currency || 'EUR',
+      currency: session.currencyCode || 'EUR',
       casinoPlayerId: session.userId || '1234abc',
       isTest: session.isTest || false,
     };
