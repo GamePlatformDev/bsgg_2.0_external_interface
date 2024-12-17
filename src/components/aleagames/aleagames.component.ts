@@ -2,6 +2,7 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import Cache from '@bsgg/lib/cache';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance } from 'axios';
+import crypto from 'crypto';
 
 import { RedisComponent } from '../common/redis';
 import { RpcCommand, RpcComponent } from '../common/rpc';
@@ -52,6 +53,18 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     );
 
     this.cache = new Cache(redis.client, { ttl: AleaGamesComponent.defaultTTL });
+  }
+
+  public async validateSignature(
+    casinoSessionId: string,
+    providedSignature: string,
+  ): Promise<boolean> {
+    const secretApiKey = this.config.secretKey;
+    const hash = crypto
+      .createHash('sha512')
+      .update(casinoSessionId + secretApiKey)
+      .digest('hex');
+    return hash === providedSignature;
   }
 
   public async availableGames(): Promise<AleaGamesAvailableResponse | null> {
