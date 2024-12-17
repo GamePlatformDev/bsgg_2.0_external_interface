@@ -63,23 +63,23 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     const providedDigest = request.headers['digest'] as string;
 
     try {
-      if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
-        return reply.code(403).send({
-          status: 'DENIED',
-          code: 'SESSION_EXPIRED',
-          message: 'Invalid or missing signature',
-        });
-      }
+      // if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
+      //   return reply.code(403).send({
+      //     status: 'DENIED',
+      //     code: 'SESSION_EXPIRED',
+      //     message: 'Invalid or missing signature',
+      //   });
+      // }
 
-      const providedSignature = providedDigest.split('=')[1];
-      app.aleaGames?.validateSignature(casinoSessionId, providedSignature);
-      if (app.aleaGames?.validateSignature(casinoSessionId, providedSignature)) {
-        return reply.code(403).send({
-          status: 'DENIED',
-          code: 'SESSION_EXPIRED',
-          message: 'Invalid signature',
-        });
-      }
+      // const providedSignature = providedDigest.split('=')[1];
+      // app.aleaGames?.validateSignature(casinoSessionId, providedSignature);
+      // if (app.aleaGames?.validateSignature(casinoSessionId, providedSignature)) {
+      //   return reply.code(403).send({
+      //     status: 'DENIED',
+      //     code: 'SESSION_EXPIRED',
+      //     message: 'Invalid signature',
+      //   });
+      // }
 
       // Build the response
       const session = {
