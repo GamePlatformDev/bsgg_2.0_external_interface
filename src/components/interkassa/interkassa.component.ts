@@ -348,7 +348,7 @@ export class InterkassaComponent {
       calcKey: 'psPayeeAmount',
       action: 'process',
       useShortAlias: true,
-      amount: cashoutData.amount,
+      amount: cashoutData.amount?.toFixed(2),
       comment: 'withdrawal',
       'details[first_name]': cashoutData.details.first_name,
       'details[last_name]': cashoutData.details.last_name,
