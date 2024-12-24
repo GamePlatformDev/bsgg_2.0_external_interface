@@ -222,13 +222,14 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     currency: string,
   ): Promise<AleaGamesBalanceResponse> {
     const response = await this.betswap.processPlayerInfoRequest({
-      client_player_id: `${casinoPlayerId}`,
+      client_player_id: casinoPlayerId,
       game: 'pragmaticexternal:SugarRush1',
     });
     console.log({
       response,
-      client_player_id: `${casinoPlayerId}_${currency}_${currency}`,
+      client_player_id: casinoPlayerId,
       game: 'pragmaticexternal:SugarRush1',
+      currency,
     });
     return {
       realBalance: parseFloat((response.balance / 100).toFixed(2)) || 0,
