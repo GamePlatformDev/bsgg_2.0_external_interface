@@ -177,6 +177,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   ): Promise<CreateCasinoSessionResponse> {
     const { gameCode = '', userId, session, urls, isDemo, gameCurrencyCode, currencyCode } = input;
     const sessionId = uuidv4();
+    console.log({
+      input,
+    });
     this.cache.set(
       sessionId,
       JSON.stringify({
