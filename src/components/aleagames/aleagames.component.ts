@@ -265,7 +265,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         userId: request.player.casinoPlayerId,
         walletCurrencyCode: request.currency,
         gameCurrencyCode: request.currency,
-        game: 'pragmaticexternal:SugarRush1',
+        game: request.game.id.toString(),
         finished: request.round.status === 'COMPLETED' || false,
         service: 'aleagames',
         gameId: request.round.id || request.id,
