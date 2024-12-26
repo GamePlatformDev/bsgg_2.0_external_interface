@@ -159,6 +159,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     const formData = new URLSearchParams();
     formData.append('client_id', this.getClientId(gameCurrencyCode));
     formData.append('client_player_id', clientPlayerId);
+    formData.append('client_player_id', clientPlayerId);
     formData.append('game_code', gameCode);
     formData.append('demo', isDemoMode.toString());
     formData.append('game_provider', gameProvider);
@@ -166,6 +167,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     formData.append('currency_code', gameCurrencyCode);
     formData.append('lang', session.locale);
     formData.append('token', uuid);
+    formData.append('ip_address', session.ip);
 
     this.cache.set(
       uuid,

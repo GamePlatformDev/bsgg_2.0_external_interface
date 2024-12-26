@@ -175,17 +175,29 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   public async createCasinoSessionLink(
     input: CreateCasinoSessionInput,
   ): Promise<CreateCasinoSessionResponse> {
-    const { gameCode = '', userId, session, urls, isDemo } = input;
+    const {
+      game = '',
+      gameCode = '',
+      userId,
+      session,
+      urls,
+      isDemo,
+      gameCurrencyCode,
+      currencyCode,
+    } = input;
     const sessionId = uuidv4();
     this.cache.set(
       sessionId,
       JSON.stringify({
         userId,
+        casinoPlayerId: `${userId}_${currencyCode}_${gameCurrencyCode}`,
+        game,
         gameCode,
         isDemo,
-        countryCode: input.session.country,
-        currencyCode: input.currencyCode,
-        lang: input.session.locale,
+        countryCode: session.country,
+        currencyCode,
+        gameCurrencyCode,
+        lang: session.locale,
       }),
     );
     const link = await this.launchGame(
@@ -208,9 +220,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       session,
     });
     return {
-      country: session.country || 'FI',
-      currency: session.currencyCode || 'EUR',
-      casinoPlayerId: session.userId || '1234abc',
+      country: session.country,
+      currency: session.currencyCode,
+      casinoPlayerId: session.casinoPlayerId,
       isTest: session.isTest || false,
     };
   }
@@ -218,15 +230,19 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   public async getPlayerBalance(
     casinoPlayerId: string,
     currency: string,
+    game: string,
   ): Promise<AleaGamesBalanceResponse> {
     const response = await this.betswap.processPlayerInfoRequest({
-      client_player_id: `${casinoPlayerId}_${currency}_${currency}`,
-      game: 'pragmaticexternal:SugarRush1',
+      client_player_id: casinoPlayerId,
+      game,
+      service: 'aleagames',
     });
     console.log({
       response,
-      client_player_id: `${casinoPlayerId}_${currency}_${currency}`,
-      game: 'pragmaticexternal:SugarRush1',
+      client_player_id: casinoPlayerId,
+      game,
+      service: 'aleagames',
+      currency,
     });
     return {
       realBalance: parseFloat((response.balance / 100).toFixed(2)) || 0,
@@ -245,11 +261,13 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       if (request.type == 'ROLLBACK') {
         action = CasinoActionType.Rollback;
       }
+      const [userId, walletCurrencyCode, gameCurrencyCode] =
+        request.player.casinoPlayerId.split('_');
       const casino_request: CasinoRequest = {
-        userId: request.player.casinoPlayerId,
-        walletCurrencyCode: request.currency,
-        gameCurrencyCode: request.currency,
-        game: 'pragmaticexternal:SugarRush1',
+        userId,
+        walletCurrencyCode,
+        gameCurrencyCode,
+        game: request.game.id.toString(),
         finished: request.round.status === 'COMPLETED' || false,
         service: 'aleagames',
         gameId: request.round.id || request.id,
@@ -269,6 +287,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       const balanceData = await this.getPlayerBalance(
         request.player.casinoPlayerId,
         request.currency,
+        request.game.id.toString(),
       );
       console.log('processbalanceData response');
       console.log(balanceData);
