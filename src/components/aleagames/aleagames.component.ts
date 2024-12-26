@@ -230,15 +230,18 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   public async getPlayerBalance(
     casinoPlayerId: string,
     currency: string,
+    game: string,
   ): Promise<AleaGamesBalanceResponse> {
     const response = await this.betswap.processPlayerInfoRequest({
       client_player_id: casinoPlayerId,
-      game: 'pragmaticexternal:SugarRush1',
+      game,
+      service: 'aleagames',
     });
     console.log({
       response,
       client_player_id: casinoPlayerId,
-      game: 'pragmaticexternal:SugarRush1',
+      game,
+      service: 'aleagames',
       currency,
     });
     return {
@@ -282,6 +285,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       const balanceData = await this.getPlayerBalance(
         request.player.casinoPlayerId,
         request.currency,
+        request.game.id.toString(),
       );
       console.log('processbalanceData response');
       console.log(balanceData);
