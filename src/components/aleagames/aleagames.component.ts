@@ -261,10 +261,12 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       if (request.type == 'ROLLBACK') {
         action = CasinoActionType.Rollback;
       }
+      const [userId, walletCurrencyCode, gameCurrencyCode] =
+        request.player.casinoPlayerId.split('_');
       const casino_request: CasinoRequest = {
-        userId: request.player.casinoPlayerId,
-        walletCurrencyCode: request.currency,
-        gameCurrencyCode: request.currency,
+        userId,
+        walletCurrencyCode,
+        gameCurrencyCode,
         game: request.game.id.toString(),
         finished: request.round.status === 'COMPLETED' || false,
         service: 'aleagames',
