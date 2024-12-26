@@ -180,7 +180,10 @@ export class FastTrackComponent implements FastTrackInterface {
     );
 
     return {
-      Data: bonuses,
+      Data: bonuses.map((bonus) => ({
+        text: bonus.text,
+        value: bonus.value ?? '',
+      })),
       Success: true,
       Errors: [],
     };
