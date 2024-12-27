@@ -309,7 +309,11 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         // Send BET request first
         const betRequest = createCasinoRequest(CasinoActionType.Bet, request.bet?.amount);
         console.log('processPlay BET request', betRequest);
-        await this.betswap.processCasinoRequest(betRequest);
+        try {
+          await this.betswap.processCasinoRequest(betRequest);
+        } catch (error) {
+          console.error('Error processing AleaGames transaction:', (error as Error).message);
+        }
 
         // Then send WIN request
         const winRequest = createCasinoRequest(CasinoActionType.Win, request.win?.amount);
