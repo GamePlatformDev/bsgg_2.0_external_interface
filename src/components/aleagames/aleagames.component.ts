@@ -19,6 +19,7 @@ import {
   AleaGamesBalanceResponse,
   AleaGamesComponentConfig,
   AleaGamesComponentInterface,
+  AleaGamesErrorGeneral,
   AleaGamesTransactionErrorResponse,
   AleaGamesTransactionRequest,
   AleaGamesTransactionResponse,
@@ -298,11 +299,12 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         realAmount: request.amount,
         bonusAmount: 0,
       };
-    } catch (error: any) {
+    } catch (error) {
+      const aleaGamesError = error as AleaGamesErrorGeneral;
       console.error('Error processing AleaGames transaction:', (error as Error).message);
       console.error(error);
       console.log(JSON.stringify(error, null, 2));
-      if (error.details.description === 'Duplicate transaction detected') {
+      if (aleaGamesError.details.description === 'Duplicate transaction detected') {
         const balanceData = await this.getPlayerBalance(
           request.player.casinoPlayerId,
           request.currency,
