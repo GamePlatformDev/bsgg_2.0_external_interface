@@ -307,14 +307,14 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
       if (request.type === 'BET_WIN') {
         // Send BET request first
-        const betRequest = createCasinoRequest(CasinoActionType.Bet, request.bet.amount);
+        const betRequest = createCasinoRequest(CasinoActionType.Bet, request.bet?.amount);
         console.log('processPlay BET request', betRequest);
         await this.betswap.processCasinoRequest(betRequest);
 
         // Then send WIN request
-        const winRequest = createCasinoRequest(CasinoActionType.Win);
+        const winRequest = createCasinoRequest(CasinoActionType.Win, request.win?.amount);
         console.log('processPlay WIN request', winRequest);
-        response = await this.betswap.processCasinoRequest(winRequest, request.win.amount);
+        response = await this.betswap.processCasinoRequest(winRequest);
       } else {
         // Handle single action requests
         const casinoRequest = createCasinoRequest(action);
