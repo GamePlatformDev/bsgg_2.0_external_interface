@@ -300,6 +300,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       };
     } catch (error) {
       console.error('Error processing AleaGames transaction:', (error as Error).message);
+      console.error(error);
       return {
         status: 'ERROR',
         code: 'GENERAL_ERROR',
