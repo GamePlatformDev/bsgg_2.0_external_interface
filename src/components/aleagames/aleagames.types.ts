@@ -133,5 +133,16 @@ export interface AleaGamesTransactionErrorResponse {
   message: string;
 }
 
+interface AleaGamesErrorDetails {
+  code: number;
+  message: string;
+  original: string;
+  description: string;
+}
+
+export interface AleaGamesErrorGeneral {
+  details: AleaGamesErrorDetails;
+}
+
 export { RpcError } from '@bsgg/components/common/rabbitmq';
 export { Logger } from '@bsgg/lib/logger';
