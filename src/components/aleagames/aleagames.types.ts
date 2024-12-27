@@ -116,6 +116,12 @@ export interface AleaGamesTransactionRequest {
   casinoSessionId: string;
   round: { id: string; integratorRoundId: string; status: 'IN_PROGRESS' | 'COMPLETED' };
   amount: number;
+  bet?: {
+    amount: number;
+  };
+  win?: {
+    amount: number;
+  };
 }
 
 export interface AleaGamesTransactionResponse {

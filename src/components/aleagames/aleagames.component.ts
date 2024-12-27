@@ -264,7 +264,11 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       }
       const [userId, walletCurrencyCode, gameCurrencyCode] =
         request.player.casinoPlayerId.split('_');
-      const casino_request: CasinoRequest = {
+
+      const createCasinoRequest = (
+        actionType: CasinoActionType,
+        amount?: number,
+      ): CasinoRequest => ({
         userId,
         walletCurrencyCode,
         gameCurrencyCode,
@@ -274,14 +278,51 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         gameId: request.round.id || request.id,
         actions: [
           {
-            action,
+            action: actionType,
             actionId: request.id,
-            amount: request.amount * 100,
+            amount: (amount || request.amount) * 100,
           } as CasinoAction,
         ],
-      };
-      console.log('processPlay request', casino_request);
-      const response = await this.betswap.processCasinoRequest(casino_request);
+      });
+
+      // const casino_request: CasinoRequest = {
+      //   userId,
+      //   walletCurrencyCode,
+      //   gameCurrencyCode,
+      //   game: request.game.id.toString(),
+      //   finished: request.round.status === 'COMPLETED' || false,
+      //   service: 'aleagames',
+      //   gameId: request.round.id || request.id,
+      //   actions: [
+      //     {
+      //       action,
+      //       actionId: request.id,
+      //       amount: request.amount * 100,
+      //     } as CasinoAction,
+      //   ],
+      // };
+      // console.log('processPlay request', casino_request);
+
+      let response;
+
+      if (request.type === 'BET_WIN') {
+        // Send BET request first
+        const betRequest = createCasinoRequest(CasinoActionType.Bet, request.bet.amount);
+        console.log('processPlay BET request', betRequest);
+        await this.betswap.processCasinoRequest(betRequest);
+
+        // Then send WIN request
+        const winRequest = createCasinoRequest(CasinoActionType.Win);
+        console.log('processPlay WIN request', winRequest);
+        response = await this.betswap.processCasinoRequest(winRequest, request.win.amount);
+      } else {
+        // Handle single action requests
+        const casinoRequest = createCasinoRequest(action);
+        console.log('processPlay request', casinoRequest);
+        response = await this.betswap.processCasinoRequest(casinoRequest);
+      }
+
+      // const response = await this.betswap.processCasinoRequest(casino_request);
       console.log('processPlay response');
       console.log(response);
 
