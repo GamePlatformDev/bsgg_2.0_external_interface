@@ -39,13 +39,13 @@ export class GR8Component {
     });
 
     const kafka = new Kafka({
-      clientId: 'my-app',
+      clientId: 'cl6',
       brokers: [this.config.kafkaHost],
       // authenticationTimeout: 10000,
       // reauthenticationThreshold: 10000,
       ssl: true,
       sasl: {
-        mechanism: 'plain', // scram-sha-256 or scram-sha-512
+        mechanism: 'scram-sha-512', // scram-sha-256 or scram-sha-512
         username: this.config.kafkaUsername,
         password: this.config.kafkaPassword,
       },
