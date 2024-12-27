@@ -298,9 +298,27 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         realAmount: request.amount,
         bonusAmount: 0,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error processing AleaGames transaction:', (error as Error).message);
       console.error(error);
+      console.log(JSON.stringify(error, null, 2));
+      if (error.details.description === 'Duplicate transaction detected') {
+        const balanceData = await this.getPlayerBalance(
+          request.player.casinoPlayerId,
+          request.currency,
+          request.game.id.toString(),
+        );
+        console.log('processbalanceData response');
+        console.log(balanceData);
+        return {
+          realBalance: balanceData.realBalance,
+          bonusBalance: balanceData.bonusBalance,
+          realAmount: request.amount,
+          bonusAmount: 0,
+          isAlreadyProcessed: true,
+        };
+      }
+
       return {
         status: 'ERROR',
         code: 'GENERAL_ERROR',
