@@ -301,7 +301,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         }
 
         // Then send WIN request
-        const winRequest = createCasinoRequest(CasinoActionType.Win, request.win?.amount);
+        const winRequest = createCasinoRequest(CasinoActionType.Win, request.win?.amount || 0);
         console.log('processPlay WIN request', winRequest);
         response = await this.betswap.processCasinoRequest(winRequest);
       } else {
