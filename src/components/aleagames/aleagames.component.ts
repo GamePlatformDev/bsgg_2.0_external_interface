@@ -306,6 +306,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         response = await this.betswap.processCasinoRequest(winRequest);
       } else {
         // Handle single action requests
+        console.log('processPlay request before', action);
         const casinoRequest = createCasinoRequest(action);
         console.log('processPlay request', casinoRequest);
         response = await this.betswap.processCasinoRequest(casinoRequest);
