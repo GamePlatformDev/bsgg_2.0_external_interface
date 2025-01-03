@@ -126,28 +126,10 @@ export class FastTrackComponent implements FastTrackInterface {
    * @returns A promise that resolves to true if the bonus was credited successfully
    */
   public async creditBonus(data: BonusCredit): Promise<boolean> {
-    const response = await this.sendRpcRequest<GrantCrmDropBonusRpcInput>(
-      FASTrackRpcCommands.CreditBonus,
-      {
-        userId: data.user_id,
-        bonusCode: data.bonus_code,
-      } as unknown as Record<string, unknown>,
-    );
-
-    // Destructure the expected properties
-    const { userId, bonusCode } = response as Partial<GrantCrmDropBonusRpcInput>;
-
-    // Validate that userId is a non-empty string
-    if (typeof userId !== 'string' || userId.trim() === '') {
-      this.logger.warn('creditBonus: Invalid or missing userId.');
-      return false;
-    }
-
-    // Validate that bonusCode is a non-empty string
-    if (typeof bonusCode !== 'string' || bonusCode.trim() === '') {
-      this.logger.warn('creditBonus: Invalid or missing bonusCode.');
-      return false;
-    }
+    await this.sendRpcRequest<GrantCrmDropBonusRpcInput>(FASTrackRpcCommands.CreditBonus, {
+      userId: data.user_id,
+      bonusCode: data.bonus_code,
+    } as unknown as Record<string, unknown>);
 
     return true;
   }
