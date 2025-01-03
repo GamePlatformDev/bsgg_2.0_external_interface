@@ -122,6 +122,9 @@ export interface AleaGamesTransactionRequest {
   win?: {
     amount: number;
   };
+  transaction?: {
+    id: string;
+  };
 }
 
 export interface AleaGamesTransactionResponse {
