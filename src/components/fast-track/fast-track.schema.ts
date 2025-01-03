@@ -275,7 +275,7 @@ export const bonusCreditFundsSchema: FastifySchema = {
       amount: { type: 'number' },
       currency: { type: 'string' },
     },
-    required: ['user_id', 'bonus_code', 'amount', 'currency'],
+    required: ['user_id', 'bonus_code'],
   },
   response: {
     200: {
