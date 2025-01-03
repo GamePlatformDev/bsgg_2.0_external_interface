@@ -267,7 +267,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
       const createCasinoRequest = (
         actionType: CasinoActionType,
-        amount?: number,
+        amount: number = 0,
       ): CasinoRequest => ({
         userId,
         walletCurrencyCode,
@@ -280,7 +280,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
           {
             action: actionType,
             actionId: request.id,
-            amount: (Number(amount) ?? Number(request?.amount) ?? 0) * 100,
+            amount: (Number(amount) || Number(request?.amount || 0) || 0) * 100,
             originalActionId:
               actionType === CasinoActionType.Rollback && request.transaction
                 ? request.transaction?.id
