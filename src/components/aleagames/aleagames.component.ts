@@ -280,7 +280,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
           {
             action: actionType,
             actionId: request.id,
-            amount: (amount || request.amount) * 100,
+            amount: (amount || request.amount || 0) * 100,
             originalActionId:
               actionType === CasinoActionType.Rollback && request.transaction
                 ? request.transaction?.id
@@ -301,7 +301,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         }
 
         // Then send WIN request
-        const winRequest = createCasinoRequest(CasinoActionType.Win, request.win?.amount || 0);
+        const winRequest = createCasinoRequest(CasinoActionType.Win, request.win?.amount);
         console.log('processPlay WIN request', winRequest);
         response = await this.betswap.processCasinoRequest(winRequest);
       } else {
