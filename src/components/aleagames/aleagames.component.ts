@@ -285,26 +285,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         ],
       });
 
-      // const casino_request: CasinoRequest = {
-      //   userId,
-      //   walletCurrencyCode,
-      //   gameCurrencyCode,
-      //   game: request.game.id.toString(),
-      //   finished: request.round.status === 'COMPLETED' || false,
-      //   service: 'aleagames',
-      //   gameId: request.round.id || request.id,
-      //   actions: [
-      //     {
-      //       action,
-      //       actionId: request.id,
-      //       amount: request.amount * 100,
-      //     } as CasinoAction,
-      //   ],
-      // };
-      // console.log('processPlay request', casino_request);
-
       let response;
-
       if (request.type === 'BET_WIN') {
         // Send BET request first
         const betRequest = createCasinoRequest(CasinoActionType.Bet, request.bet?.amount);
@@ -343,6 +324,14 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         bonusBalance: balanceData.bonusBalance,
         realAmount: request.amount,
         bonusAmount: 0,
+        bet: {
+          realAmount: request.bet?.amount || 0,
+          bonusAmount: 0,
+        },
+        win: {
+          realAmount: request.win?.amount || 0,
+          bonusAmount: 0,
+        },
       };
     } catch (error) {
       const aleaGamesError = error as AleaGamesErrorGeneral;
@@ -357,13 +346,27 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         );
         console.log('processbalanceData response');
         console.log(balanceData);
-        return {
+
+        const transactionResponse: AleaGamesTransactionResponse = {
           realBalance: balanceData.realBalance,
           bonusBalance: balanceData.bonusBalance,
           realAmount: request.amount,
           bonusAmount: 0,
           isAlreadyProcessed: true,
         };
+
+        if (request.type === 'BET_WIN') {
+          transactionResponse.bet = {
+            realAmount: request.bet?.amount || 0,
+            bonusAmount: 0,
+          };
+          transactionResponse.win = {
+            realAmount: request.win?.amount || 0,
+            bonusAmount: 0,
+          };
+        }
+
+        return transactionResponse;
       }
 
       return {
