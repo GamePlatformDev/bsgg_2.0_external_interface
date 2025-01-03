@@ -323,20 +323,25 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       console.log('processbalanceData response');
       console.log(balanceData);
 
-      return {
+      const transactionResponse: AleaGamesTransactionResponse = {
         realBalance: balanceData.realBalance,
         bonusBalance: balanceData.bonusBalance,
         realAmount: request.amount,
         bonusAmount: 0,
-        bet: {
+      };
+
+      if (request.type === 'BET_WIN') {
+        transactionResponse.bet = {
           realAmount: request.bet?.amount || 0,
           bonusAmount: 0,
-        },
-        win: {
+        };
+        transactionResponse.win = {
           realAmount: request.win?.amount || 0,
           bonusAmount: 0,
-        },
-      };
+        };
+      }
+
+      return transactionResponse;
     } catch (error) {
       const aleaGamesError = error as AleaGamesErrorGeneral;
       console.error('Error processing AleaGames transaction:', (error as Error).message);
