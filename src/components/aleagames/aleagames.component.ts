@@ -280,7 +280,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
           {
             action: actionType,
             actionId: request.id,
-            amount: (amount || request.amount || 0) * 100,
+            amount: (amount ?? request?.amount ?? 0) * 100,
             originalActionId:
               actionType === CasinoActionType.Rollback && request.transaction
                 ? request.transaction?.id
