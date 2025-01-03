@@ -79,6 +79,7 @@ export class Mid88Component {
     try {
       const requestData = {
         ...depositData,
+        method:"UPI",
         callbackUrl: this.payinCallbackUrl,
         returnUrl: depositData.returnUrl,
       };
