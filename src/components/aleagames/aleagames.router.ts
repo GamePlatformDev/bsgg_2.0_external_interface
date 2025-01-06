@@ -106,11 +106,10 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       softwareId: string;
       integratorId: string;
     };
-    console.log(Array.isArray(request.headers['digest']));
-    const providedDigest = Array.isArray(request.headers['digest'])
-      ? request.headers['digest'][0]
-      : request.headers['digest']?.toString();
-
+    const providedDigest = (request.headers['digest'] as string)
+      .replace(/"/g, '')
+      .replace(/\[/g, '')
+      .replace(/\]/g, '');
     try {
       console.log({
         query: request.query,
@@ -167,9 +166,11 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   });
 
   app.post('/transactions', async (request, reply) => {
-    // const providedDigest = request.headers['digest'] as string;
     const body = request.body as AleaGamesTransactionRequest;
-    const providedDigest = request.headers['digest']?.toString();
+    const providedDigest = (request.headers['digest'] as string)
+      .replace(/"/g, '')
+      .replace(/\[/g, '')
+      .replace(/\]/g, '');
 
     try {
       console.log('aleagames transaction request', body);
