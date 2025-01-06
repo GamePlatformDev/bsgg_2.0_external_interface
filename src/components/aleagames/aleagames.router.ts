@@ -8,7 +8,6 @@ import {
   AleaGamesErrorGeneral,
   AleaGamesTransactionRequest,
 } from './aleagames.types';
-import {head} from 'lodash';
 
 export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.get('/test', async (request, reply) => {
