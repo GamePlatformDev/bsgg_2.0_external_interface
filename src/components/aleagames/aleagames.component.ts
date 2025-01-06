@@ -298,6 +298,13 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
           await this.betswap.processCasinoRequest(betRequest);
         } catch (error) {
           console.error('Error processing AleaGames transaction:', (error as Error).message);
+
+          if (
+            (error as AleaGamesErrorGeneral).details.description ===
+            'Player has not enough funds to process an action'
+          ) {
+            throw error;
+          }
         }
 
         // Then send WIN request

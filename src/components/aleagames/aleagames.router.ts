@@ -179,23 +179,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       });
       return reply.code(200).send(response);
     } catch (error) {
-      console.log({
-        errorInside: true,
-        errorDetaisCode: (error as AleaGamesErrorGeneral).details.code,
-        errorDetaisMessage: (error as AleaGamesErrorGeneral).details.message,
-      });
-      // return {
-      //   status: 'DENIED',
-      //   code: 'INSUFFICIENT_FUNDS',
-      //   message: 'Not enough funds',
-      // };
-
-      console.log({
-        errorInside: true,
-        errorDetaisCode: (error as AleaGamesErrorGeneral).details.code,
-        errorDetaisMessage: (error as AleaGamesErrorGeneral).details.message.toString(),
-        errorTrue: (error as AleaGamesErrorGeneral).details.message === 'Insufficient Funds',
-      });
       if ((error as AleaGamesErrorGeneral).details.message === 'Insufficient Funds') {
         return reply.code(403).send({
           status: 'DENIED',
