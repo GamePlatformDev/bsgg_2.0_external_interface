@@ -187,6 +187,14 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //   message: 'Not enough funds',
       // };
 
+      if ((error as Error).message === 'Insufficient funds') {
+        return reply.code(403).send({
+          status: 'DENIED',
+          code: 'INSUFFICIENT_FUNDS',
+          message: 'Not enough funds',
+        });
+      }
+
       return reply.code(500).send({
         status: 'ERROR',
         code: 'GENERAL_ERROR',
