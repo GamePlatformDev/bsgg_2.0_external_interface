@@ -429,6 +429,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       expectedSignature,
       receivedSignature,
     });
-    return receivedSignature === `SHA-512=${expectedSignature}`;
+    return receivedSignature === `SHA512=${expectedSignature}`;
   }
 }
