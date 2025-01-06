@@ -106,7 +106,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       softwareId: string;
       integratorId: string;
     };
-    const providedDigest = request.headers['Digest'] as string;
+    const providedDigest = request.headers['digest'] as string;
 
     try {
       console.log({
