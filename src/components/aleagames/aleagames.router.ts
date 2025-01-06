@@ -150,7 +150,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         query: request.query,
       });
 
-      casinoPlayerId.split('-');
       const [userId, walletCurrencyCode, gameCurrencyCode] = casinoPlayerId.split('_');
       if (gameCurrencyCode !== currency) {
         return reply.code(500).send({
@@ -187,6 +186,18 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log({
         response,
       });
+
+      const currency = body.currency;
+      const casinoPlayerId = body.player.casinoPlayerId;
+      const [userId, walletCurrencyCode, gameCurrencyCode] = casinoPlayerId.split('_');
+      if (gameCurrencyCode !== currency) {
+        return reply.code(500).send({
+          status: 'ERROR',
+          code: 'INVALID_REQUEST',
+          message: 'Invalid currency',
+        });
+      }
+
       return reply.code(200).send(response);
     } catch (error) {
       if ((error as AleaGamesErrorGeneral).details.message === 'Insufficient Funds') {
