@@ -87,6 +87,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //   });
       // }
       const response = await app.aleaGames?.getUserSession(casinoSessionId);
+      console.log(response);
       return reply.code(200).send(response);
     } catch (error) {
       return reply.code(500).send({
