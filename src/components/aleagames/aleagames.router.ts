@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   AleaGamesBalanceResponse,
   AleaGamesError,
+  AleaGamesErrorGeneral,
   AleaGamesTransactionRequest,
 } from './aleagames.types';
 
@@ -187,7 +188,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //   message: 'Not enough funds',
       // };
 
-      if ((error as Error).message === 'Insufficient funds') {
+      if ((error as AleaGamesErrorGeneral).details.message === 'Insufficient funds') {
         return reply.code(403).send({
           status: 'DENIED',
           code: 'INSUFFICIENT_FUNDS',
