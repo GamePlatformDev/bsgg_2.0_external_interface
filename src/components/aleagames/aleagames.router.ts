@@ -112,7 +112,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log({
         query: request.query,
         providedDigest,
-        headers: request.headers,
       });
       if (!providedDigest || !providedDigest.startsWith('SHA512=')) {
         return reply.code(403).send({
@@ -138,16 +137,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
           message: 'Invalid signature',
         });
       }
-
-      // const playerBalance = await app.playerService?.getPlayerBalance(casinoPlayerId, currency);
-
-      // if (!playerBalance) {
-      //   return reply.code(403).send({
-      //     status: 'ERROR',
-      //     code: 'INVALID_REQUEST',
-      //     message: 'Player or session not found',
-      //   });
-      // }
 
       const [userId, walletCurrencyCode, gameCurrencyCode] = casinoPlayerId.split('_');
       if (gameCurrencyCode !== currency) {
@@ -177,6 +166,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.post('/transactions', async (request, reply) => {
     // const providedDigest = request.headers['digest'] as string;
     const body = request.body as AleaGamesTransactionRequest;
+    const providedDigest = request.headers['digest'] as string;
 
     try {
       console.log('aleagames transaction request', body);
@@ -185,6 +175,35 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log({
         response,
       });
+
+      console.log({
+        query: request.query,
+        providedDigest,
+      });
+      if (!providedDigest || !providedDigest.startsWith('SHA512=')) {
+        return reply.code(403).send({
+          status: 'DENIED',
+          code: 'INVALID_SIGNATURE',
+          message: 'Missing or malformed signature',
+        });
+      }
+
+      if (
+        !app.aleaGames?.validateBalanceSignature(
+          body.casinoSessionId,
+          body.currency,
+          body.game.id.toString(),
+          body.integrator.id.toString(),
+          body.software.id.toString(),
+          providedDigest,
+        )
+      ) {
+        return reply.code(403).send({
+          status: 'DENIED',
+          code: 'INVALID_SIGNATURE',
+          message: 'Invalid signature',
+        });
+      }
 
       const currency = body.currency;
       const casinoPlayerId = body.player.casinoPlayerId;
