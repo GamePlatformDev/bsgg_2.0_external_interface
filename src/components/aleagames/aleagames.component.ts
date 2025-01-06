@@ -379,6 +379,12 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         return transactionResponse;
       }
 
+      if (
+        aleaGamesError.details.description === 'Player has not enough funds to process an action'
+      ) {
+        throw new Error('Not enough funds');
+      }
+
       return {
         status: 'ERROR',
         code: 'GENERAL_ERROR',
