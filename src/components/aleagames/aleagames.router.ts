@@ -181,7 +181,8 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     } catch (error) {
       console.log({
         errorInside: true,
-        errorDetais: (error as AleaGamesErrorGeneral).details
+        errorDetaisCode: (error as AleaGamesErrorGeneral).details.code,
+        errorDetaisMessage: (error as AleaGamesErrorGeneral).details.message,
       });
       // return {
       //   status: 'DENIED',
