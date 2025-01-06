@@ -122,8 +122,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         });
       }
 
-      const providedSignature = providedDigest.split('=')[1];
-
       if (
         !app.aleaGames?.validateBalanceSignature(
           casinoSessionId,
@@ -131,7 +129,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
           gameId,
           integratorId,
           softwareId,
-          providedSignature,
+          providedDigest,
         )
       ) {
         return reply.code(403).send({
