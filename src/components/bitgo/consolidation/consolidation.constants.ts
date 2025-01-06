@@ -10,21 +10,21 @@ export const ConsolidationConfig: {
   TRON: {
     trx: {
       minimalFunding: 0,
-      minimalAmount: 0,
-      defaultFunding: 0,
-      maximalDust: 0,
+      minimalAmount: 10,
+      defaultFunding: 10,
+      maximalDust: 5,
     },
     'trx:usdt': {
-      minimalFunding: 0,
-      defaultFunding: 0,
-      minimalAmount: 0,
-      maximalDust: 0,
+      minimalFunding: 50,
+      defaultFunding: 100,
+      minimalAmount: 1,
+      maximalDust: 5,
     },
     'trx:usdc': {
-      minimalFunding: 0,
-      defaultFunding: 0,
-      minimalAmount: 0,
-      maximalDust: 0,
+      minimalFunding: 50,
+      defaultFunding: 100,
+      minimalAmount: 1,
+      maximalDust: 5,
     },
   },
 };

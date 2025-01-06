@@ -263,25 +263,18 @@ export class ConsolidationManager {
       `${item.id}: phase state funded/coinDone/baseCoinDone: ${allFunded}/${allCoinConsolidated}/${allBaseCoinConsolidated}`,
     );
     // Fund addresses
-    // if (!item.phase && !allFunded) {
-    //   this.logger.debug(`Addresses Funding Started`);
-    //   await this.fundConsolidationAddresses(item);
-    //   return [ConsolidationStatus.InProgress, ConsolidationPhase.AddressesFunding];
-    // }
-    // const isBaseCoin = item.coin.id === item.baseCoin.id;
-    // item.phase =
-    //   item.phase ??
-    //   (isBaseCoin ? ConsolidationPhase.CoinConsolidation : ConsolidationPhase.AddressesFunding);
+    if (!item.phase && !allFunded) {
+      this.logger.debug(`Addresses Funding Started`);
+      await this.fundConsolidationAddresses(item);
+      return [ConsolidationStatus.InProgress, ConsolidationPhase.AddressesFunding];
+    }
+    const isBaseCoin = item.coin.id === item.baseCoin.id;
+    item.phase =
+      item.phase ??
+      (isBaseCoin ? ConsolidationPhase.CoinConsolidation : ConsolidationPhase.AddressesFunding);
     // consolidate coin
-    // if (item.phase === ConsolidationPhase.AddressesFunding && allFunded) {
-    //   this.logger.debug(`Coin Consolidation Started`);
-    //   const addresses = item.addresses.map(({ address }) => address);
-    //   await this.bitgo.consolidateWallet(item.walletId, item.coin, addresses);
-    //   return [ConsolidationStatus.InProgress, ConsolidationPhase.CoinConsolidation];
-    // }
-
-    if (!item.phase) {
-      item.phase = ConsolidationPhase.CoinConsolidation;
+    if (item.phase === ConsolidationPhase.AddressesFunding && allFunded) {
+      this.logger.debug(`Coin Consolidation Started`);
       const addresses = item.addresses.map(({ address }) => address);
       await this.bitgo.consolidateWallet(item.walletId, item.coin, addresses);
       return [ConsolidationStatus.InProgress, ConsolidationPhase.CoinConsolidation];
@@ -289,20 +282,19 @@ export class ConsolidationManager {
 
     // consolidate base coin if needed
     if (item.phase === ConsolidationPhase.CoinConsolidation && allCoinConsolidated) {
-      // if (item.settings.skipBaseCoinConsolidation) {
-      //   this.logger.debug('Skipping base coin consolidation');
-      //   return [ConsolidationStatus.Complete, null];
-      // }
-      // this.logger.debug(`BaseCoin Consolidation Started`);
-      // const addresses = item.addresses.map(({ address }) => address);
-      // await this.bitgo.consolidateWallet(item.walletId, item.baseCoin, addresses);
-      // return [ConsolidationStatus.InProgress, ConsolidationPhase.BaseCoinConsolidation];
+      if (item.settings.skipBaseCoinConsolidation) {
+        this.logger.debug('Skipping base coin consolidation');
+        return [ConsolidationStatus.Complete, null];
+      }
+      this.logger.debug(`BaseCoin Consolidation Started`);
+      const addresses = item.addresses.map(({ address }) => address);
+      await this.bitgo.consolidateWallet(item.walletId, item.baseCoin, addresses);
+      return [ConsolidationStatus.InProgress, ConsolidationPhase.BaseCoinConsolidation];
+    }
+    if (item.phase === ConsolidationPhase.BaseCoinConsolidation && allBaseCoinConsolidated) {
+      this.logger.debug('Consolidation complete');
       return [ConsolidationStatus.Complete, null];
     }
-    //   if (item.phase === ConsolidationPhase.BaseCoinConsolidation && allBaseCoinConsolidated) {
-    //     this.logger.debug('Consolidation complete');
-    //     return [ConsolidationStatus.Complete, null];
-    //   }
     this.logger.debug(`Action handled. Phase unchanged: ${item.phase}`);
     return [item.status, item.phase];
   }
@@ -317,7 +309,7 @@ export class ConsolidationManager {
     // filter out not affected items
     const items = allItems.filter((item) => {
       if (item.walletId !== tx.wallet) return false;
-      if (![item.coin.id].includes(tx.coin)) return false;
+      if (![item.coin.id, item.baseCoin.id].includes(tx.coin)) return false;
       return item.addresses.some(({ address }) => entriesMap[address]);
     });
     if (!items.length) return { code: ProcessTransferResult.UnknownTx };
