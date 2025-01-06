@@ -305,6 +305,12 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
           ) {
             throw error;
           }
+
+          if (
+            (error as AleaGamesErrorGeneral).details.description === 'Casino game id was not passed'
+          ) {
+            throw error;
+          }
         }
 
         // Then send WIN request
@@ -389,6 +395,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       if (
         aleaGamesError.details.description === 'Player has not enough funds to process an action'
       ) {
+        throw aleaGamesError;
+      }
+
+      if (aleaGamesError.details.description === 'Casino game id was not passed') {
         throw aleaGamesError;
       }
 
