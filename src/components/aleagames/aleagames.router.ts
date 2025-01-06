@@ -8,6 +8,7 @@ import {
   AleaGamesErrorGeneral,
   AleaGamesTransactionRequest,
 } from './aleagames.types';
+import {head} from 'lodash';
 
 export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.get('/test', async (request, reply) => {
@@ -111,6 +112,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log({
         query: request.query,
         providedDigest,
+        headers: request.headers,
       });
       if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(403).send({
