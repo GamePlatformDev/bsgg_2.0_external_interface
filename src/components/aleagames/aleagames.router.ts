@@ -108,6 +108,10 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     const providedDigest = request.headers['Digest'] as string;
 
     try {
+      console.log({
+        query: request.query,
+        providedDigest,
+      });
       if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(403).send({
           status: 'DENIED',
@@ -144,10 +148,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //     message: 'Player or session not found',
       //   });
       // }
-
-      console.log({
-        query: request.query,
-      });
 
       const [userId, walletCurrencyCode, gameCurrencyCode] = casinoPlayerId.split('_');
       if (gameCurrencyCode !== currency) {
