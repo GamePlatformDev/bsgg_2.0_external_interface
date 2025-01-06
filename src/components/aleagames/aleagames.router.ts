@@ -150,6 +150,16 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         query: request.query,
       });
 
+      casinoPlayerId.split('-');
+      const [userId, walletCurrencyCode, gameCurrencyCode] = casinoPlayerId.split('_');
+      if (gameCurrencyCode !== currency) {
+        return reply.code(500).send({
+          status: 'ERROR',
+          code: 'INVALID_REQUEST',
+          message: 'Invalid currency',
+        });
+      }
+
       const playerBalance = await app.aleaGames?.getPlayerBalance(casinoPlayerId, currency, gameId);
       const response: AleaGamesBalanceResponse = {
         realBalance: playerBalance?.realBalance || 0.0,
