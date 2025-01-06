@@ -409,4 +409,26 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       };
     }
   }
+
+  public validateBalanceSignature(
+    casinoSessionId: string,
+    currency: string,
+    gameId: string,
+    integratorId: string,
+    softwareId: string,
+    receivedSignature: string,
+  ): boolean {
+    const signatureParams = `${casinoSessionId}${currency}${gameId}${integratorId}${softwareId}`;
+    // Generate the expected signature
+    const expectedSignature = crypto
+      .createHash('sha512')
+      .update(signatureParams + this.secretKey)
+      .digest('hex');
+
+    console.log({
+      expectedSignature,
+      receivedSignature,
+    });
+    return receivedSignature === `SHA-512=${expectedSignature}`;
+  }
 }

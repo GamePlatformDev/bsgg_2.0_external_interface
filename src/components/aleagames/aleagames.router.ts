@@ -105,36 +105,35 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       softwareId: string;
       integratorId: string;
     };
-    // const providedDigest = request.headers['digest'] as string;
+    const providedDigest = request.headers['Digest'] as string;
 
     try {
-      // if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
-      //   return reply.code(403).send({
-      //     status: 'DENIED',
-      //     code: 'INVALID_SIGNATURE',
-      //     message: 'Missing or malformed signature',
-      //   });
-      // }
+      if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
+        return reply.code(403).send({
+          status: 'DENIED',
+          code: 'INVALID_SIGNATURE',
+          message: 'Missing or malformed signature',
+        });
+      }
 
-      // const providedSignature = providedDigest.split('=')[1];
+      const providedSignature = providedDigest.split('=')[1];
 
-      // if (
-      //   !validateBalanceSignature(
-      //     casinoSessionId,
-      //     currency,
-      //     gameId,
-      //     integratorId,
-      //     softwareId,
-      //     secretApiKey,
-      //     providedSignature,
-      //   )
-      // ) {
-      //   return reply.code(403).send({
-      //     status: 'DENIED',
-      //     code: 'INVALID_SIGNATURE',
-      //     message: 'Invalid signature',
-      //   });
-      // }
+      if (
+        !app.aleaGames?.validateBalanceSignature(
+          casinoSessionId,
+          currency,
+          gameId,
+          integratorId,
+          softwareId,
+          providedSignature,
+        )
+      ) {
+        return reply.code(403).send({
+          status: 'DENIED',
+          code: 'INVALID_SIGNATURE',
+          message: 'Invalid signature',
+        });
+      }
 
       // const playerBalance = await app.playerService?.getPlayerBalance(casinoPlayerId, currency);
 
