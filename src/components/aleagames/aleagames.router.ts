@@ -118,7 +118,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(500).send({
           status: 'DENIED',
-          code: 'INVALID_SIGNATURE',
+          code: 'INVALID_REQUEST',
           message: 'Missing or malformed signature',
         });
       }
@@ -135,7 +135,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       ) {
         return reply.code(500).send({
           status: 'DENIED',
-          code: 'INVALID_SIGNATURE',
+          code: 'INVALID_REQUEST',
           message: 'Invalid signature',
         });
       }
@@ -183,7 +183,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(500).send({
           status: 'DENIED',
-          code: 'INVALID_SIGNATURE',
+          code: 'INVALID_REQUEST',
           message: 'Missing or malformed signature',
         });
       }
@@ -200,7 +200,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       ) {
         return reply.code(500).send({
           status: 'DENIED',
-          code: 'INVALID_SIGNATURE',
+          code: 'INVALID_REQUEST',
           message: 'Invalid signature',
         });
       }
