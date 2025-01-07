@@ -188,7 +188,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         });
       }
 
-      if (!app.aleaGames?.isSessionExpirated(body.casinoSessionId)) {
+      if (app.aleaGames?.isSessionExpirated(body.casinoSessionId)) {
         return reply.code(403).send({
           status: 'DENIED',
           code: 'SESSION_EXPIRED',
