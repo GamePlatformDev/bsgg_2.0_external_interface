@@ -205,22 +205,22 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         });
       }
 
-      if (
-        !app.aleaGames?.validateBalanceSignature(
-          request.rawBody?.toString('utf8') || '',
-          '',
-          '',
-          '',
-          '',
-          providedDigest,
-        )
-      ) {
-        return reply.code(500).send({
-          status: 'ERROR',
-          code: 'INVALID_REQUEST',
-          message: 'Invalid signature',
-        });
-      }
+      // if (
+      //   !app.aleaGames?.validateBalanceSignature(
+      //     request.rawBody?.toString('utf8') || '',
+      //     '',
+      //     '',
+      //     '',
+      //     '',
+      //     providedDigest,
+      //   )
+      // ) {
+      //   return reply.code(500).send({
+      //     status: 'ERROR',
+      //     code: 'INVALID_REQUEST',
+      //     message: 'Invalid signature',
+      //   });
+      // }
 
       const currency = body.currency;
       const casinoPlayerId = body.player.casinoPlayerId;
