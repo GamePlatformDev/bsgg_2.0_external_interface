@@ -189,13 +189,13 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
 
       const isBet = body.type === 'BET' || body.type === 'BET_WIN';
-      if (isBet && (await app.aleaGames?.isSessionExpirated(body.casinoSessionId))) {
-        return reply.code(403).send({
-          status: 'DENIED',
-          code: 'SESSION_EXPIRED',
-          message: "The casinoSessionId is no longer valid on the Operator's platform",
-        });
-      }
+      // if (isBet && (await app.aleaGames?.isSessionExpirated(body.casinoSessionId))) {
+      //   return reply.code(403).send({
+      //     status: 'DENIED',
+      //     code: 'SESSION_EXPIRED',
+      //     message: "The casinoSessionId is no longer valid on the Operator's platform",
+      //   });
+      // }
 
       if (isBet && (await app.aleaGames?.isBetDeclined(body.id))) {
         return reply.code(403).send({
