@@ -189,13 +189,13 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
 
       const isBet = body.type === 'BET' || body.type === 'BET_WIN';
-      // if (isBet && (await app.aleaGames?.isSessionExpirated(body.casinoSessionId))) {
-      //   return reply.code(403).send({
-      //     status: 'DENIED',
-      //     code: 'SESSION_EXPIRED',
-      //     message: "The casinoSessionId is no longer valid on the Operator's platform",
-      //   });
-      // }
+      if (isBet && (await app.aleaGames?.isSessionExpirated(body.casinoSessionId))) {
+        return reply.code(403).send({
+          status: 'DENIED',
+          code: 'SESSION_EXPIRED',
+          message: "The casinoSessionId is no longer valid on the Operator's platform",
+        });
+      }
 
       if (isBet && (await app.aleaGames?.isBetDeclined(body.id))) {
         return reply.code(403).send({
@@ -204,28 +204,23 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
           message: 'The bet is rejected due to some other business logic',
         });
       }
-      return reply.code(403).send({
-        status: 'DENIED',
-        code: 'BET_DENIED',
-        message: 'The bet is rejected due to some other business logic',
-      });
 
-      // if (
-      //   !app.aleaGames?.validateBalanceSignature(
-      //     request.rawBody?.toString('utf8') || '',
-      //     '',
-      //     '',
-      //     '',
-      //     '',
-      //     providedDigest,
-      //   )
-      // ) {
-      //   return reply.code(500).send({
-      //     status: 'ERROR',
-      //     code: 'INVALID_REQUEST',
-      //     message: 'Invalid signature',
-      //   });
-      // }
+      if (
+        !app.aleaGames?.validateBalanceSignature(
+          request.rawBody?.toString('utf8') || '',
+          '',
+          '',
+          '',
+          '',
+          providedDigest,
+        )
+      ) {
+        return reply.code(500).send({
+          status: 'ERROR',
+          code: 'INVALID_REQUEST',
+          message: 'Invalid signature',
+        });
+      }
 
       const currency = body.currency;
       const casinoPlayerId = body.player.casinoPlayerId;
