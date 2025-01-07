@@ -416,15 +416,17 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
           request.game.id.toString(),
         );
 
-        await this.cache.set(request.id, JSON.stringify(request));
-        return {
-          realBalance: balanceData.realBalance,
-          bonusBalance: balanceData.bonusBalance,
-          realAmount: request.amount,
-          bonusAmount: 0,
-          id: request.id,
-          isNotFound: true,
-        };
+        if (request.transaction?.id) {
+          await this.cache.set(request.transaction?.id, JSON.stringify(request));
+          return {
+            realBalance: balanceData.realBalance,
+            bonusBalance: balanceData.bonusBalance,
+            realAmount: request.amount,
+            bonusAmount: 0,
+            id: request.id,
+            isNotFound: true,
+          };
+        }
       }
 
       if (
