@@ -216,14 +216,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
   public async isSessionExpirated(casinoSessionId: string): Promise<boolean> {
     const data = await this.cache.get(casinoSessionId);
-    console.log({
-      casinoSessionId,
-      data,
-    });
     if (data === null || !data) {
       return true;
     }
-    console.log('here');
     this.cache.set(casinoSessionId, data, AleaGamesComponent.defaultTTL);
     return false;
   }
