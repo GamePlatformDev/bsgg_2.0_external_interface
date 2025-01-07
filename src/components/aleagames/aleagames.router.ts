@@ -178,6 +178,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log({
         query: request.query,
         providedDigest,
+        rawBody: request.rawBody,
       });
       if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(403).send({
