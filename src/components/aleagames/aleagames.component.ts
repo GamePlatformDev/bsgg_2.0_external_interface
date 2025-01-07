@@ -225,6 +225,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
   public async isBetDeclined(betId: string): Promise<boolean> {
     const data = await this.cache.get(betId);
+    console.log({
+      data,
+      betId,
+    });
     if (data === null || !data) {
       return false;
     }
