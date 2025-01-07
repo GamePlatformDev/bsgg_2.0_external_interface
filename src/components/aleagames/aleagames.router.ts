@@ -179,7 +179,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         query: request.query,
         providedDigest,
       });
-      if (!providedDigest || !providedDigest.startsWith('SHA512=')) {
+      if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(403).send({
           status: 'DENIED',
           code: 'INVALID_SIGNATURE',
