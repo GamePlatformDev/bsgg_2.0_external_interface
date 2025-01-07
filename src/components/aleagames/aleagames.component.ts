@@ -426,6 +426,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       .digest('hex');
 
     console.log({
+      signatureParams,
       expectedSignature,
       receivedSignature,
     });
