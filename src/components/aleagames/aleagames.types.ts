@@ -134,6 +134,7 @@ export interface AleaGamesTransactionResponse {
   realAmount: number;
   bonusAmount: number;
   isAlreadyProcessed?: boolean;
+  isNotFound?: boolean;
   bet?: {
     realAmount: number;
     bonusAmount: number;
