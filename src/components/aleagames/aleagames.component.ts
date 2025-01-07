@@ -224,7 +224,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       country: session.country || session.countryCode,
       currency: session.currencyCode,
       casinoPlayerId: session.casinoPlayerId,
-      // isTest: session.isTest || false,
+      isTest: session.isTest || false,
     };
   }
 
