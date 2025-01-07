@@ -197,7 +197,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //   });
       // }
 
-      if (isBet && (await app.aleaGames?.isBetDeclined(request.id))) {
+      if (isBet && (await app.aleaGames?.isBetDeclined(body.id))) {
         return reply.code(403).send({
           status: 'DENIED',
           code: 'BET_DENIED',
