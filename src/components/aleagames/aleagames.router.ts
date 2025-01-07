@@ -235,10 +235,10 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       if (
         (error as AleaGamesErrorGeneral).details.description === 'Casino game id was not passed'
       ) {
-        return reply.code(404).send({
-          status: 'DENIED',
-          code: 'GAME_NOT_ALLOWED',
-          message: 'The game doesn’t exist or is not enabled on the operator’s platform',
+        return reply.code(500).send({
+          status: 'ERROR',
+          code: 'INVALID_REQUEST',
+          message: 'The game doesn’t exist',
         });
       }
 
