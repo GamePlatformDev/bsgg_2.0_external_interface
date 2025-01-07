@@ -174,11 +174,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
     try {
       console.log('aleagames transaction request', body);
-      const response = await app.aleaGames?.processPlay(body);
-
-      console.log({
-        response,
-      });
 
       console.log({
         query: request.query,
@@ -219,6 +214,12 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
           message: 'Invalid currency',
         });
       }
+
+      const response = await app.aleaGames?.processPlay(body);
+
+      console.log({
+        response,
+      });
 
       return reply.code(200).send(response);
     } catch (error) {
