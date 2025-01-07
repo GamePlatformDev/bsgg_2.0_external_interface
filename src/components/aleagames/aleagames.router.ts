@@ -178,7 +178,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       console.log({
         query: request.query,
         providedDigest,
-        rawBody: request.rawBody,
+        rawBody: request.rawBody?.toString('utf8'),
       });
       if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(403).send({
@@ -190,7 +190,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       if (
         !app.aleaGames?.validateBalanceSignature(
-          JSON.stringify(request.rawBody),
+          JSON.stringify(request.rawBody?.toString('utf8')),
           '',
           '',
           '',
