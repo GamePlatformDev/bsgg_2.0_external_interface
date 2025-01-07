@@ -34,7 +34,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   private readonly cache: Cache;
   private readonly config: AleaGamesComponentConfig;
 
-  private static defaultTTL = 600;
+  private static defaultTTL = 300;
   constructor(
     config: AleaGamesComponentConfig,
     betswap: BetswapComponent,
@@ -212,6 +212,15 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       urls.deposit,
     );
     return { link };
+  }
+
+  public async isSessionExpirated(casinoSessionId: string): Promise<boolean> {
+    const data = await this.cache.get(casinoSessionId);
+    if (!data) {
+      return false;
+    }
+    this.cache.set(casinoSessionId, data, AleaGamesComponent.defaultTTL);
+    return true;
   }
 
   public async getUserSession(sessionId: string): Promise<AleaGamesAuthenticateResponse> {
