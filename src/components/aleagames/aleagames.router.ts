@@ -189,11 +189,11 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       if (
         !app.aleaGames?.validateBalanceSignature(
-          body.casinoSessionId,
-          body.currency,
-          body.game.id.toString(),
-          body.integrator.id.toString(),
-          body.software.id.toString(),
+          JSON.stringify(body),
+          '',
+          '',
+          '',
+          '',
           providedDigest,
         )
       ) {
