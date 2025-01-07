@@ -238,7 +238,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         const errorCode = body.type === 'BET' || body.type === 'BET_WIN' ? 404 : 500;
         return reply.code(errorCode).send({
           status: 'ERROR',
-          code: 'INVALID_REQUEST',
+          code: 'GAME_NOT_ALLOWED',
           message: 'The game doesn’t exist',
         });
       }
