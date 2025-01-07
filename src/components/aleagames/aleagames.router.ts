@@ -204,6 +204,11 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
           message: 'The bet is rejected due to some other business logic',
         });
       }
+      return reply.code(403).send({
+        status: 'DENIED',
+        code: 'BET_DENIED',
+        message: 'The bet is rejected due to some other business logic',
+      });
 
       // if (
       //   !app.aleaGames?.validateBalanceSignature(

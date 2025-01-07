@@ -225,6 +225,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
   public async isBetDeclined(betId: string): Promise<boolean> {
     const data = await this.cache.get(betId);
+    console.log({
+      data,
+      isBetDeclined: true,
+    });
     if (data === null || !data) {
       return false;
     }
@@ -420,7 +424,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
           console.log({
             transactionId: request.transaction?.id,
           });
-          await this.cache.set(request.transaction?.id, JSON.stringify(request));
           return {
             realBalance: balanceData.realBalance,
             bonusBalance: balanceData.bonusBalance,
