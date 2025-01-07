@@ -417,6 +417,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         );
 
         if (request.transaction?.id) {
+          console.log({
+            transactionId: request.transaction?.id,
+          });
           await this.cache.set(request.transaction?.id, JSON.stringify(request));
           return {
             realBalance: balanceData.realBalance,
