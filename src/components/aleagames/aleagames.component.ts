@@ -223,6 +223,14 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     return false;
   }
 
+  public async isBetDeclined(betId: string): Promise<boolean> {
+    const data = await this.cache.get(betId);
+    if (data === null || !data) {
+      return false;
+    }
+    return true;
+  }
+
   public async getUserSession(sessionId: string): Promise<AleaGamesAuthenticateResponse> {
     const sessionString = await this.cache.get(sessionId);
     const session = sessionString ? JSON.parse(sessionString as string) : {};
@@ -399,6 +407,24 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         }
 
         return transactionResponse;
+      }
+
+      if (aleaGamesError.details.description === 'Original transaction was not found') {
+        const balanceData = await this.getPlayerBalance(
+          request.player.casinoPlayerId,
+          request.currency,
+          request.game.id.toString(),
+        );
+
+        await this.cache.set(request.id, JSON.stringify(request));
+        return {
+          realBalance: balanceData.realBalance,
+          bonusBalance: balanceData.bonusBalance,
+          realAmount: request.amount,
+          bonusAmount: 0,
+          id: request.id,
+          isNotFound: true,
+        };
       }
 
       if (
