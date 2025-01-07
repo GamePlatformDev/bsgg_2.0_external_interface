@@ -220,7 +220,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       casinoSessionId,
       data,
     });
-    if (!data) {
+    if (data === null || !data) {
       return true;
     }
     this.cache.set(casinoSessionId, data, AleaGamesComponent.defaultTTL);
