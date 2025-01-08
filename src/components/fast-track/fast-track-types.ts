@@ -70,6 +70,8 @@ export interface BonusCredit {
 export interface GrantCrmDropBonusRpcInput {
   userId: string;
   bonusCode: string;
+  amount: number;
+  currency: string;
 }
 
 

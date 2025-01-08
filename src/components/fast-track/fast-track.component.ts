@@ -142,10 +142,14 @@ export class FastTrackComponent implements FastTrackInterface {
    * @returns A promise that resolves to true if the funds were credited successfully
    */
   public async creditBonusFunds(data: BonusCreditFunds): Promise<boolean> {
-    return this.sendRpcRequest<boolean>(
-      FASTrackRpcCommands.CreditBonusFunds,
-      data as unknown as Record<string, unknown>,
-    );
+    await this.sendRpcRequest<GrantCrmDropBonusRpcInput>(FASTrackRpcCommands.CreditBonus, {
+      userId: data.user_id,
+      bonusCode: data.bonus_code,
+      amount: data.amount,
+      currency: data.currency,
+    } as unknown as Record<string, unknown>);
+
+    return true;
   }
 
   /**
