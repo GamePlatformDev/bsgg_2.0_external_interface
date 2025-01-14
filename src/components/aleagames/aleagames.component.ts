@@ -90,7 +90,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     };
 
     const query = {
-      query = `{
+      query: `{
         gamesAvailable(jurisdictionCode: "CAO", size: 10) {
           page {
             number
