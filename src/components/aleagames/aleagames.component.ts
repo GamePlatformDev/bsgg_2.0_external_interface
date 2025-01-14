@@ -89,8 +89,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       'Alea-EnvironmentId': this.config.environmentId.toString(),
     };
 
-    // const query = {
-    const query = `{
+    const query = {
+      query = `{
         gamesAvailable(jurisdictionCode: "CAO", size: 10) {
           page {
             number
@@ -127,15 +127,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
             demoAvailable
           }
         }
-      }`;
-    //};
+      }`,
+    };
 
     try {
-      console.log({
-        endpoint,
-        headers,
-        query,
-      });
       const response = await fetch(endpoint, {
         method: 'POST',
         headers,
