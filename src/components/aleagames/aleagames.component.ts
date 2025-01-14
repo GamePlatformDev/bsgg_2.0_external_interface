@@ -91,7 +91,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
     const query = {
       query: `{
-        gamesAvailable(jurisdictionCode: "CAO", size: 1) {
+        gamesAvailable(jurisdictionCode: "CAO", size: 10) {
           page {
             number
             size
