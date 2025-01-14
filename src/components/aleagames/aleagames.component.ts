@@ -59,6 +59,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       this.createCasinoSessionLink(data as CreateCasinoSessionInput),
     );
 
+    rpc.registerHandler(RpcCommand.AleaGamesGetGames, () => this.getGames());
+
     this.cache = new Cache(redis.client, { ttl: AleaGamesComponent.defaultTTL });
   }
 
@@ -72,6 +74,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       .update(casinoSessionId + secretApiKey)
       .digest('hex');
     return hash === providedSignature;
+  }
+
+  private async getGames(): Promise<AleaGamesAvailableResponse | null> {
+    return await this.availableGames();
   }
 
   public async availableGames(): Promise<AleaGamesAvailableResponse | null> {
