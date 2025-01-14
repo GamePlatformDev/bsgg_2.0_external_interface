@@ -131,6 +131,11 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     };
 
     try {
+      console.log({
+        endpoint,
+        headers,
+        query,
+      });
       const response = await fetch(endpoint, {
         method: 'POST',
         headers,
