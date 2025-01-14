@@ -150,6 +150,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       return data;
     } catch (error) {
       console.error('Error fetching AleaGames available games:', (error as Error).message);
+      console.error(error);
       return null;
     }
   }
