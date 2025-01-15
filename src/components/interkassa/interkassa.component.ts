@@ -2,10 +2,10 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { RequestCashout } from '@bsgg/components/interkassa';
 import {
-  APAY,
+  APAY, APAY_STD,
   BLIK,
   EUBANKING,
-  GPAY,
+  GPAY, GPAY_STD,
   INDBANKING,
   INDUPI,
   MASTERCARD,
@@ -33,6 +33,7 @@ export class InterkassaComponent {
   private readonly trustedSecret: string;
   private readonly apayGpaySecret: string;
   private readonly apayGpayTrustedSecret: string;
+  private readonly apayGpaySTDSecret: string;
   private readonly openBankingSecret: string;
   private readonly upiSecret: string;
   private readonly blikSecret: string;
@@ -42,6 +43,7 @@ export class InterkassaComponent {
   private readonly payoutCheckoutId: string;
   private readonly apayGpayCheckoutId: string;
   private readonly apayGpayTrustedCheckoutId: string;
+  private readonly apayGpaySTDCheckoutId: string;
   private readonly openBankingCheckoutId: string;
   private readonly upiCheckoutId: string;
   private readonly blikCheckoutId: string;
@@ -66,6 +68,7 @@ export class InterkassaComponent {
     this.trustedSecret = config.get('interkassa.trustedSecret');
     this.apayGpaySecret = config.get('interkassa.apayGpaySecret');
     this.apayGpayTrustedSecret = config.get('interkassa.apayGpayTrustedSecret');
+    this.apayGpaySTDSecret = config.get('interkassa.apayGpaySTDSecret');
     this.openBankingSecret = config.get('interkassa.openBankingSecret');
     this.upiSecret = config.get('interkassa.upiSecret');
     this.blikSecret = config.get('interkassa.blikSecret');
@@ -76,6 +79,7 @@ export class InterkassaComponent {
     this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
     this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
     this.apayGpayTrustedCheckoutId = config.get('interkassa.apayGpayTrustedCheckoutId');
+    this.apayGpaySTDCheckoutId = config.get('interkassa.apayGpaySTDCheckoutId');
     this.openBankingCheckoutId = config.get('interkassa.openBankingCheckoutId');
     this.upiCheckoutId = config.get('interkassa.upiCheckoutId');
     this.blikCheckoutId = config.get('interkassa.blikCheckoutId');
@@ -149,10 +153,13 @@ export class InterkassaComponent {
 
   async determineRequestDepositSecret(depositData) {
     const isApayOrGpay = depositData.method === APAY || depositData.method === GPAY;
+    const isApayOrGpaySTD = depositData.method === APAY_STD || depositData.method === GPAY_STD;
     const isTrusted = depositData.is_trusted;
 
     if (isApayOrGpay) {
       return isTrusted ? this.apayGpayTrustedSecret : this.apayGpaySecret;
+    } else if (isApayOrGpaySTD) {
+      return this.apayGpaySTDSecret
     } else if (depositData.method === EUBANKING) {
       return this.openBankingSecret;
     } else if (depositData.method === INDUPI) {
@@ -172,7 +179,7 @@ export class InterkassaComponent {
     delete dataSet['is_trusted'];
     delete dataSet['method'];
     delete dataSet['is_affiliate'];
-    if (dataSet.method === APAY || dataSet.method === GPAY) {
+    if (dataSet.method === APAY || dataSet.method === GPAY || dataSet.method === GPAY_STD || dataSet.method === APAY_STD) {
       delete dataSet['ik_suc_u'];
       delete dataSet['ik_fal_u'];
       delete dataSet['ik_int'];
@@ -241,6 +248,9 @@ export class InterkassaComponent {
       case APAY:
       case GPAY:
         return isTrusted ? this.apayGpayTrustedCheckoutId : this.apayGpayCheckoutId;
+      case APAY_STD:
+      case GPAY_STD:
+        return this.apayGpaySTDCheckoutId;
       case VISA:
       case MASTERCARD:
         return isTrusted ? this.trustedCheckoutId : this.checkoutId;
@@ -273,8 +283,8 @@ export class InterkassaComponent {
         ik_result_url: depositData.ik_suc_u,
       };
 
-      if (depositData.method === APAY || depositData.method === GPAY) {
-        const localMethod = `${depositData.method}m`;
+      if (depositData.method === APAY || depositData.method === GPAY || depositData.method === GPAY_STD || depositData.method === APAY_STD) {
+        const localMethod = `${depositData.method.replace(/\d+/g, '')}m`;
         params = {
           // ik_act: 'process',
           ik_desc: `deposit for order ${depositData.ik_pm_no}`,

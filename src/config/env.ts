@@ -461,6 +461,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_APAY_GPAY_TRUSTED_CHECKOUT_ID',
     },
+    apayGpaySTDCheckoutId: {
+      doc: 'Apple Google Pay STD Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_APAY_GPAY_STD_CHECKOUT_ID',
+    },
     openBankingCheckoutId: {
       doc: 'Open banking Checkout Id',
       format: String,
@@ -550,6 +556,12 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_APAY_GPAY_TRUSTED_SECRET',
+    },
+    apayGpaySTDSecret: {
+      doc: 'Apple Google Pay STD secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_APAY_GPAY_STD_SECRET',
     },
     openBankingSecret: {
       doc: 'Open banking secret',
