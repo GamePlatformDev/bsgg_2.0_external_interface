@@ -80,7 +80,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     return await this.availableGames();
   }
 
-  public async availableGames(): Promise<AleaGamesAvailableResponse | null> {
+  public async availableGames(pageNumber: number = 0): Promise<AleaGamesAvailableResponse | null> {
     const endpoint = `${this.config.baseUrl}/api/graphql`;
     const headers = {
       Authorization: `Bearer ${this.config.bearerToken}`,
@@ -91,7 +91,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
     const query = {
       query: `{
-        gamesAvailable(jurisdictionCode: "CAO", size: 50) {
+        gamesAvailable(jurisdictionCode: "CAO", size: 50, page: ${pageNumber}) {
           page {
             number
             size
