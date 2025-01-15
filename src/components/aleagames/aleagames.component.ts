@@ -76,8 +76,30 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     return hash === providedSignature;
   }
 
-  private async getGames(): Promise<AleaGamesAvailableResponse | null> {
-    return await this.availableGames();
+  private async getGames(): Promise<any | null> {
+    const allResults: AleaGamesAvailableResponse['data']['gamesAvailable']['results'] = [];
+    let currentPage = 1;
+    let totalPages = 1;
+
+    try {
+      do {
+        const response = await this.availableGames(currentPage);
+        if (response && response.data.gamesAvailable) {
+          allResults.push(...response.data.gamesAvailable.results);
+          totalPages = response.data.gamesAvailable.page.totalPages;
+          currentPage++;
+        } else {
+          console.error('Error fetching games or no response received.');
+          break;
+        }
+      } while (currentPage <= totalPages);
+      console.log('All games:', allResults.length);
+      console.log(allResults[0]);
+      return allResults;
+    } catch (error) {
+      console.error('Error fetching all games:', (error as Error).message);
+      return null;
+    }
   }
 
   public async availableGames(pageNumber: number = 0): Promise<AleaGamesAvailableResponse | null> {
