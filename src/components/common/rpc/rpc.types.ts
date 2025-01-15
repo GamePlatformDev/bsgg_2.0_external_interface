@@ -8,6 +8,7 @@ export enum RpcCommand {
 
   // Alea games
   AleaCreateCasinoSessionLink = 'AleaCreateCasinoSessionLink',
+  AleaGamesGetGames = 'AleaGamesGetGames',
 
   // Currency
   GetCurrencyRates = 'GetCurrencyRates',
