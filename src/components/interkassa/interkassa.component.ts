@@ -2,10 +2,12 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { RequestCashout } from '@bsgg/components/interkassa';
 import {
-  APAY, APAY_STD,
+  APAY,
+  APAY_STD,
   BLIK,
   EUBANKING,
-  GPAY, GPAY_STD,
+  GPAY,
+  GPAY_STD,
   INDBANKING,
   INDUPI,
   MASTERCARD,
@@ -159,7 +161,7 @@ export class InterkassaComponent {
     if (isApayOrGpay) {
       return isTrusted ? this.apayGpayTrustedSecret : this.apayGpaySecret;
     } else if (isApayOrGpaySTD) {
-      return this.apayGpaySTDSecret
+      return this.apayGpaySTDSecret;
     } else if (depositData.method === EUBANKING) {
       return this.openBankingSecret;
     } else if (depositData.method === INDUPI) {
@@ -179,7 +181,12 @@ export class InterkassaComponent {
     delete dataSet['is_trusted'];
     delete dataSet['method'];
     delete dataSet['is_affiliate'];
-    if (dataSet.method === APAY || dataSet.method === GPAY || dataSet.method === GPAY_STD || dataSet.method === APAY_STD) {
+    if (
+      dataSet.method === APAY ||
+      dataSet.method === GPAY ||
+      dataSet.method === GPAY_STD ||
+      dataSet.method === APAY_STD
+    ) {
       delete dataSet['ik_suc_u'];
       delete dataSet['ik_fal_u'];
       delete dataSet['ik_int'];
@@ -271,19 +278,20 @@ export class InterkassaComponent {
   async requestDeposit(depositData: RequestDeposit) {
     let params = {};
     const method = depositData.method.toLowerCase();
+    const strippedMethod = depositData.method.toLowerCase()?.replace(/\d+/g, '');
     try {
       params = {
         ...depositData,
         ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
         ik_int: 'json',
         ik_act: 'process',
-        ik_payment_method: method === ONLINEBANKING ? EUBANKING : method,
+        ik_payment_method: method === ONLINEBANKING ? EUBANKING : strippedMethod,
         ik_payment_currency: depositData.ik_cur,
         ik_customer_ip: depositData.ik_browser_ip_address,
         ik_result_url: depositData.ik_suc_u,
       };
 
-      if (depositData.method === APAY || depositData.method === GPAY || depositData.method === GPAY_STD || depositData.method === APAY_STD) {
+      if (depositData.method === APAY || depositData.method === GPAY) {
         const localMethod = `${depositData.method.replace(/\d+/g, '')}m`;
         params = {
           // ik_act: 'process',
