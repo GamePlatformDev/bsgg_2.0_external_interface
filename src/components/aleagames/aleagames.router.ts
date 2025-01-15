@@ -17,7 +17,10 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
   app.get('/games', async (request, reply) => {
     try {
       const data = await app.aleaGames?.availableGames();
-      reply.code(200).send({ status: { code: 200, status: 'success' }, data });
+      reply.code(200).send({
+        data: data?.data,
+        status: { code: 200, status: 'success' },
+      });
     } catch (error) {
       const errorMessage = (error as AleaGamesError).message || 'An unknown error occurred';
       reply.code(500).send({ status: { code: 500, status: 'error', message: errorMessage } });
