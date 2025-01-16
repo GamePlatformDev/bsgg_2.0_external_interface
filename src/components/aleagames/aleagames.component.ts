@@ -59,7 +59,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       this.createCasinoSessionLink(data as CreateCasinoSessionInput),
     );
 
-    rpc.registerHandler(RpcCommand.AleaGamesGetGames, () => this.getGames());
+    rpc.registerHandler(RpcCommand.AleaGamesGetGames, (data) =>
+      this.getGames(data as { page: number }),
+    );
 
     this.cache = new Cache(redis.client, { ttl: AleaGamesComponent.defaultTTL });
   }
@@ -76,26 +78,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     return hash === providedSignature;
   }
 
-  private async getGames(): Promise<any | null> {
-    const allResults: AleaGamesAvailableResponse['data']['gamesAvailable']['results'] = [];
-    let currentPage = 1;
-    let totalPages = 1;
-
+  private async getGames(pageNumber: number): Promise<any | null> {
     try {
-      do {
-        const response = await this.availableGames(currentPage);
-        if (response && response.data.gamesAvailable) {
-          allResults.push(...response.data.gamesAvailable.results);
-          totalPages = response.data.gamesAvailable.page.totalPages;
-          currentPage++;
-        } else {
-          console.error('Error fetching games or no response received.');
-          break;
-        }
-      } while (currentPage <= totalPages);
-      console.log('All games:', allResults.length);
-      console.log(allResults[0]);
-      return allResults;
+      const response = await this.availableGames(pageNumber);
+      return response?.data.gamesAvailable;
     } catch (error) {
       console.error('Error fetching all games:', (error as Error).message);
       return null;
