@@ -79,6 +79,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   }
 
   private async getGames(data: { page: number }): Promise<any | null> {
+    console.log('getGames', data);
     const { page = 0 } = data;
     try {
       const response = await this.availableGames(page);
