@@ -1172,6 +1172,20 @@ const config = convict({
       env: 'FAST_TRACK_API_KEY',
     },
   },
+  translations: {
+    chatGPTApiKey: {
+      doc: `ChatGPT API Key`,
+      format: String,
+      default: '',
+      env: 'CHATGPT_API_KEY',
+    },
+    chatGPTApiUrl: {
+      doc: `ChatGPT API URL`,
+      format: String,
+      default: '',
+      env: 'CHATGPT_API_URL',
+    },
+  },
 });
 
 config.validate({ allowed: 'strict' });

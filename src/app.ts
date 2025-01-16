@@ -32,6 +32,7 @@ import { PittbossComponent } from '@bsgg/components/pittboss';
 import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import { TigerGamesComponent, TigerGamesRouter } from '@bsgg/components/tigergames';
+import { TranslationsComponent } from '@bsgg/components/translations';
 import { TwitterComponent } from '@bsgg/components/twitter';
 import { VpayComponent, VpayRouter } from '@bsgg/components/vpay';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
@@ -82,6 +83,7 @@ export default class App {
   private readonly mandato: MandatoComponent;
   private readonly fastTrack: FastTrackComponent;
   private readonly contiant: ContiantComponent;
+  private readonly translations: TranslationsComponent;
 
   constructor() {
     this.server = Fastify({
@@ -133,6 +135,11 @@ export default class App {
     this.mandato = new MandatoComponent(this.rpc, this.betswap);
     this.fastTrack = new FastTrackComponent(this.rabbitmq);
     this.contiant = new ContiantComponent(this.rpc, this.betswap);
+    this.translations = new TranslationsComponent(
+      this.rpc,
+      this.betswap,
+      config.get('translations'),
+    );
 
     this.server.addHook('onRequest', async (request, reply) => {
       this.logger.info(`Incoming request: ${request.method} ${request.url}`);
@@ -188,6 +195,7 @@ export default class App {
     this.server.decorate('mandato', this.mandato);
     this.server.decorate('fastTrack', this.fastTrack);
     this.server.decorate('contiant', this.contiant);
+    this.server.decorate('translations', this.translations);
   }
 
   private async registerRouters() {
@@ -243,6 +251,7 @@ export default class App {
     await this.mandato.init();
     await this.fastTrack.init();
     await this.contiant.init();
+    await this.translations.init();
   }
 
   /**
