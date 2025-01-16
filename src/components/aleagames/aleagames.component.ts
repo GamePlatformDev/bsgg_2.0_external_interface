@@ -78,10 +78,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     return hash === providedSignature;
   }
 
-  private async getGames(data: { pageNumber: number }): Promise<any | null> {
-    const { pageNumber = 0 } = data;
+  private async getGames(data: { page: number }): Promise<any | null> {
+    const { page = 0 } = data;
     try {
-      const response = await this.availableGames(pageNumber);
+      const response = await this.availableGames(page);
       return response?.data.gamesAvailable;
     } catch (error) {
       console.error('Error fetching all games:', (error as Error).message);
