@@ -35,7 +35,7 @@ export class TranslationsComponent {
   }
 
   async translateText(data) {
-    const formData = data?.data?.form;
+    const formData = data?.data;
     const { translation, phrase, keyword } = formData;
     const textToTranslate = `\n${JSON.stringify({ [keyword || phrase.keyword]: translation })}\n}`;
     try {
