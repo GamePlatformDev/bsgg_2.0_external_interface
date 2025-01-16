@@ -88,6 +88,9 @@ export enum RpcCommand {
 
   //Contiant
   RequestContiantDeposit = 'RequestContiantDeposit',
+
+  // Translations
+  GenerateTranslationsUsingChatGPT = 'GenerateTranslationsUsingChatGPT',
 }
 
 export type RpcErrorResponse = {
