@@ -78,7 +78,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     return hash === providedSignature;
   }
 
-  private async getGames(pageNumber: number): Promise<any | null> {
+  private async getGames(data: { pageNumber: number }): Promise<any | null> {
+    const { pageNumber = 0 } = data;
     try {
       const response = await this.availableGames(pageNumber);
       return response?.data.gamesAvailable;
