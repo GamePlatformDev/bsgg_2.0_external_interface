@@ -81,7 +81,7 @@ export class TranslationsComponent {
   }
 
   parseText(text) {
-    const regex = /{[\s\S]*?}/g;
+    const regex = /{([^{}]*?(?:{{.*?}})?[^{}]*?)}/g;
     const match = text.match(regex);
     return match?.map((t) => JSON.parse(t));
   }
