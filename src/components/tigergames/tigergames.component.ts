@@ -402,6 +402,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
     try {
       console.log({
+        data,
         headers,
         url,
         requestBody,
