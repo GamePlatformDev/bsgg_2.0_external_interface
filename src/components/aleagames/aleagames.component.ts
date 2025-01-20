@@ -63,6 +63,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       this.getGames(data as { page: number }),
     );
 
+    rpc.registerHandler(RpcCommand.GetAleaFreeSpins, (data) => this.getFreeSpins(data));
+
+    rpc.registerHandler(RpcCommand.CancelAleaFreeSpins, (data) => this.cancelFreeSpins(data));
+
     this.cache = new Cache(redis.client, { ttl: AleaGamesComponent.defaultTTL });
   }
 
@@ -488,5 +492,107 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       receivedSignature,
     });
     return receivedSignature === `SHA-512=${expectedSignature}`;
+  }
+
+  async getFreeSpins(data: any): Promise<any> {
+    console.log('get free spins');
+    console.log(data);
+
+    try {
+      const {
+        userId: casinoPlayerId,
+        casinoBonusId = uuidv4().replace(/-/g, ''),
+        country = 'UA',
+        currency,
+        softwareId = '204',
+        level = 1,
+        freespinsQuantity: amount,
+        gameId = 204,
+        startAt,
+        expireAt,
+      } = data;
+
+      // Construct the request payload
+      const requestBody = {
+        casinoPlayerId,
+        casinoBonusId,
+        country,
+        currency,
+        softwareId,
+        level,
+        amount,
+        games: [
+          {
+            id: gameId,
+          },
+        ],
+        ...(startAt && { startAt }),
+        ...(expireAt && { expireAt }),
+      };
+
+      // Generate the Digest header
+      const signature = crypto
+        .createHash('sha512')
+        .update(JSON.stringify(requestBody) + this.secretKey)
+        .digest('hex');
+
+      // Set up headers
+      const headers = {
+        Authorization: `Bearer ${this.config.bearerToken}`,
+        Digest: `SHA-512=${signature}`,
+        'Alea-CasinoId': this.casinoId,
+        ...(this.config.environmentId && {
+          'Alea-EnvironmentId': this.config.environmentId.toString(),
+        }),
+      };
+
+      console.log({
+        requestBody,
+        headers,
+      });
+
+      // Send the request
+      // const response = await fetch(`${this.config.baseUrl}/api/v1/free-spins`, {
+      const response = await fetch(
+        `https://bonus-api.aleaplay.com/api/v1/free-spins/api/v1/free-spins`,
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(requestBody),
+        },
+      );
+
+      // Process the response
+      if (response.status === 201) {
+        return {
+          id: response.data.id,
+          realBalance: 0,
+          bonusBalance: 0,
+          realAmount: amount,
+          bonusAmount: 0,
+        };
+      }
+
+      throw new Error('Unexpected response status: ' + response.status);
+    } catch (error: any) {
+      console.error('Error in getFreeSpins:', error);
+
+      if (error.response) {
+        const aleaError: any = {
+          details: {
+            description: error.response.data.errors?.[0]?.message || 'Unknown error',
+            code: error.response.data.errors?.[0]?.code || 'UNKNOWN_ERROR',
+          },
+        };
+        return aleaError;
+      }
+
+      throw error;
+    }
+  }
+
+  async cancelFreeSpins(data: any): Promise<any> {
+    console.log('cancel free spins');
+    console.log(data);
   }
 }

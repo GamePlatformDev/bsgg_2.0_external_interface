@@ -77,6 +77,8 @@ export enum RpcCommand {
   CanselFreeSpins = 'CanselFreeSpins',
   GetTigerFreeSpins = 'GetTigerFreeSpins',
   CancelTigerFreeSpins = 'CancelTigerFreeSpins',
+  GetAleaFreeSpins = 'GetAleaFreeSpins',
+  CancelAleaFreeSpins = 'CancelAleaFreeSpins',
   // Fingerprint
   VerifyVisitorRequest = 'VerifyVisitorRequest',
 
