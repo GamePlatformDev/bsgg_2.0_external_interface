@@ -553,14 +553,11 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
       // Send the request
       // const response = await fetch(`${this.config.baseUrl}/api/v1/free-spins`, {
-      const response = await fetch(
-        `https://bonus-api.aleaplay.com/api/v1/free-spins/api/v1/free-spins`,
-        {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(requestBody),
-        },
-      );
+      const response = await fetch(`https://bonus-api.aleaplay.com/api/v1/free-spins`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(requestBody),
+      });
 
       // Process the response
       if (response.status === 201) {
