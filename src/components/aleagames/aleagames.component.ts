@@ -564,8 +564,12 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
       // Process the response
       if (response.status === 201) {
+        const responseData: any = await response.json();
+        console.log({
+          responseData,
+        });
         return {
-          id: response.data.id,
+          id: responseData?.id,
           realBalance: 0,
           bonusBalance: 0,
           realAmount: amount,
