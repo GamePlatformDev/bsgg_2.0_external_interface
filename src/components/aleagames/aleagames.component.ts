@@ -578,6 +578,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       throw new Error('Unexpected response status: ' + response.status);
     } catch (error: any) {
       console.error('Error in getFreeSpins:', error);
+      console.error({
+        error,
+      });
 
       if (error.response) {
         const aleaError: any = {
