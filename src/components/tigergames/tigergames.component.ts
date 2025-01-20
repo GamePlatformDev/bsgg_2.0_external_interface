@@ -385,13 +385,13 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
     const requestBody = {
       client_id: this.getClientId(data.currency),
-      client_player_id: data.clientPlayerId,
+      client_player_id: data.userId,
       game_code: data.gameCode,
-      total_rounds: data.totalRounds,
-      value: data.value,
-      currency: data.currency,
-      start_at: data.startAt,
-      expired_at: data.expiredAt,
+      total_rounds: data.freespinsQuantity,
+      // value: data.freespinsQuantity,
+      currency: data.currencies?.code,
+      start_at: new Date().toISOString(),
+      expired_at: data.validUntil,
       freeroundid: uuidv4().replace(/-/g, ''), // Generate unique freeround ID
       ...(data.lines && { lines: data.lines }),
       ...(data.coins && { coins: data.coins }),
