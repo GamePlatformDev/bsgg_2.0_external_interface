@@ -45,6 +45,7 @@
     "ip2location-nodejs": "^9.6.1",
     "jsonwebtoken": "9.0.2",
     "kafkajs": "^2.2.4",
+    "kafkajs-lz4": "1.2.1",
     "lodash": "4.17.21",
     "node-cache": "5.1.2",
     "number-precision": "1.6.0",

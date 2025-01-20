@@ -3,15 +3,16 @@ import { createPublicKey } from 'node:crypto';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
-import { GR8ResultsMap } from '@bsgg/components/gr8/gr8.constants';
 import { BetswapCommands } from '@bsgg/constants/betswap';
 import { SchemaRegistry } from '@kafkajs/confluent-schema-registry';
 import { readFile } from 'fs/promises';
 import jwt from 'jsonwebtoken';
-import { Kafka } from 'kafkajs';
+import { CompressionCodecs, CompressionTypes, Kafka } from 'kafkajs';
+import LZ4Codec from 'kafkajs-lz4';
 import { multiply } from 'lodash';
 import path from 'path';
 
+import { GR8ResultsMap } from './gr8.constants';
 import {
   GR8Config,
   GR8GetTransactionParams,
@@ -22,6 +23,8 @@ import {
   GR8TokenPayload,
   ProcessGR8TxResult,
 } from './gr8.types';
+
+CompressionCodecs[CompressionTypes.LZ4] = new LZ4Codec().codec;
 
 export class GR8Component {
   private readonly betswap: BetswapComponent;
@@ -40,7 +43,8 @@ export class GR8Component {
 
     const kafka = new Kafka({
       clientId: 'cl6',
-      brokers: [this.config.kafkaHost],
+      // brokers: [this.config.kafkaHost],
+      brokers: ['kip.a2x2a.com:11001', 'kip.a2x2a.com:11002', 'kip.a2x2a.com:11003'],
       // authenticationTimeout: 10000,
       // reauthenticationThreshold: 10000,
       ssl: true,
@@ -60,7 +64,8 @@ export class GR8Component {
     });
 
     // const producer = kafka.producer();
-    const consumer = kafka.consumer({ groupId: this.config.kafkaTopic });
+    // const consumer = kafka.consumer({ groupId: this.config.kafkaTopic });
+    const consumer = kafka.consumer({ groupId: 'cl6' });
 
     const run = async () => {
       // Consuming
@@ -72,12 +77,17 @@ export class GR8Component {
         eachMessage: async ({ topic, partition, message }) => {
           console.log(topic, partition);
           if (!message) return console.log('no message');
-          console.log('message: ', message.toString());
-          const messageData = JSON.parse(message.toString());
-          console.log('messageData: ', JSON.stringify(messageData, null, 2));
-          const decodedKey = await registry.decode(messageData.key);
-          const decodedValue = await registry.decode(messageData.value);
-          console.log({ decodedKey, decodedValue });
+          console.log('message: ', JSON.stringify(message));
+          // const messageData = JSON.parse(message.toString());
+          if (message?.key && message?.value) {
+            console.log('key: ', message.key.toString());
+            // const decodedKey = await registry.decode(message?.key);
+
+            const decodedValue = await registry.decode(message?.value);
+            console.log('decodedValue: ', JSON.stringify(decodedValue, null, 2));
+            // console.log({ decodedKey, decodedValue });
+          }
+          // console.log('messageData: ', JSON.stringify(message, null, 2));
         },
       });
     };
