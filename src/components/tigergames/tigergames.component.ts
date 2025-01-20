@@ -52,7 +52,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
     rpc.registerHandler(RpcCommand.GetTigerFreeSpins, (data) => this.getFreeSpins(data as any));
 
-    rpc.registerHandler(RpcCommand.CanselTigerFreeSpins, (data) =>
+    rpc.registerHandler(RpcCommand.CancelTigerFreeSpins, (data) =>
       this.cancelFreeSpins(data as any),
     );
 
