@@ -512,7 +512,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         expireAt,
       } = data;
 
-      const { currency } = currencies;
+      const { code: currency } = currencies;
 
       // Construct the request payload
       const requestBody = {
