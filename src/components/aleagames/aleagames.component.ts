@@ -503,7 +503,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         userId: casinoPlayerId,
         casinoBonusId = uuidv4().replace(/-/g, ''),
         country = 'UA',
-        currency,
+        currencies,
         softwareId = '204',
         level = 1,
         freespinsQuantity: amount,
@@ -511,6 +511,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         startAt,
         expireAt,
       } = data;
+
+      const { currency } = currencies;
 
       // Construct the request payload
       const requestBody = {
