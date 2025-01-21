@@ -407,10 +407,17 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         url,
         requestBody,
       });
-      const response = await axios.post(url, requestBody, { headers });
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(requestBody),
+      });
+      const json: any = await response.json();
+
       this.logger.info('Free spins granted successfully');
-      this.logger.info(response.data);
-      return response.data;
+      this.logger.info(json);
+      return json.data;
     } catch (error: any) {
       this.logger.error(
         'Error granting free spins',
