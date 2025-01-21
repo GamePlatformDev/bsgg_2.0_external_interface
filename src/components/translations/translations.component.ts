@@ -1,7 +1,6 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import axios, { AxiosInstance } from 'axios';
-import OpenAI from 'openai';
 
 import { languagesMap, requestTranslationText } from './translations.constants';
 
@@ -11,7 +10,6 @@ export class TranslationsComponent {
   private readonly chatGPTApi: AxiosInstance;
   private readonly chatGPTApiKey: string;
   private readonly chatGPTApiUrl: string;
-  private readonly openai;
 
   config: unknown;
 
@@ -22,9 +20,6 @@ export class TranslationsComponent {
     this.chatGPTApi = axios.create({ baseURL: config.chatGPTApiUrl });
     this.chatGPTApiKey = config.chatGPTApiKey;
     this.chatGPTApiUrl = config.chatGPTApiUrl;
-    this.openai = new OpenAI({
-      apiKey: config.chatGPTApiKey,
-    });
   }
 
   async init() {
