@@ -377,7 +377,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   async getFreeSpins(data: any) {
     this.logger.info('Granting free spins to player');
 
-    const url = `${this.config.baseUrl}/game/freeround/give`;
+    const url = `${this.config.baseUrl}/api/game/freeround/give`;
     const headers = {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${await this.createCasinoSession(data)}`,
