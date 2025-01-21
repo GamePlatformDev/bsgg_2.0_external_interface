@@ -74,6 +74,15 @@ export interface AleaGamesAvailableResponse {
   };
 }
 
+export interface AleaGamesReadyResponse {
+  data: {
+    gamesReady: {
+      page: AleaGamesPageInfo;
+      results: AleaGamesGameResult[];
+    };
+  };
+}
+
 export interface AleaGamesError {
   message: string;
   status: number;
