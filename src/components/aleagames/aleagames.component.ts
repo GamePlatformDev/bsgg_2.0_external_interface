@@ -20,6 +20,7 @@ import {
   AleaGamesComponentConfig,
   AleaGamesComponentInterface,
   AleaGamesErrorGeneral,
+  AleaGamesReadyResponse,
   AleaGamesTransactionErrorResponse,
   AleaGamesTransactionRequest,
   AleaGamesTransactionResponse,
@@ -85,8 +86,15 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   private async getGames(data: { page: number }): Promise<any | null> {
     const { page = 0 } = data;
     try {
-      const response = await this.availableGames(page);
-      return response?.data.gamesAvailable;
+      const isDev = this.config.environmentId == 1085;
+
+      if (isDev) {
+        const response = await this.availableGames(page);
+        return response?.data.gamesAvailable;
+      } else {
+        const response = await this.gamesReady(page);
+        return response?.data.gamesReady;
+      }
     } catch (error) {
       console.error('Error fetching all games:', (error as Error).message);
       return null;
@@ -161,6 +169,101 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       console.error(error);
       return null;
     }
+  }
+
+  public async gamesReady(
+    pageNumber: number = 0,
+    size: number = 50,
+    jurisdictionCode: string = 'CAO',
+    sort?: string | string[],
+    gameId?: number,
+    softwareId?: number,
+    releaseDateFrom?: string,
+    releaseDateTo?: string,
+  ): Promise<AleaGamesReadyResponse | null> {
+    const endpoint = `${this.config.baseUrl}/api/graphql`;
+    const headers = {
+      Authorization: `Bearer ${this.config.bearerToken}`,
+      'Alea-CasinoId': this.config.casinoId.toString(),
+      'Content-Type': 'application/json',
+      'Alea-EnvironmentId': this.config.environmentId.toString(),
+    };
+
+    const filters: { [key: string]: any } = {
+      jurisdictionCode,
+      size,
+      page: pageNumber,
+      ...(sort && { sort }),
+      ...(gameId && { gameId }),
+      ...(softwareId && { softwareId }),
+      ...(releaseDateFrom && { releaseDateFrom }),
+      ...(releaseDateTo && { releaseDateTo }),
+    };
+
+    const query = {
+      query: `{
+        gamesReady(${Object.entries(filters)
+          .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+          .join(', ')}) {
+          page {
+            number
+            size
+            totalPages
+            totalElements
+          }
+          results {
+            id
+            name
+            software {
+              id
+              name
+            }
+            type
+            status
+            genre
+            jackpot
+            freeSpinsCurrencies
+            ratio
+            rtp
+            volatility
+            minBet
+            maxBet
+            maxExposure
+            maxWinMultiplier
+            lines
+            hitFrequency
+            buyFeature
+            releaseDate
+            features
+            assetsLink
+            thumbnailLinks
+            demoAvailable
+          }
+        }
+      }`,
+    };
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(query),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data: AleaGamesReadyResponse = (await response.json()) as AleaGamesReadyResponse;
+      return data;
+    } catch (error) {
+      console.error('Error fetching AleaGames ready games:', (error as Error).message);
+      console.error(error);
+      return null;
+    }
+  }
+
+  public isDev() {
+    return this.config.environmentId == 1085;
   }
 
   public async launchGame(
