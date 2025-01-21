@@ -385,7 +385,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
 
     const requestBody = {
       client_id: this.getClientId(data.currency),
-      client_player_id: data.userId,
+      client_player_id: `${data.userId}_${data.currencyCode}_${data.gameCurrencyCode}`,
       game_code: data.gameCode,
       total_rounds: data.freespinsQuantity,
       // value: data.freespinsQuantity,
