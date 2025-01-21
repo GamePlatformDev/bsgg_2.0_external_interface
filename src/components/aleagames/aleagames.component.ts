@@ -616,13 +616,15 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         // startAt = '2025-01-21T00:01:02Z',
         expireAt,
         // expireAt = '2025-01-28T00:01:02Z',
+        currencyCode,
+        gameCurrencyCode,
       } = data;
 
       const { code: currency } = currencies;
 
       // Construct the request payload
       const requestBody = {
-        casinoPlayerId,
+        casinoPlayerId: `${casinoPlayerId}_${currencyCode}_${gameCurrencyCode}`,,
         casinoBonusId,
         country,
         currency,
