@@ -652,8 +652,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       };
 
       console.log({
-        requestBody,
-        headers,
+        requestBody: JSON.stringify(requestBody),
+        headers: JSON.stringify(headers),
       });
 
       // Send the request
