@@ -290,7 +290,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
     if (rcinterval) launchUrl.searchParams.set('rcinterval', rcinterval);
     if (rcelapsed) launchUrl.searchParams.set('rcelapsed', rcelapsed);
-    if (historyUrl) launchUrl.searchParams.set('historyUrl', encodeURIComponent(historyUrl));
+    if (historyUrl) launchUrl.searchParams.set('historyUrl', historyUrl);
 
     console.log('Launch URL:', launchUrl.toString());
     console.log({ lobbyUrl });
