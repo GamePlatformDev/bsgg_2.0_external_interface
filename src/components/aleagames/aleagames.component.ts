@@ -651,6 +651,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         ...(this.config.environmentId && {
           'Alea-EnvironmentId': this.config.environmentId.toString(),
         }),
+        'Content-Type': 'application/json',
       };
 
       console.log({
