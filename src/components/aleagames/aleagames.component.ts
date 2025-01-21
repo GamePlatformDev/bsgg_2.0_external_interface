@@ -607,7 +607,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         casinoBonusId = uuidv4().replace(/-/g, ''),
         country = 'UA',
         currencies,
-        softwareId = '204',
+        softwareId = '6',
         level = 1,
         freespinsQuantity: amount,
         gameId = 204,
