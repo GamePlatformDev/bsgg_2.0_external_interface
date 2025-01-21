@@ -416,7 +416,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       const json: any = await response.json();
 
       this.logger.info('Free spins granted successfully');
-      this.logger.info(JSON.parse(json));
+      this.logger.info(JSON.stringify(json));
       return json.data;
     } catch (error: any) {
       this.logger.error(
