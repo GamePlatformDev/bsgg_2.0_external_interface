@@ -607,12 +607,12 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         casinoBonusId = uuidv4().replace(/-/g, ''),
         country = 'UA',
         currencies,
-        softwareId = '6',
-        level = 1,
+        softwareId = 6,
+        level = 2,
         freespinsQuantity: amount,
         gameId = 204,
-        startAt,
-        expireAt,
+        startAt = '2017-04-28T00:01:02Z',
+        expireAt = '2017-04-28T00:01:02Z',
       } = data;
 
       const { code: currency } = currencies;
