@@ -295,6 +295,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     if (historyUrl) launchUrl.searchParams.set('historyUrl', encodeURIComponent(historyUrl));
 
     console.log('Launch URL:', launchUrl.toString());
+    console.log({ lobbyUrl });
     return launchUrl.toString();
   }
 
