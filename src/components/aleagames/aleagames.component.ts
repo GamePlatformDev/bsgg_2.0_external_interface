@@ -624,7 +624,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
       // Construct the request payload
       const requestBody = {
-        casinoPlayerId: `${casinoPlayerId}_${currencyCode}_${gameCurrencyCode}`,,
+        casinoPlayerId: `${casinoPlayerId}_${currencyCode}_${gameCurrencyCode}`,
         casinoBonusId,
         country,
         currency,
