@@ -611,8 +611,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         level = 2,
         freespinsQuantity: amount,
         gameId = 204,
-        startAt = '2017-04-28T00:01:02Z',
-        expireAt = '2017-04-28T00:01:02Z',
+        startAt = '2025-01-21T00:01:02Z',
+        expireAt = '2025-01-28T00:01:02Z',
       } = data;
 
       const { code: currency } = currencies;
