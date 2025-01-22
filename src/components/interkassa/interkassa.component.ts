@@ -1,204 +1,187 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
+import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
-import { RequestCashout } from '@bsgg/components/interkassa';
-import {
-  APAY,
-  APAY_STD,
-  BLIK,
-  EUBANKING,
-  GPAY,
-  GPAY_STD,
-  INDBANKING,
-  INDUPI,
-  MASTERCARD,
-  ONLINEBANKING,
-  VISA,
-} from '@bsgg/components/interkassa/interkassa.constants';
-import {
-  CallbackBody,
-  CashOutCallbackBody,
-  MerchantBalanceData,
-  RequestDeposit,
-} from '@bsgg/components/interkassa/interkassa.types';
-import config from '@bsgg/config';
+import { EUBANKING, INDBANKING } from '@bsgg/components/interkassa/interkassa.constants';
+import { getErrorInterceptor } from '@bsgg/lib/axios';
 import { Logger } from '@bsgg/lib/logger';
-import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance } from 'axios';
 import crypto from 'crypto';
+import dayjs from 'dayjs';
+import { isNil, isPlainObject, omit, omitBy } from 'lodash';
 import * as querystring from 'querystring';
+import { sort } from 'semver';
+import { v4 as uuid } from 'uuid';
+
+import {
+  CashOutCallbackBody,
+  DepositCallbackPayload,
+  InterkassaBrowserInput,
+  InterkassaBrowserParams,
+  InterkassaCallbacksInput,
+  InterkassaConfig,
+  InterkassaDepositConfig,
+  InterkassaDepositInput,
+  InterkassaDepositRequestParams,
+  InterkassaDepositRpcPayload,
+  InterkassaDepositRpcResponse,
+  InterkassaInteractionParams,
+  InterkassaMethodKey,
+  InterkassaPayerInput,
+  InterkassaPayerParams,
+  InterkassaPaymentInput,
+  InterkassaPaymentOptions,
+  InterkassaPaymentParams,
+  InterkassaProtocolParams,
+  MerchantBalanceData,
+  RequestCashout,
+} from './interkassa.types';
+
+console.log(InterkassaMethodKey);
 
 export class InterkassaComponent {
   private readonly logger: Logger;
   private readonly rpc: RpcComponent;
-  private readonly apiKey: string;
-  private readonly userId: string;
-  private readonly secret: string;
-  private readonly trustedSecret: string;
-  private readonly apayGpaySecret: string;
-  private readonly apayGpayTrustedSecret: string;
-  private readonly apayGpaySTDSecret: string;
-  private readonly openBankingSecret: string;
-  private readonly upiSecret: string;
-  private readonly blikSecret: string;
-  private readonly onlineBankingSecret: string;
-  private readonly checkoutId: string;
-  private readonly trustedCheckoutId: string;
-  private readonly payoutCheckoutId: string;
-  private readonly apayGpayCheckoutId: string;
-  private readonly apayGpayTrustedCheckoutId: string;
-  private readonly apayGpaySTDCheckoutId: string;
-  private readonly openBankingCheckoutId: string;
-  private readonly upiCheckoutId: string;
-  private readonly blikCheckoutId: string;
-  private readonly onlineBankingCheckoutId: string;
-  private readonly purseId: string;
-  private readonly sepaPurseId: string;
-  private readonly indBankingPurseId: string;
-  private readonly germanyBankingPurseId: string;
-  private readonly blikPurseId: string;
-  private readonly returnUrl: string;
   private readonly apiClient: AxiosInstance;
+  private readonly sciClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
-  private externalIntrfaceBaseUrl: string;
 
-  constructor(rpc: RpcComponent, betswap: BetswapComponent) {
+  private readonly config: InterkassaConfig;
+  private readonly depositConfigMap: { [key: string]: InterkassaDepositConfig | undefined } = {};
+
+  static APayMethods = new Set<InterkassaMethodKey>([
+    InterkassaMethodKey.APAY,
+    InterkassaMethodKey.APAY_TRUSTED,
+    InterkassaMethodKey.APAY_STD,
+  ]);
+
+  static GPayMethods = new Set<InterkassaMethodKey>([
+    InterkassaMethodKey.GPAY,
+    InterkassaMethodKey.GPAY_TRUSTED,
+    InterkassaMethodKey.GPAY_STD,
+  ]);
+
+  constructor(rpc: RpcComponent, betswap: BetswapComponent, config: InterkassaConfig) {
     this.rpc = rpc;
     this.betswap = betswap;
+    this.config = config;
     this.logger = new Logger('interkassa');
-    this.apiKey = config.get('interkassa.apiKey');
-    this.userId = config.get('interkassa.userId');
-    this.secret = config.get('interkassa.secret');
-    this.trustedSecret = config.get('interkassa.trustedSecret');
-    this.apayGpaySecret = config.get('interkassa.apayGpaySecret');
-    this.apayGpayTrustedSecret = config.get('interkassa.apayGpayTrustedSecret');
-    this.apayGpaySTDSecret = config.get('interkassa.apayGpaySTDSecret');
-    this.openBankingSecret = config.get('interkassa.openBankingSecret');
-    this.upiSecret = config.get('interkassa.upiSecret');
-    this.blikSecret = config.get('interkassa.blikSecret');
-    this.onlineBankingSecret = config.get('interkassa.onlineBankingSecret');
-    this.checkoutId = config.get('interkassa.checkoutId');
-    this.trustedCheckoutId = config.get('interkassa.trustedCheckoutId');
-    this.payoutCheckoutId = config.get('interkassa.payoutCheckoutId');
-    this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
-    this.apayGpayCheckoutId = config.get('interkassa.apayGpayCheckoutId');
-    this.apayGpayTrustedCheckoutId = config.get('interkassa.apayGpayTrustedCheckoutId');
-    this.apayGpaySTDCheckoutId = config.get('interkassa.apayGpaySTDCheckoutId');
-    this.openBankingCheckoutId = config.get('interkassa.openBankingCheckoutId');
-    this.upiCheckoutId = config.get('interkassa.upiCheckoutId');
-    this.blikCheckoutId = config.get('interkassa.blikCheckoutId');
-    this.onlineBankingCheckoutId = config.get('interkassa.onlineBankingCheckoutId');
-    this.purseId = config.get('interkassa.purseId');
-    this.sepaPurseId = config.get('interkassa.sepaPurseId');
-    this.indBankingPurseId = config.get('interkassa.indBankingPurseId');
-    this.germanyBankingPurseId = config.get('interkassa.germanyBankingPurseId');
-    this.blikPurseId = config.get('interkassa.blikPurseId');
-    this.apiClient = axios.create({ baseURL: config.get('interkassa.baseURL') });
-    this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
-    this.logger.info(`base url: ${config.get('interkassa.baseURL')}`);
-    this.externalIntrfaceBaseUrl = config.get('app.baseUrl');
-    this.returnUrl = config.get('interkassa.interkassaReturnURL');
+
+    this.sciClient = axios.create({
+      baseURL: 'https://sci.interkassa.com',
+      auth: { username: config.userId, password: config.apiKey },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      maxRedirects: 0,
+    });
+    this.apiClient = axios.create({
+      baseURL: 'https://api.interkassa.com',
+      auth: { username: config.userId, password: config.apiKey },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      maxRedirects: 0,
+    });
+
+    const errorInterceptor = getErrorInterceptor(this.logger);
+    this.sciClient.interceptors.response.use((response) => response, errorInterceptor);
+    this.apiClient.interceptors.response.use((response) => response, errorInterceptor);
+
+    this.depositConfigMap = {
+      [InterkassaMethodKey.VISA]: {
+        checkoutId: config.visaMcCheckoutId,
+        secret: config.visaMcSecret,
+        method: 'visa',
+      },
+      [InterkassaMethodKey.MASTERCARD]: {
+        checkoutId: config.visaMcCheckoutId,
+        secret: config.visaMcSecret,
+        method: 'mastercard',
+      },
+      [InterkassaMethodKey.VISA_TRUSTED]: {
+        checkoutId: config.visaMcTrustedCheckoutId,
+        secret: config.visaMcTrustedSecret,
+        method: 'visa',
+      },
+      [InterkassaMethodKey.MASTERCARD_TRUSTED]: {
+        checkoutId: config.visaMcTrustedCheckoutId,
+        secret: config.visaMcTrustedSecret,
+        method: 'mastercard',
+      },
+      [InterkassaMethodKey.INDUPI]: {
+        checkoutId: config.upiCheckoutId,
+        secret: config.upiSecret,
+        method: 'indupi',
+      },
+      [InterkassaMethodKey.APAY]: {
+        checkoutId: config.apayGpayCheckoutId,
+        secret: config.apayGpaySecret,
+        method: 'apaym',
+      },
+      [InterkassaMethodKey.GPAY]: {
+        checkoutId: config.apayGpayCheckoutId,
+        secret: config.apayGpaySecret,
+        method: 'gpaym',
+      },
+      [InterkassaMethodKey.GPAY_STD]: {
+        checkoutId: config.apayGpaySTDCheckoutId,
+        secret: config.apayGpaySTDSecret,
+        method: 'gpay',
+      },
+      [InterkassaMethodKey.APAY_STD]: { checkoutId: '', secret: '', method: 'apay' },
+      [InterkassaMethodKey.APAY_TRUSTED]: {
+        checkoutId: config.apayGpayTrustedCheckoutId,
+        secret: config.apayGpayTrustedSecret,
+        method: 'gpaym',
+      },
+      [InterkassaMethodKey.GPAY_TRUSTED]: {
+        checkoutId: config.apayGpayTrustedCheckoutId,
+        secret: config.apayGpayTrustedSecret,
+        method: 'gpaym',
+      },
+      [InterkassaMethodKey.BLIK]: {
+        checkoutId: config.blikCheckoutId,
+        secret: config.blikSecret,
+        method: 'blik',
+      },
+      [InterkassaMethodKey.EU_BANKING]: {
+        checkoutId: config.openBankingCheckoutId,
+        secret: config.openBankingSecret,
+        method: 'eubanking',
+      },
+      [InterkassaMethodKey.ONLINE_BANKING]: {
+        checkoutId: config.onlineBankingCheckoutId,
+        secret: config.onlineBankingSecret,
+        method: 'online banking',
+      },
+    };
   }
 
-  generateAuthHeader() {
-    const authString = `${this.userId}:${this.apiKey}`;
-    return Buffer.from(authString).toString('base64');
-  }
-
-  private requestInterceptor(
-    requestConfig: InternalAxiosRequestConfig,
-  ): InternalAxiosRequestConfig {
-    const authHeaderValue = `Basic ${this.generateAuthHeader()}`;
-    requestConfig.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-    requestConfig.headers['Authorization'] = authHeaderValue;
-    return requestConfig;
-  }
-
-  private async createNormalizedRow(data): Promise<string> {
-    const filteredParams = Object.keys(data)
-      .filter((key) => key.startsWith('ik_'))
-      .sort();
-
-    return (
-      filteredParams.reduce((acc, key) => {
-        const value = data[key];
-        const valueToAppend = Array.isArray(value) ? value.sort().join(':') : value;
-        return acc + `${key}:${valueToAppend}:`;
-      }, '') + this.secret
-    );
-  }
-
-  sortByKeyRecursive(obj) {
-    if (typeof obj !== 'object' || obj === null) {
+  sortRecursive(source: unknown): unknown {
+    if (!isPlainObject(source) && !Array.isArray(source)) return source;
+    if (Array.isArray(source)) {
+      const sorted = sort(source);
+      return <unknown[]>sorted.map(this.sortRecursive);
+    }
+    const keys = Object.keys(source as object);
+    return sort(keys).reduce((obj, key) => {
+      obj[key] = this.sortRecursive((<object>source)[key]);
       return obj;
-    }
-
-    if (Array.isArray(obj)) {
-      obj.sort();
-      for (let i = 0; i < obj.length; i++) {
-        obj[i] = this.sortByKeyRecursive(obj[i]);
-      }
-    } else {
-      const sortedKeys = Object.keys(obj).sort();
-      const sortedObj = {};
-      for (const key of sortedKeys) {
-        sortedObj[key] = this.sortByKeyRecursive(obj[key]);
-      }
-      return sortedObj;
-    }
-    return obj;
+    }, {});
   }
 
-  implodeRecursive(separator, arr) {
+  private implodeRecursive(arr: unknown[], separator = ':'): string {
     return arr
-      .map((item) => (Array.isArray(item) ? this.implodeRecursive(separator, item) : item))
+      .map((item: unknown) => (Array.isArray(item) ? this.implodeRecursive(item, separator) : item))
       .join(separator);
   }
 
-  async determineRequestDepositSecret(depositData) {
-    const isApayOrGpay = depositData.method === APAY || depositData.method === GPAY;
-    const isApayOrGpaySTD = depositData.method === APAY_STD || depositData.method === GPAY_STD;
-    const isTrusted = depositData.is_trusted;
-
-    if (isApayOrGpay) {
-      return isTrusted ? this.apayGpayTrustedSecret : this.apayGpaySecret;
-    } else if (isApayOrGpaySTD) {
-      return this.apayGpaySTDSecret;
-    } else if (depositData.method === EUBANKING) {
-      return this.openBankingSecret;
-    } else if (depositData.method === INDUPI) {
-      return this.upiSecret;
-    } else if (depositData.method === BLIK) {
-      return this.blikSecret;
-    } else if (depositData.method === ONLINEBANKING) {
-      return this.onlineBankingSecret;
-    } else {
-      return isTrusted ? this.trustedSecret : this.secret;
-    }
+  generateSignature(params: object, method: InterkassaMethodKey | null, secret: string): string {
+    const isApplePay = method && InterkassaComponent.APayMethods.has(method);
+    const isGooglePay = method && InterkassaComponent.GPayMethods.has(method);
+    const payload = isApplePay || isGooglePay ? omit(params, ['ik_suc_u', 'ik_fal_u']) : params;
+    const sorted = <InterkassaDepositRequestParams>this.sortRecursive(payload);
+    const stringified = this.implodeRecursive(Object.values(sorted)) + secret;
+    return crypto.createHash('sha256').update(stringified).digest('base64');
   }
 
-  async generateSignature(dataSet) {
-    const currentSecret = await this.determineRequestDepositSecret(dataSet);
-    delete dataSet['ik_sign'];
-    delete dataSet['is_trusted'];
-    delete dataSet['method'];
-    delete dataSet['is_affiliate'];
-    if (
-      dataSet.method === APAY ||
-      dataSet.method === GPAY ||
-      dataSet.method === GPAY_STD ||
-      dataSet.method === APAY_STD
-    ) {
-      delete dataSet['ik_suc_u'];
-      delete dataSet['ik_fal_u'];
-      delete dataSet['ik_int'];
-      delete dataSet['ik_act'];
-    }
-    dataSet = this.sortByKeyRecursive(dataSet);
-    dataSet['secret_key'] = currentSecret;
-    this.logger.debug(`Data set: ${JSON.stringify(dataSet)}`);
-    const signString = this.implodeRecursive(':', Object.values(dataSet));
-    return crypto.createHash('sha256').update(signString).digest('base64');
-  }
-
+  // TODO remove this method for being useless
   private async sendInterkassaRequest(url: string, requestData: any): Promise<any> {
     const encodedData = querystring.stringify(requestData);
     try {
@@ -232,9 +215,23 @@ export class InterkassaComponent {
     }
   }
 
+  verifySignature(payload: DepositCallbackPayload): boolean {
+    const interkassaSignature = payload.ik_sign;
+    const depositConfig = Object.values(this.depositConfigMap).find(
+      (config) => config?.checkoutId === payload.ik_co_id,
+    );
+    if (!depositConfig) {
+      this.logger.warn('Unable to verify signature - unknown checkout id');
+      return false;
+    }
+    const signature = this.generateSignature(omit(payload, 'ik_sign'), null, depositConfig.secret);
+    return signature !== interkassaSignature;
+  }
+
+  // TODO remove this method for being useless
   async init() {
-    this.rpc.registerHandler(RpcCommand.RequestInterkassaDeposit, (data) =>
-      this.requestDeposit(data as RequestDeposit),
+    this.rpc.registerHandler(RpcCommand.CreateInterkassaDeposit, (data) =>
+      this.createDepositRequest(data as InterkassaDepositInput),
     );
 
     this.rpc.registerHandler(RpcCommand.GetInterkassaTransactionStatus, (transactions_id) =>
@@ -250,86 +247,27 @@ export class InterkassaComponent {
     );
   }
 
-  determineDepositCheckoutId(method: string, isTrusted: boolean) {
-    switch (method) {
-      case APAY:
-      case GPAY:
-        return isTrusted ? this.apayGpayTrustedCheckoutId : this.apayGpayCheckoutId;
-      case APAY_STD:
-      case GPAY_STD:
-        return this.apayGpaySTDCheckoutId;
-      case VISA:
-      case MASTERCARD:
-        return isTrusted ? this.trustedCheckoutId : this.checkoutId;
-      case EUBANKING:
-        return this.openBankingCheckoutId;
-      case INDUPI:
-        return this.upiCheckoutId;
-      case BLIK:
-        return this.blikCheckoutId;
-      case ONLINEBANKING:
-        return this.onlineBankingCheckoutId;
+  async createDepositRequest(input: InterkassaDepositInput) {
+    const { payer, browser, payment, options = {}, callbacks } = input;
+    const { method } = payment;
+    const { ip } = payer;
+    const config = this.depositConfigMap[payment.method];
+    if (!config) throw new RpcError('Payment method is not configured for deposits');
 
-      default:
-        throw new Error('Not a valid payment method error');
-    }
+    const params: InterkassaDepositRequestParams = {
+      ...this.buildPaymentParams(payment, options, config),
+      ...this.buildPayerParams(payer),
+      ...this.buildProtocolParams(method),
+      ...this.buildBrowserParams(browser, ip),
+      ...this.buildInteractionParams(callbacks),
+    };
+
+    const signature = this.generateSignature(params, method, config.secret);
+    const { headers, data } = await this.sciClient.post('/', { ...params, ik_sign: signature });
+    return { id: params.ik_pm_no, location: headers.location, data };
   }
 
-  async requestDeposit(depositData: RequestDeposit) {
-    let params = {};
-    const method = depositData.method.toLowerCase();
-    const strippedMethod = depositData.method.toLowerCase()?.replace(/\d+/g, '');
-    try {
-      params = {
-        ...depositData,
-        ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
-        ik_int: 'json',
-        ik_act: 'process',
-        ik_payment_method: method === ONLINEBANKING ? EUBANKING : strippedMethod,
-        ik_payment_currency: depositData.ik_cur,
-        ik_customer_ip: depositData.ik_browser_ip_address,
-        ik_result_url: depositData.ik_suc_u,
-      };
-
-      if (depositData.method === APAY || depositData.method === GPAY) {
-        const localMethod = `${depositData.method.replace(/\d+/g, '')}m`;
-        params = {
-          // ik_act: 'process',
-          ik_desc: `deposit for order ${depositData.ik_pm_no}`,
-          // ik_int: 'json',
-          ik_co_id: this.determineDepositCheckoutId(method, depositData.is_trusted),
-          ik_pm_no: depositData.ik_pm_no,
-          ik_am: depositData.ik_am,
-          ik_cur: depositData.ik_cur,
-          ik_payment_method: localMethod,
-          ik_payment_currency: depositData.ik_cur,
-          is_trusted: depositData.is_trusted,
-          method: depositData.method,
-        };
-      }
-      const requestData = { ...params, ik_sign: await this.generateSignature(params) };
-      const response = await this.sendInterkassaRequest('https://sci.interkassa.com/', requestData);
-      this.logger.info(`Payment response => ${JSON.stringify(response)}`);
-      if (response && response.location) {
-        return {
-          resultCode: 0,
-          resultMsg: 'Success',
-          resultData: {
-            paymentForm: {
-              action: response.location,
-              method: 'get',
-            },
-          },
-        };
-      } else {
-        return response.data;
-      }
-    } catch (error) {
-      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
-      throw error;
-    }
-  }
-
+  // TODO Refactor withdrawal flow
   async requestCashout(cashoutData: RequestCashout): Promise<any> {
     try {
       const params = {
@@ -382,15 +320,15 @@ export class InterkassaComponent {
       cashoutData.method.toLowerCase().includes('bank') && !isOnlineBanking;
 
     if (isINR) {
-      return this.indBankingPurseId;
+      return this.config.indBankingPurseId;
     } else if (isEUBanking || isEuroBanking) {
-      return this.sepaPurseId;
+      return this.config.sepaPurseId;
     } else if (isOnlineBanking) {
-      return this.germanyBankingPurseId;
+      return this.config.germanyBankingPurseId;
     } else if (isNotOnlineBanking) {
-      return this.sepaPurseId;
+      return this.config.sepaPurseId;
     } else {
-      return this.purseId;
+      return this.config.purseId;
     }
   }
 
@@ -441,13 +379,28 @@ export class InterkassaComponent {
     return response.data;
   }
 
-  async callBackHandler(callbackData: CallbackBody): Promise<void> {
-    try {
-      this.logger.debug(`data: ${JSON.stringify(callbackData)}`);
-      await this.betswap.processInterkassaDeposit<unknown>(callbackData);
-    } catch (error) {
-      this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
+  async processDeposit(payload: DepositCallbackPayload): Promise<InterkassaDepositRpcResponse> {
+    this.logger.info(`Incoming deposit event: ${payload.ik_pm_no} `);
+    const isValidSignature = this.verifySignature(payload);
+    if (!isValidSignature) {
+      this.logger.warn('Signature verification failed');
     }
+
+    const data: InterkassaDepositRpcPayload = {
+      txId: payload.ik_pm_no,
+      status: payload.ik_inv_st,
+      paymentMethod: payload.ik_payment_method,
+      paymentCurrency: payload.ik_payment_currency,
+      currencyCode: payload.ik_cur,
+      checkoutId: payload.ik_co_id,
+      amount: payload.ik_am,
+      cardMask: payload.ik_p_card_mask,
+      cardToken: payload.ik_p_card_token,
+    };
+    const response =
+      await this.betswap.processInterkassaDeposit<InterkassaDepositRpcResponse>(data);
+    this.logger.info(`Deposit event handled: ${response.result} ${response.message ?? ''}`);
+    return response;
   }
 
   async cashoutCallBackHandler(callbackData: CashOutCallbackBody): Promise<void> {
@@ -472,5 +425,90 @@ export class InterkassaComponent {
       this.logger.error(error instanceof Error ? error.message : JSON.stringify(error));
       throw error;
     }
+  }
+
+  private buildPaymentParams(
+    input: InterkassaPaymentInput,
+    options: InterkassaPaymentOptions,
+    config: InterkassaDepositConfig,
+  ): InterkassaPaymentParams {
+    return <InterkassaPaymentParams>omitBy(
+      {
+        ik_co_id: config.checkoutId,
+        ik_pm_no: uuid(),
+        ik_cur: input.currencyCode,
+        ik_am: input.amount,
+        ik_desc: input.desc,
+        ik_exp: options.expiresAt
+          ? dayjs(options.expiresAt).format('YYYY-MM-DD HH:mm:ss')
+          : undefined,
+        ik_ltm: options.lifetime,
+        ik_pay_token: input.paymentToken,
+        ik_payment_method: config.method,
+        ik_payment_currency: input.currencyCode,
+        // Below values are not used in current integration
+        ik_mcc: undefined,
+        ik_products: undefined,
+        ik_display_amount: undefined,
+        ik_display_currency: undefined,
+      },
+      isNil,
+    );
+  }
+
+  private buildPayerParams(input: InterkassaPayerInput): InterkassaPayerParams {
+    return {
+      ik_customer_email: input.email,
+      ik_customer_phone: input.phone,
+      ik_customer_first_name: input.firstName,
+      ik_customer_last_name: input.lastName,
+      ik_customer_ip: input.ip,
+      ik_customer_country: input.country,
+      ik_customer_state: input.state,
+      ik_customer_city: input.city,
+      ik_customer_address: input.address,
+      ik_customer_post_code: input.postCode,
+    };
+  }
+
+  private buildProtocolParams(method: InterkassaMethodKey): InterkassaProtocolParams {
+    const isApplePay = InterkassaComponent.APayMethods.has(method);
+    const isGooglePay = InterkassaComponent.GPayMethods.has(method);
+
+    return omitBy(
+      {
+        ik_act: !isApplePay && !isGooglePay ? 'process' : undefined,
+        ik_int: !isApplePay && !isGooglePay ? 'json' : undefined,
+        // ik_mode: 'invoice',
+        ik_mode: undefined,
+        ik_sub_acc_no: undefined,
+      },
+      isNil,
+    );
+  }
+
+  private buildBrowserParams(input: InterkassaBrowserInput, ip: string): InterkassaBrowserParams {
+    return {
+      ik_browser_color_depth: input.colorDepth,
+      ik_browser_ip_address: ip,
+      ik_browser_language: input.language,
+      ik_browser_screen_height: input.screenHeight,
+      ik_browser_screen_width: input.screenWidth,
+      ik_browser_time_zone: input.timezone,
+      ik_browser_time_zone_offset: input.timezoneOffset,
+      ik_browser_java_enabled: input.javaEnabled,
+      ik_browser_java_script_enabled: input.javascriptEnabled,
+      ik_browser_accept_header: input.acceptHeader,
+      ik_browser_user_agent: input.userAgent,
+    };
+  }
+
+  private buildInteractionParams(input: InterkassaCallbacksInput): InterkassaInteractionParams {
+    return {
+      ik_ia_u: input.url, // url
+      ik_ia_m: input.method, // method
+      ik_suc_u: input.success, // success url
+      ik_fal_u: input.failure, // failure url
+    };
   }
 }

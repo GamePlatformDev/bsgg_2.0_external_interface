@@ -44,7 +44,7 @@ export enum RpcCommand {
   GetBetapayTransactionStatus = 'GetBetapayTransactionStatus',
   GetBetapayMerchantBalance = 'GetBetapayMerchantBalance',
   //Interkassa
-  RequestInterkassaDeposit = 'RequestInterkassaDeposit',
+  CreateInterkassaDeposit = 'CreateInterkassaDeposit',
   RequestInterkassaCashout = 'RequestInterkassaCashout',
   GetInterkassaMerchantBalance = 'GetInterkassaMerchantBalance',
   GetInterkassaTransactionStatus = 'GetInterkassaTransactionStatus',

@@ -365,7 +365,7 @@ export class BitgoComponent implements BitgoInterface {
     const valueString =
       type === 'receive' ? transfer.baseValueWithoutFeesString : transfer.valueString;
     const amount = +formatUnits(valueString, coin.decimals);
-    const usdAmount = transfer.usdRate ? floor(amount / transfer.usdRate, 2) : 0;
+    const usdAmount = transfer.usdRate ? floor(amount * transfer.usdRate, 2) : 0;
     const fee = plus(
       formatUnits(feeString, baseCoin.decimals),
       formatUnits(payGoFeeString, baseCoin.decimals),

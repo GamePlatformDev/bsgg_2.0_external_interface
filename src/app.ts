@@ -125,7 +125,7 @@ export default class App {
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
     this.betapay = new BetapayComponent(this.rpc, this.betswap);
-    this.interkassa = new InterkassaComponent(this.rpc, this.betswap);
+    this.interkassa = new InterkassaComponent(this.rpc, this.betswap, config.get('interkassa'));
     this.mid88 = new Mid88Component(this.rpc, this.betswap);
     this.vpay = new VpayComponent(this.rpc, this.betswap);
     this.authorization = new AuthorizationComponent(this.rabbitmq);

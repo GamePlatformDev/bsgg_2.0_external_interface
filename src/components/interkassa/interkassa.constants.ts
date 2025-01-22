@@ -1,11 +1,2 @@
 export const EUBANKING = 'eubanking';
-export const MASTERCARD = 'mastercard';
-export const VISA = 'visa';
-export const GPAY = 'gpay';
-export const APAY = 'apay';
-export const GPAY_STD = 'gpay1';
-export const APAY_STD = 'apay1'
 export const INDBANKING = 'indbanking';
-export const INDUPI = 'indupi';
-export const BLIK = 'blik';
-export const ONLINEBANKING = 'online banking';
