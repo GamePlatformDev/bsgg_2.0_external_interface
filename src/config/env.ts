@@ -431,13 +431,13 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_API_KEY',
     },
-    checkoutId: {
+    visaMcCheckoutId: {
       doc: 'Checkout Id',
       format: String,
       default: '',
       env: 'INTERKASSA_CHECKOUT_ID',
     },
-    trustedCheckoutId: {
+    visaMcTrustedCheckoutId: {
       doc: 'Trusted Checkout Id',
       format: String,
       default: '',
@@ -527,13 +527,13 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_USER_ID',
     },
-    secret: {
+    visaMcSecret: {
       doc: 'Secret',
       format: String,
       default: '',
       env: 'INTERKASSA_UNTRUSTED_SECRET',
     },
-    trustedSecret: {
+    visaMcTrustedSecret: {
       doc: 'Trusted Secret',
       format: String,
       default: '',
