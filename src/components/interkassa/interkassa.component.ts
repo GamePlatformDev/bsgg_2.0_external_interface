@@ -432,7 +432,7 @@ export class InterkassaComponent {
     options: InterkassaPaymentOptions,
     config: InterkassaDepositConfig,
   ): InterkassaPaymentParams {
-    return <InterkassaPaymentParams>omitBy(
+    const params = omitBy(
       {
         ik_co_id: config.checkoutId,
         ik_pm_no: uuid(),
@@ -454,6 +454,7 @@ export class InterkassaComponent {
       },
       isNil,
     );
+    return params as unknown as InterkassaPaymentParams;
   }
 
   private buildPayerParams(input: InterkassaPayerInput): InterkassaPayerParams {
@@ -475,7 +476,7 @@ export class InterkassaComponent {
     const isApplePay = InterkassaComponent.APayMethods.has(method);
     const isGooglePay = InterkassaComponent.GPayMethods.has(method);
 
-    return omitBy(
+    const params = omitBy(
       {
         ik_act: !isApplePay && !isGooglePay ? 'process' : undefined,
         ik_int: !isApplePay && !isGooglePay ? 'json' : undefined,
@@ -485,6 +486,7 @@ export class InterkassaComponent {
       },
       isNil,
     );
+    return params as unknown as InterkassaProtocolParams;
   }
 
   private buildBrowserParams(input: InterkassaBrowserInput, ip: string): InterkassaBrowserParams {
