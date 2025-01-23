@@ -68,7 +68,7 @@ export class InterkassaComponent {
       auth: { username: config.userId, password: config.apiKey },
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       maxRedirects: 0,
-      validateStatus: (status) => status > 200 && status < 400,
+      validateStatus: (status) => status >= 200 && status < 400,
     });
     this.apiClient = axios.create({
       baseURL: 'https://api.interkassa.com',
