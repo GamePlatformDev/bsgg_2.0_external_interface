@@ -7,9 +7,8 @@ import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance } from 'axios';
 import crypto from 'crypto';
 import dayjs from 'dayjs';
-import { isNil, isPlainObject, omit, omitBy } from 'lodash';
+import { isNil, isPlainObject, omit, omitBy, sortBy } from 'lodash';
 import * as querystring from 'querystring';
-import { sort } from 'semver';
 import { v4 as uuid } from 'uuid';
 
 import {
@@ -35,8 +34,6 @@ import {
   MerchantBalanceData,
   RequestCashout,
 } from './interkassa.types';
-
-console.log(InterkassaMethodKey);
 
 export class InterkassaComponent {
   private readonly logger: Logger;
@@ -156,11 +153,11 @@ export class InterkassaComponent {
   sortRecursive(source: unknown): unknown {
     if (!isPlainObject(source) && !Array.isArray(source)) return source;
     if (Array.isArray(source)) {
-      const sorted = sort(source);
+      const sorted = sortBy(source);
       return <unknown[]>sorted.map(this.sortRecursive);
     }
     const keys = Object.keys(source as object);
-    return sort(keys).reduce((obj, key) => {
+    return sortBy(keys).reduce((obj, key) => {
       obj[key] = this.sortRecursive((<object>source)[key]);
       return obj;
     }, {});
@@ -176,7 +173,7 @@ export class InterkassaComponent {
     const isApplePay = method && InterkassaComponent.APayMethods.has(method);
     const isGooglePay = method && InterkassaComponent.GPayMethods.has(method);
     const payload = isApplePay || isGooglePay ? omit(params, ['ik_suc_u', 'ik_fal_u']) : params;
-    const sorted = <InterkassaDepositRequestParams>this.sortRecursive(payload);
+    const sorted = <InterkassaDepositRequestParams>this.sortRecursive(omitBy(payload, isNil));
     const stringified = this.implodeRecursive(Object.values(sorted)) + secret;
     return crypto.createHash('sha256').update(stringified).digest('base64');
   }
