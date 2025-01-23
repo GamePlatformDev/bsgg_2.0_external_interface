@@ -247,16 +247,6 @@ export type InterkassaProductData = {
   // no need in betswap.gg
 };
 
-export type InterkassaDepositRequestParams = InterkassaPaymentParams &
-  InterkassaPayerParams &
-  InterkassaInteractionParams &
-  InterkassaProtocolParams &
-  InterkassaBrowserParams;
-
-export type InterkassaSignedPaymentParams = InterkassaDepositRequestParams & {
-  ik_sign: string;
-};
-
 export type InterkassaBrowserParams = {
   ik_browser_color_depth: number;
   ik_browser_ip_address: string;
@@ -305,3 +295,17 @@ export enum InterkassaInvoiceStatus {
   on_review = 'on_review',
   corrected = 'corrected',
 }
+
+export type InterkassaDepositResponse = {
+  resultCode: number;
+  resultMsg: string;
+  resultData?: {
+    paymentForm: {
+      action: string;
+      method: 'get' | 'post' | 'put';
+      parameters: {
+        'x-request-id': string;
+      };
+    };
+  };
+};
