@@ -20,7 +20,7 @@ import {
   InterkassaConfig,
   InterkassaDepositConfig,
   InterkassaDepositInput,
-  InterkassaDepositRequestParams,
+  InterkassaDepositResponse,
   InterkassaDepositRpcPayload,
   InterkassaDepositRpcResponse,
   InterkassaInteractionParams,
@@ -68,6 +68,7 @@ export class InterkassaComponent {
       auth: { username: config.userId, password: config.apiKey },
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       maxRedirects: 0,
+      validateStatus: (status) => status > 200 && status < 400,
     });
     this.apiClient = axios.create({
       baseURL: 'https://api.interkassa.com',
@@ -169,12 +170,9 @@ export class InterkassaComponent {
       .join(separator);
   }
 
-  generateSignature(params: object, method: InterkassaMethodKey | null, secret: string): string {
-    const isApplePay = method && InterkassaComponent.APayMethods.has(method);
-    const isGooglePay = method && InterkassaComponent.GPayMethods.has(method);
-    const payload = isApplePay || isGooglePay ? omit(params, ['ik_suc_u', 'ik_fal_u']) : params;
-    const sorted = <InterkassaDepositRequestParams>this.sortRecursive(omitBy(payload, isNil));
-    const stringified = this.implodeRecursive(Object.values(sorted)) + secret;
+  generateSignature(payload: object, secret: string): string {
+    const sorted = <object>this.sortRecursive(omitBy(payload, isNil));
+    const stringified = this.implodeRecursive(Object.values(sorted).concat(secret));
     return crypto.createHash('sha256').update(stringified).digest('base64');
   }
 
@@ -221,7 +219,7 @@ export class InterkassaComponent {
       this.logger.warn('Unable to verify signature - unknown checkout id');
       return false;
     }
-    const signature = this.generateSignature(omit(payload, 'ik_sign'), null, depositConfig.secret);
+    const signature = this.generateSignature(omit(payload, 'ik_sign'), depositConfig.secret);
     return signature !== interkassaSignature;
   }
 
@@ -251,17 +249,28 @@ export class InterkassaComponent {
     const config = this.depositConfigMap[payment.method];
     if (!config) throw new RpcError('Payment method is not configured for deposits');
 
-    const params: InterkassaDepositRequestParams = {
-      ...this.buildPaymentParams(payment, options, config),
-      ...this.buildPayerParams(payer),
-      ...this.buildProtocolParams(method),
-      ...this.buildBrowserParams(browser, ip),
-      ...this.buildInteractionParams(callbacks),
-    };
+    const isApplePay = method && InterkassaComponent.APayMethods.has(method);
+    const isGooglePay = method && InterkassaComponent.GPayMethods.has(method);
+    const paymentParams = this.buildPaymentParams(payment, options, config);
+    const params =
+      isApplePay || isGooglePay
+        ? paymentParams
+        : {
+            ...paymentParams,
+            ...this.buildPayerParams(payer),
+            ...this.buildProtocolParams(method),
+            ...this.buildBrowserParams(browser, ip),
+            ...this.buildInteractionParams(callbacks),
+          };
 
-    const signature = this.generateSignature(params, method, config.secret);
-    const { headers, data } = await this.sciClient.post('/', { ...params, ik_sign: signature });
-    return { id: params.ik_pm_no, location: headers.location, data };
+    const payload = omitBy(params, (v) => isNil(v) || v === '');
+    const signature = this.generateSignature(payload, config.secret);
+    const { headers, data } = await this.sciClient.post<InterkassaDepositResponse>('/', {
+      ...payload,
+      ik_sign: signature,
+    });
+    const location = data?.resultData?.paymentForm.action ?? headers.location;
+    return { id: params.ik_pm_no, location };
   }
 
   // TODO Refactor withdrawal flow
