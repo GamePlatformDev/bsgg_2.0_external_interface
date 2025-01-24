@@ -34,7 +34,6 @@ import {
   MerchantBalanceData,
   RequestCashout,
 } from './interkassa.types';
-import * as console from 'node:console';
 
 export class InterkassaComponent {
   private readonly logger: Logger;
@@ -527,7 +526,7 @@ export class InterkassaComponent {
       ik_ia_m: input.method, // method
       ik_suc_u: useResultUrl ? undefined : input.success, // success url
       ik_fal_u: useResultUrl ? undefined : input.failure, // failure url
-      ik_result_u: useResultUrl ? input.success : undefined, // result url
+      ik_result_url: useResultUrl ? input.success : undefined, // result url
     };
   }
 }
