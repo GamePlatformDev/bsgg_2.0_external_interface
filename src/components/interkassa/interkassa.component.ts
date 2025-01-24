@@ -34,6 +34,7 @@ import {
   MerchantBalanceData,
   RequestCashout,
 } from './interkassa.types';
+import * as console from 'node:console';
 
 export class InterkassaComponent {
   private readonly logger: Logger;
@@ -270,6 +271,7 @@ export class InterkassaComponent {
       ik_sign: signature,
     });
     const location = data?.resultData?.paymentForm.action ?? headers.location;
+    this.logger.debug(`Payload ${payload} -- Location ${location}`);
     return { id: params.ik_pm_no, location };
   }
 
