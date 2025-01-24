@@ -233,6 +233,7 @@ export type InterkassaInteractionParams = {
   ik_ia_m?: string; // method
   ik_suc_u?: string; // success url
   ik_fal_u?: string; // failure url
+  ik_result_u?: string; // result url
 };
 
 export type InterkassaProtocolParams = {
