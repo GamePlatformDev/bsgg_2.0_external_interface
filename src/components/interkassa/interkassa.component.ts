@@ -261,7 +261,7 @@ export class InterkassaComponent {
             ...this.buildPayerParams(payer),
             ...this.buildProtocolParams(method),
             ...this.buildBrowserParams(browser, ip),
-            ...this.buildInteractionParams(callbacks),
+            ...this.buildInteractionParams(callbacks, method),
           };
 
     const payload = omitBy(params, (v) => isNil(v) || v === '');
@@ -513,12 +513,21 @@ export class InterkassaComponent {
     };
   }
 
-  private buildInteractionParams(input: InterkassaCallbacksInput): InterkassaInteractionParams {
+  private buildInteractionParams(
+    input: InterkassaCallbacksInput,
+    method: InterkassaMethodKey,
+  ): InterkassaInteractionParams {
+    const useResultUrl = [
+      InterkassaMethodKey.ONLINE_BANKING,
+      InterkassaMethodKey.EU_BANKING,
+    ].includes(method);
+
     return {
       ik_ia_u: input.url, // url
       ik_ia_m: input.method, // method
-      ik_suc_u: input.success, // success url
-      ik_fal_u: input.failure, // failure url
+      ik_suc_u: useResultUrl ? undefined : input.success, // success url
+      ik_fal_u: useResultUrl ? undefined : input.failure, // failure url
+      ik_result_u: useResultUrl ? input.success : undefined, // result url
     };
   }
 }
