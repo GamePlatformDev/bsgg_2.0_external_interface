@@ -271,7 +271,7 @@ export class InterkassaComponent {
       ik_sign: signature,
     });
     const location = data?.resultData?.paymentForm.action ?? headers.location;
-    this.logger.debug(`Payload ${payload} -- Location ${location}`);
+    this.logger.debug(`Payload ${JSON.stringify(payload)} -- Location ${location}`);
     return { id: params.ik_pm_no, location };
   }
 
