@@ -606,7 +606,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       const {
         userId: casinoPlayerId,
         casinoBonusId = uuidv4().replace(/-/g, ''),
-        country = 'UA',
+        country = 'AM',
         currencies,
         softwareId = 6,
         level = 2,
