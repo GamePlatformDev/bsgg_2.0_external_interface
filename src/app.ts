@@ -1,8 +1,8 @@
 import { AppServer } from '@bsgg/app.types';
 import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
-import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
-import { AuthorizationRouter } from '@bsgg/components/authorization/authorization.routes';
+// import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
+// import { AuthorizationRouter } from '@bsgg/components/authorization/authorization.routes';
 import { BetapayComponent, BetapayRouter } from '@bsgg/components/betapay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent, BitgoRouter } from '@bsgg/components/bitgo';
@@ -75,7 +75,7 @@ export default class App {
   private readonly mid88: Mid88Component;
   private readonly twitter: TwitterComponent;
   private readonly instagram: InstagramComponent;
-  private readonly authorization: AuthorizationComponent;
+  // private readonly authorization: AuthorizationComponent;
   private readonly gr8: GR8Component;
   private readonly fingerprint: FingerprintComponent;
   private readonly kyc: KYCComponent;
@@ -128,7 +128,7 @@ export default class App {
     this.interkassa = new InterkassaComponent(this.rpc, this.betswap, config.get('interkassa'));
     this.mid88 = new Mid88Component(this.rpc, this.betswap);
     this.vpay = new VpayComponent(this.rpc, this.betswap);
-    this.authorization = new AuthorizationComponent(this.rabbitmq);
+    // this.authorization = new AuthorizationComponent(this.rabbitmq);
     this.gr8 = new GR8Component(this.rpc, this.betswap, {});
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
     this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
@@ -189,7 +189,7 @@ export default class App {
     this.server.decorate('interkassa', this.interkassa);
     this.server.decorate('mid88', this.mid88);
     this.server.decorate('vpay', this.vpay);
-    this.server.decorate('authorization', this.authorization);
+    // this.server.decorate('authorization', this.authorization);
     this.server.decorate('gr8', this.gr8);
     this.server.decorate('kyc', this.kyc);
     this.server.decorate('mandato', this.mandato);
@@ -215,7 +215,7 @@ export default class App {
     this.server.register(InterkassaRouter, { prefix: '/interkassa' });
     this.server.register(Mid88Router, { prefix: '/mid88' });
     this.server.register(VpayRouter, { prefix: '/vpay' });
-    this.server.register(AuthorizationRouter, { prefix: '/auth' });
+    // this.server.register(AuthorizationRouter, { prefix: '/auth' });
     this.server.register(GR8Router, { prefix: '/gr8' });
     this.server.register(KYCRouter, { prefix: '/kyc' });
     this.server.register(MandatoRouter, { prefix: '/mandato' });
@@ -245,7 +245,7 @@ export default class App {
     await this.interkassa.init();
     await this.mid88.init();
     await this.vpay.init();
-    await this.authorization.init();
+    // await this.authorization.init();
     await this.gr8.init();
     await this.kyc.init();
     await this.mandato.init();
