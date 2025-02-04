@@ -126,7 +126,7 @@ export class InterkassaComponent {
       [InterkassaMethodKey.APAY_TRUSTED]: {
         checkoutId: config.apayGpayTrustedCheckoutId,
         secret: config.apayGpayTrustedSecret,
-        method: 'gpaym',
+        method: 'apaym',
       },
       [InterkassaMethodKey.GPAY_TRUSTED]: {
         checkoutId: config.apayGpayTrustedCheckoutId,
