@@ -418,7 +418,13 @@ export class BitgoComponent implements BitgoInterface {
     const coinsMap: { [id: string]: BitgoCoin } = {};
 
     enabledCoins.forEach(({ network, coins }) => {
-      networksMap[network] = { id: network, depositWallet: null, withdrawWallet: null, coins: {} };
+      networksMap[network] = {
+        id: network,
+        depositWallet: null,
+        withdrawWallet: null,
+        coins: {},
+        depositWalletsIds: new Set<string>(),
+      };
       coins.forEach((coin) => {
         coin.withdraw = coin.withdraw ?? true;
         coin.deposit = coin.deposit ?? true;
@@ -432,7 +438,8 @@ export class BitgoComponent implements BitgoInterface {
       walletsMap[wallet.id] = wallet;
       const network = networksMap[wallet.network];
       if (!network) return this.logger.warn(`No network ${wallet.network} is registered`);
-      network.depositWallet = wallet;
+      if (!wallet.legacy) network.depositWallet = wallet;
+      network.depositWalletsIds.add(wallet.id);
     });
     withdrawWallets.forEach((wallet) => {
       walletsMap[wallet.id] = wallet;
@@ -468,11 +475,24 @@ export class BitgoComponent implements BitgoInterface {
       // get gas tank balance
       const baseCoin = this.BaseCoins[network.id];
       const gasTankBalance = await this.getGasTankBalance(baseCoin);
-      const { id, depositWallet, withdrawWallet } = network;
-      const [depositBalance, withdrawBalance] = await Promise.all([
+      const { id, depositWallet, withdrawWallet, depositWalletsIds } = network;
+      const legacyWallets = Array.from(depositWalletsIds)
+        .map((id) => this.configMap.wallets[id])
+        .filter((wallet) => wallet.legacy);
+
+      const legacyPromise = mapSeries(legacyWallets, async (wallet: BitgoWallet) => {
+        return {
+          wallet: wallet,
+          balance: await this.getWalletBalance(wallet),
+        };
+      });
+
+      const [depositBalance, withdrawBalance, legacyItems] = await Promise.all([
         depositWallet ? this.getWalletBalance(depositWallet) : [],
         withdrawWallet ? this.getWalletBalance(withdrawWallet) : [],
+        legacyPromise,
       ]);
+
       // format result
       return {
         network: id,
@@ -484,6 +504,7 @@ export class BitgoComponent implements BitgoInterface {
           wallet: depositWallet?.id ?? null,
           balance: depositBalance,
         },
+        legacy: legacyItems,
         withdraw: {
           wallet: withdrawWallet?.id ?? null,
           balance: withdrawBalance,
@@ -642,12 +663,21 @@ export class BitgoComponent implements BitgoInterface {
   initiateConsolidation(input: OperationInput) {
     const network = this.configMap.networks[input.network];
     if (!network) throw new Error(`Network ${input.network} not found`);
-    if (!network.depositWallet)
-      throw new Error(`${input.network} has no registered deposit wallet`);
+
     const baseCoin = this.BaseCoins[input.network];
     const coin = baseCoin.id === input.coin ? baseCoin : network.coins[input.coin];
     if (!coin) throw new Error(`Coin ${input.coin} not found`);
-    return this.consolidationManager.initiateConsolidation(network.depositWallet, coin);
+    let wallet = network.depositWallet;
+    if (input.legacy) {
+      const walletId = Array.from(network.depositWalletsIds).find(
+        (id) => this.configMap.wallets[id]?.legacy,
+      );
+      if (!walletId) throw new Error(`${input.network} has no registered legacy wallet`);
+      wallet = this.configMap.wallets[walletId];
+    } else if (!network.depositWallet)
+      throw new Error(`${input.network} has no registered deposit wallet`);
+
+    return this.consolidationManager.initiateConsolidation(<BitgoWallet>wallet, coin);
   }
 
   async sendToMany(

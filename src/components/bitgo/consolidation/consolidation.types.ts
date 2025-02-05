@@ -46,6 +46,7 @@ export type ConsolidationItem = {
   };
   expiresAt: Date;
   txs: { [hash: string]: boolean };
+  legacy: boolean;
 };
 
 export type StartConsolidationInput = {
@@ -53,4 +54,10 @@ export type StartConsolidationInput = {
   addresses: string[];
   skipBaseCoinConsolidation: boolean;
   funding?: number;
+};
+
+export type ConsolidationState = {
+  allFunded: boolean;
+  allCoinConsolidated: boolean;
+  allBaseCoinConsolidated: boolean;
 };

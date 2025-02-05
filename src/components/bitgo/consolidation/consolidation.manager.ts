@@ -26,6 +26,7 @@ import {
   CoinConsolidationConfig,
   ConsolidationItem,
   ConsolidationPhase,
+  ConsolidationState,
   ConsolidationStatus,
   StartConsolidationInput,
 } from './consolidation.types';
@@ -108,16 +109,18 @@ export class ConsolidationManager {
     const config = (ConsolidationConfig[wallet.network] ?? {})[coin.id];
     if (!config) throw new Error(`Consolidation for ${coin.id} not allowed`);
 
-    const baseCoinInfo = await this.bitgo.get<GetWalletResponse>(
-      `/${wallet.coin}/wallet/${wallet.id}`,
-    );
-    const coinInfo = await this.bitgo.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
-
     const baseCoin = this.bitgo.BaseCoins[wallet.network];
-    const baseCoinBalance = +formatUnits(baseCoinInfo.spendableBalanceString, baseCoin.decimals);
-    if (baseCoinBalance < config.minimalFunding) {
-      throw new Error(`Low ${baseCoin.name} balance`);
+    if (wallet.legacy) {
+      const baseCoinInfo = await this.bitgo.get<GetWalletResponse>(
+        `/${wallet.coin}/wallet/${wallet.id}`,
+      );
+      const baseCoinBalance = +formatUnits(baseCoinInfo.spendableBalanceString, baseCoin.decimals);
+      if (baseCoinBalance < config.minimalFunding) {
+        throw new Error(`Low ${baseCoin.name} balance`);
+      }
     }
+
+    const coinInfo = await this.bitgo.get<GetWalletResponse>(`/${coin.id}/wallet/${wallet.id}`);
 
     const coinBalance = +formatUnits(coinInfo.balanceString, coin.decimals);
     const coinSpendableBalance = +formatUnits(coinInfo.spendableBalanceString, coin.decimals);
@@ -147,6 +150,7 @@ export class ConsolidationManager {
       settings: { skipBaseCoinConsolidation: false, funding: config.defaultFunding },
       expiresAt: dayjs().add(1, 'h').toDate(),
       txs: {},
+      legacy: wallet.legacy ?? false,
     };
 
     await this.persistItem(item);
@@ -215,7 +219,8 @@ export class ConsolidationManager {
     const { id, skipBaseCoinConsolidation } = input;
     const item = await this.retrieveItem(id);
     if (!item) throw new Error('Consolidation entry not found');
-    this.logger.info(`Starting consolidation of ${item.walletId} for ${item.coin.id}`);
+    const prefix: string = item.legacy ? 'legacy ' : 'standard';
+    this.logger.info(`Starting ${prefix} consolidation of ${item.walletId} for ${item.coin.id}`);
     item.addresses = item.addresses.filter((address) => input.addresses.includes(address.address));
     item.status = ConsolidationStatus.InProgress;
     item.phase = null;
@@ -244,26 +249,16 @@ export class ConsolidationManager {
     await this.bitgo.sendToMany(walletId, baseCoin, recipients, !useBatchTxs);
   }
 
-  async processConsolidationPhase(
+  async processLegacyConsolidationPhase(
     item: ConsolidationItem,
+    state: ConsolidationState,
   ): Promise<[ConsolidationStatus, ConsolidationPhase | null]> {
+    if (!item.legacy) throw new Error('Unexpected consolidation item. Legacy item expected');
     this.logger.debug(`${item.id} phase check: ${item.status} - ${item.phase}`);
     if (item.status !== ConsolidationStatus.InProgress) return [item.status, item.phase];
 
-    const { allFunded, allCoinConsolidated, allBaseCoinConsolidated } = item.addresses.reduce(
-      (acl, addressItem) => ({
-        allFunded: acl.allFunded && addressItem.funded,
-        allCoinConsolidated: acl.allCoinConsolidated && addressItem.coinConsolidated,
-        allBaseCoinConsolidated: acl.allBaseCoinConsolidated && addressItem.baseCoinConsolidated,
-      }),
-      { allFunded: true, allCoinConsolidated: true, allBaseCoinConsolidated: true },
-    );
-
-    this.logger.debug(
-      `${item.id}: phase state funded/coinDone/baseCoinDone: ${allFunded}/${allCoinConsolidated}/${allBaseCoinConsolidated}`,
-    );
     // Fund addresses
-    if (!item.phase && !allFunded) {
+    if (!item.phase && !state.allFunded) {
       this.logger.debug(`Addresses Funding Started`);
       await this.fundConsolidationAddresses(item);
       return [ConsolidationStatus.InProgress, ConsolidationPhase.AddressesFunding];
@@ -273,7 +268,7 @@ export class ConsolidationManager {
       item.phase ??
       (isBaseCoin ? ConsolidationPhase.CoinConsolidation : ConsolidationPhase.AddressesFunding);
     // consolidate coin
-    if (item.phase === ConsolidationPhase.AddressesFunding && allFunded) {
+    if (item.phase === ConsolidationPhase.AddressesFunding && state.allFunded) {
       this.logger.debug(`Coin Consolidation Started`);
       const addresses = item.addresses.map(({ address }) => address);
       await this.bitgo.consolidateWallet(item.walletId, item.coin, addresses);
@@ -281,7 +276,7 @@ export class ConsolidationManager {
     }
 
     // consolidate base coin if needed
-    if (item.phase === ConsolidationPhase.CoinConsolidation && allCoinConsolidated) {
+    if (item.phase === ConsolidationPhase.CoinConsolidation && state.allCoinConsolidated) {
       if (item.settings.skipBaseCoinConsolidation) {
         this.logger.debug('Skipping base coin consolidation');
         return [ConsolidationStatus.Complete, null];
@@ -291,12 +286,60 @@ export class ConsolidationManager {
       await this.bitgo.consolidateWallet(item.walletId, item.baseCoin, addresses);
       return [ConsolidationStatus.InProgress, ConsolidationPhase.BaseCoinConsolidation];
     }
-    if (item.phase === ConsolidationPhase.BaseCoinConsolidation && allBaseCoinConsolidated) {
+    if (item.phase === ConsolidationPhase.BaseCoinConsolidation && state.allBaseCoinConsolidated) {
       this.logger.debug('Consolidation complete');
       return [ConsolidationStatus.Complete, null];
     }
     this.logger.debug(`Action handled. Phase unchanged: ${item.phase}`);
     return [item.status, item.phase];
+  }
+
+  async processStandardConsolidationPhase(
+    item: ConsolidationItem,
+    state: ConsolidationState,
+  ): Promise<[ConsolidationStatus, ConsolidationPhase | null]> {
+    if (item.legacy) throw new Error('Unexpected consolidation item. Standard item expected');
+    this.logger.debug(`${item.id} phase check: ${item.status} - ${item.phase}`);
+    if (item.status !== ConsolidationStatus.InProgress) return [item.status, item.phase];
+
+    if (!item.phase) {
+      this.logger.debug(`Coin Consolidation Started`);
+      const addresses = item.addresses.map(({ address }) => address);
+      await this.bitgo.consolidateWallet(item.walletId, item.coin, addresses);
+      return [ConsolidationStatus.InProgress, ConsolidationPhase.CoinConsolidation];
+    }
+
+    if (item.phase && state.allCoinConsolidated) {
+      return [ConsolidationStatus.Complete, null];
+    }
+
+    this.logger.debug(`Action handled. Phase unchanged: ${item.phase}`);
+    return [item.status, item.phase];
+  }
+
+  async processConsolidationPhase(
+    item: ConsolidationItem,
+  ): Promise<[ConsolidationStatus, ConsolidationPhase | null]> {
+    this.logger.debug(`${item.id} phase check: ${item.status} - ${item.phase}`);
+    if (item.status !== ConsolidationStatus.InProgress) return [item.status, item.phase];
+
+    const state = item.addresses.reduce(
+      (acl, addressItem) => ({
+        allFunded: acl.allFunded && addressItem.funded,
+        allCoinConsolidated: acl.allCoinConsolidated && addressItem.coinConsolidated,
+        allBaseCoinConsolidated: acl.allBaseCoinConsolidated && addressItem.baseCoinConsolidated,
+      }),
+      { allFunded: true, allCoinConsolidated: true, allBaseCoinConsolidated: true },
+    );
+
+    const desc = [state.allFunded, state.allCoinConsolidated, state.allBaseCoinConsolidated].join(
+      '/',
+    );
+    this.logger.debug(`${item.id}: phase state funded/coinDone/baseCoinDone: ${desc}`);
+
+    return item.legacy
+      ? this.processLegacyConsolidationPhase(item, state)
+      : this.processStandardConsolidationPhase(item, state);
   }
 
   async processFundsTransfer(
