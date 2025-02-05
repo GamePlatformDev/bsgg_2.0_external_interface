@@ -1,6 +1,6 @@
 import { AppServer } from '@bsgg/app.types';
 import { AffilkaComponent } from '@bsgg/components/affilka';
-import { AstroPayComponent, AstroPayRouter } from '@bsgg/components/astro-pay';
+import { AstropayComponent, AstropayRouter } from '@bsgg/components/astropay';
 // import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
 // import { AuthorizationRouter } from '@bsgg/components/authorization/authorization.routes';
 import { BetapayComponent, BetapayRouter } from '@bsgg/components/betapay';
@@ -36,6 +36,7 @@ import { TranslationsComponent } from '@bsgg/components/translations';
 import { TwitterComponent } from '@bsgg/components/twitter';
 import { VpayComponent, VpayRouter } from '@bsgg/components/vpay';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
+import { astropayConfig } from '@bsgg/config/astropay';
 import { bitgoConfig } from '@bsgg/config/bitgo';
 import { Logger } from '@bsgg/lib/logger';
 import { fastifySentry } from '@immobiliarelabs/fastify-sentry';
@@ -59,7 +60,7 @@ export default class App {
   private readonly softswiss: SoftswissComponent;
   private readonly tigerGames: TigerGamesComponent;
   private readonly aleaGames: AleaGamesComponent;
-  private readonly astroPay: AstroPayComponent;
+  private readonly astropay: AstropayComponent;
   private readonly payaza: PayazaComponent;
   private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
@@ -113,7 +114,7 @@ export default class App {
       this.rpc,
       this.redis,
     );
-    this.astroPay = new AstroPayComponent(this.rabbitmq);
+    this.astropay = new AstropayComponent(this.rpc, this.betswap, astropayConfig);
     this.payaza = new PayazaComponent(this.rpc, this.betswap);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
@@ -176,7 +177,7 @@ export default class App {
     this.server.decorate('tigerGames', this.tigerGames);
     this.server.decorate('aleaGames', this.aleaGames);
     this.server.decorate('betswap', this.betswap);
-    this.server.decorate('astroPay', this.astroPay);
+    this.server.decorate('astropay', this.astropay);
     this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('affilka', this.affilka);
@@ -203,7 +204,7 @@ export default class App {
     this.server.register(SoftswissRouter, { prefix: '/softswiss' });
     this.server.register(TigerGamesRouter, { prefix: '/tigergames' });
     this.server.register(AleaGamesRouter, { prefix: '/aleagames' });
-    this.server.register(AstroPayRouter, { prefix: '/astro-pay' });
+    this.server.register(AstropayRouter, { prefix: '/astropay' });
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
@@ -233,7 +234,6 @@ export default class App {
     await this.betswap.init();
     await this.feed.init();
     await this.rpc.init();
-    await this.astroPay.init();
     await this.payKassma.init();
     await this.currency.init();
     await this.bitgo.init();

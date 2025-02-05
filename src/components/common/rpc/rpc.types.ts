@@ -13,6 +13,12 @@ export enum RpcCommand {
   // Currency
   GetCurrencyRates = 'GetCurrencyRates',
   GetCurrencyRate = 'GetCurrencyRate',
+
+  // Astropay Request
+  CreateAstropayDeposit = 'CreateAstropayDeposit',
+  CreateAstropayWithdrawal = 'CreateAstropayWithdrawal',
+  GetAstropayBalance = 'GetAstropayBalance',
+
   // Bitgo requests
   CreateBitgoAddress = 'CreateBitgoAddress',
   CreateBitgoWithdrawal = 'CreateBitgoWithdrawal',
@@ -26,6 +32,7 @@ export enum RpcCommand {
   GetBitgoConsolidation = 'GetBitgoConsolidation',
   GetBitgoConsolidations = 'GetBitgoConsolidations',
   ResetBitgoConsolidation = 'ResetBitgoConsolidation',
+
   // Bitblox commands
   CreateBitbloxToken = 'CreateBitbloxToken',
   // Oddin
