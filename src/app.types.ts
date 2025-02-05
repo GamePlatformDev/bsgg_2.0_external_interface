@@ -1,4 +1,3 @@
-import { AstroPayComponent } from '@bsgg/components/astro-pay';
 import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
 import { BetapayComponent } from '@bsgg/components/betapay';
 import { BetswapComponent } from '@bsgg/components/betswap';
@@ -17,6 +16,7 @@ import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PittbossComponent } from '@bsgg/components/pittboss';
 import { VpayComponent } from '@bsgg/components/vpay';
 import { FastifyInstance } from 'fastify';
+import { AstropayComponent } from 'src/components/astropay';
 
 import { AleaGamesComponent } from './components/aleagames';
 import { BitbloxComponent } from './components/bitblox';
@@ -30,7 +30,7 @@ export type AppServer = FastifyInstance & {
   tigerGames?: TigerGamesComponent;
   aleaGames?: AleaGamesComponent;
   betswap?: BetswapComponent;
-  astroPay?: AstroPayComponent;
+  astropay?: AstropayComponent;
   payKassma?: PaykassmaComponent;
   payaza?: PayazaComponent;
   oddin?: OddinComponent;

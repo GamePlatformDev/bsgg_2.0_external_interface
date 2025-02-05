@@ -234,24 +234,42 @@ const config = convict({
     },
   },
 
-  astroPay: {
+  astropay: {
     apiKey: {
-      doc: 'AstroPay ApiKey',
+      doc: 'Astropay ApiKey',
       format: String,
       default: '',
-      env: 'ASTRO_PAY_API_KEY',
+      env: 'ASTROPAY_API_KEY',
     },
     secretKey: {
-      doc: 'AstroPay secretKey',
+      doc: 'Astropay secretKey',
       format: String,
       default: '',
-      env: 'ASTRO_PAY_SECRET_KEY',
+      env: 'ASTROPAY_SECRET_KEY',
     },
-    baseURL: {
-      doc: 'AstroPay baseURL',
+    apiUrl: {
+      doc: 'Astropay baseURL',
       format: String,
       default: 'https://onetouch-api-sandbox.astropay.com',
-      env: 'ASTRO_PAY_BASE_URL',
+      env: 'ASTROPAY_BASE_URL',
+    },
+    mcc: {
+      doc: 'Astropay MCC code',
+      format: String,
+      default: '',
+      env: 'ASTROPAY_MCC',
+    },
+    merchantCode: {
+      doc: 'Astropay merchant code',
+      format: String,
+      default: '0001',
+      env: 'ASTROPAY_MERCHANT_CODE',
+    },
+    merchantName: {
+      doc: 'Astropay merchant name',
+      format: String,
+      default: '',
+      env: 'ASTROPAY_MERCHANT_NAME',
     },
   },
   payaza: {

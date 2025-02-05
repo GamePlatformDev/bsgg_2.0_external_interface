@@ -8,9 +8,13 @@ export enum BetswapCommands {
   ProcessPlayerInfoRequest = 'ProcessPlayerInfoRequest',
   ProcessInjuryRequest = 'ProcessInjuryRequest',
   ProcessCasinoFreespinsRequest = 'ProcessCasinoFreespinsRequest',
-  ProcessBitgoCallback = 'ProcessBitgoCallback',
+  // Astropay
+  ProcessAstropayDeposit = 'ProcessAstropayDeposit',
+  ProcessAstropayWithdrawal = 'ProcessAstropayWithdrawal',
+  // Bitgo
   ProcessBitgoDeposit = 'ProcessBitgoDeposit',
   ProcessBitgoWithdrawal = 'ProcessBitgoWithdrawal',
+  // User
   GetUser = 'GetUser',
   GetUserWallets = 'GetUserWallets',
   CreateBitbloxTransaction = 'CreateBitbloxTransaction',

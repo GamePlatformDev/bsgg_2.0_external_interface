@@ -40,6 +40,7 @@ export type BitgoPublicWallet = {
   coin: string;
   network: string;
   rootAddress?: string;
+  legacy?: boolean;
 };
 
 export type BitgoWallet = BitgoPublicWallet & {
@@ -50,6 +51,7 @@ export type BitgoNetwork = {
   id: string;
   depositWallet: BitgoWallet | null;
   withdrawWallet: BitgoWallet | null;
+  depositWalletsIds: Set<string>;
   coins: { [id: string]: BitgoCoin };
 };
 
@@ -243,11 +245,16 @@ export type SystemInfoNetwork = {
     wallet: string | null;
     balance: PublicCoinBalance[];
   };
+  legacy: {
+    wallet: string;
+    balance: PublicCoinBalance[];
+  }[];
 };
 
 export type OperationInput = {
   coin: string;
   network: string;
+  legacy: boolean;
 };
 
 export type OperationInfoResponse = {
