@@ -124,7 +124,7 @@ export class InterkassaComponent {
       },
       [InterkassaMethodKey.APAY_STD]: {
         checkoutId: config.apayGpaySTDCheckoutId,
-        secret: config.apayGpaySecret,
+        secret: config.apayGpaySTDSecret,
         method: 'apay',
       },
       [InterkassaMethodKey.APAY_TRUSTED]: {
