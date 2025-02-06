@@ -46,15 +46,15 @@ export class InterkassaComponent {
   private readonly depositConfigMap: { [key: string]: InterkassaDepositConfig | undefined } = {};
 
   static APayMethods = new Set<InterkassaMethodKey>([
+    // STD Checkout is not here intentionally - Exception is only for named methods
     InterkassaMethodKey.APAY,
     InterkassaMethodKey.APAY_TRUSTED,
-    InterkassaMethodKey.APAY_STD,
   ]);
 
   static GPayMethods = new Set<InterkassaMethodKey>([
+    // STD Checkout is not here intentionally - Exception is only for named methods
     InterkassaMethodKey.GPAY,
     InterkassaMethodKey.GPAY_TRUSTED,
-    InterkassaMethodKey.GPAY_STD,
   ]);
 
   constructor(rpc: RpcComponent, betswap: BetswapComponent, config: InterkassaConfig) {
