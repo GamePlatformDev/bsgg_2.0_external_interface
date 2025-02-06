@@ -618,17 +618,23 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         // expireAt = '2025-01-28T00:01:02Z',
         currencyCode,
         gameCurrencyCode,
+        isCurrencySupported,
       } = data;
 
       const { code: currency } = currencies;
       const { country = 'AM' } = data.user;
 
+      const USD = 'USD';
+      const casinoPlayerIdFinal = isCurrencySupported
+        ? `${casinoPlayerId}_${currencyCode}_${currencyCode}`
+        : `${casinoPlayerId}_${currencyCode}_${USD}`;
+
       // Construct the request payload
       const requestBody = {
-        casinoPlayerId: `${casinoPlayerId}_${currencyCode}_${gameCurrencyCode}`,
+        casinoPlayerId: `${casinoPlayerIdFinal}`,
         casinoBonusId,
         country,
-        currency,
+        currency: isCurrencySupported ? currencyCode : USD,
         softwareId,
         level,
         amount,
