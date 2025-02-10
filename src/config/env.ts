@@ -272,100 +272,6 @@ const config = convict({
       env: 'ASTROPAY_MERCHANT_NAME',
     },
   },
-  payaza: {
-    apiKey: {
-      doc: 'Payaza ApiKey',
-      format: String,
-      default: '',
-      env: 'PAYAZA_API_KEY',
-    },
-    encodedApiKey: {
-      doc: 'Encoded ApiKey',
-      format: String,
-      default: '',
-      env: 'PAYAZA_ENCODED_API_KEY',
-    },
-    secretKey: {
-      doc: 'Payaza secretKey',
-      format: String,
-      default: '',
-      env: 'PAYAZA_SECRET_KEY',
-    },
-    tenantID: {
-      doc: 'Payaza TenantID',
-      format: String,
-      default: 'test',
-      env: 'PAYAZA_TENANT_ID',
-    },
-    baseURL: {
-      doc: 'Payaza baseURL',
-      format: String,
-      default: 'https://api.payaza.africa',
-      env: 'PAYAZA_BASE_URL',
-    },
-    depositBaseURL: {
-      doc: 'Payaza deposit baseURL',
-      format: String,
-      default: 'https://payaza.africa',
-      env: 'PAYAZA_DEPOSIT_BASE_URL',
-    },
-    accountReference: {
-      doc: 'Payaza account reference',
-      format: String,
-      default: '',
-      env: 'PAYAZA_ACCOUNT_REFERENCE',
-    },
-    ghanaAccountReference: {
-      doc: 'Payaza Ghana account reference',
-      format: String,
-      default: '',
-      env: 'PAYAZA_GHANA_ACCOUNT_REFERENCE',
-    },
-    businessPin: {
-      doc: 'Payaza account business pin',
-      format: String,
-      default: '6321',
-      env: 'PAYAZA_ACCOUNT_BUSINESS_PIN',
-    },
-    ghanaBusinessPin: {
-      doc: 'Payaza Ghana account business pin',
-      format: String,
-      default: '6321',
-      env: 'PAYAZA_GHANA_ACCOUNT_BUSINESS_PIN',
-    },
-  },
-  pittboss: {
-    apiKey: {
-      doc: 'Pittboss ApiKey',
-      format: String,
-      default: '',
-      env: 'PITT_BOSS_API_KEY',
-    },
-    secretKey: {
-      doc: 'Pittboss secretKey',
-      format: String,
-      default: '',
-      env: 'PITT_BOSS_SECRET_KEY',
-    },
-    baseURL: {
-      doc: 'Pittboss baseURL',
-      format: String,
-      default: 'https://api-sandbox.pittboss.io',
-      env: 'PITT_BOSS_BASE_URL',
-    },
-    payinCallbackUrl: {
-      doc: 'Pittboss callback url',
-      format: String,
-      default: '',
-      env: 'PITT_BOSS_PAYIN_CALLBACK_URL',
-    },
-    payoutCallbackUrl: {
-      doc: 'Pittboss payout callback url',
-      format: String,
-      default: '',
-      env: 'PITT_BOSS_PAYOUT_CALLBACK_URL',
-    },
-  },
   paycos: {
     token: {
       doc: 'Paycos token',
@@ -414,32 +320,6 @@ const config = convict({
       format: String,
       default: 'https://business-api.paycos.com',
       env: 'PAYCOS_BASE_BALANCE_URL',
-    },
-  },
-  betapay: {
-    token: {
-      doc: 'Betapay token',
-      format: String,
-      default: '',
-      env: 'BETAPAY_TOKEN',
-    },
-    merchantId: {
-      doc: 'Betapay merchant Id',
-      format: Number,
-      default: '',
-      env: 'BETAPAY_MERCHANT_ID',
-    },
-    terminalId: {
-      doc: 'Betapay terminal Id',
-      format: Number,
-      default: '',
-      env: 'BETAPAY_TERMINAL_ID',
-    },
-    baseURL: {
-      doc: 'Betapay baseURL',
-      format: String,
-      default: 'https://api.betapay.online',
-      env: 'BETAPAY_BASE_URL',
     },
   },
   interkassa: {
@@ -696,44 +576,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'MID88_RETURN_URL',
-    },
-  },
-  vpay: {
-    token: {
-      doc: 'VPAY Token',
-      format: String,
-      default: '',
-      env: 'VPAY_TOKEN',
-    },
-    merchantKey: {
-      doc: 'VPAY Merchant Key',
-      format: String,
-      default: '',
-      env: 'VPAY_MERCHANT_KEY',
-    },
-    baseURL: {
-      doc: 'VPAY baseURL',
-      format: String,
-      default: 'https://backend.vaamozdevelop.xyz',
-      env: 'VPAY_BASE_URL',
-    },
-    payinCallbackUrl: {
-      doc: 'VPAY callback url',
-      format: String,
-      default: '',
-      env: 'VPAY_PAYIN_CALLBACK_URL',
-    },
-    payoutCallbackUrl: {
-      doc: 'VPAY payout callback url',
-      format: String,
-      default: '',
-      env: 'VPAY_PAYOUT_CALLBACK_URL',
-    },
-    returnUrl: {
-      doc: 'VPAY return url',
-      format: String,
-      default: '',
-      env: 'VPAY_RETURN_URL',
     },
   },
   mandato: {
@@ -1005,26 +847,6 @@ const config = convict({
       format: Boolean,
       default: true,
       env: 'BITGO_WEBHOOK',
-    },
-  },
-  payKassma: {
-    apiKey: {
-      doc: 'Paykassma ApiKey',
-      format: String,
-      default: '',
-      env: 'PAYKASSMA_API_KEY',
-    },
-    privateKey: {
-      doc: 'Paykassma secretKey',
-      format: String,
-      default: '',
-      env: 'PAYKASSMA_PRIVATE_KEY',
-    },
-    baseURL: {
-      doc: 'Paykassma baseURL',
-      format: String,
-      default: 'wapet-pay.com',
-      env: 'PAYKASSMA_BASE_URL',
     },
   },
   currency: {
