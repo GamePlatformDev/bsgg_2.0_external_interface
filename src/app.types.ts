@@ -1,5 +1,4 @@
 import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
-import { BetapayComponent } from '@bsgg/components/betapay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent } from '@bsgg/components/bitgo';
 import { ContiantComponent } from '@bsgg/components/contiant';
@@ -38,7 +37,6 @@ export type AppServer = FastifyInstance & {
   pittboss?: PittbossComponent;
   bitblox?: BitbloxComponent;
   paycos?: PaycosComponent;
-  betapay?: BetapayComponent;
   interkassa?: InterkassaComponent;
   mid88?: Mid88Component;
   vpay?: VpayComponent;

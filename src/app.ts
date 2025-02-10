@@ -3,7 +3,6 @@ import { AffilkaComponent } from '@bsgg/components/affilka';
 import { AstropayComponent, AstropayRouter } from '@bsgg/components/astropay';
 // import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
 // import { AuthorizationRouter } from '@bsgg/components/authorization/authorization.routes';
-import { BetapayComponent, BetapayRouter } from '@bsgg/components/betapay';
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { BitgoComponent, BitgoRouter } from '@bsgg/components/bitgo';
 import { FeedComponent } from '@bsgg/components/common/feed';
@@ -71,7 +70,6 @@ export default class App {
   private readonly pittboss: PittbossComponent;
   private readonly bitblox: BitbloxComponent;
   private readonly paycos: PaycosComponent;
-  private readonly betapay: BetapayComponent;
   private readonly interkassa: InterkassaComponent;
   private readonly mid88: Mid88Component;
   private readonly twitter: TwitterComponent;
@@ -125,7 +123,6 @@ export default class App {
     this.twitter = new TwitterComponent(this.rpc, this.redis, config.get('twitter'));
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
-    this.betapay = new BetapayComponent(this.rpc, this.betswap);
     this.interkassa = new InterkassaComponent(this.rpc, this.betswap, config.get('interkassa'));
     this.mid88 = new Mid88Component(this.rpc, this.betswap);
     this.vpay = new VpayComponent(this.rpc, this.betswap);
@@ -186,7 +183,6 @@ export default class App {
     this.server.decorate('pittboss', this.pittboss);
     this.server.decorate('bitblox', this.bitblox);
     this.server.decorate('paycos', this.paycos);
-    this.server.decorate('betapay', this.betapay);
     this.server.decorate('interkassa', this.interkassa);
     this.server.decorate('mid88', this.mid88);
     this.server.decorate('vpay', this.vpay);
@@ -212,7 +208,6 @@ export default class App {
     this.server.register(PittbossRouter, { prefix: '/pittboss' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
     this.server.register(PaycosRouter, { prefix: '/paycos' });
-    this.server.register(BetapayRouter, { prefix: '/betapay' });
     this.server.register(InterkassaRouter, { prefix: '/interkassa' });
     this.server.register(Mid88Router, { prefix: '/mid88' });
     this.server.register(VpayRouter, { prefix: '/vpay' });
@@ -241,7 +236,6 @@ export default class App {
     await this.bitblox.init();
     await this.pittboss.init();
     await this.paycos.init();
-    await this.betapay.init();
     await this.interkassa.init();
     await this.mid88.init();
     await this.vpay.init();
