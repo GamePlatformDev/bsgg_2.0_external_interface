@@ -62,10 +62,6 @@ export enum RpcCommand {
   RequestMid88Cashout = 'RequestMid88Cashout',
   GetMid88TransactionStatus = 'GetMid88TransactionStatus',
 
-  //Vpay
-  RequestVpayDeposit = 'RequestVpayDeposit',
-  RequestVpayCashout = 'RequestVpayCashout',
-
   // Affilka
   ExportAffilkaPlayers = 'ExportAffilkaPlayers',
   ExportAffilkaActivity = 'ExportAffilkaActivity',

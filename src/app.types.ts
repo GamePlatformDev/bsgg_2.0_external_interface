@@ -10,7 +10,6 @@ import { MandatoComponent } from '@bsgg/components/mandato/mandato.component';
 import { Mid88Component } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { PaycosComponent } from '@bsgg/components/paycos';
-import { VpayComponent } from '@bsgg/components/vpay';
 import { FastifyInstance } from 'fastify';
 import { AstropayComponent } from 'src/components/astropay';
 
@@ -33,7 +32,6 @@ export type AppServer = FastifyInstance & {
   paycos?: PaycosComponent;
   interkassa?: InterkassaComponent;
   mid88?: Mid88Component;
-  vpay?: VpayComponent;
   authorization?: AuthorizationComponent;
   gr8?: GR8Component;
   kyc?: KYCComponent;
