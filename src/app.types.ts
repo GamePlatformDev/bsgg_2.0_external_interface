@@ -9,7 +9,6 @@ import { KYCComponent } from '@bsgg/components/kyc/kyc.component';
 import { MandatoComponent } from '@bsgg/components/mandato/mandato.component';
 import { Mid88Component } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
-import { PayazaComponent } from '@bsgg/components/payaza';
 import { PaycosComponent } from '@bsgg/components/paycos';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PittbossComponent } from '@bsgg/components/pittboss';
@@ -31,7 +30,6 @@ export type AppServer = FastifyInstance & {
   betswap?: BetswapComponent;
   astropay?: AstropayComponent;
   payKassma?: PaykassmaComponent;
-  payaza?: PayazaComponent;
   oddin?: OddinComponent;
   bitgo?: BitgoComponent;
   pittboss?: PittbossComponent;

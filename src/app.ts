@@ -23,7 +23,6 @@ import { MandatoComponent, MandatoRouter } from '@bsgg/components/mandato';
 import { Mid88Component, Mid88Router } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
-import { PayazaComponent, PayazaRouter } from '@bsgg/components/payaza';
 import { PaycosComponent, PaycosRouter } from '@bsgg/components/paycos';
 import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
@@ -60,7 +59,6 @@ export default class App {
   private readonly tigerGames: TigerGamesComponent;
   private readonly aleaGames: AleaGamesComponent;
   private readonly astropay: AstropayComponent;
-  private readonly payaza: PayazaComponent;
   private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
   private readonly affilka: AffilkaComponent;
@@ -113,7 +111,6 @@ export default class App {
       this.redis,
     );
     this.astropay = new AstropayComponent(this.rpc, this.betswap, astropayConfig);
-    this.payaza = new PayazaComponent(this.rpc, this.betswap);
     this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
     this.affilka = new AffilkaComponent(this.rpc);
@@ -179,7 +176,6 @@ export default class App {
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('affilka', this.affilka);
     this.server.decorate('bitgo', this.bitgo);
-    this.server.decorate('payaza', this.payaza);
     this.server.decorate('pittboss', this.pittboss);
     this.server.decorate('bitblox', this.bitblox);
     this.server.decorate('paycos', this.paycos);
@@ -204,7 +200,6 @@ export default class App {
     this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
-    this.server.register(PayazaRouter, { prefix: '/payaza' });
     this.server.register(PittbossRouter, { prefix: '/pittboss' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
     this.server.register(PaycosRouter, { prefix: '/paycos' });
@@ -232,7 +227,6 @@ export default class App {
     await this.payKassma.init();
     await this.currency.init();
     await this.bitgo.init();
-    await this.payaza.init();
     await this.bitblox.init();
     await this.pittboss.init();
     await this.paycos.init();

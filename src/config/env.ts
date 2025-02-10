@@ -272,68 +272,6 @@ const config = convict({
       env: 'ASTROPAY_MERCHANT_NAME',
     },
   },
-  payaza: {
-    apiKey: {
-      doc: 'Payaza ApiKey',
-      format: String,
-      default: '',
-      env: 'PAYAZA_API_KEY',
-    },
-    encodedApiKey: {
-      doc: 'Encoded ApiKey',
-      format: String,
-      default: '',
-      env: 'PAYAZA_ENCODED_API_KEY',
-    },
-    secretKey: {
-      doc: 'Payaza secretKey',
-      format: String,
-      default: '',
-      env: 'PAYAZA_SECRET_KEY',
-    },
-    tenantID: {
-      doc: 'Payaza TenantID',
-      format: String,
-      default: 'test',
-      env: 'PAYAZA_TENANT_ID',
-    },
-    baseURL: {
-      doc: 'Payaza baseURL',
-      format: String,
-      default: 'https://api.payaza.africa',
-      env: 'PAYAZA_BASE_URL',
-    },
-    depositBaseURL: {
-      doc: 'Payaza deposit baseURL',
-      format: String,
-      default: 'https://payaza.africa',
-      env: 'PAYAZA_DEPOSIT_BASE_URL',
-    },
-    accountReference: {
-      doc: 'Payaza account reference',
-      format: String,
-      default: '',
-      env: 'PAYAZA_ACCOUNT_REFERENCE',
-    },
-    ghanaAccountReference: {
-      doc: 'Payaza Ghana account reference',
-      format: String,
-      default: '',
-      env: 'PAYAZA_GHANA_ACCOUNT_REFERENCE',
-    },
-    businessPin: {
-      doc: 'Payaza account business pin',
-      format: String,
-      default: '6321',
-      env: 'PAYAZA_ACCOUNT_BUSINESS_PIN',
-    },
-    ghanaBusinessPin: {
-      doc: 'Payaza Ghana account business pin',
-      format: String,
-      default: '6321',
-      env: 'PAYAZA_GHANA_ACCOUNT_BUSINESS_PIN',
-    },
-  },
   pittboss: {
     apiKey: {
       doc: 'Pittboss ApiKey',
