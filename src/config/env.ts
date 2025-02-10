@@ -272,38 +272,6 @@ const config = convict({
       env: 'ASTROPAY_MERCHANT_NAME',
     },
   },
-  pittboss: {
-    apiKey: {
-      doc: 'Pittboss ApiKey',
-      format: String,
-      default: '',
-      env: 'PITT_BOSS_API_KEY',
-    },
-    secretKey: {
-      doc: 'Pittboss secretKey',
-      format: String,
-      default: '',
-      env: 'PITT_BOSS_SECRET_KEY',
-    },
-    baseURL: {
-      doc: 'Pittboss baseURL',
-      format: String,
-      default: 'https://api-sandbox.pittboss.io',
-      env: 'PITT_BOSS_BASE_URL',
-    },
-    payinCallbackUrl: {
-      doc: 'Pittboss callback url',
-      format: String,
-      default: '',
-      env: 'PITT_BOSS_PAYIN_CALLBACK_URL',
-    },
-    payoutCallbackUrl: {
-      doc: 'Pittboss payout callback url',
-      format: String,
-      default: '',
-      env: 'PITT_BOSS_PAYOUT_CALLBACK_URL',
-    },
-  },
   paycos: {
     token: {
       doc: 'Paycos token',

@@ -24,8 +24,6 @@ import { Mid88Component, Mid88Router } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PaycosComponent, PaycosRouter } from '@bsgg/components/paycos';
-import { PittbossComponent } from '@bsgg/components/pittboss';
-import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
 import { TigerGamesComponent, TigerGamesRouter } from '@bsgg/components/tigergames';
 import { TranslationsComponent } from '@bsgg/components/translations';
@@ -62,7 +60,6 @@ export default class App {
   private readonly logger: Logger;
   private readonly redis: RedisComponent;
   private readonly bitgo: BitgoComponent;
-  private readonly pittboss: PittbossComponent;
   private readonly bitblox: BitbloxComponent;
   private readonly paycos: PaycosComponent;
   private readonly interkassa: InterkassaComponent;
@@ -111,7 +108,6 @@ export default class App {
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
     this.affilka = new AffilkaComponent(this.rpc);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
-    this.pittboss = new PittbossComponent(this.rabbitmq);
     this.bitblox = new BitbloxComponent(this.rpc, this.betswap);
     this.twitter = new TwitterComponent(this.rpc, this.redis, config.get('twitter'));
     this.instagram = new InstagramComponent(this.rpc, this.redis, config.get('instagram'));
@@ -171,7 +167,6 @@ export default class App {
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('affilka', this.affilka);
     this.server.decorate('bitgo', this.bitgo);
-    this.server.decorate('pittboss', this.pittboss);
     this.server.decorate('bitblox', this.bitblox);
     this.server.decorate('paycos', this.paycos);
     this.server.decorate('interkassa', this.interkassa);
@@ -194,7 +189,6 @@ export default class App {
     this.server.register(AstropayRouter, { prefix: '/astropay' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
-    this.server.register(PittbossRouter, { prefix: '/pittboss' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
     this.server.register(PaycosRouter, { prefix: '/paycos' });
     this.server.register(InterkassaRouter, { prefix: '/interkassa' });
@@ -221,7 +215,6 @@ export default class App {
     await this.currency.init();
     await this.bitgo.init();
     await this.bitblox.init();
-    await this.pittboss.init();
     await this.paycos.init();
     await this.interkassa.init();
     await this.mid88.init();
