@@ -10,7 +10,6 @@ import { MandatoComponent } from '@bsgg/components/mandato/mandato.component';
 import { Mid88Component } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { PaycosComponent } from '@bsgg/components/paycos';
-import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
 import { PittbossComponent } from '@bsgg/components/pittboss';
 import { VpayComponent } from '@bsgg/components/vpay';
 import { FastifyInstance } from 'fastify';
@@ -29,7 +28,6 @@ export type AppServer = FastifyInstance & {
   aleaGames?: AleaGamesComponent;
   betswap?: BetswapComponent;
   astropay?: AstropayComponent;
-  payKassma?: PaykassmaComponent;
   oddin?: OddinComponent;
   bitgo?: BitgoComponent;
   pittboss?: PittbossComponent;

@@ -24,8 +24,6 @@ import { Mid88Component, Mid88Router } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { OddinRouter } from '@bsgg/components/oddin/oddin.routes';
 import { PaycosComponent, PaycosRouter } from '@bsgg/components/paycos';
-import PaykassmaComponent from '@bsgg/components/paykassma/paykassma.component';
-import { PaykassmaRouter } from '@bsgg/components/paykassma/paykassma.routes';
 import { PittbossComponent } from '@bsgg/components/pittboss';
 import { PittbossRouter } from '@bsgg/components/pittboss/pittboss.routes';
 import { SoftswissComponent, SoftswissRouter } from '@bsgg/components/softswiss';
@@ -59,7 +57,6 @@ export default class App {
   private readonly tigerGames: TigerGamesComponent;
   private readonly aleaGames: AleaGamesComponent;
   private readonly astropay: AstropayComponent;
-  private readonly payKassma: PaykassmaComponent;
   private readonly oddin: OddinComponent;
   private readonly affilka: AffilkaComponent;
   private readonly logger: Logger;
@@ -111,7 +108,6 @@ export default class App {
       this.redis,
     );
     this.astropay = new AstropayComponent(this.rpc, this.betswap, astropayConfig);
-    this.payKassma = new PaykassmaComponent(this.rabbitmq);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
     this.affilka = new AffilkaComponent(this.rpc);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
@@ -172,7 +168,6 @@ export default class App {
     this.server.decorate('aleaGames', this.aleaGames);
     this.server.decorate('betswap', this.betswap);
     this.server.decorate('astropay', this.astropay);
-    this.server.decorate('payKassma', this.payKassma);
     this.server.decorate('oddin', this.oddin);
     this.server.decorate('affilka', this.affilka);
     this.server.decorate('bitgo', this.bitgo);
@@ -197,7 +192,6 @@ export default class App {
     this.server.register(TigerGamesRouter, { prefix: '/tigergames' });
     this.server.register(AleaGamesRouter, { prefix: '/aleagames' });
     this.server.register(AstropayRouter, { prefix: '/astropay' });
-    this.server.register(PaykassmaRouter, { prefix: '/paykassma' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
     this.server.register(PittbossRouter, { prefix: '/pittboss' });
@@ -224,7 +218,6 @@ export default class App {
     await this.betswap.init();
     await this.feed.init();
     await this.rpc.init();
-    await this.payKassma.init();
     await this.currency.init();
     await this.bitgo.init();
     await this.bitblox.init();

@@ -919,26 +919,6 @@ const config = convict({
       env: 'BITGO_WEBHOOK',
     },
   },
-  payKassma: {
-    apiKey: {
-      doc: 'Paykassma ApiKey',
-      format: String,
-      default: '',
-      env: 'PAYKASSMA_API_KEY',
-    },
-    privateKey: {
-      doc: 'Paykassma secretKey',
-      format: String,
-      default: '',
-      env: 'PAYKASSMA_PRIVATE_KEY',
-    },
-    baseURL: {
-      doc: 'Paykassma baseURL',
-      format: String,
-      default: 'wapet-pay.com',
-      env: 'PAYKASSMA_BASE_URL',
-    },
-  },
   currency: {
     openExchange: {
       baseUrl: {
