@@ -389,6 +389,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_ONLINE_BANKING_CHECKOUT_ID',
     },
+    impsTrustedCheckoutId: {
+      doc: 'Imps Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_IMPS_TRUSTED_CHECKOUT_ID',
+    },
     purseId: {
       doc: 'Purse Id',
       format: String,
@@ -484,6 +490,12 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_ONLINE_BANKING_SECRET',
+    },
+    impsTrustedSecret: {
+      doc: 'imps trusted secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_IMPS_TRUSTED_SECRET',
     },
     interkassaReturnURL: {
       doc: 'Interkassa Return url',
