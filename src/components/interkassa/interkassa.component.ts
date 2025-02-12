@@ -119,7 +119,7 @@ export class InterkassaComponent {
         secret: config.upiSecret,
         method: 'indupi',
       },
-      [InterkassaMethodKey.IMPS_TRUSTED]: {
+      [InterkassaMethodKey.INDIMPS]: {
         checkoutId: config.impsTrustedCheckoutId,
         secret: config.impsTrustedSecret,
         method: 'indimps',

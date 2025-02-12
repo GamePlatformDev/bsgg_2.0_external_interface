@@ -135,7 +135,7 @@ export enum InterkassaMethodKey {
   APAY_TRUSTED = 'APAY_TRUSTED',
   // INDBANKING = 'IndBanking',
   INDUPI = 'INDUPI',
-  IMPS_TRUSTED = 'IMPS_TRUSTED',
+  INDIMPS = 'INDIMPS',
   BLIK = 'BLIK',
   ONLINE_BANKING = 'ONLINE_BANKING',
 }
