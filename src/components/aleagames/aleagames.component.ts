@@ -286,19 +286,14 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     launchUrl.searchParams.set('device', device);
     launchUrl.searchParams.set('gameMode', gameMode);
 
-    const optionalParams: string[] = [];
-    if (rcinterval) optionalParams.push(`rcinterval=${rcinterval}`);
-    if (rcelapsed) optionalParams.push(`rcelapsed=${rcelapsed}`);
-    if (historyUrl) optionalParams.push(`historyUrl=${historyUrl}`);
-    if (lobbyUrl) optionalParams.push(`lobbyUrl=${lobbyUrl}`);
-    if (depositUrl) optionalParams.push(`depositUrl=${depositUrl}`);
+    if (rcinterval) launchUrl.searchParams.set('rcinterval', rcinterval);
+    if (rcelapsed) launchUrl.searchParams.set('rcelapsed', rcelapsed);
+    if (historyUrl) launchUrl.searchParams.set('historyUrl', historyUrl);
+    if (lobbyUrl) launchUrl.searchParams.set('lobbyUrl', lobbyUrl);
+    if (depositUrl) launchUrl.searchParams.set('depositUrl', depositUrl);
 
-    const finalUrl = optionalParams.length
-      ? `${launchUrl}&${optionalParams.join('&')}`
-      : launchUrl.toString();
-
-    console.log('Launch URL:', finalUrl);
-    return finalUrl;
+    console.log('Launch URL:', launchUrl.toString());
+    return launchUrl.toString();
   }
 
   public async createCasinoSessionLink(
