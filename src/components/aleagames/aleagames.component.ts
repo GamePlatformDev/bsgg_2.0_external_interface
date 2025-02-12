@@ -285,15 +285,14 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     launchUrl.searchParams.set('locale', locale);
     launchUrl.searchParams.set('device', device);
     launchUrl.searchParams.set('gameMode', gameMode);
-    launchUrl.searchParams.set('lobbyUrl', lobbyUrl);
-    launchUrl.searchParams.set('depositUrl', depositUrl);
 
     if (rcinterval) launchUrl.searchParams.set('rcinterval', rcinterval);
     if (rcelapsed) launchUrl.searchParams.set('rcelapsed', rcelapsed);
     if (historyUrl) launchUrl.searchParams.set('historyUrl', historyUrl);
+    if (lobbyUrl) launchUrl.searchParams.set('lobbyUrl', lobbyUrl);
+    if (depositUrl) launchUrl.searchParams.set('depositUrl', depositUrl);
 
     console.log('Launch URL:', launchUrl.toString());
-    console.log({ lobbyUrl, gameId });
     return launchUrl.toString();
   }
 
