@@ -408,7 +408,7 @@ export class InterkassaComponent {
     };
     const response =
       await this.betswap.processInterkassaDeposit<InterkassaDepositRpcResponse>(data);
-    this.logger.info(`Deposit event handled: ${response.result} ${response.message ?? ''}`);
+    this.logger.info(`Deposit event handled: ${response?.result} ${response?.message ?? ''}`);
     return response;
   }
 
