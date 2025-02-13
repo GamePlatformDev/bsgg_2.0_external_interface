@@ -110,7 +110,7 @@ export class InterkassaComponent {
       [InterkassaMethodKey.IMPS_TRUSTED]: {
         checkoutId: config.impsTrustedCheckoutId,
         secret: config.impsTrustedSecret,
-        method: 'indimps',
+        method: 'indbanking',
       },
       [InterkassaMethodKey.APAY]: {
         checkoutId: config.apayGpayCheckoutId,
