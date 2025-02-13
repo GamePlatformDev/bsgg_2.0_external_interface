@@ -37,7 +37,6 @@ import {
 
 export class InterkassaComponent {
   private readonly logger: Logger;
-  private readonly rpc: RpcComponent;
   private readonly apiClient: AxiosInstance;
   private readonly sciClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
@@ -58,10 +57,23 @@ export class InterkassaComponent {
   ]);
 
   constructor(rpc: RpcComponent, betswap: BetswapComponent, config: InterkassaConfig) {
-    this.rpc = rpc;
     this.betswap = betswap;
     this.config = config;
     this.logger = new Logger('interkassa');
+
+    rpc.registerHandler(RpcCommand.CreateInterkassaDeposit, (data) =>
+      this.createDepositRequest(data as InterkassaDepositInput),
+    );
+
+    rpc.registerHandler(RpcCommand.GetInterkassaTransactionStatus, (transactions_id) =>
+      this.getTransactionStatus(transactions_id as number[]),
+    );
+
+    rpc.registerHandler(RpcCommand.RequestInterkassaCashout, (data) =>
+      this.requestCashout(data as RequestCashout),
+    );
+
+    rpc.registerHandler(RpcCommand.GetInterkassaMerchantBalance, () => this.getMerchantBalance());
 
     this.sciClient = axios.create({
       baseURL: 'https://sci.interkassa.com',
@@ -230,25 +242,6 @@ export class InterkassaComponent {
     }
     const signature = this.generateSignature(omit(payload, 'ik_sign'), depositConfig.secret);
     return signature !== interkassaSignature;
-  }
-
-  // TODO remove this method for being useless
-  async init() {
-    this.rpc.registerHandler(RpcCommand.CreateInterkassaDeposit, (data) =>
-      this.createDepositRequest(data as InterkassaDepositInput),
-    );
-
-    this.rpc.registerHandler(RpcCommand.GetInterkassaTransactionStatus, (transactions_id) =>
-      this.getTransactionStatus(transactions_id as number[]),
-    );
-
-    this.rpc.registerHandler(RpcCommand.RequestInterkassaCashout, (data) =>
-      this.requestCashout(data as RequestCashout),
-    );
-
-    this.rpc.registerHandler(RpcCommand.GetInterkassaMerchantBalance, () =>
-      this.getMerchantBalance(),
-    );
   }
 
   async createDepositRequest(input: InterkassaDepositInput) {
