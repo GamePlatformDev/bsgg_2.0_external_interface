@@ -115,7 +115,8 @@ export interface AleaGamesBalanceError {
 export interface AleaGamesTransactionRequest {
   id: string;
   integratorTransactionId: string;
-  type: 'BET' | 'WIN' | 'BET_WIN' | 'ROLLBACK';
+  type: 'BET' | 'WIN' | 'BET_WIN' | 'ROLLBACK' | 'PROMO_PAYOUT';
+  promoType?: string;
   requestedAt: string;
   game: { id: number };
   software: { id: number };
