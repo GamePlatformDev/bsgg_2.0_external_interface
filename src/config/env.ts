@@ -1170,6 +1170,66 @@ const config = convict({
       default: '',
       env: 'GR8_KAFKA_TOPIC',
     },
+    kafkaClientId: {
+      doc: `GR8 Kafka Client ID`,
+      format: String,
+      default: 'cl6',
+      env: 'GR8_KAFKA_CLIENT_ID',
+    },
+    kafkaBroker1: {
+      doc: `GR8 Kafka Broker 1`,
+      format: String,
+      default: 'kip.a2x2a.com:11001',
+      env: 'GR8_KAFKA_BROKER_1',
+    },
+    kafkaBroker2: {
+      doc: `GR8 Kafka Broker 2`,
+      format: String,
+      default: 'kip.a2x2a.com:11002',
+      env: 'GR8_KAFKA_BROKER_2',
+    },
+    kafkaBroker3: {
+      doc: `GR8 Kafka Broker 3`,
+      format: String,
+      default: 'kip.a2x2a.com:11003',
+      env: 'GR8_KAFKA_BROKER_3',
+    },
+    s2sHost: {
+      doc: `GR8 S2S Host`,
+      format: String,
+      default: 'https://apg-s2s.com',
+      env: 'GR8_S2S_HOST',
+    },
+    s2sClientId: {
+      doc: `GR8 S2S Client ID`,
+      format: String,
+      default: 'CL6_Sportsbook_Client',
+      env: 'GR8_S2S_CLIENT_ID',
+    },
+    s2sClientSecret: {
+      doc: `GR8 S2S Client Secret`,
+      format: String,
+      default: '',
+      env: 'GR8_S2S_CLIENT_SECRET',
+    },
+    s2sGrantType: {
+      doc: `GR8 S2S Grant Type`,
+      format: String,
+      default: 'client_credentials',
+      env: 'GR8_S2S_GRANT_TYPE',
+    },
+    s2sOperatorId: {
+      doc: `GR8 S2S Operator ID`,
+      format: String,
+      default: 'CL6',
+      env: 'GR8_S2S_OPERATOR_ID',
+    },
+    s2sBrand: {
+      doc: `GR8 S2S Brand`,
+      format: String,
+      default: '',
+      env: 'GR8_S2S_BRAND',
+    },
   },
   translations: {
     chatGPTApiKey: {

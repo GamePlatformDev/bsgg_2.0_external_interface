@@ -36,6 +36,7 @@ export enum BetswapCommands {
   ProcessVpayWithdrawal = 'ProcessVpayWithdrawal',
   ProcessMandatoDeposit = 'ProcessMandatoDeposit',
   ProcessContiantDeposit = 'ProcessContiantDeposit',
+  ProcessGR8KafkaMessage = 'ProcessGR8KafkaMessage',
 }
 
 // From platform to vyking
