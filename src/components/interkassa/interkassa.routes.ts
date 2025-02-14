@@ -120,10 +120,12 @@ export const InterkassaRouter: FastifyPluginAsync = async (
       await app.interkassa
         .processDeposit(request.body)
         .then((response) => {
-          const { message = 'Success', result } = response;
-          reply.code(response.code ?? 200).send({ result, message });
+          const { message = 'Success', result, code } = response;
+          console.log('INTERKASSA RESPONSE SUCCESS', code, message, result);
+          reply.code(code ?? 200).send({ result, message });
         })
         .catch((err) => {
+          console.log('INTERKASSA RESPONSE ERROR', err.message);
           reply.code(500).send(err.message);
         });
     },
