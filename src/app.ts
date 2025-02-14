@@ -207,7 +207,6 @@ export default class App {
     await this.bitgo.init();
     await this.bitblox.init();
     await this.paycos.init();
-    await this.mid88.init();
     await this.gr8.init();
     await this.kyc.init();
     await this.mandato.init();
