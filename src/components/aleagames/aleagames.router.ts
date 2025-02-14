@@ -228,6 +228,11 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         });
       }
 
+      if (body.type == 'PROMO_PAYOUT' && body.promoType == 'OPERATOR_FREE_SPIN') {
+        const response = await app.aleaGames?.processFreeSpinsRequest(request as any);
+        return reply.code(200).send(response);
+      }
+
       const currency = body.currency;
       const casinoPlayerId = body.player.casinoPlayerId;
       const [userId, walletCurrencyCode, gameCurrencyCode] = casinoPlayerId.split('_');

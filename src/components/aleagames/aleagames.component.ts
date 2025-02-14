@@ -395,6 +395,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     };
   }
 
+  async processFreeSpinsRequest(request: any): Promise<any> {
+    return await this.betswap.processCasinoFreespinsRequest(request as any);
+  }
+
   async processPlay(
     request: AleaGamesTransactionRequest,
   ): Promise<AleaGamesTransactionResponse | AleaGamesTransactionErrorResponse> {
