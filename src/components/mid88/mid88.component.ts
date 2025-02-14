@@ -49,6 +49,16 @@ export class Mid88Component {
       baseURL: config.get('mid88.baseURL'),
     });
     this.apiClient.interceptors.request.use(this.requestInterceptor.bind(this));
+
+    this.rpc.registerHandler(RpcCommand.RequestMid88Deposit, (data) =>
+      this.requestDeposit(data as RequestDeposit),
+    );
+
+    this.rpc.registerHandler(RpcCommand.RequestMid88Cashout, (data) =>
+      this.requestCashout(data as RequestCashout),
+    );
+
+    this.rpc.registerHandler(RpcCommand.GetMid88MerchantBalance, () => this.getMerchantBalance());
   }
 
   private requestInterceptor(
@@ -63,23 +73,11 @@ export class Mid88Component {
     return requestConfig;
   }
 
-  async init() {
-    this.rpc.registerHandler(RpcCommand.RequestMid88Deposit, (data) =>
-      this.requestDeposit(data as RequestDeposit),
-    );
-
-    this.rpc.registerHandler(RpcCommand.RequestMid88Cashout, (data) =>
-      this.requestCashout(data as RequestCashout),
-    );
-
-    this.rpc.registerHandler(RpcCommand.GetMid88MerchantBalance, () => this.getMerchantBalance());
-  }
-
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
     try {
       const requestData = {
         ...depositData,
-        method:"UPI",
+        method: 'UPI',
         callbackUrl: this.payinCallbackUrl,
         returnUrl: depositData.returnUrl,
       };
