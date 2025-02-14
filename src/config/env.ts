@@ -201,75 +201,118 @@ const config = convict({
     },
   },
 
-  aleaGames: {
-    baseUrl: {
-      format: String,
-      default: '',
-      env: 'ALEAGAMES_URL',
-    },
-    playUrl: {
-      format: String,
-      default: '',
-      env: 'ALEAGAMES_PLAY_URL',
-    },
-    secretKey: {
-      format: String,
-      default: '',
-      env: 'ALEAGAMES_SECRET_API_KEY',
-    },
-    casinoId: {
-      format: String,
-      default: '',
-      env: 'ALEAGAMES_CASINO_ID',
-    },
-    environmentId: {
-      format: Number,
-      default: 0,
-      env: 'ALEAGAMES_ENVIRONMENT_ID',
-    },
-    bearerToken: {
-      format: String,
-      default: '',
-      env: 'ALEAGAMES_BEARER_TOKEN',
-    },
-  },
-
-  astropay: {
+  astroPay: {
     apiKey: {
-      doc: 'Astropay ApiKey',
+      doc: 'AstroPay ApiKey',
       format: String,
       default: '',
-      env: 'ASTROPAY_API_KEY',
+      env: 'ASTRO_PAY_API_KEY',
     },
     secretKey: {
-      doc: 'Astropay secretKey',
+      doc: 'AstroPay secretKey',
       format: String,
       default: '',
-      env: 'ASTROPAY_SECRET_KEY',
+      env: 'ASTRO_PAY_SECRET_KEY',
     },
-    apiUrl: {
-      doc: 'Astropay baseURL',
+    baseURL: {
+      doc: 'AstroPay baseURL',
       format: String,
       default: 'https://onetouch-api-sandbox.astropay.com',
-      env: 'ASTROPAY_BASE_URL',
+      env: 'ASTRO_PAY_BASE_URL',
     },
-    mcc: {
-      doc: 'Astropay MCC code',
+  },
+  payaza: {
+    apiKey: {
+      doc: 'Payaza ApiKey',
       format: String,
       default: '',
-      env: 'ASTROPAY_MCC',
+      env: 'PAYAZA_API_KEY',
     },
-    merchantCode: {
-      doc: 'Astropay merchant code',
-      format: String,
-      default: '0001',
-      env: 'ASTROPAY_MERCHANT_CODE',
-    },
-    merchantName: {
-      doc: 'Astropay merchant name',
+    encodedApiKey: {
+      doc: 'Encoded ApiKey',
       format: String,
       default: '',
-      env: 'ASTROPAY_MERCHANT_NAME',
+      env: 'PAYAZA_ENCODED_API_KEY',
+    },
+    secretKey: {
+      doc: 'Payaza secretKey',
+      format: String,
+      default: '',
+      env: 'PAYAZA_SECRET_KEY',
+    },
+    tenantID: {
+      doc: 'Payaza TenantID',
+      format: String,
+      default: 'test',
+      env: 'PAYAZA_TENANT_ID',
+    },
+    baseURL: {
+      doc: 'Payaza baseURL',
+      format: String,
+      default: 'https://api.payaza.africa',
+      env: 'PAYAZA_BASE_URL',
+    },
+    depositBaseURL: {
+      doc: 'Payaza deposit baseURL',
+      format: String,
+      default: 'https://payaza.africa',
+      env: 'PAYAZA_DEPOSIT_BASE_URL',
+    },
+    accountReference: {
+      doc: 'Payaza account reference',
+      format: String,
+      default: '',
+      env: 'PAYAZA_ACCOUNT_REFERENCE',
+    },
+    ghanaAccountReference: {
+      doc: 'Payaza Ghana account reference',
+      format: String,
+      default: '',
+      env: 'PAYAZA_GHANA_ACCOUNT_REFERENCE',
+    },
+    businessPin: {
+      doc: 'Payaza account business pin',
+      format: String,
+      default: '6321',
+      env: 'PAYAZA_ACCOUNT_BUSINESS_PIN',
+    },
+    ghanaBusinessPin: {
+      doc: 'Payaza Ghana account business pin',
+      format: String,
+      default: '6321',
+      env: 'PAYAZA_GHANA_ACCOUNT_BUSINESS_PIN',
+    },
+  },
+  pittboss: {
+    apiKey: {
+      doc: 'Pittboss ApiKey',
+      format: String,
+      default: '',
+      env: 'PITT_BOSS_API_KEY',
+    },
+    secretKey: {
+      doc: 'Pittboss secretKey',
+      format: String,
+      default: '',
+      env: 'PITT_BOSS_SECRET_KEY',
+    },
+    baseURL: {
+      doc: 'Pittboss baseURL',
+      format: String,
+      default: 'https://api-sandbox.pittboss.io',
+      env: 'PITT_BOSS_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'Pittboss callback url',
+      format: String,
+      default: '',
+      env: 'PITT_BOSS_PAYIN_CALLBACK_URL',
+    },
+    payoutCallbackUrl: {
+      doc: 'Pittboss payout callback url',
+      format: String,
+      default: '',
+      env: 'PITT_BOSS_PAYOUT_CALLBACK_URL',
     },
   },
   paycos: {
@@ -322,6 +365,32 @@ const config = convict({
       env: 'PAYCOS_BASE_BALANCE_URL',
     },
   },
+  betapay: {
+    token: {
+      doc: 'Betapay token',
+      format: String,
+      default: '',
+      env: 'BETAPAY_TOKEN',
+    },
+    merchantId: {
+      doc: 'Betapay merchant Id',
+      format: Number,
+      default: '',
+      env: 'BETAPAY_MERCHANT_ID',
+    },
+    terminalId: {
+      doc: 'Betapay terminal Id',
+      format: Number,
+      default: '',
+      env: 'BETAPAY_TERMINAL_ID',
+    },
+    baseURL: {
+      doc: 'Betapay baseURL',
+      format: String,
+      default: 'https://api.betapay.online',
+      env: 'BETAPAY_BASE_URL',
+    },
+  },
   interkassa: {
     apiKey: {
       doc: 'Api Key',
@@ -329,13 +398,13 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_API_KEY',
     },
-    visaMcCheckoutId: {
+    checkoutId: {
       doc: 'Checkout Id',
       format: String,
       default: '',
       env: 'INTERKASSA_CHECKOUT_ID',
     },
-    visaMcTrustedCheckoutId: {
+    trustedCheckoutId: {
       doc: 'Trusted Checkout Id',
       format: String,
       default: '',
@@ -358,12 +427,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_APAY_GPAY_TRUSTED_CHECKOUT_ID',
-    },
-    apayGpaySTDCheckoutId: {
-      doc: 'Apple Google Pay STD Checkout Id',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_APAY_GPAY_STD_CHECKOUT_ID',
     },
     openBankingCheckoutId: {
       doc: 'Open banking Checkout Id',
@@ -388,12 +451,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_ONLINE_BANKING_CHECKOUT_ID',
-    },
-    impsTrustedCheckoutId: {
-      doc: 'Imps Checkout Id',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_IMPS_TRUSTED_CHECKOUT_ID',
     },
     purseId: {
       doc: 'Purse Id',
@@ -431,13 +488,13 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_USER_ID',
     },
-    visaMcSecret: {
+    secret: {
       doc: 'Secret',
       format: String,
       default: '',
       env: 'INTERKASSA_UNTRUSTED_SECRET',
     },
-    visaMcTrustedSecret: {
+    trustedSecret: {
       doc: 'Trusted Secret',
       format: String,
       default: '',
@@ -460,12 +517,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_APAY_GPAY_TRUSTED_SECRET',
-    },
-    apayGpaySTDSecret: {
-      doc: 'Apple Google Pay STD secret',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_APAY_GPAY_STD_SECRET',
     },
     openBankingSecret: {
       doc: 'Open banking secret',
@@ -490,12 +541,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_ONLINE_BANKING_SECRET',
-    },
-    impsTrustedSecret: {
-      doc: 'imps trusted secret',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_IMPS_TRUSTED_SECRET',
     },
     interkassaReturnURL: {
       doc: 'Interkassa Return url',
@@ -588,6 +633,44 @@ const config = convict({
       format: String,
       default: '',
       env: 'MID88_RETURN_URL',
+    },
+  },
+  vpay: {
+    token: {
+      doc: 'VPAY Token',
+      format: String,
+      default: '',
+      env: 'VPAY_TOKEN',
+    },
+    merchantKey: {
+      doc: 'VPAY Merchant Key',
+      format: String,
+      default: '',
+      env: 'VPAY_MERCHANT_KEY',
+    },
+    baseURL: {
+      doc: 'VPAY baseURL',
+      format: String,
+      default: 'https://backend.vaamozdevelop.xyz',
+      env: 'VPAY_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'VPAY callback url',
+      format: String,
+      default: '',
+      env: 'VPAY_PAYIN_CALLBACK_URL',
+    },
+    payoutCallbackUrl: {
+      doc: 'VPAY payout callback url',
+      format: String,
+      default: '',
+      env: 'VPAY_PAYOUT_CALLBACK_URL',
+    },
+    returnUrl: {
+      doc: 'VPAY return url',
+      format: String,
+      default: '',
+      env: 'VPAY_RETURN_URL',
     },
   },
   mandato: {
@@ -861,6 +944,26 @@ const config = convict({
       env: 'BITGO_WEBHOOK',
     },
   },
+  payKassma: {
+    apiKey: {
+      doc: 'Paykassma ApiKey',
+      format: String,
+      default: '',
+      env: 'PAYKASSMA_API_KEY',
+    },
+    privateKey: {
+      doc: 'Paykassma secretKey',
+      format: String,
+      default: '',
+      env: 'PAYKASSMA_PRIVATE_KEY',
+    },
+    baseURL: {
+      doc: 'Paykassma baseURL',
+      format: String,
+      default: 'wapet-pay.com',
+      env: 'PAYKASSMA_BASE_URL',
+    },
+  },
   currency: {
     openExchange: {
       baseUrl: {
@@ -1022,6 +1125,110 @@ const config = convict({
       format: String,
       default: 'tyuuy67868630120$%7979',
       env: 'FAST_TRACK_API_KEY',
+    },
+  },
+  gr8: {
+    kafkaHost: {
+      doc: `GR8 Kafka Host`,
+      format: String,
+      default: '',
+      env: 'GR8_KAFKA_HOST',
+    },
+    kafkaSRHost: {
+      doc: `GR8 kafka Schema Registry Host`,
+      format: String,
+      default: '',
+      env: 'GR8_KAFKA_SR_HOST',
+    },
+    kafkaUsername: {
+      doc: `GR8 Kafka Username`,
+      format: String,
+      default: '',
+      env: 'GR8_KAFKA_USERNAME',
+    },
+    kafkaSRUsername: {
+      doc: `GR8 kafka Schema Registry Username`,
+      format: String,
+      default: '',
+      env: 'GR8_KAFKA_SR_USERNAME',
+    },
+    kafkaPassword: {
+      doc: `GR8 Kafka Password`,
+      format: String,
+      default: '',
+      env: 'GR8_KAFKA_PASSWORD',
+    },
+    kafkaSRPassword: {
+      doc: `GR8 kafka Schema Registry Password`,
+      format: String,
+      default: '',
+      env: 'GR8_KAFKA_SR_PASSWORD',
+    },
+    kafkaTopic: {
+      doc: `GR8 kafka Topic`,
+      format: String,
+      default: '',
+      env: 'GR8_KAFKA_TOPIC',
+    },
+    kafkaClientId: {
+      doc: `GR8 Kafka Client ID`,
+      format: String,
+      default: 'cl6',
+      env: 'GR8_KAFKA_CLIENT_ID',
+    },
+    kafkaBroker1: {
+      doc: `GR8 Kafka Broker 1`,
+      format: String,
+      default: 'kip.a2x2a.com:11001',
+      env: 'GR8_KAFKA_BROKER_1',
+    },
+    kafkaBroker2: {
+      doc: `GR8 Kafka Broker 2`,
+      format: String,
+      default: 'kip.a2x2a.com:11002',
+      env: 'GR8_KAFKA_BROKER_2',
+    },
+    kafkaBroker3: {
+      doc: `GR8 Kafka Broker 3`,
+      format: String,
+      default: 'kip.a2x2a.com:11003',
+      env: 'GR8_KAFKA_BROKER_3',
+    },
+    s2sHost: {
+      doc: `GR8 S2S Host`,
+      format: String,
+      default: 'https://apg-s2s.com',
+      env: 'GR8_S2S_HOST',
+    },
+    s2sClientId: {
+      doc: `GR8 S2S Client ID`,
+      format: String,
+      default: 'CL6_Sportsbook_Client',
+      env: 'GR8_S2S_CLIENT_ID',
+    },
+    s2sClientSecret: {
+      doc: `GR8 S2S Client Secret`,
+      format: String,
+      default: '',
+      env: 'GR8_S2S_CLIENT_SECRET',
+    },
+    s2sGrantType: {
+      doc: `GR8 S2S Grant Type`,
+      format: String,
+      default: 'client_credentials',
+      env: 'GR8_S2S_GRANT_TYPE',
+    },
+    s2sOperatorId: {
+      doc: `GR8 S2S Operator ID`,
+      format: String,
+      default: 'CL6',
+      env: 'GR8_S2S_OPERATOR_ID',
+    },
+    s2sBrand: {
+      doc: `GR8 S2S Brand`,
+      format: String,
+      default: '',
+      env: 'GR8_S2S_BRAND',
     },
   },
   translations: {

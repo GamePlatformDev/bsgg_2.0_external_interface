@@ -111,7 +111,9 @@ export default class App {
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
     this.interkassa = new InterkassaComponent(this.rpc, this.betswap, config.get('interkassa'));
     this.mid88 = new Mid88Component(this.rpc, this.betswap);
-    this.gr8 = new GR8Component(this.rpc, this.betswap, {});
+    this.vpay = new VpayComponent(this.rpc, this.betswap);
+    this.authorization = new AuthorizationComponent(this.rabbitmq);
+    this.gr8 = new GR8Component(this.rpc, this.betswap, config.get('gr8'));
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
     this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
     this.mandato = new MandatoComponent(this.rpc, this.betswap);

@@ -1,7 +1,33 @@
+import { InternalAxiosRequestConfig } from 'axios';
+
+export type GR8Config = {
+  kafkaHost: string;
+  kafkaSRHost: string;
+  kafkaUsername: string;
+  kafkaSRUsername: string;
+  kafkaPassword: string;
+  kafkaSRPassword: string;
+  kafkaTopic: string;
+  kafkaClientId: string;
+  kafkaBroker1: string;
+  kafkaBroker2: string;
+  kafkaBroker3: string;
+  s2sHost: string;
+  s2sClientId: string;
+  s2sClientSecret: string;
+  s2sGrantType: string;
+  s2sOperatorId: string;
+  s2sBrand: string;
+};
+
 export type GR8TokenPayload = {
   userId: string;
   currencyCode: string;
 };
+
+export interface ExtentedAxiosRequestConfig extends InternalAxiosRequestConfig {
+  useAuth?: boolean;
+}
 
 export enum GR8ProcessResult {
   OK = 'OK',
