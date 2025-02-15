@@ -95,13 +95,13 @@ export default class App {
       this.rpc,
       this.redis,
     );
-    this.aleaGames = new AleaGamesComponent(
-      config.get('aleaGames'),
-      this.betswap,
-      this.rpc,
-      this.redis,
-    );
-    this.astropay = new AstropayComponent(this.rpc, this.betswap, astropayConfig);
+    // this.aleaGames = new AleaGamesComponent(
+    //   config.get('aleaGames'),
+    //   this.betswap,
+    //   this.rpc,
+    //   this.redis,
+    // );
+    // this.astropay = new AstropayComponent(this.rpc, this.betswap, astropayConfig);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
     this.affilka = new AffilkaComponent(this.rpc);
     this.bitgo = new BitgoComponent(this.betswap, this.rpc, this.currency, this.redis, bitgoConfig);
@@ -111,8 +111,8 @@ export default class App {
     this.paycos = new PaycosComponent(this.rpc, this.betswap);
     this.interkassa = new InterkassaComponent(this.rpc, this.betswap, config.get('interkassa'));
     this.mid88 = new Mid88Component(this.rpc, this.betswap);
-    this.vpay = new VpayComponent(this.rpc, this.betswap);
-    this.authorization = new AuthorizationComponent(this.rabbitmq);
+    // this.vpay = new VpayComponent(this.rpc, this.betswap);
+    // this.authorization = new AuthorizationComponent(this.rabbitmq);
     this.gr8 = new GR8Component(this.rpc, this.betswap, config.get('gr8'));
     this.fingerprint = new FingerprintComponent(this.rpc, config.get('fingerprint'));
     this.kyc = new KYCComponent(this.rabbitmq, this.rpc);
