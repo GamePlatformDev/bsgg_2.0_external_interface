@@ -330,16 +330,46 @@ const config = convict({
       env: 'INTERKASSA_API_KEY',
     },
     visaMcCheckoutId: {
+      doc: 'Visa Mc Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_VISA_MC_CHECKOUT_ID',
+    },
+    visaMcSecret: {
+      doc: 'Visa Mc Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_VISA_MC_SECRET',
+    },
+    visaMcTrustedCheckoutId: {
+      doc: 'Visa Mc Trusted Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_VISA_MC_TRUSTED_CHECKOUT_ID',
+    },
+    visaMcTrustedSecret: {
+      doc: 'Visa Mc Trusted Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_VISA_MC_SECRET',
+    },
+    impsTrustedCheckoutId: {
+      doc: 'Imps Trusted Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_IMPS_TRUSTED_CHECKOUT_ID',
+    },
+    impsTrustedSecret: {
+      doc: 'Imps Trusted Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_IMPS_TRUSTED_SECRET',
+    },
+    checkoutId: {
       doc: 'Checkout Id',
       format: String,
       default: '',
       env: 'INTERKASSA_CHECKOUT_ID',
-    },
-    visaMcTrustedCheckoutId: {
-      doc: 'Trusted Checkout Id',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_TRUSTED_CHECKOUT_ID',
     },
     payoutCheckoutId: {
       doc: 'Trusted Checkout Id',
@@ -389,12 +419,6 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_ONLINE_BANKING_CHECKOUT_ID',
     },
-    impsTrustedCheckoutId: {
-      doc: 'Imps Checkout Id',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_IMPS_TRUSTED_CHECKOUT_ID',
-    },
     purseId: {
       doc: 'Purse Id',
       format: String,
@@ -436,18 +460,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_USER_ID',
-    },
-    visaMcSecret: {
-      doc: 'Secret',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_UNTRUSTED_SECRET',
-    },
-    visaMcTrustedSecret: {
-      doc: 'Trusted Secret',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_TRUSTED_SECRET',
     },
     payoutSecret: {
       doc: 'Payout ecret',
@@ -496,12 +508,6 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_ONLINE_BANKING_SECRET',
-    },
-    impsTrustedSecret: {
-      doc: 'imps trusted secret',
-      format: String,
-      default: '',
-      env: 'INTERKASSA_IMPS_TRUSTED_SECRET',
     },
     interkassaReturnURL: {
       doc: 'Interkassa Return url',
