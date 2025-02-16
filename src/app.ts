@@ -29,7 +29,6 @@ import { TigerGamesComponent, TigerGamesRouter } from '@bsgg/components/tigergam
 import { TranslationsComponent } from '@bsgg/components/translations';
 import { TwitterComponent } from '@bsgg/components/twitter';
 import config, { rmqChannelOptions, rmqConnectionOptions } from '@bsgg/config';
-import { astropayConfig } from '@bsgg/config/astropay';
 import { bitgoConfig } from '@bsgg/config/bitgo';
 import { Logger } from '@bsgg/lib/logger';
 import { fastifySentry } from '@immobiliarelabs/fastify-sentry';
@@ -181,7 +180,6 @@ export default class App {
     this.server.register(SoftswissRouter, { prefix: '/softswiss' });
     this.server.register(TigerGamesRouter, { prefix: '/tigergames' });
     this.server.register(AleaGamesRouter, { prefix: '/aleagames' });
-    this.server.register(AstropayRouter, { prefix: '/astropay' });
     this.server.register(OddinRouter, { prefix: '/oddin' });
     this.server.register(BitgoRouter, { prefix: '/bitgo' });
     this.server.register(BitbloxRouter, { prefix: '/bitblox' });
