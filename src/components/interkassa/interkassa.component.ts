@@ -329,6 +329,9 @@ export class InterkassaComponent {
       cashoutData.method.toLowerCase().includes('bank') && !isOnlineBanking;
 
     if (isINR) {
+      if (cashoutData.method === 'IMPS') {
+        return this.config.impsTrustedPurseId;
+      }
       return this.config.indBankingPurseId;
     } else if (isEUBanking || isEuroBanking) {
       return this.config.sepaPurseId;
