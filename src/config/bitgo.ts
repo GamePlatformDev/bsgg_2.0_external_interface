@@ -15,6 +15,7 @@ type RawWallet = {
   WALLET_ID: string;
   WALLET_PASSPHRASE: string;
   NETWORK: string;
+  LEGACY?: boolean;
 };
 function parseWallet(raw: RawWallet): BitgoWallet {
   return {
@@ -22,6 +23,7 @@ function parseWallet(raw: RawWallet): BitgoWallet {
     coin: raw.COIN,
     network: raw.NETWORK,
     passphrase: raw.WALLET_PASSPHRASE,
+    legacy: raw.LEGACY ?? false,
   };
 }
 
