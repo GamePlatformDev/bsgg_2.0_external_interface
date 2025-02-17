@@ -16,6 +16,7 @@ export type InterkassaConfig = {
   indBankingPurseId: string;
   blikPurseId: string;
   germanyBankingPurseId: string;
+  impsTrustedPurseId: string;
   userId: string;
   visaMcSecret: string;
   visaMcTrustedSecret: string;
