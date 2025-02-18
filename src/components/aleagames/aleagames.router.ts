@@ -237,14 +237,12 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
           const response = await app.aleaGames?.processFreeSpinsRequest(request as any);
           return reply.code(200).send(response);
         } catch (error: any) {
-          console.error(
-            JSON.stringify({
-              message: error.message,
-              stack: error.stack,
-              name: error.name,
-              fullError: error,
-            }),
-          );
+          console.error({
+            message: error.message,
+            stack: error.stack,
+            name: error.name,
+            fullError: error,
+          });
           return reply.code(500).send({
             status: 'ERROR',
             code: 'GENERAL_ERROR',
