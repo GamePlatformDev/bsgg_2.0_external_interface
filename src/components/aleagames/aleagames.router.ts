@@ -234,7 +234,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       });
       if (body.type == 'PROMO_PAYOUT' && body.promoType == 'OPERATOR_FREE_SPIN') {
         try {
-          const response = await app.aleaGames?.processFreeSpinsRequest(request as any);
+          const response = await app.aleaGames?.processFreeSpinsRequest(body as any);
           return reply.code(200).send(response);
         } catch (error: any) {
           console.error({
