@@ -11,11 +11,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { RedisComponent } from '../common/redis';
 import { RpcCommand, RpcComponent } from '../common/rpc';
 import { CreateCasinoSessionInput, CreateCasinoSessionResponse } from '../softswiss';
-import {
-  TigerGamesComponentConfig,
-  TigerGamesComponentInterface,
-  TigerGamesErrorBody,
-} from './tigergames.types';
+import { TigerGamesComponentInterface, TigerGamesErrorBody } from './tigergames.types';
 
 export class TigerGamesComponent implements TigerGamesComponentInterface {
   private readonly logger: Logger;
@@ -114,8 +110,6 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       grant_type: 'password',
     });
 
-    console.log('createCasinoSession data: ', data);
-
     let accessToken = '';
 
     try {
@@ -138,9 +132,6 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     };
-
-    // console.log('gameLaunch');
-    // console.log(input);
 
     const {
       currencyCode,
@@ -182,13 +173,8 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
       }),
     );
 
-    console.log('TigergameLaunch formData ', formData);
-    console.log('TigergameLaunch token ', token);
-    console.log('TigergameLaunch all formData parameters:', formData.toString());
-
     try {
       const response = await axios.post(url, formData, { headers });
-      console.log('TigergameLaunch Response:', response.data);
       return response.data;
     } catch (error: any) {
       console.error('Error launching game:', error.response ? error.response.data : error.message);
@@ -197,8 +183,6 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   }
 
   async processPlayer(request: any): Promise<any> {
-    console.log('processPlayer');
-    console.log(request);
     // const casinoRequest = TigerGamesComponent.convertRequest(request);
     try {
       let game = '';
@@ -219,12 +203,9 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         ...request,
         game,
       });
-      console.log('response');
-      console.log(response);
       return response;
       // return SoftswissComponent.convertResponse(response);
     } catch (err) {
-      console.log(JSON.stringify(err, null, 2));
       return TigerGamesComponent.convertError(err);
     }
   }
@@ -232,7 +213,6 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
   async processPlay(request: any): Promise<any> {
     const casinoRequest = TigerGamesComponent.convertRequest(request);
     try {
-      console.log('processPlay casinoRequest ', JSON.stringify(casinoRequest));
       const game = casinoRequest.gamedetails.provider_name + ':' + casinoRequest.gamedetails.gameid;
 
       // if (casinoRequest.fundtransferrequest.fundinfo.amount == 0) {
@@ -283,11 +263,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         ],
       };
 
-      console.log('processPlay request', casino_request);
-
       const response = await this.betswap.processCasinoRequest(casino_request);
-      console.log('processPlay response');
-      console.log(response);
 
       if (response.balance === undefined) {
         const balanceData = await this.processPlayer({

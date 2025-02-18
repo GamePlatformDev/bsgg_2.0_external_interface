@@ -296,13 +296,28 @@ export class BitgoComponent implements BitgoInterface {
   async checkTransfer(input: CheckTransferInput): Promise<ProcessTransferResponse> {
     const network = this.configMap.networks[input.network];
     if (!network) throw new Error(`Network ${input.network} is not supported`);
-    const wallet = input.type === 'Withdraw' ? network.withdrawWallet : network.depositWallet;
-    if (!wallet) throw new Error(`${input.type} wallet in ${input.network} is not configured`);
-    const transfer = await this.get<BitgoTransfer>(
-      `/${input.coin}/wallet/${wallet.id}/transfer/${input.txid}`,
-    ).catch((err) => {
-      this.logger.warn(`Get transfer error: ${err.message}`);
-    });
+    const walletIds =
+      input.type === 'Withdraw'
+        ? [network.withdrawWallet?.id].filter((id) => id)
+        : Array.from(network.depositWalletsIds);
+    if (!walletIds.length)
+      throw new Error(`${input.type} wallet in ${input.network} is not configured`);
+    let walletIndex = 0;
+    let transfer: BitgoTransfer | null = null;
+    await doWhilst(
+      async () => {
+        const walletId = walletIds[walletIndex];
+        transfer = await this.get<BitgoTransfer>(
+          `/${input.coin}/wallet/${walletId}/transfer/${input.txid}`,
+        ).catch((err) => {
+          this.logger.warn(`Get transfer error (${walletId}): ${err.message}`);
+          return null;
+        });
+        walletIndex++;
+      },
+      async () => !transfer && walletIndex < walletIds.length,
+    );
+
     if (!transfer) return { code: ProcessTransferResult.UnknownTx };
     return this.processTransfer(transfer);
   }
@@ -315,7 +330,7 @@ export class BitgoComponent implements BitgoInterface {
     }
 
     const network = this.configMap.networks[wallet.network];
-    const isDepositWallet = network.depositWallet?.id === wallet.id;
+    const isDepositWallet = network.depositWalletsIds.has(wallet.id);
     const isWithdrawWallet = network.withdrawWallet?.id === wallet.id;
     const rootAddressEntry = transfer.entries.find(({ address }) => address === wallet.rootAddress);
 
