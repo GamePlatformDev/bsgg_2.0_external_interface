@@ -20,9 +20,11 @@ export type SoftswissRequest = {
 };
 
 export type SoftswissFreespinsRequest = {
-  issue_id: string;
+  issue_id?: string;
+  bonus_id?: string;
   status: 'active' | 'expired' | 'played';
   total_amount: number;
+  currency?: string;
 };
 
 export type SoftswissFreespinIssueInput = {
