@@ -50,8 +50,6 @@ const withdrawWallets = parseJsonConfig<RawWallet>(
   config.get('bitgo.withdrawWallets'),
 ).map(parseWallet);
 
-console.log('config:', config.get('bitgo.enabledCoins'));
-
 const enabledCoins = parseJsonConfig<RawNetworkCoins>(
   'bitgo.enabledCoins',
   config.get('bitgo.enabledCoins'),

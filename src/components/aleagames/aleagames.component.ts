@@ -292,7 +292,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     if (lobbyUrl) launchUrl.searchParams.set('lobbyUrl', lobbyUrl);
     if (depositUrl) launchUrl.searchParams.set('depositUrl', depositUrl);
 
-    console.log('Launch URL:', launchUrl.toString());
     return launchUrl.toString();
   }
 
@@ -348,10 +347,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
   public async isBetDeclined(betId: string): Promise<boolean> {
     const data = await this.cache.get(betId);
-    console.log({
-      data,
-      betId,
-    });
     if (data === null || !data) {
       return false;
     }
@@ -361,9 +356,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   public async getUserSession(sessionId: string): Promise<AleaGamesAuthenticateResponse> {
     const sessionString = await this.cache.get(sessionId);
     const session = sessionString ? JSON.parse(sessionString as string) : {};
-    console.log({
-      session,
-    });
     return {
       country: session.country || session.countryCode,
       currency: session.gameCurrencyCode,
@@ -382,13 +374,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       game,
       service: 'aleagames',
     });
-    console.log({
-      response,
-      client_player_id: casinoPlayerId,
-      game,
-      service: 'aleagames',
-      currency,
-    });
+
     return {
       realBalance: parseFloat((response.balance / 100).toFixed(2)) || 0,
       bonusBalance: 0,
@@ -396,14 +382,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   }
 
   async processFreeSpinsRequest(request: any): Promise<any> {
-    console.log('process free spins');
-    console.log({
-      bonus_id: request?.operatorFreeSpin?.bonusId,
-      status: 'played',
-      total_amount: request?.operatorFreeSpin?.amount,
-      currency: request?.operatorFreeSpin?.currency,
-    });
-    console.log(request);
     const data = await this.betswap.processCasinoFreespinsRequest({
       bonus_id: request?.operatorFreeSpin?.bonusId,
       status: 'played',
@@ -460,7 +438,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       if (request.type === 'BET_WIN') {
         // Send BET request first
         const betRequest = createCasinoRequest(CasinoActionType.Bet, request.bet?.amount);
-        console.log('processPlay BET request', betRequest);
         try {
           await this.betswap.processCasinoRequest(betRequest);
         } catch (error) {
@@ -482,27 +459,20 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
         // Then send WIN request
         const winRequest = createCasinoRequest(CasinoActionType.Win, request.win?.amount);
-        console.log('processPlay WIN request', winRequest);
         response = await this.betswap.processCasinoRequest(winRequest);
       } else {
         // Handle single action requests
-        console.log('processPlay request before', action);
         const casinoRequest = createCasinoRequest(action);
-        console.log('processPlay request', casinoRequest);
         response = await this.betswap.processCasinoRequest(casinoRequest);
       }
 
       // const response = await this.betswap.processCasinoRequest(casino_request);
-      console.log('processPlay response');
-      console.log(response);
 
       const balanceData = await this.getPlayerBalance(
         request.player.casinoPlayerId,
         request.currency,
         request.game.id.toString(),
       );
-      console.log('processbalanceData response');
-      console.log(balanceData);
 
       const transactionResponse: AleaGamesTransactionResponse = {
         realBalance: balanceData.realBalance,
@@ -526,16 +496,12 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     } catch (error) {
       const aleaGamesError = error as AleaGamesErrorGeneral;
       console.error('Error processing AleaGames transaction:', (error as Error).message);
-      console.error(error);
-      console.log(JSON.stringify(error, null, 2));
       if (aleaGamesError.details.description === 'Duplicate transaction detected') {
         const balanceData = await this.getPlayerBalance(
           request.player.casinoPlayerId,
           request.currency,
           request.game.id.toString(),
         );
-        console.log('processbalanceData response');
-        console.log(balanceData);
 
         const transactionResponse: AleaGamesTransactionResponse = {
           realBalance: balanceData.realBalance,
@@ -612,18 +578,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       .update(signatureParams + this.secretKey)
       .digest('hex');
 
-    console.log({
-      signatureParams,
-      expectedSignature,
-      receivedSignature,
-    });
     return receivedSignature === `SHA-512=${expectedSignature}`;
   }
 
   async getFreeSpins(data: any): Promise<any> {
-    console.log('get free spins');
-    console.log(data);
-
     try {
       const {
         userId: casinoPlayerId,
@@ -686,11 +644,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         'Content-Type': 'application/json',
       };
 
-      console.log({
-        requestBody: JSON.stringify(requestBody),
-        headers: JSON.stringify(headers),
-      });
-
       // Send the request
       // const response = await fetch(`${this.config.baseUrl}/api/v1/free-spins`, {
       const response = await fetch(`https://bonus-api.aleaplay.com/api/v1/free-spins`, {
@@ -702,9 +655,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       // Process the response
       if (response.status === 201) {
         const responseData: any = await response.json();
-        console.log({
-          responseData,
-        });
         return {
           id: responseData?.id,
           realBalance: 0,
@@ -737,6 +687,5 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
   async cancelFreeSpins(data: any): Promise<any> {
     console.log('cancel free spins');
-    console.log(data);
   }
 }

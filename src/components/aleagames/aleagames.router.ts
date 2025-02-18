@@ -92,7 +92,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       //   });
       // }
       const response = await app.aleaGames?.getUserSession(casinoSessionId);
-      console.log(response);
       return reply.code(200).send(response);
     } catch (error) {
       return reply.code(500).send({
@@ -117,10 +116,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       .replace(/\[/g, '')
       .replace(/\]/g, '');
     try {
-      console.log({
-        query: request.query,
-        providedDigest,
-      });
       if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(500).send({
           status: 'ERROR',
@@ -179,13 +174,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       .replace(/\]/g, '');
 
     try {
-      console.log('aleagames transaction request', body);
-
-      console.log({
-        query: request.query,
-        providedDigest,
-        rawBody: request.rawBody?.toString('utf8'),
-      });
       if (!providedDigest || !providedDigest.startsWith('SHA-512=')) {
         return reply.code(500).send({
           status: 'DENIED',
@@ -228,10 +216,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         });
       }
 
-      console.log({
-        type: body.type,
-        promoType: body.promoType,
-      });
       if (body.type == 'PROMO_PAYOUT' && body.promoType == 'OPERATOR_FREE_SPIN') {
         try {
           const response = await app.aleaGames?.processFreeSpinsRequest(body as any);
@@ -263,10 +247,6 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
 
       const response = await app.aleaGames?.processPlay(body);
-
-      console.log({
-        response,
-      });
 
       return reply.code(200).send(response);
     } catch (error) {

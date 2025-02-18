@@ -18,8 +18,6 @@ const timingSafeCompare = (a: string, b: string): boolean => {
 const authMiddleware = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
   const requestBody = request.body as DepositCallbackPayload;
 
-  console.log('Request body:', requestBody);
-
   const { ik_sign, ...requestParams } = requestBody;
 
   const sortedKeys = Object.keys(requestParams)
