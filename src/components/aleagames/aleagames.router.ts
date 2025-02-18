@@ -228,6 +228,10 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         });
       }
 
+      console.log({
+        type: body.type,
+        promoType: body.promoType,
+      });
       if (body.type == 'PROMO_PAYOUT' && body.promoType == 'OPERATOR_FREE_SPIN') {
         const response = await app.aleaGames?.processFreeSpinsRequest(request as any);
         return reply.code(200).send(response);
@@ -252,7 +256,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       return reply.code(200).send(response);
     } catch (error) {
-      if ((error as AleaGamesErrorGeneral).details.message === 'Insufficient Funds') {
+      if ((error as AleaGamesErrorGeneral).details?.message === 'Insufficient Funds') {
         return reply.code(403).send({
           status: 'DENIED',
           code: 'INSUFFICIENT_FUNDS',
@@ -261,7 +265,7 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
 
       if (
-        (error as AleaGamesErrorGeneral).details.description === 'Casino game id was not passed'
+        (error as AleaGamesErrorGeneral).details?.description === 'Casino game id was not passed'
       ) {
         const isBet = body.type === 'BET' || body.type === 'BET_WIN';
         const errorCode = isBet ? 404 : 500;
