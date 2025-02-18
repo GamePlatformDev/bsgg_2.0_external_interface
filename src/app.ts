@@ -94,12 +94,12 @@ export default class App {
       this.rpc,
       this.redis,
     );
-    // this.aleaGames = new AleaGamesComponent(
-    //   config.get('aleaGames'),
-    //   this.betswap,
-    //   this.rpc,
-    //   this.redis,
-    // );
+    this.aleaGames = new AleaGamesComponent(
+      config.get('aleaGames'),
+      this.betswap,
+      this.rpc,
+      this.redis,
+    );
     // this.astropay = new AstropayComponent(this.rpc, this.betswap, astropayConfig);
     this.oddin = new OddinComponent(this.betswap, this.rpc, config.get('oddin'));
     this.affilka = new AffilkaComponent(this.rpc);
