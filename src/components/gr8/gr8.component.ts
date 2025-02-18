@@ -52,7 +52,6 @@ export class GR8Component {
   }
 
   getToken(payload: GR8TokenPayload) {
-    console.log('get token: ', payload);
     const { userId, currencyCode: defaultCurrency } = payload;
     const convertedCurrency = GR8Component.convertRealCurrencyCode(defaultCurrency);
 
@@ -97,8 +96,6 @@ export class GR8Component {
     };
   }
   async performTransaction(params: GR8PerformTransactionParams, body: GR8PerformTransactionBody) {
-    console.log('perform transaction: ', params);
-
     // const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(params.playerId);
     const { userId, currencyCode } = GR8Component.parsePlayerId(params.playerId);
 
@@ -175,7 +172,6 @@ export class GR8Component {
   }
 
   static convertRealCurrencyAmount(currency, amount, usdAmount) {
-    console.log('convertRealCurrencyAmount: ', currency, amount);
     const currencyMultiplier = {
       ETH: 1000,
       BTC: 1000000,
@@ -200,7 +196,6 @@ export class GR8Component {
   }
 
   static getPlayerId(defaultCurrency, convertedCurrency, userId) {
-    console.log('getPlayerId: ', defaultCurrency, convertedCurrency, userId);
     const keepDefaultCurrencyList = {
       BSGG: true,
       LTC: true,
@@ -209,7 +204,6 @@ export class GR8Component {
     };
     const playerIdCurrency =
       (keepDefaultCurrencyList[defaultCurrency] && defaultCurrency) || convertedCurrency;
-    console.log('playerIdCurrency: ', playerIdCurrency);
     return `bsgg-${playerIdCurrency}-${userId}`;
   }
 }

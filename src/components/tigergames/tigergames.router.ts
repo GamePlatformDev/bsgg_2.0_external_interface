@@ -9,7 +9,7 @@ function authMiddleware(
 ) {
   const { softswiss } = request.server as AppServer;
   const signHeader = request.headers['x-request-sign'];
-  const signature = Array.isArray(signHeader) ? signHeader[0] : (signHeader ?? '');
+  const signature = Array.isArray(signHeader) ? signHeader[0] : signHeader ?? '';
   const signatureValid = softswiss?.checkSignature(request.rawBody as Buffer, signature);
   // if (!signatureValid) {
   //   reply.code(403).send({ code: 403, message: 'Forbidden', description: 'Invalid Signature' });
@@ -27,15 +27,10 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     //   config: { rawBody: true },
     // },
     async (request, reply) => {
-      console.log(request.body);
-      console.log(request.rawBody);
-      console.log(request.rawBody?.toString('utf-8'));
-      console.log(request.headers);
       if (!app.tigerGames) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       const body = request.body;
-      console.log('/tigergames/player', JSON.stringify(body, null, 2));
       //@ts-expect-error
       const { access_token, hashkey, playerdetailsrequest } = body;
       // const response = await app.softswiss.processPlay(body);
@@ -57,35 +52,9 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
       }
 
       const response = await app.tigerGames.processPlayer(playerdetailsrequest);
-      // const response = await app.tigerGames.processPlay(playerdetailsrequest);
-      console.log('tigergames response', response);
-
       if (response.code && response.code !== 200) {
         return reply.code(response.code).send(response);
       }
-
-      console.log('send to tiger');
-      console.log({
-        playerdetailsresponse: {
-          status: {
-            code: 200,
-            status: 'OK',
-            message: 'The request was successfully completed.',
-          },
-          accountid: response.userId,
-          accountname: 'test',
-          username: 'test',
-          email: 'sergey.brezetskiy@gmail.com',
-          balance: parseFloat((response.balance / 100).toFixed(2)) || 0,
-          currencycode: 'USD',
-          country_code: 'UA',
-          firstname: 'test',
-          lastname: 'test',
-          gender: 'male',
-          refreshtoken: playerdetailsrequest.token,
-        },
-      });
-
       // response normally
       reply.code(200).send({
         playerdetailsresponse: {
@@ -115,10 +84,6 @@ export const TigerGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
     '/fund',
     // fund player url
     async (request, reply) => {
-      // console.log(request.body);
-      // console.log(request.rawBody);
-      // console.log(request.rawBody?.toString('utf-8'));
-      // console.log(request.headers);
       if (!app.tigerGames) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }

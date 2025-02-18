@@ -9,7 +9,6 @@ import {
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
-import * as console from 'console';
 
 export class Mid88Component {
   private readonly logger: Logger;
@@ -84,7 +83,6 @@ export class Mid88Component {
         returnUrl: depositData.returnUrl,
       };
 
-      console.log(`Request Desposit Data: ${JSON.stringify(requestData)}`);
       const response = await this.apiClient.post('/api/v1/external/payment/hosted', requestData);
 
       return response.data;

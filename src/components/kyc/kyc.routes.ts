@@ -73,7 +73,6 @@ export const KYCRouter: FastifyPluginAsync = async (app: AppServer) => {
       },
     },
     async (request, reply) => {
-      console.log('Sumsub KYC webhook received:', request.body);
       try {
         const response = await (app.kyc as KYCComponent).handleWebhook(request.body);
         return reply.code(200).send(response);
