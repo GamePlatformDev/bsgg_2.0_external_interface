@@ -34,15 +34,10 @@ export const SoftswissRouter: FastifyPluginAsync = async (app: AppServer) => {
       config: { rawBody: true },
     },
     async (request, reply) => {
-      console.log(request.body);
-      console.log(request.rawBody);
-      console.log(request.rawBody?.toString('utf-8'));
-      console.log(request.headers);
       if (!app.softswiss) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       const body = request.body as SoftswissRequest;
-      console.log('/softswiss/play', JSON.stringify(body, null, 2));
       const response = await app.softswiss.processPlay(body);
       // handle error
       if ((response as SoftswissError).status) {
@@ -65,12 +60,10 @@ export const SoftswissRouter: FastifyPluginAsync = async (app: AppServer) => {
       schema: schema.softswiss.play,
     },
     async (request, reply) => {
-      console.log(request.body);
       if (!app.softswiss) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       const body = request.body as SoftswissRequest;
-      console.log('/softswiss/play', JSON.stringify(body, null, 2));
       const response = await app.softswiss.processPlay(body);
       // handle error
       if ((response as SoftswissError).status) {
@@ -93,12 +86,10 @@ export const SoftswissRouter: FastifyPluginAsync = async (app: AppServer) => {
       schema: schema.softswiss.freespins,
     },
     async (request, reply) => {
-      console.log(request.body);
       if (!app.softswiss) {
         return reply.code(503).send({ message: 'Service Unavailable', code: 503 });
       }
       const body = request.body as SoftswissFreespinsRequest;
-      console.log('/softswiss/freespins', JSON.stringify(body, null, 2));
       const response = await app.softswiss.processFreespinsRequest(body);
       // handle error
       if ((response as SoftswissError).status) {

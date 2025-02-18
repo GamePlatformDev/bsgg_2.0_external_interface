@@ -113,7 +113,6 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       const response = await this.betswap.processCasinoRequest(casinoRequest);
       return SoftswissComponent.convertResponse(response);
     } catch (err) {
-      console.log(JSON.stringify(err, null, 2));
       return SoftswissComponent.convertError(err);
     }
   }
@@ -124,7 +123,6 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     try {
       return await this.betswap.processCasinoFreespinsRequest(request);
     } catch (err) {
-      console.log(JSON.stringify(err, null, 2));
       throw SoftswissComponent.convertError(err);
     }
   }
@@ -240,8 +238,6 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       },
     };
 
-    console.log(payload);
-
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
     const endpoint = isDemo ? '/demo' : '/sessions';
@@ -308,8 +304,6 @@ export class SoftswissComponent implements SoftswissComponentInterface {
       },
     };
 
-    console.log(payload);
-
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
     const endpoint = '/freespins/issue';
@@ -332,7 +326,6 @@ export class SoftswissComponent implements SoftswissComponentInterface {
     this.logger.debug(`Cancel free spins issue ${issueId}`);
     const payload = { casino_id: this.casinoId, issue_id: issueId.toString() };
 
-    console.log(payload);
     const buffer = Buffer.from(JSON.stringify(payload));
     const signature = this.generateSignature(buffer);
     const endpoint = '/freespins/cancel';
