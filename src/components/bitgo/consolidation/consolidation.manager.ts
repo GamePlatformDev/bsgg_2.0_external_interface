@@ -95,6 +95,7 @@ export class ConsolidationManager {
     // throw new Error('Consolidation is in progress. Unable to terminate');
     await this.deleteItem(id);
   }
+
   async initiateConsolidation(wallet: BitgoWallet, coin: BitgoCoin) {
     const id = `${wallet.id}_${coin.id}`;
     const exists = await this.retrieveItem(id);
