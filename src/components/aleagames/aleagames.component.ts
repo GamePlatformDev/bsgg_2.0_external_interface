@@ -404,12 +404,18 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       currency: request?.operatorFreeSpin?.currency,
     });
     console.log(request);
-    return await this.betswap.processCasinoFreespinsRequest({
+    const data = await this.betswap.processCasinoFreespinsRequest({
       bonus_id: request?.operatorFreeSpin?.bonusId,
       status: 'played',
       total_amount: request?.operatorFreeSpin?.amount,
       currency: request?.operatorFreeSpin?.currency,
     });
+    return {
+      id: request.id,
+      realBalance: data.balance,
+      bonusBalance: 0,
+      isAlreadyProcessed: false,
+    };
   }
 
   async processPlay(
