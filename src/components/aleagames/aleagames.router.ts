@@ -233,8 +233,17 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
         promoType: body.promoType,
       });
       if (body.type == 'PROMO_PAYOUT' && body.promoType == 'OPERATOR_FREE_SPIN') {
-        const response = await app.aleaGames?.processFreeSpinsRequest(request as any);
-        return reply.code(200).send(response);
+        try {
+          const response = await app.aleaGames?.processFreeSpinsRequest(request as any);
+          return reply.code(200).send(response);
+        } catch (error) {
+          console.error(JSON.stringify({ error });
+          return reply.code(500).send({
+            status: 'ERROR',
+            code: 'GENERAL_ERROR',
+            message: 'Unable to process free spins',
+          });
+        }
       }
 
       const currency = body.currency;
