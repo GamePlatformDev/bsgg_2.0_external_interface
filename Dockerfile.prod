@@ -1,0 +1,37 @@
+FROM public.ecr.aws/c0w8j6b7/bsgg-alpine-node:20.16.0-alpine AS builder
+WORKDIR /app
+COPY ./package.json ./
+COPY ./yarn.lock ./
+RUN apk update && apk add --no-cache python3 make g++
+RUN yarn install && yarn fix:vulnerabilities
+COPY . .
+
+RUN yarn build
+
+FROM public.ecr.aws/c0w8j6b7/bsgg-alpine-node:20.16.0-alpine
+WORKDIR /app
+
+RUN apk update && apk add --no-cache python3 py3-pip curl && \
+    python3 -m venv /venv && \
+    . /venv/bin/activate && \
+    pip install --upgrade pip && \
+    pip install awscli && \
+    ln -s /venv/bin/aws /usr/local/bin/aws && \
+    curl -Lo vault.zip https://releases.hashicorp.com/vault/1.15.2/vault_1.15.2_linux_amd64.zip && \
+    unzip vault.zip && \
+    mv vault /usr/local/bin && \
+    rm vault.zip
+
+COPY --from=builder /app/ ./
+
+# #prod-vault-script
+COPY prod-hcp-env.sh /app/prod-hcp-env.sh
+RUN chmod +x /app/prod-hcp-env.sh && \
+    mkdir -p /app/keys logs && \
+    chown -R node:node /app && \
+    chmod 755 /app/keys
+
+USER node
+EXPOSE 5000
+
+CMD ["/app/prod-hcp-env.sh"]
