@@ -174,6 +174,15 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     );
 
     try {
+      console.log(JSON.stringify(formData, null, 2));
+      this.logger.debug('Launching game:');
+      this.logger.debug(
+        JSON.stringify({
+          url,
+          formData,
+          headers,
+        }),
+      );
       const response = await axios.post(url, formData, { headers });
       return response.data;
     } catch (error: any) {
