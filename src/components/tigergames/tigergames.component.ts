@@ -113,8 +113,15 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
     let accessToken = '';
 
     try {
+      this.logger.debug(
+        JSON.stringify({
+          url,
+          data,
+        }),
+      );
       const response = await axios.post(url, data, { headers });
       accessToken = response?.data?.access_token;
+      console.log('accessToken', accessToken);
     } catch (error: any) {
       console.error(
         'Error getting access token:',
