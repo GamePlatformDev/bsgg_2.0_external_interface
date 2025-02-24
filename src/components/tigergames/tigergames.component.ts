@@ -120,7 +120,7 @@ export class TigerGamesComponent implements TigerGamesComponentInterface {
         }),
       );
       const response = await axios.post(url, data, { headers });
-      this.logger.debug(JSON.stringify(response.data, null, 2));
+      console.debug(response);
       accessToken = response?.data?.access_token;
       console.log('accessToken', accessToken);
     } catch (error: any) {
