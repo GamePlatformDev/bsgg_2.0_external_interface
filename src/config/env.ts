@@ -581,6 +581,12 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_TRUSTED_IMPS_PURSE_ID',
     },
+    upiTrustedPurseId: {
+      doc: 'Trusted UPI Purse Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_TRUSTED_UPI_PURSE_ID',
+    },
     userId: {
       doc: 'Secret',
       format: String,
