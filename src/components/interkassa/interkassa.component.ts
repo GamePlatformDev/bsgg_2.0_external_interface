@@ -167,7 +167,7 @@ export class InterkassaComponent {
       [InterkassaMethodKey.ONLINE_BANKING]: {
         checkoutId: config.onlineBankingCheckoutId,
         secret: config.onlineBankingSecret,
-        method: 'online banking',
+        method: 'eubanking',
       },
     };
   }
