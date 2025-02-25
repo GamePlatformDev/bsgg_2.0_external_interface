@@ -8,6 +8,7 @@ export type InterkassaConfig = {
   apayGpaySTDCheckoutId: string;
   openBankingCheckoutId: string;
   upiCheckoutId: string;
+  upiTrustedCheckoutId: string;
   impsTrustedCheckoutId: string;
   blikCheckoutId: string;
   onlineBankingCheckoutId: string;
@@ -26,6 +27,7 @@ export type InterkassaConfig = {
   apayGpaySTDSecret: string;
   openBankingSecret: string;
   upiSecret: string;
+  upiTrustedSecret: string;
   impsTrustedSecret: string;
   blikSecret: string;
   onlineBankingSecret: string;
@@ -136,6 +138,7 @@ export enum InterkassaMethodKey {
   APAY_TRUSTED = 'APAY_TRUSTED',
   // INDBANKING = 'IndBanking',
   INDUPI = 'INDUPI',
+  INDUPI_TRUSTED = 'INDUPI_TRUSTED',
   IMPS_TRUSTED = 'IMPS_TRUSTED',
   BLIK = 'BLIK',
   ONLINE_BANKING = 'ONLINE_BANKING',

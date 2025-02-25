@@ -521,6 +521,18 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_UPI_CHECKOUT_ID',
     },
+    upiTrustedCheckoutId: {
+      doc: 'Upi Trusted Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_UPI_TRUSTED_CHECKOUT_ID',
+    },
+    upiTrustedSecret: {
+      doc: 'Upi Trusted Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_UPI_TRUSTED_SECRET',
+    },
     blikCheckoutId: {
       doc: 'Blik Checkout Id',
       format: String,
