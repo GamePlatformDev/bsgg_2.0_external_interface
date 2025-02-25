@@ -337,6 +337,9 @@ export class InterkassaComponent {
       if (cashoutData.method === 'IMPS') {
         return this.config.impsTrustedPurseId;
       }
+      if (cashoutData.method === 'upi') {
+        return this.config.upiTrustedPurseId;
+      }
       return this.config.indBankingPurseId;
     } else if (isEUBanking || isEuroBanking) {
       return this.config.sepaPurseId;
