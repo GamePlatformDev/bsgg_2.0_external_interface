@@ -30,6 +30,7 @@ function parseWallet(raw: RawWallet): BitgoWallet {
 type RawNetworkCoins = {
   network: string;
   coins: RawCoinConfig[];
+  gasTank?: string;
 };
 
 type RawCoinConfig = {
@@ -53,9 +54,10 @@ const withdrawWallets = parseJsonConfig<RawWallet>(
 const enabledCoins = parseJsonConfig<RawNetworkCoins>(
   'bitgo.enabledCoins',
   config.get('bitgo.enabledCoins'),
-).map(({ network, coins }) => ({
+).map(({ network, coins, gasTank }) => ({
   network,
   coins: coins.map(({ code, ...rest }) => ({ ...rest, id: code })),
+  gasTank,
 }));
 
 export const bitgoConfig: BitgoConfig = {
