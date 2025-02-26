@@ -13,6 +13,7 @@ export type BitgoConfig = {
 export type BitgoConfigNetworkCoins = {
   network: string;
   coins: BitgoConfigCoin[];
+  gasTank?: string;
 };
 
 export type BitgoConfigCoin = {
@@ -53,6 +54,7 @@ export type BitgoNetwork = {
   withdrawWallet: BitgoWallet | null;
   depositWalletsIds: Set<string>;
   coins: { [id: string]: BitgoCoin };
+  gasTank: string | null;
 };
 
 export type PubicBitgoNetwork = {
@@ -175,6 +177,7 @@ export enum ProcessTransferResult {
   ZeroAmount = 'ZeroAmount',
   UnknownTx = 'UnknownTx',
   Processed = 'Processed',
+  InternalTx = 'InternalTx',
 }
 
 export type ProcessTransferEntryResponse = {
