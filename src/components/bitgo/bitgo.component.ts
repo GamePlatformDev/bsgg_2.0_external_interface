@@ -338,6 +338,9 @@ export class BitgoComponent implements BitgoInterface {
     const coin = baseCoin.id === transfer.coin ? baseCoin : this.configMap.coins[transfer.coin];
 
     const isFeeEntry = transfer.entries.length === 1 && transfer.coin === baseCoin.id;
+    const isGasTankTransfer = network.gasTank
+      ? transfer.entries.some((entry) => entry.address === network.gasTank)
+      : false;
 
     if (!coin) {
       this.logger.warn('Unsupported token transfer');
@@ -352,6 +355,10 @@ export class BitgoComponent implements BitgoInterface {
 
     if (type === 'receive' && !labeledEntries.length)
       return { code: ProcessTransferResult.MissingDepositAddress };
+
+    if (type === 'receive' && isGasTankTransfer) {
+      return { code: ProcessTransferResult.InternalTx };
+    }
 
     const isSolDeposit = type === 'receive' && wallet.network === 'SOL';
 
@@ -432,13 +439,14 @@ export class BitgoComponent implements BitgoInterface {
     const networksMap: { [id: string]: BitgoNetwork } = {};
     const coinsMap: { [id: string]: BitgoCoin } = {};
 
-    enabledCoins.forEach(({ network, coins }) => {
+    enabledCoins.forEach(({ network, coins, gasTank }) => {
       networksMap[network] = {
         id: network,
         depositWallet: null,
         withdrawWallet: null,
         coins: {},
         depositWalletsIds: new Set<string>(),
+        gasTank: gasTank ?? null,
       };
       coins.forEach((coin) => {
         coin.withdraw = coin.withdraw ?? true;
