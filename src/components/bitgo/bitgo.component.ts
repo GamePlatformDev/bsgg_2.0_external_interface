@@ -342,6 +342,12 @@ export class BitgoComponent implements BitgoInterface {
       ? transfer.entries.some((entry) => entry.address === network.gasTank)
       : false;
 
+    this.logger.debug(`TRANSFER WALLET GAS TANK: ${network.gasTank}`);
+    const addresses = transfer.entries.map((entry) => entry.address);
+    this.logger.debug(
+      `IS GAS TANK ADDRESS ${addresses.includes(network.gasTank ?? '')} / ${isGasTankTransfer}`,
+    );
+
     if (!coin) {
       this.logger.warn('Unsupported token transfer');
       return { code: ProcessTransferResult.UnsupportedCoin };
@@ -357,6 +363,7 @@ export class BitgoComponent implements BitgoInterface {
       return { code: ProcessTransferResult.MissingDepositAddress };
 
     if (type === 'receive' && isGasTankTransfer) {
+      this.logger.info('Gas tank transfer detected. Ignoring transfer');
       return { code: ProcessTransferResult.InternalTx };
     }
 
