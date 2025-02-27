@@ -583,7 +583,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
   async getFreeSpins(data: any): Promise<any> {
     try {
-      console.log(data);
       const {
         userId: casinoPlayerId,
         casinoBonusId = uuidv4().replace(/-/g, ''),
@@ -627,10 +626,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         ...(startAt && { startAt }),
         ...(expireAt && { expireAt }),
       };
-
-      console.log({
-        requestBody,
-      });
 
       // Generate the Digest header
       const signature = crypto
@@ -691,6 +686,47 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
   }
 
   async cancelFreeSpins(data: any): Promise<any> {
-    console.log('cancel free spins');
+    console.log('cancel free spins', data);
+    const { casinoBonusId } = data;
+    try {
+      const signature = crypto
+        .createHash('sha512')
+        .update(casinoBonusId + this.secretKey)
+        .digest('hex');
+
+      const headers = {
+        Authorization: `Bearer ${this.config.bearerToken}`,
+        Digest: `SHA-512=${signature}`,
+        'Alea-CasinoId': this.casinoId,
+        ...(this.config.environmentId && {
+          'Alea-EnvironmentId': this.config.environmentId.toString(),
+        }),
+      };
+
+      // Send the DELETE request
+      const response = await fetch(
+        `https://bonus-api.aleaplay.com/api/v1/free-spins/${casinoBonusId}`,
+        {
+          method: 'DELETE',
+          headers,
+        },
+      );
+
+      // Process the response
+      if (response.status === 204) {
+        console.log(`Free spins with casinoBonusId ${casinoBonusId} successfully cancelled.`);
+        return;
+      }
+
+      // Handle errors
+      const responseData = await response.json() as any;
+      console.error('Error cancelling free spins:', responseData);
+      throw new Error(
+        responseData?.errors?.[0]?.message || `Unexpected response status: ${response.status}`,
+      );
+    } catch (error: any) {
+      console.error('Error in cancelFreeSpins:', error);
+      throw error;
+    }
   }
 }
