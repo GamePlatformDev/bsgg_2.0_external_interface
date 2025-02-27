@@ -590,7 +590,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         // country = 'AM',
         currencies,
         softwareId = 6,
-        level: betLevel = 1,
+        betLevel: level = 1,
         freespinsQuantity: amount,
         gameId = 204,
         startAt,
@@ -617,7 +617,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         country,
         currency: isCurrencySupported ? currencyCode : USD,
         softwareId,
-        level: betLevel,
+        level,
         amount,
         games: [
           {
