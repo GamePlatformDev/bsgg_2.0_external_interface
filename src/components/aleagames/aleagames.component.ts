@@ -583,6 +583,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
   async getFreeSpins(data: any): Promise<any> {
     try {
+      console.log(data);
       const {
         userId: casinoPlayerId,
         casinoBonusId = uuidv4().replace(/-/g, ''),
