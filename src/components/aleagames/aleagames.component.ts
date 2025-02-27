@@ -583,7 +583,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
 
   async getFreeSpins(data: any): Promise<any> {
     try {
-      console.log(data);
       const {
         userId: casinoPlayerId,
         casinoBonusId = uuidv4().replace(/-/g, ''),
@@ -627,10 +626,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         ...(startAt && { startAt }),
         ...(expireAt && { expireAt }),
       };
-
-      console.log({
-        requestBody,
-      });
 
       // Generate the Digest header
       const signature = crypto
