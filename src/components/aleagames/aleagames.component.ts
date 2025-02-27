@@ -627,6 +627,10 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         ...(expireAt && { expireAt }),
       };
 
+      console.log({
+        requestBody,
+      });
+
       // Generate the Digest header
       const signature = crypto
         .createHash('sha512')
