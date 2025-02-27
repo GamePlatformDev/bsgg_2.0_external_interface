@@ -390,7 +390,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     });
     return {
       id: request.id,
-      realBalance: data.balance,
+      realBalance: parseFloat((data.balance / 100).toFixed(2)) || 0,
       bonusBalance: 0,
       isAlreadyProcessed: false,
     };
