@@ -191,7 +191,7 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
         return reply.code(200).send({ success });
       } catch (error) {
         app.log.error(error, `Error crediting bonus for user ${request.body.user_id}`);
-        return reply.code(500).send({ error: 'Internal Server Error' });
+        return reply.code(400).send({ error: 'Error crediting bonus' });
       }
     },
   );
@@ -209,7 +209,7 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
         return reply.code(200).send({ success });
       } catch (error) {
         app.log.error(error, `Error crediting bonus funds for user ${request.body.user_id}`);
-        return reply.code(500).send({ error: 'Internal Server Error' });
+        return reply.code(400).send({ error: 'Error crediting bonus funds' });
       }
     },
   );
@@ -227,7 +227,7 @@ export const FastTrackRouter: FastifyPluginAsync = async (app: AppServer, option
         return reply.code(200).send(bonusList);
       } catch (error) {
         app.log.error(error, 'Error fetching bonus list');
-        return reply.code(500).send({ error: 'Internal Server Error' });
+        return reply.code(400).send({ error: 'Error fetching bonus list' });
       }
     },
   );
