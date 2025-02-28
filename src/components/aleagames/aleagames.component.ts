@@ -627,6 +627,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         ...(expireAt && { expireAt }),
       };
       console.log({
+        currencyCode,
         requestBody,
       });
 
