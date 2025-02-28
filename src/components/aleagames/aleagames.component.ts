@@ -626,6 +626,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         ...(startAt && { startAt }),
         ...(expireAt && { expireAt }),
       };
+      console.log({
+        requestBody,
+      });
 
       // Generate the Digest header
       const signature = crypto
@@ -719,7 +722,7 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       }
 
       // Handle errors
-      const responseData = await response.json() as any;
+      const responseData = (await response.json()) as any;
       console.error('Error cancelling free spins:', responseData);
       throw new Error(
         responseData?.errors?.[0]?.message || `Unexpected response status: ${response.status}`,
