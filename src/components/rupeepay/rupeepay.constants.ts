@@ -1,0 +1,10 @@
+export const RUPEEPAY_SANDBOX_URL = 'https://sandboxwebapi.paygate10.com/api/process/request';
+export const RUPEEPAY_BASE_SANDBOX_URL = 'https://sandboxwebapi.paygate10.com';
+export const RUPEEPAY_PRODUCTION_URL = 'https://restapi.paygate10.com/api/process/request';
+export const RUPEEPAY_BASE_PRODUCTION_URL = 'https://restapi.paygate10.com';
+export const RUPEEPAY_API_REQUEST_PATH = '/api/process/request';
+export const UPI_PAYMENT_METHOD = 'upi';
+export const NETBANKING_PAYMENT_METHOD = 'netbanking';
+export const CARD_PAYMENT_METHOD = 'card';
+export const DEFAULT_USER_CATEGORY = 'default';
+export const VIP_USER_CATEGORY = 'VIP';

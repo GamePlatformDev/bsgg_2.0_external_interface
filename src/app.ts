@@ -35,6 +35,7 @@ import { fastifySentry } from '@immobiliarelabs/fastify-sentry';
 import Fastify from 'fastify';
 import fastifyRawBody from 'fastify-raw-body';
 import { RedisOptions } from 'ioredis';
+import { RupeepayComponent, RupeepayRouter } from './components/rupeepay';
 
 import { AleaGamesComponent, AleaGamesRouter } from './components/aleagames';
 import { BitbloxComponent, BitbloxRouter } from './components/bitblox';
@@ -71,6 +72,7 @@ export default class App {
   private readonly fastTrack: FastTrackComponent;
   private readonly contiant: ContiantComponent;
   private readonly translations: TranslationsComponent;
+  private readonly rupeepay: RupeepayComponent;
 
   constructor() {
     this.server = Fastify({
@@ -123,6 +125,7 @@ export default class App {
       this.betswap,
       config.get('translations'),
     );
+    this.rupeepay = new RupeepayComponent(this.rpc, this.betswap, config.get('rupeepay'));
 
     this.server.addHook('onRequest', async (request, reply) => {
       this.logger.info(`Incoming request: ${request.method} ${request.url}`);
@@ -171,6 +174,7 @@ export default class App {
     this.server.decorate('kyc', this.kyc);
     this.server.decorate('mandato', this.mandato);
     this.server.decorate('fastTrack', this.fastTrack);
+    this.server.decorate('rupeepay', this.rupeepay);
     this.server.decorate('contiant', this.contiant);
     this.server.decorate('translations', this.translations);
   }
@@ -191,6 +195,7 @@ export default class App {
     this.server.register(MandatoRouter, { prefix: '/mandato' });
     this.server.register(FastTrackRouter, { prefix: '/fast-track' });
     this.server.register(ContiantRouter, { prefix: '/contiant' });
+    this.server.register(RupeepayRouter, { prefix: '/rupeepay' })
     this.server.get('/health', (req, reply) => {
       reply.send({ alive: true });
     });
