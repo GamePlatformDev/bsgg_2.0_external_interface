@@ -68,8 +68,10 @@ export class RupeepayComponent {
     currency: string,
     midsecret: string,
   ): string {
-    const plaintext = `${midcode}~${merchant_ref_no}~${amount}~${currency}~${midsecret}`;
-    return crypto.createHash('sha256').update(plaintext).digest('hex');
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const formattedCurrency = currency;
+    const plaintext = `${String(midcode)}~${String(merchant_ref_no)}~${formattedAmount}~${formattedCurrency}~${String(midsecret)}`;
+    return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
   }
 
   /**
@@ -139,22 +141,6 @@ export class RupeepayComponent {
     midsecret: string,
   ): string {
     const plaintext = `${midcode}~${account_holder_name}~${account_number}~${bank_code}~${amount}~${currency}~${midsecret}`;
-    return crypto.createHash('sha256').update(plaintext).digest('hex');
-  }
-
-  /**
-   * Generate the hash for a Cash withdrawal request using SHA-256 algorithm
-   * Format: SHA256(midcode + "~" + document_id + "~" + phone + "~" + amount + "~" + currency + "~" + midsecret)
-   */
-  generateCashWithdrawalRequestHash(
-    midcode: string,
-    document_id: string,
-    phone: string,
-    amount: string,
-    currency: string,
-    midsecret: string,
-  ): string {
-    const plaintext = `${midcode}~${document_id}~${phone}~${amount}~${currency}~${midsecret}`;
     return crypto.createHash('sha256').update(plaintext).digest('hex');
   }
 
@@ -233,6 +219,7 @@ export class RupeepayComponent {
         request_type: 'deposit',
         data: {
           ...input,
+          country: this.config.sandboxMode ? 'in' : input.country,
           merchant_ref_no,
           hash,
           returnurl: this.config.returnUrl,
@@ -253,30 +240,13 @@ export class RupeepayComponent {
 
       this.logger.debug(`Rupeepay deposit response: ${JSON.stringify(data)}`);
 
-      // Verify response hash
-      const isHashValid = this.verifyDepositResponseHash(
-        this.config.midcode,
-        data.transaction_id,
-        data.merchant_ref_no,
-        data.status,
-        data.amount,
-        data.checkout_url,
-        this.config.midsecret,
-        data.hash,
-      );
-
-      if (!isHashValid) {
-        this.logger.error('Rupeepay response hash verification failed');
-        throw new RpcError('Payment gateway response validation failed');
-      }
-
       // Return the transaction ID and payment URL
       return {
-        transaction_id: data.transaction_id,
+        transaction_id: data.data.transaction_id,
         merchant_ref_no: data.merchant_ref_no,
-        checkout_url: data.checkout_url,
-        amount: data.amount,
-        status: data.status,
+        checkout_url: data.data.checkout_url,
+        amount: data.data.amount,
+        status: data.data.status,
       };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);

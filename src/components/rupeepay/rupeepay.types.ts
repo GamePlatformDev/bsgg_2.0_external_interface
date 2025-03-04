@@ -71,7 +71,11 @@ export type RupeepayDepositInput = {
   | { checkout_type: RupeepayCheckoutType.HOSTED }
   | { checkout_type: RupeepayCheckoutType.SEAMLESS; payby: 'upi'; upi_data: RupeepayUpiData }
   | { checkout_type: RupeepayCheckoutType.SEAMLESS; payby: 'card'; card_data: RupeepayCardData }
-  | { checkout_type: RupeepayCheckoutType.SEAMLESS; payby: 'netbanking'; bank_data: RupeepayBankData }
+  | {
+      checkout_type: RupeepayCheckoutType.SEAMLESS;
+      payby: 'netbanking';
+      bank_data: RupeepayBankData;
+    }
 );
 
 export type RupeepayDepositRequestPayload = {
@@ -85,12 +89,15 @@ export type RupeepayDepositRequestPayload = {
 
 export type RupeepayDepositResponse = {
   status: string;
-  message: string;
-  transaction_id: string;
   merchant_ref_no: string;
-  amount: string;
-  checkout_url: string;
-  hash: string;
+  data: {
+    message: string;
+    transaction_id: string;
+    amount: string;
+    checkout_url: string;
+    hash: string;
+    status: string;
+  };
 };
 
 export type RupeepayCallbackPayload = {
@@ -128,7 +135,7 @@ export enum RupeepayWithdrawalPaymentMethod {
   NETBANKING = 'NetBanking',
   BANK_TRANSFER = 'BankTransfer',
   CASH = 'Cash',
-  WALLET = 'Wallet'
+  WALLET = 'Wallet',
 }
 
 export type RupeepayWithdrawalInput = {
