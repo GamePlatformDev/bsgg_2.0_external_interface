@@ -7,6 +7,7 @@ import { GR8Component } from '@bsgg/components/gr8';
 import { InterkassaComponent } from '@bsgg/components/interkassa';
 import { KYCComponent } from '@bsgg/components/kyc/kyc.component';
 import { MandatoComponent } from '@bsgg/components/mandato/mandato.component';
+import { RupeepayComponent } from '@bsgg/components/rupeepay/rupeepay.component';
 import { Mid88Component } from '@bsgg/components/mid88';
 import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
 import { PaycosComponent } from '@bsgg/components/paycos';
@@ -38,4 +39,5 @@ export type AppServer = FastifyInstance & {
   mandato?: MandatoComponent;
   fastTrack?: FastTrackComponent;
   contiant?: ContiantComponent;
+  rupeepay?: RupeepayComponent;
 };

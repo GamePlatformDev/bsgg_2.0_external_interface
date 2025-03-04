@@ -816,6 +816,56 @@ const config = convict({
       env: 'MANDATO_TEST',
     },
   },
+  rupeepay: {
+    midcode: {
+      doc: 'Rupeepay Midcode',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_MIDCODE',
+    },
+    midsecret: {
+      doc: 'Rupeepay Midsecret',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_MIDSECRET',
+    },
+    baseURL: {
+      doc: 'Rupeepay baseURL',
+      format: String,
+      default: 'https://restapi.paygate10.com',
+      env: 'RUPEEPAY_BASE_URL',
+    },
+    testBaseURL: {
+      doc: 'Rupeepay test baseURL',
+      format: String,
+      default: 'https://sandboxwebapi.paygate10.com',
+      env: 'RUPEEPAY_TEST_BASE_URL',
+    },
+    payinCallbackUrl: {
+      doc: 'Rupeepay payin callback url',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_PAYIN_CALLBACK_URL',
+    },
+    payoutCallbackUrl: {
+      doc: 'Rupeepay payout callback url',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_PAYOUT_CALLBACK_URL',
+    },
+    returnUrl: {
+      doc: 'Rupeepay return url',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_RETURN_URL',
+    },
+    sandboxMode: {
+      doc: 'Rupeepay sandbox mode',
+      format: Boolean,
+      default: true,
+      env: 'RUPEEPAY_SANDBOX_MODE',
+    },
+  },
   contiant: {
     clientId: {
       doc: 'Contiant Client ID',
