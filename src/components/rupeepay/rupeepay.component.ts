@@ -219,10 +219,11 @@ export class RupeepayComponent {
         request_type: 'deposit',
         data: {
           ...input,
+          midcode: this.config.midcode,
           country: this.config.sandboxMode ? 'in' : input.country,
           merchant_ref_no,
           hash,
-          returnurl: this.config.returnUrl,
+          return_url: this.config.returnUrl,
           notification_url: this.config.payinCallbackUrl,
         },
       };

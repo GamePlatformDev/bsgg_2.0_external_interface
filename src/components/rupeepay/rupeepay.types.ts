@@ -81,8 +81,9 @@ export type RupeepayDepositInput = {
 export type RupeepayDepositRequestPayload = {
   request_type: string;
   data: RupeepayDepositInput & {
+    midcode: string;
     hash: string;
-    returnurl: string;
+    return_url: string;
     notification_url: string;
   };
 };
