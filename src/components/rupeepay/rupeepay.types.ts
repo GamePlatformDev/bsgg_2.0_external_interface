@@ -102,13 +102,22 @@ export type RupeepayDepositResponse = {
 };
 
 export type RupeepayCallbackPayload = {
-  status: string;
-  transaction_id: string;
-  merchant_ref_no: string;
-  amount: string;
-  hash: string;
-  payment_method?: string;
-  payment_currency?: string;
+  sid: string; // Mid code
+  txid: string; // Transaction id
+  amount: string; // Transaction amount
+  status: string; // Transaction status (APPROVED / DECLINED / PENDING)
+  currency: string; // Currency
+  Ref1: string; // Custom value (merchant_ref_no)
+  message: string; // Response message
+  hash: string; // Sha256(midcode+txid+amt+midsecret)
+  payby?: string; // NB or UPI or Blank (if we did not get from bank)
+  vpa?: string; // VPA/ UPI ID used (if the payment method utilized has UPI)
+
+  // Adding backward compatibility fields
+  transaction_id?: string; // Legacy field (same as txid)
+  merchant_ref_no?: string; // Legacy field (same as Ref1)
+  payment_method?: string; // Legacy field (similar to payby)
+  payment_currency?: string; // Legacy field (same as currency)
   customer_email?: string;
   custom_field_1?: string;
   custom_field_2?: string;
@@ -124,6 +133,7 @@ export type RupeepayDepositRpcPayload = {
   paymentCurrency?: string;
   amount: string;
   merchantRefNo: string;
+  vpa?: string; // VPA/UPI ID used for UPI payments
 };
 
 export type RupeepayDepositRpcResponse = {

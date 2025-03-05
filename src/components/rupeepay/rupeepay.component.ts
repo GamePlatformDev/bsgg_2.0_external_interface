@@ -88,7 +88,8 @@ export class RupeepayComponent {
     midsecret: string,
     receivedHash: string,
   ): boolean {
-    const plaintext = `${midcode}~${transaction_id}~${merchant_ref_no}~${status}~${amount}~${checkout_url}~${midsecret}`;
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const plaintext = `${midcode}~${transaction_id}~${merchant_ref_no}~${status}~${formattedAmount}~${checkout_url}~${midsecret}`;
     const calculatedHash = crypto.createHash('sha256').update(plaintext).digest('hex');
     return calculatedHash === receivedHash;
   }
@@ -104,7 +105,8 @@ export class RupeepayComponent {
     midsecret: string,
     receivedHash: string,
   ): boolean {
-    const plaintext = `${midcode}${transaction_id}${amount}${midsecret}`;
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const plaintext = `${String(midcode)}${String(transaction_id)}${formattedAmount}${String(midsecret)}`;
     const calculatedHash = crypto.createHash('sha256').update(plaintext).digest('hex');
     return calculatedHash === receivedHash;
   }
@@ -400,15 +402,24 @@ export class RupeepayComponent {
 
   /**
    * Process a payment callback from Rupeepay
+   * Handling both new field names (sid, txid, Ref1, etc.) and legacy field names (transaction_id, merchant_ref_no, etc.)
    */
   async processPaymentCallback(payload: any): Promise<RupeepayDepositRpcResponse> {
     try {
       this.logger.debug(`Processing Rupeepay callback: ${JSON.stringify(payload)}`);
 
+      // Get transaction ID from either new or legacy field
+      const transactionId = payload.txid || payload.transaction_id;
+
+      if (!transactionId) {
+        this.logger.error('Missing transaction ID in callback request');
+        throw new Error('Missing transaction ID');
+      }
+
       // Verify callback hash
       const isHashValid = this.verifyCallbackHash(
         this.config.midcode,
-        payload.transaction_id,
+        transactionId,
         payload.amount,
         this.config.midsecret,
         payload.hash,
@@ -419,14 +430,21 @@ export class RupeepayComponent {
         throw new Error('Callback validation failed');
       }
 
+      // Map payload fields from either new or legacy names
+      const merchantRefNo = payload.Ref1 || payload.merchant_ref_no;
+      const paymentMethod = payload.payby || payload.payment_method;
+      const paymentCurrency = payload.currency || payload.payment_currency;
+
       // Create response payload for internal systems
       const data: RupeepayDepositRpcPayload = {
-        txId: payload.transaction_id,
+        txId: transactionId,
         status: payload.status,
-        paymentMethod: payload.payment_method,
-        paymentCurrency: payload.payment_currency,
+        paymentMethod: paymentMethod,
+        paymentCurrency: paymentCurrency,
         amount: payload.amount,
-        merchantRefNo: payload.merchant_ref_no,
+        merchantRefNo: merchantRefNo,
+        // If vpa field is present (UPI payments), include it
+        ...(payload.vpa ? { vpa: payload.vpa } : {}),
       };
 
       const response = await this.betswap.processRupeepayDeposit<RupeepayDepositRpcResponse>(data);

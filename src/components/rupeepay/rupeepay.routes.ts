@@ -14,10 +14,19 @@ const verifySignatureMiddleware =
       const requestBody = request.body as RupeepayCallbackPayload;
       const rupeepayConfig = config.get('rupeepay');
 
+      // Get transaction ID from either new or legacy field
+      const transactionId = requestBody.txid || requestBody.transaction_id;
+
+      if (!transactionId) {
+        console.log('Rupeepay error - Missing transaction ID');
+        reply.code(200).send({ status: 'ok' });
+        throw new Error('Missing transaction ID in callback request');
+      }
+
       // Verify the hash
       const isValid = rupeepay.verifyCallbackHash(
         rupeepayConfig.midcode,
-        requestBody.transaction_id,
+        transactionId,
         requestBody.amount,
         rupeepayConfig.midsecret,
         requestBody.hash,
@@ -41,16 +50,27 @@ const verifySignatureMiddleware =
 
 /**
  * Schema for the callback endpoint
+ * Following documentation from 4.1.4 Callback – Postback Parameter (POST)
  */
 const callbackSchema = {
   body: {
     type: 'object',
     properties: {
-      status: { type: 'string' },
+      // New documented fields
+      sid: { type: 'string' }, // Mid code
+      txid: { type: 'string' }, // Transaction id
+      amount: { type: 'string' }, // Transaction amount
+      status: { type: 'string' }, // Transaction status (APPROVED / DECLINED / PENDING)
+      currency: { type: 'string' }, // Currency
+      Ref1: { type: 'string' }, // Custom value
+      message: { type: 'string' }, // Response message
+      hash: { type: 'string' }, // Sha256(midcode+txid+amt+midsecret)
+      payby: { type: 'string' }, // NB or UPI or Blank
+      vpa: { type: 'string' }, // VPA/UPI ID used
+
+      // Legacy fields for backward compatibility
       transaction_id: { type: 'string' },
       merchant_ref_no: { type: 'string' },
-      amount: { type: 'string' },
-      hash: { type: 'string' },
       payment_method: { type: 'string' },
       payment_currency: { type: 'string' },
       customer_email: { type: 'string' },
@@ -60,7 +80,11 @@ const callbackSchema = {
       custom_field_4: { type: 'string' },
       custom_field_5: { type: 'string' },
     },
-    required: ['status', 'transaction_id', 'merchant_ref_no', 'amount', 'hash'],
+    // Accept either new field names or legacy field names
+    anyOf: [
+      { required: ['sid', 'txid', 'amount', 'status', 'hash'] },
+      { required: ['status', 'transaction_id', 'merchant_ref_no', 'amount', 'hash'] },
+    ],
   },
   headers: {
     type: 'object',
