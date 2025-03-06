@@ -11,7 +11,6 @@ import {
   RupeepayDepositRpcResponse,
   RupeepayWithdrawalCallbackPayload,
   RupeepayWithdrawalInput,
-  RupeepayWithdrawalPaymentMethod,
   RupeepayWithdrawalRequestPayload,
   RupeepayWithdrawalResponse,
   RupeepayWithdrawalRpcPayload,
@@ -128,40 +127,6 @@ export class RupeepayComponent {
   }
 
   /**
-   * Generate the hash for a BankTransfer withdrawal request using SHA-256 algorithm
-   * Format: SHA256(midcode + "~" + account_holder_name + "~" + account_number + "~" + bank_code + "~" + amount + "~" + currency + "~" + midsecret)
-   */
-  generateBankTransferWithdrawalRequestHash(
-    midcode: string,
-    account_holder_name: string,
-    account_number: string,
-    bank_code: string,
-    amount: string,
-    currency: string,
-    midsecret: string,
-  ): string {
-    const plaintext = `${midcode}~${account_holder_name}~${account_number}~${bank_code}~${amount}~${currency}~${midsecret}`;
-    return crypto.createHash('sha256').update(plaintext).digest('hex');
-  }
-
-  /**
-   * Generate the hash for a Wallet withdrawal request using SHA-256 algorithm
-   * Format: SHA256(midcode + "~" + merchant_ref_no + "~" + phone + "~" + city + "~" + amount + "~" + currency + "~" + midsecret)
-   */
-  generateWalletWithdrawalRequestHash(
-    midcode: string,
-    merchant_ref_no: string,
-    phone: string,
-    city: string,
-    amount: string,
-    currency: string,
-    midsecret: string,
-  ): string {
-    const plaintext = `${midcode}~${merchant_ref_no}~${phone}~${city}~${amount}~${currency}~${midsecret}`;
-    return crypto.createHash('sha256').update(plaintext).digest('hex');
-  }
-
-  /**
    * Verify the withdrawal response hash
    * Format: SHA256(midcode + "~" + transaction_id + "~" + merchant_ref_no + "~" + status + "~" + amount + "~" + midsecret)
    */
@@ -174,8 +139,9 @@ export class RupeepayComponent {
     midsecret: string,
     receivedHash: string,
   ): boolean {
-    const plaintext = `${midcode}~${transaction_id}~${merchant_ref_no}~${status}~${amount}~${midsecret}`;
-    const computedHash = crypto.createHash('sha256').update(plaintext).digest('hex');
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const plaintext = `${String(midcode)}~${String(transaction_id)}~${String(merchant_ref_no)}~${String(status)}~${formattedAmount}~${String(midsecret)}`;
+    const computedHash = crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
     return computedHash === receivedHash;
   }
 
@@ -192,8 +158,11 @@ export class RupeepayComponent {
   ): boolean {
     // Ensure amount has 2 decimal places
     const formattedAmount = parseFloat(amount).toFixed(2);
-    const plaintext = `${key}${payoutid}${formattedAmount}${midsecret}`;
-    const computedHash = crypto.createHash('sha256').update(plaintext).digest('hex');
+    const plaintext = `${String(key)}${String(payoutid)}${formattedAmount}${String(midsecret)}`;
+    const computedHash = crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
+    this.logger.debug(
+      `Verifying withdrawal callback hash: ${plaintext} => ${computedHash} === ${receivedHash}`,
+    );
     return computedHash === receivedHash;
   }
 
@@ -274,60 +243,22 @@ export class RupeepayComponent {
         throw new Error('Currency is required');
       }
 
-      if (!input.merchant_ref_no) {
-        throw new Error('Merchant reference number is required');
+      // Validate NetBanking required fields
+      if (!input.bank_name) {
+        throw new Error('Bank name is required for NetBanking withdrawals');
       }
 
-      // Generate the appropriate hash based on payment method
-      let hash: string;
-
-      switch (input.payby) {
-        case RupeepayWithdrawalPaymentMethod.NETBANKING:
-          if (!input.bank_name) {
-            throw new Error('Bank name is required for NetBanking withdrawals');
-          }
-          hash = this.generateNetBankingWithdrawalRequestHash(
-            this.config.midcode,
-            input.account_holder_name,
-            input.account_number,
-            input.bank_code,
-            input.amount,
-            input.currency.toLowerCase(),
-            input.bank_name,
-            this.config.midsecret,
-          );
-          break;
-
-        case RupeepayWithdrawalPaymentMethod.BANK_TRANSFER:
-          hash = this.generateBankTransferWithdrawalRequestHash(
-            this.config.midcode,
-            input.account_holder_name,
-            input.account_number,
-            input.bank_code,
-            input.amount,
-            input.currency.toLowerCase(),
-            this.config.midsecret,
-          );
-          break;
-
-        case RupeepayWithdrawalPaymentMethod.WALLET:
-          if (!input.city) {
-            throw new Error('City is required for Wallet withdrawals');
-          }
-          hash = this.generateWalletWithdrawalRequestHash(
-            this.config.midcode,
-            input.merchant_ref_no,
-            input.phone,
-            input.city,
-            input.amount,
-            input.currency.toLowerCase(),
-            this.config.midsecret,
-          );
-          break;
-
-        default:
-          throw new Error(`Unsupported payment method: ${input.payby}`);
-      }
+      // Generate the hash for NetBanking withdrawal
+      const hash = this.generateNetBankingWithdrawalRequestHash(
+        this.config.payoutMidcode,
+        input.account_holder_name,
+        input.account_number,
+        input.bank_code,
+        input.amount,
+        input.currency.toLowerCase(),
+        input.bank_name,
+        this.config.payoutMidsecret,
+      );
 
       // Prepare the withdrawal request payload
       const payload: RupeepayWithdrawalRequestPayload = {
@@ -337,7 +268,6 @@ export class RupeepayComponent {
           hash,
           midcode: this.config.midcode,
           notification_url: this.config.payoutCallbackUrl,
-          // Convert currency to lowercase as per API requirements
           currency: input.currency.toLowerCase(),
         },
       };
@@ -441,18 +371,32 @@ export class RupeepayComponent {
 
   /**
    * Process a withdrawal callback from Rupeepay
+   * Following the success response format from API documentation section 4.2.4
    */
   async processWithdrawalCallback(payload: RupeepayWithdrawalCallbackPayload): Promise<void> {
     try {
       this.logger.debug(`Processing Rupeepay withdrawal callback: ${JSON.stringify(payload)}`);
 
-      // Verify the callback hash
-      const isHashValid = this.verifyWithdrawalCallbackHash(
-        payload.key,
-        payload.payoutid,
-        payload.amount,
-        this.config.midsecret,
-        payload.hash,
+      if (!payload.success || !payload.data) {
+        this.logger.warn('Invalid withdrawal callback payload format');
+        throw new Error('Invalid withdrawal callback payload format');
+      }
+
+      // Verify the hash in the data object
+      const transactionId = payload.data.transaction_id;
+      const merchantRefNo = payload.data.merchant_ref_no;
+      const amount = String(payload.data.amount);
+      const status = payload.data.status;
+      const hash = payload.data.hash;
+
+      const isHashValid = this.verifyWithdrawalResponseHash(
+        this.config.payoutMidcode,
+        transactionId,
+        merchantRefNo,
+        status,
+        amount,
+        this.config.payoutMidsecret,
+        hash,
       );
 
       if (!isHashValid) {
@@ -460,10 +404,21 @@ export class RupeepayComponent {
         throw new Error('Hash verification failed');
       }
 
+      // Map the withdrawal response to a standardized format
+      const withdrawalData = {
+        txId: transactionId,
+        merchantRefNo: merchantRefNo,
+        amount: amount,
+        status: status,
+        message: payload.data.message,
+        utrNumber: payload.data.custom_field_1, // UTR number may be stored in custom fields
+        payoutType: payload.data.payout_type,
+      };
+
       try {
-        this.logger.debug(`data: ${JSON.stringify(payload)}`);
+        this.logger.debug(`Processing withdrawal data: ${JSON.stringify(withdrawalData)}`);
         await this.betswap
-          .processRupeepayWithdrawal<unknown>(payload)
+          .processRupeepayWithdrawal<unknown>(withdrawalData)
           .catch((err) =>
             this.logger.error(
               `Error in processRupeepayWithdrawal: ${err instanceof Error ? err.message : JSON.stringify(err)}`,
