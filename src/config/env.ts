@@ -823,11 +823,23 @@ const config = convict({
       default: '',
       env: 'RUPEEPAY_MIDCODE',
     },
+    payoutMidcode: {
+      doc: 'Rupeepay Payout Midcode',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_PAYOUT_MIDCODE',
+    },
     midsecret: {
       doc: 'Rupeepay Midsecret',
       format: String,
       default: '',
       env: 'RUPEEPAY_MIDSECRET',
+    },
+    payoutMidsecret: {
+      doc: 'Rupeepay Payout Midsecret',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_PAYOUT_MIDSECRET',
     },
     baseURL: {
       doc: 'Rupeepay baseURL',
