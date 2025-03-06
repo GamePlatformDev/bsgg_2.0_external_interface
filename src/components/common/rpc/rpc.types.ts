@@ -96,7 +96,7 @@ export enum RpcCommand {
 
   //Rupeepay
   CreateRupeepayDeposit = 'CreateRupeepayDeposit',
-  CreateRupeepayWithdrawal = 'CreateRupeepayWithdrawal',
+  RequestRupeepayCashout = 'RequestRupeepayCashout',
 
   // Translations
   GenerateTranslationsUsingChatGPT = 'GenerateTranslationsUsingChatGPT',

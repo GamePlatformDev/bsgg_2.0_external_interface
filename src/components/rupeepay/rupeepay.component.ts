@@ -37,7 +37,7 @@ export class RupeepayComponent {
     rpc.registerHandler(RpcCommand.CreateRupeepayDeposit, (data) =>
       this.createDepositRequest(data as RupeepayDepositInput),
     );
-    rpc.registerHandler(RpcCommand.CreateRupeepayWithdrawal, (data) =>
+    rpc.registerHandler(RpcCommand.RequestRupeepayCashout, (data) =>
       this.createWithdrawalRequest(data as RupeepayWithdrawalInput),
     );
 
@@ -332,7 +332,6 @@ export class RupeepayComponent {
 
   /**
    * Process a payment callback from Rupeepay
-   * Handling both new field names (sid, txid, Ref1, etc.) and legacy field names (transaction_id, merchant_ref_no, etc.)
    */
   async processPaymentCallback(payload: any): Promise<RupeepayDepositRpcResponse> {
     try {
@@ -389,32 +388,26 @@ export class RupeepayComponent {
 
   /**
    * Process a withdrawal callback from Rupeepay
-   * Following the success response format from API documentation section 4.2.4
+   * Format: POST with application/x-www-form-urlencoded content type
+   * Following section 4.2.3 Callback Parameters for Withdrawal/Payout
    */
   async processWithdrawalCallback(payload: RupeepayWithdrawalCallbackPayload): Promise<void> {
     try {
       this.logger.debug(`Processing Rupeepay withdrawal callback: ${JSON.stringify(payload)}`);
 
-      if (!payload.success || !payload.data) {
-        this.logger.warn('Invalid withdrawal callback payload format');
-        throw new Error('Invalid withdrawal callback payload format');
+      // Verify required fields according to section 4.2.3
+      if (!payload.key || !payload.payoutid || !payload.reference1 || !payload.amount || !payload.status || !payload.hash) {
+        this.logger.warn('Missing required fields in withdrawal callback payload');
+        throw new Error('Missing required fields in withdrawal callback payload');
       }
 
-      // Verify the hash in the data object
-      const transactionId = payload.data.transaction_id;
-      const merchantRefNo = payload.data.merchant_ref_no;
-      const amount = String(payload.data.amount);
-      const status = payload.data.status;
-      const hash = payload.data.hash;
-
-      const isHashValid = this.verifyWithdrawalResponseHash(
-        this.config.payoutMidcode,
-        transactionId,
-        merchantRefNo,
-        status,
-        amount,
+      // Verify the callback hash
+      const isHashValid = this.verifyWithdrawalCallbackHash(
+        payload.key,
+        payload.payoutid,
+        payload.amount,
         this.config.payoutMidsecret,
-        hash,
+        payload.hash,
       );
 
       if (!isHashValid) {
@@ -424,13 +417,13 @@ export class RupeepayComponent {
 
       // Map the withdrawal response to a standardized format
       const withdrawalData = {
-        txId: transactionId,
-        merchantRefNo: merchantRefNo,
-        amount: amount,
-        status: status,
-        message: payload.data.message,
-        utrNumber: payload.data.custom_field_1, // UTR number may be stored in custom fields
-        payoutType: payload.data.payout_type,
+        txId: payload.payoutid,
+        merchantRefNo: payload.reference1,
+        amount: payload.amount,
+        status: payload.status,
+        message: payload.remark,
+        utrNumber: payload.utrnumber,
+        payoutType: payload.payoutby,
       };
 
       try {

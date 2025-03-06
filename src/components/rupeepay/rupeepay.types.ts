@@ -216,28 +216,15 @@ export type RupeepayWithdrawalResponse = {
 };
 
 export type RupeepayWithdrawalCallbackPayload = {
-  success: boolean;
-  midcode: string;
-  request_type: string;
-  merchant_ref_no: string;
-  error: { errorcode: string; errormessage: string }[] | null;
-  data: {
-    transaction_id: string;
-    merchant_ref_no: string;
-    amount: string | number;
-    currency: string;
-    country: string;
-    status: string;
-    hash: string;
-    payout_type: string;
-    message: string;
-    transaction_date: string;
-    custom_field_1?: string;
-    custom_field_2?: string;
-    custom_field_3?: string;
-    custom_field_4?: string;
-    custom_field_5?: string;
-  };
+  key: string; // MID code
+  payoutid: string; // Payout Transaction id
+  reference1: string; // Payout merchant reference ID
+  amount: string; // Payout amount
+  status: string; // Payout Status: APPROVED, DECLINED, PENDING, IN-PROCESS
+  remark: string; // Payout remark message
+  hash: string; // Sha256 (key + payoutid + amount (with 2 decimal points) + midsecret)
+  payoutby: string; // Batch or Instant
+  utrnumber?: string; // The unique transaction reference
 };
 
 export type RupeepayWithdrawalRpcPayload = {
