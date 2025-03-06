@@ -87,7 +87,8 @@ export class RupeepayComponent {
     midsecret: string,
     receivedHash: string,
   ): boolean {
-    const plaintext = `${midcode}~${transaction_id}~${merchant_ref_no}~${status}~${amount}~${checkout_url}~${midsecret}`;
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const plaintext = `${midcode}~${transaction_id}~${merchant_ref_no}~${status}~${formattedAmount}~${checkout_url}~${midsecret}`;
     const calculatedHash = crypto.createHash('sha256').update(plaintext).digest('hex');
     return calculatedHash === receivedHash;
   }
@@ -103,7 +104,8 @@ export class RupeepayComponent {
     midsecret: string,
     receivedHash: string,
   ): boolean {
-    const plaintext = `${midcode}${transaction_id}${amount}${midsecret}`;
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const plaintext = `${String(midcode)}${String(transaction_id)}${formattedAmount}${String(midsecret)}`;
     const calculatedHash = crypto.createHash('sha256').update(plaintext).digest('hex');
     return calculatedHash === receivedHash;
   }
@@ -122,8 +124,10 @@ export class RupeepayComponent {
     bank_name: string,
     midsecret: string,
   ): string {
-    const plaintext = `${midcode}~${account_holder_name}~${account_number}~${bank_code}~${amount}~${currency}~${bank_name}~${midsecret}`;
-    return crypto.createHash('sha256').update(plaintext).digest('hex');
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const plaintext = `${midcode}~${account_holder_name}~${account_number}~${bank_code}~${formattedAmount}~${currency}~${bank_name}~${midsecret}`;
+    console.log('Plain text', plaintext);
+    return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
   }
 
   /**
@@ -234,20 +238,6 @@ export class RupeepayComponent {
     try {
       this.logger.debug(`Creating Rupeepay withdrawal request: ${JSON.stringify(input)}`);
 
-      // Validate the withdrawal request
-      if (!input.amount || parseFloat(input.amount) <= 0) {
-        throw new Error('Invalid amount');
-      }
-
-      if (!input.currency) {
-        throw new Error('Currency is required');
-      }
-
-      // Validate NetBanking required fields
-      if (!input.bank_name) {
-        throw new Error('Bank name is required for NetBanking withdrawals');
-      }
-
       // Generate the hash for NetBanking withdrawal
       const hash = this.generateNetBankingWithdrawalRequestHash(
         this.config.payoutMidcode,
@@ -255,8 +245,8 @@ export class RupeepayComponent {
         input.account_number,
         input.bank_code,
         input.amount,
-        input.currency.toLowerCase(),
-        input.bank_name,
+        input.currency,
+        input.bank_name ?? '',
         this.config.payoutMidsecret,
       );
 
@@ -266,11 +256,15 @@ export class RupeepayComponent {
         data: {
           ...input,
           hash,
-          midcode: this.config.midcode,
+          midcode: this.config.payoutMidcode,
           notification_url: this.config.payoutCallbackUrl,
           currency: input.currency.toLowerCase(),
+          country: 'in',
         },
       };
+
+      this.logger.debug(`Creating Rupeepay withdrawal request: ${JSON.stringify(input)}`);
+      this.logger.debug(`Creating Rupeepay withdrawal request payload: ${JSON.stringify(payload)}`);
 
       // Send the withdrawal request to Rupeepay with dynamic path
       const response = await this.apiClient.post<RupeepayWithdrawalResponse>(
@@ -335,10 +329,18 @@ export class RupeepayComponent {
     try {
       this.logger.debug(`Processing Rupeepay callback: ${JSON.stringify(payload)}`);
 
+      // Get transaction ID from either new or legacy field
+      const transactionId = payload.txid || payload.transaction_id;
+
+      if (!transactionId) {
+        this.logger.error('Missing transaction ID in callback request');
+        throw new Error('Missing transaction ID');
+      }
+
       // Verify callback hash
       const isHashValid = this.verifyCallbackHash(
         this.config.midcode,
-        payload.transaction_id,
+        transactionId,
         payload.amount,
         this.config.midsecret,
         payload.hash,
@@ -349,14 +351,21 @@ export class RupeepayComponent {
         throw new Error('Callback validation failed');
       }
 
+      // Map payload fields from either new or legacy names
+      const merchantRefNo = payload.Ref1 || payload.merchant_ref_no;
+      const paymentMethod = payload.payby || payload.payment_method;
+      const paymentCurrency = payload.currency || payload.payment_currency;
+
       // Create response payload for internal systems
       const data: RupeepayDepositRpcPayload = {
-        txId: payload.transaction_id,
+        txId: transactionId,
         status: payload.status,
-        paymentMethod: payload.payment_method,
-        paymentCurrency: payload.payment_currency,
+        paymentMethod: paymentMethod,
+        paymentCurrency: paymentCurrency,
         amount: payload.amount,
-        merchantRefNo: payload.merchant_ref_no,
+        merchantRefNo: merchantRefNo,
+        // If vpa field is present (UPI payments), include it
+        ...(payload.vpa ? { vpa: payload.vpa } : {}),
       };
 
       const response = await this.betswap.processRupeepayDeposit<RupeepayDepositRpcResponse>(data);
@@ -379,7 +388,14 @@ export class RupeepayComponent {
       this.logger.debug(`Processing Rupeepay withdrawal callback: ${JSON.stringify(payload)}`);
 
       // Verify required fields according to section 4.2.3
-      if (!payload.key || !payload.payoutid || !payload.reference1 || !payload.amount || !payload.status || !payload.hash) {
+      if (
+        !payload.key ||
+        !payload.payoutid ||
+        !payload.reference1 ||
+        !payload.amount ||
+        !payload.status ||
+        !payload.hash
+      ) {
         this.logger.warn('Missing required fields in withdrawal callback payload');
         throw new Error('Missing required fields in withdrawal callback payload');
       }
