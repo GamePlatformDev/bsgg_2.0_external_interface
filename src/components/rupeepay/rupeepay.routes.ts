@@ -53,7 +53,7 @@ const verifyDepositSignatureMiddleware =
 
 /**
  * Middleware to verify withdrawal callback signature before processing
- * For the updated success response format
+ * Following the parameters from section 4.2.3 of the API documentation
  */
 const verifyWithdrawalSignatureMiddleware =
   (rupeepay: RupeepayComponent) =>
@@ -62,36 +62,21 @@ const verifyWithdrawalSignatureMiddleware =
       const requestBody = request.body as RupeepayWithdrawalCallbackPayload;
       const rupeepayConfig = config.get('rupeepay');
 
-      // Validate the structure of the callback payload
-      if (
-        !requestBody.success ||
-        !requestBody.data ||
-        !requestBody.midcode ||
-        !requestBody.request_type
-      ) {
-        console.log('Rupeepay error - Invalid withdrawal callback format');
+      // Check required fields according to section 4.2.3
+      if (!requestBody.key || !requestBody.payoutid || !requestBody.amount || !requestBody.status || !requestBody.hash) {
+        console.log('Rupeepay error - Missing required withdrawal callback fields');
         reply.code(200).send({ status: 'ok' });
-        throw new Error('Invalid withdrawal callback format');
+        throw new Error('Missing required fields in withdrawal callback request');
       }
 
-      // Extract required fields from the data object
-      const { transaction_id, merchant_ref_no, amount, status, hash } = requestBody.data;
-
-      if (!transaction_id || !merchant_ref_no || !amount || !status || !hash) {
-        console.log('Rupeepay error - Missing required fields in withdrawal callback data');
-        reply.code(200).send({ status: 'ok' });
-        throw new Error('Missing required fields in withdrawal callback data');
-      }
-
-      // Verify the hash using withdrawal response format
-      const isValid = rupeepay.verifyWithdrawalResponseHash(
-        rupeepayConfig.payoutMidcode,
-        transaction_id,
-        merchant_ref_no,
-        status,
-        String(amount),
+      // Verify the hash using withdrawal callback format
+      // Format: SHA256(key + payoutid + amount (with 2 decimal points) + midsecret)
+      const isValid = rupeepay.verifyWithdrawalCallbackHash(
+        requestBody.key,
+        requestBody.payoutid,
+        requestBody.amount,
         rupeepayConfig.payoutMidsecret,
-        hash,
+        requestBody.hash,
       );
 
       if (!isValid) {
@@ -155,40 +140,23 @@ const depositCallbackSchema = {
 
 /**
  * Schema for the withdrawal callback endpoint
- * Following documentation from 4.2.4 Sample Withdrawal Request and Response (Success Response)
+ * Following documentation from 4.2.3 Callback Parameters for Withdrawal/Payout
  */
 const withdrawalCallbackSchema = {
   body: {
     type: 'object',
     properties: {
-      success: { type: 'boolean' },
-      midcode: { type: 'string' },
-      request_type: { type: 'string' },
-      merchant_ref_no: { type: 'string' },
-      error: { type: ['null', 'array'] },
-      data: {
-        type: 'object',
-        properties: {
-          transaction_id: { type: 'string' },
-          merchant_ref_no: { type: 'string' },
-          amount: { type: ['number', 'string'] },
-          currency: { type: 'string' },
-          country: { type: 'string' },
-          status: { type: 'string' },
-          hash: { type: 'string' },
-          payout_type: { type: 'string' },
-          message: { type: 'string' },
-          transaction_date: { type: 'string' },
-          custom_field_1: { type: 'string' },
-          custom_field_2: { type: 'string' },
-          custom_field_3: { type: 'string' },
-          custom_field_4: { type: 'string' },
-          custom_field_5: { type: 'string' },
-        },
-        required: ['transaction_id', 'merchant_ref_no', 'amount', 'status', 'hash'],
-      },
+      key: { type: 'string' }, // MID code
+      payoutid: { type: 'string' }, // Payout Transaction id
+      reference1: { type: 'string' }, // Payout merchant reference ID
+      amount: { type: 'string' }, // Payout amount
+      status: { type: 'string' }, // Payout Status: APPROVED, DECLINED, PENDING, IN-PROCESS
+      remark: { type: 'string' }, // Payout remark message
+      hash: { type: 'string' }, // Sha256 (key + payoutid + amount (with 2 decimal points) + midsecret)
+      payoutby: { type: 'string' }, // Batch or Instant
+      utrnumber: { type: 'string' }, // The unique transaction reference
     },
-    required: ['success', 'midcode', 'request_type', 'merchant_ref_no', 'data'],
+    required: ['key', 'payoutid', 'reference1', 'amount', 'status', 'hash', 'payoutby'],
   },
   headers: {
     type: 'object',
@@ -229,19 +197,16 @@ export const RupeepayRouter: FastifyPluginAsync = async (
         const payload = request.body as RupeepayWithdrawalCallbackPayload;
         await (app.rupeepay as RupeepayComponent).processWithdrawalCallback(payload);
 
-        reply.code(200).send({
-          success: true,
-          message: 'Received',
-        });
+        // Return simple 'status: ok' response for withdrawal callback
+        // This is the expected response format for section 4.2.3 callbacks
+        reply.code(200).send({ status: 'ok' });
       } catch (error) {
-        // Log the error but still return a success response to the payment gateway
+        // Log the error but still return the standard response to the payment gateway
         console.error(
           `Error processing withdrawal callback: ${error instanceof Error ? error.message : 'Unknown error'}`,
         );
-        reply.code(200).send({
-          success: true,
-          message: 'Received',
-        });
+        // Always return a 200 status with 'status: ok' to the payment gateway
+        reply.code(200).send({ status: 'ok' });
       }
     },
   );
