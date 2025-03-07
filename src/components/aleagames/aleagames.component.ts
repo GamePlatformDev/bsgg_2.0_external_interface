@@ -369,15 +369,17 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     currency: string,
     game: string,
   ): Promise<AleaGamesBalanceResponse> {
+    console.log({
+      client_player_id: casinoPlayerId,
+      game,
+      service: 'aleagames',
+    });
     const response = await this.betswap.processPlayerInfoRequest({
       client_player_id: casinoPlayerId,
       game,
       service: 'aleagames',
     });
 
-    console.log({
-      response,
-    });
     return {
       realBalance: parseFloat((response.balance / 100).toFixed(2)) || 0,
       bonusBalance: 0,
@@ -478,8 +480,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       );
 
       const transactionResponse: AleaGamesTransactionResponse = {
-        realBalance: balanceData.realBalance + balanceData.bonusBalance,
-        bonusBalance: 0,
+        realBalance: balanceData.realBalance,
+        bonusBalance: balanceData.bonusBalance,
         realAmount: request.amount,
         bonusAmount: 0,
       };
@@ -507,8 +509,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         );
 
         const transactionResponse: AleaGamesTransactionResponse = {
-          realBalance: balanceData.realBalance + balanceData.bonusBalance,
-          bonusBalance: 0,
+          realBalance: balanceData.realBalance,
+          bonusBalance: balanceData.bonusBalance,
           realAmount: request.amount,
           bonusAmount: 0,
           isAlreadyProcessed: true,
@@ -538,8 +540,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         if (request.transaction?.id) {
           await this.cache.set(request.transaction?.id, JSON.stringify(request));
           return {
-            realBalance: balanceData.realBalance + balanceData.bonusBalance,
-            bonusBalance: 0,
+            realBalance: balanceData.realBalance,
+            bonusBalance: balanceData.bonusBalance,
             realAmount: request.amount,
             bonusAmount: 0,
             id: request.id,
