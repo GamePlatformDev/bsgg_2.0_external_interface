@@ -369,11 +369,6 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
     currency: string,
     game: string,
   ): Promise<AleaGamesBalanceResponse> {
-    console.log({
-      client_player_id: casinoPlayerId,
-      game,
-      service: 'aleagames',
-    });
     const response = await this.betswap.processPlayerInfoRequest({
       client_player_id: casinoPlayerId,
       game,
