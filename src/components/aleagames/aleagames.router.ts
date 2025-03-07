@@ -152,8 +152,8 @@ export const AleaGamesRouter: FastifyPluginAsync = async (app: AppServer) => {
 
       const playerBalance = await app.aleaGames?.getPlayerBalance(casinoPlayerId, currency, gameId);
       const response: AleaGamesBalanceResponse = {
-        realBalance: playerBalance?.realBalance + playerBalance?.bonusBalance,
-        bonusBalance: 0.0,
+        realBalance: playerBalance?.realBalance || 0.0,
+        bonusBalance: playerBalance?.bonusBalance || 0.0,
       };
 
       return reply.code(200).send(response);
