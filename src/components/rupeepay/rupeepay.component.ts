@@ -289,22 +289,6 @@ export class RupeepayComponent {
 
       const data = response.data.data;
 
-      // Verify the response hash
-      const isHashValid = this.verifyWithdrawalResponseHash(
-        this.config.midcode,
-        data.transaction_id,
-        data.merchant_ref_no,
-        data.status,
-        data.amount.toString(),
-        this.config.midsecret,
-        data.hash,
-      );
-
-      if (!isHashValid) {
-        this.logger.warn('Rupeepay withdrawal response hash verification failed');
-        throw new Error('Hash verification failed');
-      }
-
       // Return the transaction details
       return {
         txId: data.transaction_id,
