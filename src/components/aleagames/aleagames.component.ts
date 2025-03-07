@@ -375,6 +375,9 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       service: 'aleagames',
     });
 
+    console.log({
+      response,
+    });
     return {
       realBalance: parseFloat((response.balance / 100).toFixed(2)) || 0,
       bonusBalance: 0,
