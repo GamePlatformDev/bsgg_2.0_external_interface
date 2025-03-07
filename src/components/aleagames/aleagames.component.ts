@@ -475,8 +475,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
       );
 
       const transactionResponse: AleaGamesTransactionResponse = {
-        realBalance: balanceData.realBalance,
-        bonusBalance: balanceData.bonusBalance,
+        realBalance: balanceData.realBalance + balanceData.bonusBalance,
+        bonusBalance: 0,
         realAmount: request.amount,
         bonusAmount: 0,
       };
@@ -504,8 +504,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         );
 
         const transactionResponse: AleaGamesTransactionResponse = {
-          realBalance: balanceData.realBalance,
-          bonusBalance: balanceData.bonusBalance,
+          realBalance: balanceData.realBalance + balanceData.bonusBalance,
+          bonusBalance: 0,
           realAmount: request.amount,
           bonusAmount: 0,
           isAlreadyProcessed: true,
@@ -535,8 +535,8 @@ export class AleaGamesComponent implements AleaGamesComponentInterface {
         if (request.transaction?.id) {
           await this.cache.set(request.transaction?.id, JSON.stringify(request));
           return {
-            realBalance: balanceData.realBalance,
-            bonusBalance: balanceData.bonusBalance,
+            realBalance: balanceData.realBalance + balanceData.bonusBalance,
+            bonusBalance: 0,
             realAmount: request.amount,
             bonusAmount: 0,
             id: request.id,
