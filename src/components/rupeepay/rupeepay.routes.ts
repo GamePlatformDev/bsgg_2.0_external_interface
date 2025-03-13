@@ -28,7 +28,7 @@ const verifyDepositSignatureMiddleware =
 
       // Verify the hash
       const isValid = rupeepay.verifyCallbackHash(
-        rupeepayConfig.midcode,
+        requestBody.sid,
         transactionId,
         requestBody.amount,
         rupeepayConfig.midsecret,
@@ -47,7 +47,6 @@ const verifyDepositSignatureMiddleware =
 
       console.log(`Rupeepay callback verification error: ${errorMessage}`);
       reply.code(200).send({ status: 'ok' });
-      throw error;
     }
   };
 

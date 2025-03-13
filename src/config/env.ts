@@ -901,6 +901,12 @@ const config = convict({
       default: true,
       env: 'RUPEEPAY_SANDBOX_MODE',
     },
+    sid: {
+      doc: 'Rupeepay sid',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_SID',
+    },
   },
   contiant: {
     clientId: {

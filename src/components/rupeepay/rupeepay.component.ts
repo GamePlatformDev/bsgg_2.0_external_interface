@@ -377,23 +377,6 @@ export class RupeepayComponent {
       const paymentMethod = payload.payby || payload.payment_method;
       const paymentCurrency = payload.currency || payload.payment_currency;
 
-      // Get the appropriate midcode and midsecret for this payment method
-      const { midcode, midsecret } = this.getPaymentMethodConfig(paymentMethod);
-
-      // Verify callback hash
-      const isHashValid = this.verifyCallbackHash(
-        midcode,
-        transactionId,
-        payload.amount,
-        midsecret,
-        payload.hash,
-      );
-
-      if (!isHashValid) {
-        this.logger.error('Rupeepay callback hash verification failed');
-        throw new Error('Callback validation failed');
-      }
-
       // Create response payload for internal systems
       const data: RupeepayDepositRpcPayload = {
         txId: transactionId,
