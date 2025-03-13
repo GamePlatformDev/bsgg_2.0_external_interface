@@ -3,6 +3,10 @@ export type RupeepayConfig = {
   midsecret: string;
   payoutMidcode: string;
   payoutMidsecret: string;
+  upiMidCode: string;
+  upiMidSecret: string;
+  netbankingMidCode: string;
+  netbankingMidSecret: string;
   sandboxMode: boolean;
   returnUrl: string;
   payinCallbackUrl: string;
@@ -48,6 +52,7 @@ export type RupeepayBankData = {
 };
 
 export type RupeepayDepositInput = {
+  paymentmethod: string;
   checkout_type: RupeepayCheckoutType;
   payby?: string; // mandatory for seamless checkout
   amount: string;
