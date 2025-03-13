@@ -1,10 +1,44 @@
-export const RUPEEPAY_SANDBOX_URL = 'https://sandboxwebapi.paygate10.com/api/process/request';
-export const RUPEEPAY_BASE_SANDBOX_URL = 'https://sandboxwebapi.paygate10.com';
-export const RUPEEPAY_PRODUCTION_URL = 'https://restapi.paygate10.com/api/process/request';
-export const RUPEEPAY_BASE_PRODUCTION_URL = 'https://restapi.paygate10.com';
 export const RUPEEPAY_API_REQUEST_PATH = '/api/process/request';
-export const UPI_PAYMENT_METHOD = 'upi';
-export const NETBANKING_PAYMENT_METHOD = 'netbanking';
-export const CARD_PAYMENT_METHOD = 'card';
-export const DEFAULT_USER_CATEGORY = 'default';
-export const VIP_USER_CATEGORY = 'VIP';
+
+// Define payment method constants to avoid string literals
+export const PAYMENT_METHODS = {
+  NETBANKING: 'netbanking',
+  UPI: 'upi',
+};
+
+// Map of payment methods to their configuration property names
+export const PAYMENT_METHOD_CONFIG_MAP = {
+  [PAYMENT_METHODS.NETBANKING]: {
+    midcodeKey: 'netbankingMidCode',
+    midsecretKey: 'netbankingMidSecret',
+  },
+  [PAYMENT_METHODS.UPI]: {
+    midcodeKey: 'upiMidCode',
+    midsecretKey: 'upiMidSecret',
+  },
+};
+
+// Map of currency and payment method combinations to country codes for sandbox mode
+export const RUPEEPAY_SANDBOX_COUNTRY_MAPPING: Record<string, Record<string, string>> = {
+  // Pakistani Rupee mappings
+  PKR: {
+    Wallet: 'pk',
+    default: 'pk',
+  },
+  // Indian Rupee mappings (default)
+  INR: {
+    default: 'in',
+  },
+  // Default country for any unspecified currency
+  default: {
+    default: 'in',
+  },
+};
+
+// Required fields for withdrawals by currency
+export const RUPEEPAY_WITHDRAWAL_REQUIREMENTS: Record<string, string[]> = {
+  // Pakistani Rupee (PKR) specific requirements
+  PKR: ['document_id', 'processor_bankcode'],
+  // Default requirements for any currency
+  default: [],
+};

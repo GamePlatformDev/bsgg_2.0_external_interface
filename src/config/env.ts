@@ -817,6 +817,30 @@ const config = convict({
     },
   },
   rupeepay: {
+    upiMidCode: {
+      doc: 'Rupeepay UPI Midcode',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_MIDCODE',
+    },
+    upiMidSecret: {
+      doc: 'Rupeepay Upi Midsecret',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_MIDSECRET',
+    },
+    netbankingMidCode: {
+      doc: 'Rupeepay Netbanking Midcode',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_NETBANKING_MIDCODE',
+    },
+    netbankingMidSecret: {
+      doc: 'Rupeepay Netbanking Midsecret',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_NETBANKING_MIDSECRET',
+    },
     midcode: {
       doc: 'Rupeepay Midcode',
       format: String,

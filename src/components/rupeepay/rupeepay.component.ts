@@ -1,7 +1,12 @@
 import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
-import { RUPEEPAY_API_REQUEST_PATH } from '@bsgg/components/rupeepay/rupeepay.constants';
+import {
+  PAYMENT_METHOD_CONFIG_MAP,
+  RUPEEPAY_API_REQUEST_PATH,
+  RUPEEPAY_SANDBOX_COUNTRY_MAPPING,
+  RUPEEPAY_WITHDRAWAL_REQUIREMENTS,
+} from '@bsgg/components/rupeepay/rupeepay.constants';
 import {
   RupeepayConfig,
   RupeepayDepositInput,
@@ -57,6 +62,39 @@ export class RupeepayComponent {
   }
 
   /**
+   * Get the appropriate midcode and midsecret based on the payment method
+   * @param paymentMethod The payment method (e.g., 'netbanking', 'upi')
+   * @returns An object containing the midcode and midsecret to use
+   */
+  private getPaymentMethodConfig(paymentMethod: string): { midcode: string; midsecret: string } {
+    // Convert to lowercase for consistent comparison
+    const method = paymentMethod?.toLowerCase();
+
+    // Check if we have a special configuration for this payment method
+    const configMap = PAYMENT_METHOD_CONFIG_MAP[method];
+
+    if (configMap) {
+      // Get the configuration property names
+      const { midcodeKey, midsecretKey } = configMap;
+
+      // Get the values from the config using the property names
+      const midcode = this.config[midcodeKey as keyof RupeepayConfig] as string;
+      const midsecret = this.config[midsecretKey as keyof RupeepayConfig] as string;
+
+      // Only use special config if both values are defined
+      if (midcode && midsecret) {
+        return { midcode, midsecret };
+      }
+    }
+
+    // Fall back to default config
+    return {
+      midcode: this.config.midcode,
+      midsecret: this.config.midsecret,
+    };
+  }
+
+  /**
    * Generate the hash for a deposit request using SHA-256 algorithm
    * Format: SHA256(midcode + "~" + merchant_ref_no + "~" + amount + "~" + currency + "~" + midsecret)
    */
@@ -71,26 +109,6 @@ export class RupeepayComponent {
     const formattedCurrency = currency;
     const plaintext = `${String(midcode)}~${String(merchant_ref_no)}~${formattedAmount}~${formattedCurrency}~${String(midsecret)}`;
     return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
-  }
-
-  /**
-   * Verify the response hash from the API
-   * Format: SHA256(midcode + "~" + transaction_id + "~" + merchant_ref_no + "~" + status + "~" + amount + "~" + checkout_url + "~" + midsecret)
-   */
-  verifyDepositResponseHash(
-    midcode: string,
-    transaction_id: string,
-    merchant_ref_no: string,
-    status: string,
-    amount: string,
-    checkout_url: string,
-    midsecret: string,
-    receivedHash: string,
-  ): boolean {
-    const formattedAmount = parseFloat(amount).toFixed(2);
-    const plaintext = `${midcode}~${transaction_id}~${merchant_ref_no}~${status}~${formattedAmount}~${checkout_url}~${midsecret}`;
-    const calculatedHash = crypto.createHash('sha256').update(plaintext).digest('hex');
-    return calculatedHash === receivedHash;
   }
 
   /**
@@ -131,25 +149,6 @@ export class RupeepayComponent {
   }
 
   /**
-   * Verify the withdrawal response hash
-   * Format: SHA256(midcode + "~" + transaction_id + "~" + merchant_ref_no + "~" + status + "~" + amount + "~" + midsecret)
-   */
-  verifyWithdrawalResponseHash(
-    midcode: string,
-    transaction_id: string,
-    merchant_ref_no: string,
-    status: string,
-    amount: string,
-    midsecret: string,
-    receivedHash: string,
-  ): boolean {
-    const formattedAmount = parseFloat(amount).toFixed(2);
-    const plaintext = `${String(midcode)}~${String(transaction_id)}~${String(merchant_ref_no)}~${String(status)}~${formattedAmount}~${String(midsecret)}`;
-    const computedHash = crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
-    return computedHash === receivedHash;
-  }
-
-  /**
    * Verify the withdrawal callback hash
    * Format: SHA256(key + payoutid + amount (with 2 decimal points) + midsecret)
    */
@@ -171,6 +170,47 @@ export class RupeepayComponent {
   }
 
   /**
+   * Determine the country code based on currency, payment method, and sandbox mode
+   * @param currency The currency code (e.g., 'PKR', 'INR')
+   * @param paymentMethod The payment method (e.g., 'Wallet', 'UPI')
+   * @param userCountry Country code provided in the input
+   * @returns The appropriate country code for the request
+   */
+  private getCountryCode(currency: string, paymentMethod: string, userCountry: string): string {
+    // If not in sandbox mode, use the provided country
+    if (!this.config.sandboxMode) {
+      return userCountry;
+    }
+
+    // In sandbox mode, use the mapping based on currency and payment method
+    // Check if the currency exists in our mapping
+    const currencyMap =
+      RUPEEPAY_SANDBOX_COUNTRY_MAPPING[currency] || RUPEEPAY_SANDBOX_COUNTRY_MAPPING.default;
+
+    // Check if the payment method exists in the currency map
+    return currencyMap[paymentMethod] || currencyMap.default;
+  }
+
+  /**
+   * Validate withdrawal requirements based on currency
+   * @param currency The currency code (e.g., 'PKR', 'INR')
+   * @param input The withdrawal input data
+   * @throws Error if any required field is missing
+   */
+  private validateWithdrawalRequirements(currency: string, input: RupeepayWithdrawalInput): void {
+    // Get required fields for this currency
+    const requiredFields =
+      RUPEEPAY_WITHDRAWAL_REQUIREMENTS[currency] || RUPEEPAY_WITHDRAWAL_REQUIREMENTS.default;
+
+    // Check for each required field
+    for (const field of requiredFields) {
+      if (!(field in input) || input[field as keyof RupeepayWithdrawalInput] === undefined) {
+        throw new Error(`Field '${field}' is required for ${currency} withdrawals`);
+      }
+    }
+  }
+
+  /**
    * Create a deposit request to Rupeepay
    */
   async createDepositRequest(input: RupeepayDepositInput) {
@@ -178,22 +218,28 @@ export class RupeepayComponent {
       // Create a unique merchant reference number if not provided
       const merchant_ref_no = input.merchant_ref_no || uuid();
 
+      // Get the payment method configuration
+      const { midcode, midsecret } = this.getPaymentMethodConfig(input.paymentmethod);
+
       // Generate hash for the request
       const hash = this.generateDepositRequestHash(
-        this.config.midcode,
+        midcode,
         merchant_ref_no,
         input.amount,
         input.currency,
-        this.config.midsecret,
+        midsecret,
       );
+
+      // Get the appropriate country code based on currency and payment method
+      const country = this.getCountryCode(input.currency, input.payby || '', input.country);
 
       // Prepare request payload
       const payload: RupeepayDepositRequestPayload = {
         request_type: 'deposit',
         data: {
           ...input,
-          midcode: this.config.midcode,
-          country: this.config.sandboxMode ? 'in' : input.country,
+          midcode: midcode,
+          country,
           merchant_ref_no,
           hash,
           return_url: this.config.returnUrl,
@@ -238,6 +284,9 @@ export class RupeepayComponent {
     try {
       this.logger.debug(`Creating Rupeepay withdrawal request: ${JSON.stringify(input)}`);
 
+      // Validate currency-specific requirements
+      this.validateWithdrawalRequirements(input.currency, input);
+
       // Generate the hash for NetBanking withdrawal
       const hash = this.generateNetBankingWithdrawalRequestHash(
         this.config.payoutMidcode,
@@ -250,6 +299,9 @@ export class RupeepayComponent {
         this.config.payoutMidsecret,
       );
 
+      // Get the appropriate country code using the same logic as for deposits
+      const country = this.getCountryCode(input.currency, input.payby, input.country);
+
       // Prepare the withdrawal request payload
       const payload: RupeepayWithdrawalRequestPayload = {
         request_type: 'Withdrawal',
@@ -259,11 +311,10 @@ export class RupeepayComponent {
           midcode: this.config.payoutMidcode,
           notification_url: this.config.payoutCallbackUrl,
           currency: input.currency.toLowerCase(),
-          country: 'in',
+          country,
         },
       };
 
-      this.logger.debug(`Creating Rupeepay withdrawal request: ${JSON.stringify(input)}`);
       this.logger.debug(`Creating Rupeepay withdrawal request payload: ${JSON.stringify(payload)}`);
 
       // Send the withdrawal request to Rupeepay with dynamic path
@@ -321,12 +372,20 @@ export class RupeepayComponent {
         throw new Error('Missing transaction ID');
       }
 
+      // Map payload fields from either new or legacy names
+      const merchantRefNo = payload.Ref1 || payload.merchant_ref_no;
+      const paymentMethod = payload.payby || payload.payment_method;
+      const paymentCurrency = payload.currency || payload.payment_currency;
+
+      // Get the appropriate midcode and midsecret for this payment method
+      const { midcode, midsecret } = this.getPaymentMethodConfig(paymentMethod);
+
       // Verify callback hash
       const isHashValid = this.verifyCallbackHash(
-        this.config.midcode,
+        midcode,
         transactionId,
         payload.amount,
-        this.config.midsecret,
+        midsecret,
         payload.hash,
       );
 
@@ -334,11 +393,6 @@ export class RupeepayComponent {
         this.logger.error('Rupeepay callback hash verification failed');
         throw new Error('Callback validation failed');
       }
-
-      // Map payload fields from either new or legacy names
-      const merchantRefNo = payload.Ref1 || payload.merchant_ref_no;
-      const paymentMethod = payload.payby || payload.payment_method;
-      const paymentCurrency = payload.currency || payload.payment_currency;
 
       // Create response payload for internal systems
       const data: RupeepayDepositRpcPayload = {
