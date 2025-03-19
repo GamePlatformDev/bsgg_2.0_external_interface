@@ -59,7 +59,8 @@ export class GR8Component {
     this.logger = new Logger('gr8');
 
     this.apiClient = axios.create(<CreateAxiosDefaults>{
-      baseURL: `https://${this.config.s2sHost}`,
+      // baseURL: `https://${this.config.s2sHost}`,
+      baseURL: `https://localhost:8443`,
       useAuth: true,
     });
 
@@ -199,7 +200,7 @@ export class GR8Component {
       this.s2sTokenExpirationTime = payload.exp * 1000;
     } catch (err) {
       this.logger.warn(`GR8 S2S token error: ${(err as Error).message}`);
-      throw new Error('Error parsing JWT token');
+      // throw new Error('Error parsing JWT token');
     }
   }
 
