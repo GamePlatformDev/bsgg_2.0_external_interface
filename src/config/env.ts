@@ -841,6 +841,19 @@ const config = convict({
       default: '',
       env: 'RUPEEPAY_NETBANKING_MIDSECRET',
     },
+
+    walletMidCode: {
+      doc: 'Rupeepay Wallet Midcode',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_WALLET_MIDCODE',
+    },
+    walletMidSecret: {
+      doc: 'Rupeepay Wallet Midsecret',
+      format: String,
+      default: '',
+      env: 'RUPEEPAY_WALLET_MIDSECRET',
+    },
     midcode: {
       doc: 'Rupeepay Midcode',
       format: String,

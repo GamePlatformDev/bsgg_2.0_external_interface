@@ -7,6 +7,8 @@ export type RupeepayConfig = {
   upiMidSecret: string;
   netbankingMidCode: string;
   netbankingMidSecret: string;
+  walletMidCode: string;
+  walletMidSecret: string;
   sandboxMode: boolean;
   returnUrl: string;
   payinCallbackUrl: string;
@@ -54,7 +56,7 @@ export type RupeepayBankData = {
 export type RupeepayDepositInput = {
   paymentmethod: string;
   checkout_type: RupeepayCheckoutType;
-  payby?: string; // mandatory for seamless checkout
+  payby?: string; // Now allowed for both HOSTED and SEAMLESS
   amount: string;
   currency: string;
   country: string;
@@ -75,16 +77,14 @@ export type RupeepayDepositInput = {
   custom_field_5?: string;
   risk_data: RupeepayRiskData;
 } & (
-  | { checkout_type: RupeepayCheckoutType.HOSTED }
-  | { checkout_type: RupeepayCheckoutType.SEAMLESS; payby: 'upi'; upi_data: RupeepayUpiData }
-  | { checkout_type: RupeepayCheckoutType.SEAMLESS; payby: 'card'; card_data: RupeepayCardData }
+  | { checkout_type: RupeepayCheckoutType.HOSTED } // `payby` can now be optionally included
   | {
       checkout_type: RupeepayCheckoutType.SEAMLESS;
-      payby: 'netbanking';
-      bank_data: RupeepayBankData;
+      upi_data?: RupeepayUpiData;
+      card_data?: RupeepayCardData;
+      bank_data?: RupeepayBankData;
     }
 );
-
 export type RupeepayDepositRequestPayload = {
   request_type: string;
   data: RupeepayDepositInput & {

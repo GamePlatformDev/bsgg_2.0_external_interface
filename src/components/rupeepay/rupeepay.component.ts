@@ -238,6 +238,7 @@ export class RupeepayComponent {
         request_type: 'deposit',
         data: {
           ...input,
+          payby: input.paymentmethod,
           midcode: midcode,
           country,
           merchant_ref_no,
