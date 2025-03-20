@@ -59,8 +59,7 @@ export class GR8Component {
     this.logger = new Logger('gr8');
 
     this.apiClient = axios.create(<CreateAxiosDefaults>{
-      // baseURL: `https://${this.config.s2sHost}`,
-      baseURL: `https://localhost:8443`,
+      baseURL: `https://${this.config.s2sHost}`,
       useAuth: true,
     });
 
