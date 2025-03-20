@@ -4,6 +4,7 @@ export const RUPEEPAY_API_REQUEST_PATH = '/api/process/request';
 export const PAYMENT_METHODS = {
   NETBANKING: 'netbanking',
   UPI: 'upi',
+  WALLET: 'wallet',
 };
 
 // Map of payment methods to their configuration property names
@@ -15,6 +16,10 @@ export const PAYMENT_METHOD_CONFIG_MAP = {
   [PAYMENT_METHODS.UPI]: {
     midcodeKey: 'upiMidCode',
     midsecretKey: 'upiMidSecret',
+  },
+  [PAYMENT_METHODS.WALLET]: {
+    midcodeKey: 'walletMidCode',
+    midsecretKey: 'walletMidSecret',
   },
 };
 
