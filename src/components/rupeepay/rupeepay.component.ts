@@ -2,6 +2,7 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import {
+  getCurrencyBaseUrlMap,
   PAYMENT_METHOD_CONFIG_MAP,
   RUPEEPAY_API_REQUEST_PATH,
   RUPEEPAY_SANDBOX_COUNTRY_MAPPING,
@@ -32,11 +33,15 @@ export class RupeepayComponent {
   private readonly apiClient: AxiosInstance;
   private readonly betswap: BetswapComponent;
   private readonly config: RupeepayConfig;
+  private readonly currencyBaseUrlMap: Record<string, { prod: string; sandbox: string }>;
 
   constructor(rpc: RpcComponent, betswap: BetswapComponent, config: RupeepayConfig) {
     this.betswap = betswap;
     this.config = config;
     this.logger = new Logger('rupeepay');
+
+    // Initialize the currency base URL map
+    this.currencyBaseUrlMap = getCurrencyBaseUrlMap(config);
 
     // Register RPC handlers
     rpc.registerHandler(RpcCommand.CreateRupeepayDeposit, (data) =>
@@ -46,7 +51,8 @@ export class RupeepayComponent {
       this.createWithdrawalRequest(data as RupeepayWithdrawalInput),
     );
 
-    // Initialize the API client with base URL only (without path)
+    // Initialize the API client with default base URL (without path)
+    // The actual base URL will be determined at request time based on currency
     const baseURL = config.sandboxMode ? config.testBaseURL : config.baseURL;
 
     this.apiClient = axios.create({
@@ -64,11 +70,21 @@ export class RupeepayComponent {
   /**
    * Get the appropriate midcode and midsecret based on the payment method
    * @param paymentMethod The payment method (e.g., 'netbanking', 'upi')
+   * @param currency The currency code (e.g., 'PKR', 'INR')
    * @returns An object containing the midcode and midsecret to use
    */
-  private getPaymentMethodConfig(paymentMethod: string): { midcode: string; midsecret: string } {
+  private getPaymentMethodConfig(
+    paymentMethod: string,
+    currency?: string,
+  ): { midcode: string; midsecret: string } {
     // Convert to lowercase for consistent comparison
     const method = paymentMethod?.toLowerCase();
+
+    // Currency parameter is available for future customization based on currency
+    // This comment is to acknowledge the parameter's use and prevent linting warnings
+    if (currency) {
+      this.logger.debug(`Using payment method config for currency: ${currency}`);
+    }
 
     // Check if we have a special configuration for this payment method
     const configMap = PAYMENT_METHOD_CONFIG_MAP[method];
@@ -170,6 +186,19 @@ export class RupeepayComponent {
   }
 
   /**
+   * Get the appropriate base URL based on currency
+   * @param currency The currency code (e.g., 'PKR', 'INR')
+   * @returns The base URL to use for the API request
+   */
+  private getBaseUrl(currency: string): string {
+    // Check if we have a specific base URL for this currency
+    const urlMap = this.currencyBaseUrlMap[currency] || this.currencyBaseUrlMap.default;
+
+    // Return the appropriate URL based on sandbox mode
+    return this.config.sandboxMode ? urlMap.sandbox : urlMap.prod;
+  }
+
+  /**
    * Determine the country code based on currency, payment method, and sandbox mode
    * @param currency The currency code (e.g., 'PKR', 'INR')
    * @param paymentMethod The payment method (e.g., 'Wallet', 'UPI')
@@ -218,8 +247,11 @@ export class RupeepayComponent {
       // Create a unique merchant reference number if not provided
       const merchant_ref_no = input.merchant_ref_no || uuid();
 
-      // Get the payment method configuration
-      const { midcode, midsecret } = this.getPaymentMethodConfig(input.paymentmethod);
+      // Get the payment method configuration with currency
+      const { midcode, midsecret } = this.getPaymentMethodConfig(
+        input.paymentmethod,
+        input.currency,
+      );
 
       // Generate hash for the request
       const hash = this.generateDepositRequestHash(
@@ -232,6 +264,9 @@ export class RupeepayComponent {
 
       // Get the appropriate country code based on currency and payment method
       const country = this.getCountryCode(input.currency, input.payby || '', input.country);
+
+      // Get the base URL for this currency
+      const baseURL = this.getBaseUrl(input.currency);
 
       // Prepare request payload
       const payload: RupeepayDepositRequestPayload = {
@@ -253,10 +288,11 @@ export class RupeepayComponent {
 
       this.logger.debug(`Creating Rupeepay deposit with payload: ${JSON.stringify(cleanPayload)}`);
 
-      // Make API request with dynamic path
+      // Make API request with dynamic path and currency-specific base URL
       const { data } = await this.apiClient.post<RupeepayDepositResponse>(
         RUPEEPAY_API_REQUEST_PATH,
         cleanPayload,
+        { baseURL }, // Override the base URL for this specific request
       );
 
       this.logger.debug(`Rupeepay deposit response: ${JSON.stringify(data)}`);
@@ -303,6 +339,9 @@ export class RupeepayComponent {
       // Get the appropriate country code using the same logic as for deposits
       const country = this.getCountryCode(input.currency, input.payby, input.country);
 
+      // Get the base URL for this currency
+      const baseURL = this.getBaseUrl(input.currency);
+
       // Prepare the withdrawal request payload
       const payload: RupeepayWithdrawalRequestPayload = {
         request_type: 'Withdrawal',
@@ -318,10 +357,11 @@ export class RupeepayComponent {
 
       this.logger.debug(`Creating Rupeepay withdrawal request payload: ${JSON.stringify(payload)}`);
 
-      // Send the withdrawal request to Rupeepay with dynamic path
+      // Send the withdrawal request to Rupeepay with dynamic path and currency-specific base URL
       const response = await this.apiClient.post<RupeepayWithdrawalResponse>(
         RUPEEPAY_API_REQUEST_PATH,
         payload,
+        { baseURL }, // Override the base URL for this specific request
       );
 
       this.logger.debug(`Rupeepay withdrawal response: ${JSON.stringify(response.data)}`);

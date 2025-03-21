@@ -14,6 +14,7 @@ export type RupeepayConfig = {
   payinCallbackUrl: string;
   payoutCallbackUrl: string;
   baseURL: string;
+  pkrBaseURL: string;
   testBaseURL: string;
 };
 
