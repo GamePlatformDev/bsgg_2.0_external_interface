@@ -453,7 +453,7 @@ const config = convict({
       doc: 'Visa Mc Trusted Secret',
       format: String,
       default: '',
-      env: 'INTERKASSA_VISA_MC_SECRET',
+      env: 'INTERKASSA_VISA_MC_TRUSTED_SECRET',
     },
     apayGpaySTDCheckoutId: {
       doc: 'APay Gpay STD Checkout Id',
