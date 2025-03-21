@@ -4,6 +4,7 @@ import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import {
   getCurrencyBaseUrlMap,
   PAYMENT_METHOD_CONFIG_MAP,
+  PAYMENT_METHODS,
   RUPEEPAY_API_REQUEST_PATH,
   RUPEEPAY_SANDBOX_COUNTRY_MAPPING,
   RUPEEPAY_WITHDRAWAL_REQUIREMENTS,
@@ -207,9 +208,9 @@ export class RupeepayComponent {
    */
   private getCountryCode(currency: string, paymentMethod: string, userCountry: string): string {
     // If not in sandbox mode, use the provided country
-    if (!this.config.sandboxMode) {
-      return userCountry;
-    }
+    // if (!this.config.sandboxMode) {
+    //   return userCountry;
+    // }
 
     // In sandbox mode, use the mapping based on currency and payment method
     // Check if the currency exists in our mapping
@@ -324,16 +325,27 @@ export class RupeepayComponent {
       // Validate currency-specific requirements
       this.validateWithdrawalRequirements(input.currency, input);
 
+      // Determine which midcode and midsecret to use based on payment method
+      let midcode = this.config.payoutMidcode;
+      let midsecret = this.config.payoutMidsecret;
+
+      // For wallet payment method, use wallet-specific credentials
+      if (input.payby?.toLowerCase() === PAYMENT_METHODS.WALLET) {
+        midcode = this.config.walletMidCode;
+        midsecret = this.config.walletMidSecret;
+        this.logger.debug('Using wallet-specific credentials for withdrawal');
+      }
+
       // Generate the hash for NetBanking withdrawal
       const hash = this.generateNetBankingWithdrawalRequestHash(
-        this.config.payoutMidcode,
+        midcode,
         input.account_holder_name,
         input.account_number,
         input.bank_code,
         input.amount,
         input.currency,
         input.bank_name ?? '',
-        this.config.payoutMidsecret,
+        midsecret,
       );
 
       // Get the appropriate country code using the same logic as for deposits
@@ -348,7 +360,7 @@ export class RupeepayComponent {
         data: {
           ...input,
           hash,
-          midcode: this.config.payoutMidcode,
+          midcode, // Use the determined midcode based on payment method
           notification_url: this.config.payoutCallbackUrl,
           currency: input.currency.toLowerCase(),
           country,
@@ -462,12 +474,21 @@ export class RupeepayComponent {
         throw new Error('Missing required fields in withdrawal callback payload');
       }
 
-      // Verify the callback hash
+      // Determine which midsecret to use based on payment method
+      let midsecret = this.config.payoutMidsecret;
+
+      // Check if the payment method is wallet from the payload
+      if (payload.payoutby?.toLowerCase() === PAYMENT_METHODS.WALLET) {
+        midsecret = this.config.walletMidSecret;
+        this.logger.debug('Using wallet-specific midsecret for withdrawal callback verification');
+      }
+
+      // Verify the callback hash with appropriate midsecret
       const isHashValid = this.verifyWithdrawalCallbackHash(
         payload.key,
         payload.payoutid,
         payload.amount,
-        this.config.payoutMidsecret,
+        midsecret,
         payload.hash,
       );
 
