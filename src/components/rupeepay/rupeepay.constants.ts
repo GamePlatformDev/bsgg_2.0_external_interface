@@ -1,3 +1,6 @@
+// Import the RupeepayConfig type for type safety
+import { RupeepayConfig } from './rupeepay.types';
+
 export const RUPEEPAY_API_REQUEST_PATH = '/api/process/request';
 
 // Define payment method constants to avoid string literals
@@ -23,19 +26,38 @@ export const PAYMENT_METHOD_CONFIG_MAP = {
   },
 };
 
+// Define currency-specific base URLs - defined as a function to use config values
+// Sandbox base URL is consistent across all currencies
+export const getCurrencyBaseUrlMap = (
+  config: RupeepayConfig,
+): Record<string, { prod: string; sandbox: string }> => ({
+  // Pakistani Rupee - uses the environment config
+  PKR: {
+    prod: config.pkrBaseURL,
+    sandbox: config.testBaseURL,
+  },
+  // Default base URLs (used for any currency not explicitly mapped)
+  default: {
+    prod: config.baseURL,
+    sandbox: config.testBaseURL,
+  },
+});
+
 // Map of currency and payment method combinations to country codes for sandbox mode
 export const RUPEEPAY_SANDBOX_COUNTRY_MAPPING: Record<string, Record<string, string>> = {
   // Pakistani Rupee mappings
   PKR: {
-    Wallet: 'pk',
+    [PAYMENT_METHODS.WALLET]: 'pk',
     default: 'pk',
   },
   // Indian Rupee mappings (default)
   INR: {
+    [PAYMENT_METHODS.WALLET]: 'in',
     default: 'in',
   },
   // Default country for any unspecified currency
   default: {
+    [PAYMENT_METHODS.WALLET]: 'in',
     default: 'in',
   },
 };

@@ -841,7 +841,6 @@ const config = convict({
       default: '',
       env: 'RUPEEPAY_NETBANKING_MIDSECRET',
     },
-
     walletMidCode: {
       doc: 'Rupeepay Wallet Midcode',
       format: String,
@@ -883,6 +882,12 @@ const config = convict({
       format: String,
       default: 'https://restapi.paygate10.com',
       env: 'RUPEEPAY_BASE_URL',
+    },
+    pkrBaseURL: {
+      doc: 'Rupeepay PKR baseURL',
+      format: String,
+      default: 'https://restapi.paystep10.com',
+      env: 'RUPEEPAY_PKR_BASE_URL',
     },
     testBaseURL: {
       doc: 'Rupeepay test baseURL',
