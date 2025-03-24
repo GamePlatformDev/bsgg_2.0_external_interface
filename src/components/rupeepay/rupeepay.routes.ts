@@ -26,12 +26,29 @@ const verifyDepositSignatureMiddleware =
         throw new Error('Missing transaction ID in callback request');
       }
 
+      // Define currency constants to avoid magic strings
+      const CURRENCY = {
+        PKR: 'PKR',
+        INR: 'INR',
+      };
+
+      // Use a more scalable approach with a currency-to-secret mapping
+      // This ensures that when new currencies are added, we only need to update the mapping
+      const currencySecretMap: Record<string, string> = {
+        [CURRENCY.PKR]: rupeepayConfig.walletMidSecret,
+        // Add more currency mappings here as needed:
+        // [CURRENCY.INR]: rupeepayConfig.specialMidSecret,
+      };
+
+      // Get the appropriate midsecret based on the currency or use default
+      const midsecret = currencySecretMap[requestBody.currency || ''] || rupeepayConfig.midsecret;
+
       // Verify the hash
       const isValid = rupeepay.verifyCallbackHash(
         requestBody.sid,
         transactionId,
         requestBody.amount,
-        rupeepayConfig.midsecret,
+        midsecret,
         requestBody.hash,
       );
 
@@ -62,7 +79,13 @@ const verifyWithdrawalSignatureMiddleware =
       const rupeepayConfig = config.get('rupeepay');
 
       // Check required fields according to section 4.2.3
-      if (!requestBody.key || !requestBody.payoutid || !requestBody.amount || !requestBody.status || !requestBody.hash) {
+      if (
+        !requestBody.key ||
+        !requestBody.payoutid ||
+        !requestBody.amount ||
+        !requestBody.status ||
+        !requestBody.hash
+      ) {
         console.log('Rupeepay error - Missing required withdrawal callback fields');
         reply.code(200).send({ status: 'ok' });
         throw new Error('Missing required fields in withdrawal callback request');
