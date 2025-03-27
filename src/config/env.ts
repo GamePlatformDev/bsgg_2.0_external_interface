@@ -465,7 +465,7 @@ const config = convict({
       doc: 'APay Gpay Secret',
       format: String,
       default: '',
-      env: 'INTERKASSA_APAY_GPAY_SECRET',
+      env: 'INTERKASSA_APAY_GPAY_STD_SECRET',
     },
     impsTrustedCheckoutId: {
       doc: 'Imps Trusted Checkout Id',
