@@ -6,7 +6,6 @@ import {
   PAYMENT_METHOD_CONFIG_MAP,
   PAYMENT_METHODS,
   RUPEEPAY_API_REQUEST_PATH,
-  RUPEEPAY_SANDBOX_COUNTRY_MAPPING,
   RUPEEPAY_WITHDRAWAL_REQUIREMENTS,
 } from '@bsgg/components/rupeepay/rupeepay.constants';
 import {
@@ -192,11 +191,12 @@ export class RupeepayComponent {
    * @returns The base URL to use for the API request
    */
   private getBaseUrl(currency: string): string {
-    // Check if we have a specific base URL for this currency
-    const urlMap = this.currencyBaseUrlMap[currency] || this.currencyBaseUrlMap.default;
+    const baseUrlMap: Record<string, string> = {
+      INR: this.config.baseURL,
+      PKR: this.config.pkrBaseURL,
+    };
 
-    // Return the appropriate URL based on sandbox mode
-    return this.config.sandboxMode ? urlMap.sandbox : urlMap.prod;
+    return baseUrlMap[currency] || this.config.baseURL;
   }
 
   /**
@@ -207,18 +207,12 @@ export class RupeepayComponent {
    * @returns The appropriate country code for the request
    */
   private getCountryCode(currency: string, paymentMethod: string, userCountry: string): string {
-    // If not in sandbox mode, use the provided country
-    // if (!this.config.sandboxMode) {
-    //   return userCountry;
-    // }
+    const countryOverrides: Record<string, string> = {
+      inr: 'IN',
+      pkr: 'PK',
+    };
 
-    // In sandbox mode, use the mapping based on currency and payment method
-    // Check if the currency exists in our mapping
-    const currencyMap =
-      RUPEEPAY_SANDBOX_COUNTRY_MAPPING[currency] || RUPEEPAY_SANDBOX_COUNTRY_MAPPING.default;
-
-    // Check if the payment method exists in the currency map
-    return currencyMap[paymentMethod] || currencyMap.default;
+    return countryOverrides[currency.toLowerCase()] || '';
   }
 
   /**
@@ -330,12 +324,21 @@ export class RupeepayComponent {
       let midsecret = this.config.payoutMidsecret;
 
       // For wallet payment method, use wallet-specific credentials
-      if (input.payby?.toLowerCase() === PAYMENT_METHODS.WALLET) {
+      if (
+        input.currency.toLowerCase() === 'pkr' &&
+        input.payby?.toLowerCase() === PAYMENT_METHODS.WALLET
+      ) {
         midcode = this.config.walletMidCode;
         midsecret = this.config.walletMidSecret;
         this.logger.debug('Using wallet-specific credentials for withdrawal');
+      } else if (
+        input.currency.toLowerCase() === 'pkr' &&
+        input.payby?.toLowerCase() === PAYMENT_METHODS.BANKTRANSFER
+      ) {
+        midcode = this.config.walletMidCode;
+        midsecret = this.config.walletMidSecret;
+        this.logger.debug('Using bank transfer-specific credentials for withdrawal');
       }
-
       // Generate the hash for NetBanking withdrawal
       const hash = this.generateNetBankingWithdrawalRequestHash(
         midcode,

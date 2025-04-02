@@ -6,6 +6,7 @@ export const RUPEEPAY_API_REQUEST_PATH = '/api/process/request';
 // Define payment method constants to avoid string literals
 export const PAYMENT_METHODS = {
   NETBANKING: 'netbanking',
+  BANKTRANSFER: 'BANKTRANSFER',
   UPI: 'upi',
   WALLET: 'wallet',
 };
