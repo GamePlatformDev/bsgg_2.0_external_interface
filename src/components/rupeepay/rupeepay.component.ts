@@ -345,8 +345,8 @@ export class RupeepayComponent {
     // For PKR currency with specific payment methods
     if (normalizedCurrency === 'pkr') {
       if (
-        normalizedPaymentMethod === PAYMENT_METHODS.WALLET ||
-        normalizedPaymentMethod === PAYMENT_METHODS.BANKTRANSFER
+        normalizedPaymentMethod === PAYMENT_METHODS.WALLET.toLowerCase() ||
+        normalizedPaymentMethod === PAYMENT_METHODS.BANKTRANSFER.toLowerCase()
       ) {
         midcode = this.config.walletMidCode;
         midsecret = this.config.walletMidSecret;
