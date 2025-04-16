@@ -185,6 +185,25 @@ export class RupeepayComponent {
   }
 
   /**
+   * Generate the hash for a Wallet withdrawal request using SHA-256 algorithm
+   * Format: SHA256(midcode + "~" + merchant_ref_no + "~" + phone + "~" + city+ "~" + amount + "~" + currency + "~" + midsecret)
+   */
+  generateWalletWithdrawalRequestHash(
+    midcode: string,
+    merchant_ref_no: string,
+    phone: string,
+    city: string,
+    amount: string,
+    currency: string,
+    midsecret: string,
+  ): string {
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const plaintext = `${midcode}~${merchant_ref_no}~${phone}~${city}~${formattedAmount}~${currency}~${midsecret}`;
+    console.log('Plain text', plaintext);
+    return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
+  }
+
+  /**
    * Verify the withdrawal callback hash
    * Format: SHA256(key + payoutid + amount (with 2 decimal points) + midsecret)
    */
@@ -345,8 +364,8 @@ export class RupeepayComponent {
     // For PKR currency with specific payment methods
     if (normalizedCurrency === 'pkr') {
       if (
-        normalizedPaymentMethod === PAYMENT_METHODS.WALLET ||
-        normalizedPaymentMethod === PAYMENT_METHODS.BANKTRANSFER
+        normalizedPaymentMethod === PAYMENT_METHODS.WALLET.toLowerCase() ||
+        normalizedPaymentMethod === PAYMENT_METHODS.BANKTRANSFER.toLowerCase()
       ) {
         midcode = this.config.walletMidCode;
         midsecret = this.config.walletMidSecret;
@@ -373,11 +392,11 @@ export class RupeepayComponent {
     const normalizedCurrency = currency.toLowerCase();
 
     if (normalizedCurrency === 'pkr') {
-      return this.generateBankTransferWithdrawalRequestHash(
+      return this.generateWalletWithdrawalRequestHash(
         midcode,
-        input.account_holder_name,
-        input.account_number,
-        input.bank_code,
+        input.merchant_ref_no,
+        input.phone,
+        input.city ?? '',
         input.amount,
         input.currency,
         midsecret,
