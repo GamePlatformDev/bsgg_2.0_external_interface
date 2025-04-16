@@ -91,13 +91,20 @@ const verifyWithdrawalSignatureMiddleware =
         throw new Error('Missing required fields in withdrawal callback request');
       }
 
+      let midsecret = rupeepayConfig.payoutMidsecret;
+
+      if (requestBody.key === rupeepayConfig.walletMidCode) {
+        midsecret = rupeepayConfig.walletMidSecret;
+      } else if (requestBody.key === rupeepayConfig.payoutMidcode) {
+        midsecret = rupeepayConfig.payoutMidsecret;
+      }
       // Verify the hash using withdrawal callback format
       // Format: SHA256(key + payoutid + amount (with 2 decimal points) + midsecret)
       const isValid = rupeepay.verifyWithdrawalCallbackHash(
         requestBody.key,
         requestBody.payoutid,
         requestBody.amount,
-        rupeepayConfig.payoutMidsecret,
+        midsecret,
         requestBody.hash,
       );
 

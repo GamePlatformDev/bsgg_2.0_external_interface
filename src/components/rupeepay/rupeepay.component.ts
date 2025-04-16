@@ -179,7 +179,8 @@ export class RupeepayComponent {
     midsecret: string,
   ): string {
     const formattedAmount = parseFloat(amount).toFixed(2);
-    const plaintext = `${midcode}~${account_holder_name}~${account_number}~${bank_code}~${formattedAmount}~${currency}~${midsecret}`;
+    const formattedCurrency = currency.toUpperCase();
+    const plaintext = `${midcode}~${account_holder_name}~${account_number}~${bank_code}~${formattedAmount}~${formattedCurrency}~${midsecret}`;
     console.log('Plain text', plaintext);
     return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
   }
@@ -198,7 +199,8 @@ export class RupeepayComponent {
     midsecret: string,
   ): string {
     const formattedAmount = parseFloat(amount).toFixed(2);
-    const plaintext = `${midcode}~${merchant_ref_no}~${phone}~${city}~${formattedAmount}~${currency}~${midsecret}`;
+    const formattedCurrency = currency.toUpperCase();
+    const plaintext = `${midcode}~${merchant_ref_no}~${phone}~${city}~${formattedAmount}~${formattedCurrency}~${midsecret}`;
     console.log('Plain text', plaintext);
     return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
   }
@@ -390,29 +392,43 @@ export class RupeepayComponent {
   ): string {
     const { midcode, midsecret } = credentials;
     const normalizedCurrency = currency.toLowerCase();
+    const paymentMethod = input.payby?.toString()?.toLowerCase();
 
     if (normalizedCurrency === 'pkr') {
-      return this.generateWalletWithdrawalRequestHash(
-        midcode,
-        input.merchant_ref_no,
-        input.phone,
-        input.city ?? '',
-        input.amount,
-        input.currency,
-        midsecret,
-      );
-    } else {
-      return this.generateNetBankingWithdrawalRequestHash(
-        midcode,
-        input.account_holder_name,
-        input.account_number,
-        input.bank_code,
-        input.amount,
-        input.currency,
-        input.bank_name ?? '',
-        midsecret,
-      );
+      if (paymentMethod === 'banktransfer') {
+        return this.generateBankTransferWithdrawalRequestHash(
+          midcode,
+          input.account_holder_name,
+          input.account_number,
+          input.bank_code,
+          input.amount,
+          input.currency,
+          midsecret,
+        );
+      } else if (paymentMethod === 'wallet') {
+        return this.generateWalletWithdrawalRequestHash(
+          midcode,
+          input.merchant_ref_no,
+          input.phone,
+          input.city ?? '',
+          input.amount,
+          input.currency,
+          midsecret,
+        );
+      }
     }
+
+    // Default to NetBanking hash for other cases
+    return this.generateNetBankingWithdrawalRequestHash(
+      midcode,
+      input.account_holder_name,
+      input.account_number,
+      input.bank_code,
+      input.amount,
+      input.currency,
+      input.bank_name ?? '',
+      midsecret,
+    );
   }
 
   /**
@@ -477,7 +493,7 @@ export class RupeepayComponent {
           hash,
           midcode: credentials.midcode,
           notification_url: this.config.payoutCallbackUrl,
-          currency: normalizedCurrency,
+          currency: input.currency.toUpperCase(),
           country,
         },
       };
