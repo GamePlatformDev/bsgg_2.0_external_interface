@@ -76,14 +76,17 @@ export class InterkassaComponent {
     rpc.registerHandler(RpcCommand.GetInterkassaMerchantBalance, () => this.getMerchantBalance());
 
     this.sciClient = axios.create({
-      baseURL: 'https://sci.interkassa.com',
+      // baseURL: 'https://sci.interkassa.com',
+      baseURL: ' https://old-pay.unityfinance.com',
       auth: { username: config.userId, password: config.apiKey },
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       maxRedirects: 0,
       validateStatus: (status) => status >= 200 && status < 400,
     });
+
     this.apiClient = axios.create({
-      baseURL: 'https://api.interkassa.com',
+      // baseURL: 'https://api.interkassa.com',
+      baseURL: 'https://old-api.unityfinance.com',
       auth: { username: config.userId, password: config.apiKey },
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       maxRedirects: 0,
@@ -277,7 +280,10 @@ export class InterkassaComponent {
       ik_sign: signature,
     });
     const location = data?.resultData?.paymentForm.action ?? headers.location;
-    this.logger.debug(`Payload ${JSON.stringify(payload)} -- Location ${location}`);
+    this.logger.debug(
+      `Payload ${JSON.stringify(payload)} -- Location ${location} --secret ${config.secret} -- Base URL: ${this.sciClient.defaults.baseURL}`,
+    );
+
     return { id: params.ik_pm_no, location };
   }
 
