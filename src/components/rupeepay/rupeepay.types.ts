@@ -130,7 +130,7 @@ export enum RupeepayWithdrawalPaymentMethod {
 }
 
 export type RupeepayWithdrawalInput = {
-  payby: RupeepayWithdrawalPaymentMethod;
+  payby: string;
   amount: string;
   currency: string;
   country: string;

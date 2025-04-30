@@ -26,7 +26,7 @@ import { getErrorInterceptor } from '@bsgg/lib/axios';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance } from 'axios';
 import crypto from 'crypto';
-import { isNil, omitBy } from 'lodash';
+import { capitalize, isNil, omitBy } from 'lodash';
 import { v4 as uuid } from 'uuid';
 
 export class RupeepayComponent {
@@ -201,6 +201,22 @@ export class RupeepayComponent {
     const formattedAmount = parseFloat(amount).toFixed(2);
     const formattedCurrency = currency.toUpperCase();
     const plaintext = `${midcode}~${merchant_ref_no}~${phone}~${city}~${formattedAmount}~${formattedCurrency}~${midsecret}`;
+    console.log('Plain text', plaintext);
+    return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
+  }
+
+  generateUpdatedWalletWithdrawalRequestHash(
+    midcode: string,
+    merchant_ref_no: string,
+    document_id: string,
+    bank_code: string,
+    amount: string,
+    currency: string,
+    midsecret: string,
+  ): string {
+    const formattedAmount = parseFloat(amount).toFixed(2);
+    const formattedCurrency = currency.toUpperCase();
+    const plaintext = `${midcode}~${merchant_ref_no}~${document_id}~${bank_code}~${formattedAmount}~${formattedCurrency}~${midsecret}`;
     console.log('Plain text', plaintext);
     return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
   }
@@ -406,11 +422,11 @@ export class RupeepayComponent {
           midsecret,
         );
       } else if (paymentMethod === 'wallet') {
-        return this.generateWalletWithdrawalRequestHash(
+        return this.generateUpdatedWalletWithdrawalRequestHash(
           midcode,
           input.merchant_ref_no,
-          input.phone,
-          input.city ?? '',
+          input.document_id ?? '',
+          input.bank_code,
           input.amount,
           input.currency,
           midsecret,
@@ -484,7 +500,7 @@ export class RupeepayComponent {
       // Prepare request payload
       const normalizedCurrency = input.currency.toLowerCase();
       const country = this.getCountryCode(normalizedCurrency);
-      const baseURL = this.getBaseUrl(normalizedCurrency);
+      const baseURL = this.getBaseUrl(input.currency?.toUpperCase());
 
       const payload: RupeepayWithdrawalRequestPayload = {
         request_type: 'Withdrawal',
