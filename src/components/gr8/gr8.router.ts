@@ -47,8 +47,8 @@ export const GR8Router: FastifyPluginAsync = async (app: AppServer) => {
       const balanceData = await (app.gr8 as GR8Component).getPlayerBalance(
         request.params as GR8GetBalanceInput,
       );
-
-      reply.code(200).send(balanceData);
+      const statusCode = balanceData.error ? 400 : 200;
+      reply.code(statusCode).send(balanceData);
     },
   );
 

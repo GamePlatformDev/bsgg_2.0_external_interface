@@ -219,33 +219,44 @@ export class GR8Component {
     const { currencyCode: gr8currency, userId } = GR8Component.parsePlayerId(payload.playerId);
     const currencyCode = GR8Component.convertVirtualCurrencyCode(gr8currency);
 
-    const {
-      currencyCode: responseCurrencyCode,
-      availableBalance,
-      availableBalanceUsd,
-    } = await this.betswap.getUserWallet({
-      userId,
-      currencyCode,
-    });
+    try {
+      const {
+        currencyCode: responseCurrencyCode,
+        availableBalance,
+        availableBalanceUsd,
+      } = await this.betswap.getUserWallet({
+        userId,
+        currencyCode,
+      });
 
-    const gr8ResponseCurrency = GR8Component.convertRealCurrencyCode(responseCurrencyCode);
+      const gr8ResponseCurrency = GR8Component.convertRealCurrencyCode(responseCurrencyCode);
 
-    return {
-      sport: {
-        sportsbook: {
-          [gr8ResponseCurrency]: {
-            cash: GR8Component.convertRealCurrencyAmount(
-              responseCurrencyCode,
-              availableBalance,
-              availableBalanceUsd,
-            ),
-            bonus: 0,
-            locked: 0,
-            pending: 0,
+      return {
+        sport: {
+          sportsbook: {
+            [gr8ResponseCurrency]: {
+              cash: GR8Component.convertRealCurrencyAmount(
+                responseCurrencyCode,
+                availableBalance,
+                availableBalanceUsd,
+              ),
+              bonus: 0,
+              locked: 0,
+              pending: 0,
+            },
           },
         },
-      },
-    };
+      };
+    } catch (err) {
+      this.logger.warn(`GR8 get user balance error: ${(err as Error).message}`);
+      return {
+        error: {
+          code: 'error.user.not-found',
+          message: 'User with specified Id was not found',
+          origin: 'Betswap',
+        },
+      };
+    }
   }
   async performTransaction(params: GR8PerformTransactionParams, body: GR8PerformTransactionBody) {
     // const { userId, currencyCode: gr8currency } = GR8Component.parsePlayerId(params.playerId);
