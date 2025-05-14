@@ -12,6 +12,9 @@ export type InterkassaConfig = {
   impsTrustedCheckoutId: string;
   blikCheckoutId: string;
   onlineBankingCheckoutId: string;
+  bnbCheckoutId: string;
+  dogecoinCheckoutId: string;
+  zcashCheckoutId: string;
   purseId: string;
   sepaPurseId: string;
   indBankingPurseId: string;
@@ -32,6 +35,9 @@ export type InterkassaConfig = {
   impsTrustedSecret: string;
   blikSecret: string;
   onlineBankingSecret: string;
+  bnbSecret: string;
+  dogecoinSecret: string;
+  zcashSecret: string;
   interkassaReturnURL: string;
 };
 
@@ -143,6 +149,9 @@ export enum InterkassaMethodKey {
   IMPS_TRUSTED = 'IMPS_TRUSTED',
   BLIK = 'BLIK',
   ONLINE_BANKING = 'ONLINE_BANKING',
+  BNB = 'BNB',
+  DOGECOIN = 'DOGECOIN',
+  ZCASH = 'ZCASH',
 }
 
 export type InterkassaDepositConfig = {

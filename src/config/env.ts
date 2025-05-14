@@ -527,6 +527,24 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_UPI_TRUSTED_CHECKOUT_ID',
     },
+    bnbCheckoutId: {
+      doc: 'BNB Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_BNB_CHECKOUT_ID',
+    },
+    dogecoinCheckoutId: {
+      doc: 'Dogecoin Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_DOGECOIN_CHECKOUT_ID',
+    },
+    zcashCheckoutId: {
+      doc: 'Zcash Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_ZCASH_CHECKOUT_ID',
+    },
     upiTrustedSecret: {
       doc: 'Upi Trusted Secret',
       format: String,
@@ -604,6 +622,24 @@ const config = convict({
       format: String,
       default: '',
       env: 'INTERKASSA_TRUSTED_SECRET',
+    },
+    bnbSecret: {
+      doc: 'BNB Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_BNB_SECRET',
+    },
+    dogecoinSecret: {
+      doc: 'Dogecoin Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_DOGECOIN_SECRET',
+    },
+    zcashSecret: {
+      doc: 'Zcash Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_ZCASH_SECRET',
     },
     payoutSecret: {
       doc: 'Payout ecret',
