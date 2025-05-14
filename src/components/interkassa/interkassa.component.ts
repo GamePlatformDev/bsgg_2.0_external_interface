@@ -177,6 +177,21 @@ export class InterkassaComponent {
         secret: config.onlineBankingSecret,
         method: 'eubanking',
       },
+      [InterkassaMethodKey.BNB]: {
+        checkoutId: config.bnbCheckoutId,
+        secret: config.bnbSecret,
+        method: 'bnb',
+      },
+      [InterkassaMethodKey.DOGECOIN]: {
+        checkoutId: config.dogecoinCheckoutId,
+        secret: config.dogecoinSecret,
+        method: 'dogecoin',
+      },
+      [InterkassaMethodKey.ZCASH]: {
+        checkoutId: config.zcashCheckoutId,
+        secret: config.zcashSecret,
+        method: 'zcash',
+      },
     };
   }
 
