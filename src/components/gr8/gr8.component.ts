@@ -4,6 +4,7 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcError } from '@bsgg/components/common/rabbitmq';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import { BetswapCommands } from '@bsgg/constants/betswap';
+import { getErrorInterceptor } from '@bsgg/lib/axios';
 import { Logger } from '@bsgg/lib/logger';
 import { SchemaRegistry } from '@kafkajs/confluent-schema-registry';
 import axios, {
@@ -22,6 +23,7 @@ import path from 'path';
 import { GR8ResultsMap } from './gr8.constants';
 import {
   ExtentedAxiosRequestConfig,
+  Gr8BonusInput,
   GR8Config,
   GR8GetTransactionParams,
   GR8PerformTransactionBody,
@@ -41,6 +43,7 @@ CompressionCodecs[CompressionTypes.LZ4] = new LZ4Codec().codec;
 export class GR8Component {
   private readonly logger: Logger;
   private apiClient: AxiosInstance;
+  private webhookClient: AxiosInstance;
   private readonly kafka: Kafka;
   private readonly kafkaSchemaRegistry: SchemaRegistry;
   private readonly kafkaConsumer: Consumer;
@@ -58,13 +61,19 @@ export class GR8Component {
     this.betswap = betswap;
     this.logger = new Logger('gr8');
 
+    this.webhookClient = axios.create({
+      baseURL: `https://webhooks.${this.config.crmGateway}`,
+    });
+
+    this.webhookClient.interceptors.response.use((res) => res, getErrorInterceptor(this.logger));
+
+    this.maxS2SBetDataAttempts = 5;
+    this.s2sDataRetryInterval = 1000;
+
     this.apiClient = axios.create(<CreateAxiosDefaults>{
       baseURL: `https://${this.config.s2sHost}`,
       useAuth: true,
     });
-
-    this.maxS2SBetDataAttempts = 5;
-    this.s2sDataRetryInterval = 1000;
 
     this.apiClient.interceptors.request.use(
       async (requestConfig: ExtentedAxiosRequestConfig): Promise<InternalAxiosRequestConfig> => {
@@ -111,6 +120,11 @@ export class GR8Component {
     rpc.registerHandler(RpcCommand.GetGR8Token, async (data: unknown) => {
       const token = this.getToken(data as GR8TokenPayload);
       return { gr8Token: token };
+    });
+
+    rpc.registerHandler(RpcCommand.GrantGR8Bonus, async (data: unknown) => {
+      await this.grantBonus(data as Gr8BonusInput);
+      return { ok: true };
     });
   }
 
@@ -298,6 +312,15 @@ export class GR8Component {
           },
         } as ProcessGR8TxResult;
       });
+  }
+
+  async grantBonus(data: Gr8BonusInput): Promise<void> {
+    const { webhookId, userId, currencyCode, amount } = data;
+    const response = await this.webhookClient.put(`/${webhookId}`, {
+      userId,
+      properties: { currencyCode, amount },
+    });
+    console.log('GR8 Bonus Data: ', response.data);
   }
 
   static parsePlayerId(playerId: string) {

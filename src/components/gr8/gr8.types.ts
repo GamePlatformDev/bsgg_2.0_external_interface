@@ -18,6 +18,7 @@ export type GR8Config = {
   s2sGrantType: string;
   s2sOperatorId: string;
   s2sBrand: string;
+  crmGateway: string;
 };
 
 export type GR8TokenPayload = {
@@ -139,4 +140,11 @@ export type ProcessGR8TxResult = {
   };
   status: string;
   alreadyProcessed: string | null;
+};
+
+export type Gr8BonusInput = {
+  webhookId: string;
+  userId: string;
+  currencyCode: string;
+  amount: number;
 };
