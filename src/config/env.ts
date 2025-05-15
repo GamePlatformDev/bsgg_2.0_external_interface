@@ -1481,6 +1481,12 @@ const config = convict({
       default: '',
       env: 'GR8_S2S_BRAND',
     },
+    crmGateway: {
+      doc: 'GR8 CRM Public Gateway',
+      format: String,
+      default: '',
+      env: 'GR8_CRM_GATEWAY',
+    },
   },
   translations: {
     chatGPTApiKey: {
