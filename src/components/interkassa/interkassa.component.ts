@@ -313,7 +313,8 @@ export class InterkassaComponent {
       this.logger.info(`Request for cashout: ${JSON.stringify(params)}`);
 
       const response = await this.sendInterkassaRequest(
-        'https://api.interkassa.com/v1/withdraw',
+        // 'https://api.interkassa.com/v1/withdraw',
+        'https://old-api.unityfinance.com/v1/withdraw',
         params,
       );
 
