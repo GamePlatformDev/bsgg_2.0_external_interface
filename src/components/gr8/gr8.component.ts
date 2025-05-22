@@ -259,6 +259,18 @@ export class GR8Component {
               pending: 0,
             },
           },
+          main: {
+            [gr8ResponseCurrency]: {
+              cash: GR8Component.convertRealCurrencyAmount(
+                responseCurrencyCode,
+                availableBalance,
+                availableBalanceUsd,
+              ),
+              bonus: 0,
+              locked: 0,
+              pending: 0,
+            },
+          },
         },
       };
     } catch (err) {
