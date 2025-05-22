@@ -160,7 +160,7 @@ export class RupeepayComponent {
     midsecret: string,
   ): string {
     const formattedAmount = parseFloat(amount).toFixed(2);
-    const plaintext = `${midcode}~${account_holder_name}~${account_number}~${bank_code}~${formattedAmount}~${currency}~${bank_name}~${midsecret}`;
+    const plaintext = `${String(midcode)}~${account_holder_name}~${account_number}~${bank_code}~${formattedAmount}~${currency.toUpperCase()}~${bank_name}~${midsecret}`;
     console.log('Plain text', plaintext);
     return crypto.createHash('sha256').update(plaintext, 'utf8').digest('hex');
   }
