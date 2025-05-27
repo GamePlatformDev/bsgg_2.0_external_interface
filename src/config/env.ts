@@ -830,7 +830,7 @@ const config = convict({
     baseURL: {
       doc: 'MANDATO baseURL',
       format: String,
-      default: 'https://pay65.mandato.global',
+      default: 'https://gate.payneteasy.eu',
       env: 'MANDATO_BASE_URL',
     },
     payinCallbackUrl: {
@@ -844,6 +844,24 @@ const config = convict({
       format: String,
       default: '',
       env: 'MANDATO_RETURN_URL',
+    },
+    endpointId: {
+      doc: 'MANDATO endpoint id',
+      format: String,
+      default: '',
+      env: 'MANDATO_ENDPOINT_ID',
+    },
+    isGroupEndpoint: {
+      doc: 'Whether the endpoint ID is a group endpoint ID',
+      format: String,
+      default: 'true',
+      env: 'MANDATO_IS_GROUP_ENDPOINT',
+    },
+    secretKey: {
+      doc: 'MANDATO secret key',
+      format: String,
+      default: '',
+      env: 'MANDATO_SECRET_KEY',
     },
     test: {
       doc: 'MANDATO test',
