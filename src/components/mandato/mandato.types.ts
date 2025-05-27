@@ -18,31 +18,66 @@ export interface RequestDeposit {
   redirectSuccessUrl: string;
 }
 
-interface TransactionHistory {
-  TrxLogTypeName: string;
-  TrxLogDatetime: string;
-}
-
 export interface CallbackBody {
-  Result: number;
-  CurrentStatus: string;
-  CurrentStatusTime: string;
-  History: TransactionHistory[];
-  Response: string;
-  PaymentID: number;
-  Amount: string;
-  Currency: string;
-  Company: string;
-  Descriptor: string;
-  'Depositor Name': string;
-  IBAN: string;
-  'IBAN Holder Name': string;
-  'Bank Issuer': string;
-  'Reference Number': string;
-  Signature: string;
+  // Core transaction details
+  status: string;
+  merchant_order: string;
+  client_orderid: string;
+  orderid: string;
+  type: string;
+  amount: string;
+  currency: string;
+  descriptor: string;
+
+  // Error details (only present if status is not approved)
+  error_code?: string;
+  error_message?: string;
+
+  // Customer details
+  name?: string;
+  email?: string;
+  country?: string;
+  state?: string;
+  city?: string;
+  zip_code?: string;
+  address1?: string;
+  phone?: string;
+
+  // Card details
+  'last-four-digits'?: string;
+  bin?: string;
+  'card-type'?: string;
+  'card-exp-month'?: string;
+  'card-exp-year'?: string;
+  'bank-name'?: string;
+  'card-hash-id'?: string;
+  'card-country-alpha-three-code'?: string;
+
+  // Transaction details
+  'approval-code'?: string;
+  'processor-rrn'?: string;
+  'processor-tx-id'?: string;
+  'serial-number'?: string;
+  'transaction-date'?: string;
+
+  // Additional data
+  merchantdata?: string;
+  'initial-amount'?: string;
+
+  // Security
+  control: string;
 }
 
 export interface LoginResponse {
   Result: string;
   PaymentAuthCode: string;
+}
+
+export interface PayneteasyResponse {
+  'paynet-order-id'?: string;
+  'merchant-order-id'?: string;
+  'serial-number'?: string;
+  'error-message'?: string;
+  'error-code'?: string;
+  'redirect-url'?: string;
 }

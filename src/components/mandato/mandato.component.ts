@@ -2,12 +2,13 @@ import { BetswapComponent } from '@bsgg/components/betswap';
 import { RpcCommand, RpcComponent } from '@bsgg/components/common/rpc';
 import {
   CallbackBody,
-  LoginResponse,
+  PayneteasyResponse,
   RequestDeposit,
 } from '@bsgg/components/mandato/mandato.types';
 import config from '@bsgg/config';
 import { Logger } from '@bsgg/lib/logger';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import crypto from 'crypto';
 
 export class MandatoComponent {
   private readonly logger: Logger;
@@ -16,15 +17,27 @@ export class MandatoComponent {
   private apiClient: AxiosInstance;
   private readonly payinCallbackUrl: string;
   private readonly defaultReturnUrl: string;
-  private readonly loginEndpoint: string = '/gateway/v1/login.php?scope=trx';
-  private readonly transactionEndpoint: string = '/gateway/v1/trxrequest.php';
+  private readonly defaultFailUrl: string;
+  private readonly saleFormEndpoint: string;
+  private readonly endpointId: string;
+  private readonly isGroupEndpoint: boolean;
+  private readonly secretKey: string;
 
   constructor(rpc: RpcComponent, betswap: BetswapComponent) {
     this.rpc = rpc;
     this.betswap = betswap;
     this.logger = new Logger('mandato');
-    this.payinCallbackUrl = config.get('mandato.payinCallbackUrl');
-    this.defaultReturnUrl = config.get('mandato.returnUrl');
+    this.payinCallbackUrl = config.get('mandato.payinCallbackUrl') as string;
+    this.defaultReturnUrl = config.get('mandato.returnUrl') as string;
+    this.defaultFailUrl = config.get('mandato.returnUrl') as string;
+    this.endpointId = config.get('mandato.endpointId') as string;
+    this.isGroupEndpoint = (config.get('mandato.isGroupEndpoint') as string) === 'true';
+    this.secretKey = config.get('mandato.secretKey') as string;
+
+    // Use the appropriate endpoint URL based on whether it's a group endpoint or not
+    this.saleFormEndpoint = this.isGroupEndpoint
+      ? `/paynet/api/v2/sale-form/group/${this.endpointId}`
+      : `/paynet/api/v2/sale-form/${this.endpointId}`;
 
     this.apiClient = this.createApiClient();
     this.logger.info(
@@ -43,10 +56,22 @@ export class MandatoComponent {
   private requestInterceptor(
     requestConfig: InternalAxiosRequestConfig,
   ): InternalAxiosRequestConfig {
-    requestConfig.headers.set('Content-Type', 'application/json');
-    requestConfig.headers.set('Accept', 'application/json');
+    // For Payneteasy API v2, we need to use application/x-www-form-urlencoded
+    requestConfig.headers.set('Content-Type', 'application/x-www-form-urlencoded');
+    requestConfig.headers.set('Accept', '*/*');
 
     this.logger.debug(`Request headers: ${JSON.stringify(requestConfig.headers)}`);
+
+    // Transform JSON data to form-urlencoded format if it's a POST request
+    if (requestConfig.method?.toUpperCase() === 'POST' && requestConfig.data) {
+      const formData = new URLSearchParams();
+      for (const [key, value] of Object.entries(requestConfig.data)) {
+        if (value !== undefined && value !== null) {
+          formData.append(key, String(value));
+        }
+      }
+      requestConfig.data = formData.toString();
+    }
 
     return requestConfig;
   }
@@ -60,61 +85,104 @@ export class MandatoComponent {
   public async requestDeposit(depositData: RequestDeposit): Promise<unknown> {
     try {
       this.logger.info(`Request deposit data: ${JSON.stringify(depositData)}`);
-      const loginResponse = await this.performLoginRequest(depositData);
-      this.logger.info(`Request response data: ${JSON.stringify(loginResponse)}`);
-      if (loginResponse?.PaymentAuthCode) {
-        return this.performTransactionRequest(loginResponse.PaymentAuthCode, depositData);
-      }
-      throw new Error('No PaymentAuthCode received from login response');
+      return this.performSaleFormRequest(depositData);
     } catch (error) {
       this.logger.error('Request deposit failed:', (error as Error).message);
       throw error;
     }
   }
 
-  private async performLoginRequest(depositData: RequestDeposit): Promise<LoginResponse> {
-    const loginRequestData = {
-      ApiUserName: config.get('mandato.apiUsername'),
-      ApiPassword: config.get('mandato.apiPassword'),
-      Amount: depositData.Amount,
-      Currency: depositData.Currency,
-      MerchantTransactionID: depositData.MerchantTransactionID,
-      RedirectUrl: depositData.redirectSuccessUrl,
-      CallbackUrl: this.payinCallbackUrl,
-      TrxType: 'eWallet',
-      Test: config.get('mandato.test'),
-    };
+  private generateControlHash(data: Record<string, string>): string {
+    // According to Payneteasy documentation, the control hash is calculated as:
+    // SHA1(endpointid + client_orderid + amount_in_cents + email + merchant_control)
 
-    this.logger.info(`Sending login request: ${JSON.stringify(loginRequestData)}`);
+    // Extract the required fields
+    const endpointId = this.endpointId;
+    const clientOrderId = data.client_orderid;
 
-    const response = await this.apiClient.post(this.loginEndpoint, loginRequestData);
-    this.logger.debug(`Login response: ${JSON.stringify(response.data)}`);
-    return response.data;
+    // Convert amount to minimal monetary units (cents) as required by the documentation
+    // "Use minimal monetary units for amount (i.e. cent, penny etc. For amount of 0.94 USD value in signing string will be 94, for 10.15 USD value in signing string will be 1015)"
+    let amountInCents: string;
+    if (data.amount.includes('.')) {
+      const amountFloat = parseFloat(data.amount);
+      amountInCents = Math.round(amountFloat * 100).toString();
+    } else {
+      // If amount is already an integer, multiply by 100
+      amountInCents = (parseInt(data.amount, 10) * 100).toString();
+    }
+
+    const email = data.email;
+
+    // Concatenate the values in the required order exactly as shown in the documentation
+    const stringToHash = `${endpointId}${clientOrderId}${amountInCents}${email}${this.secretKey}`;
+
+    this.logger.debug(`Generating control hash with: ${stringToHash}`);
+
+    // Generate SHA-1 hash
+    return crypto.createHash('sha1').update(stringToHash).digest('hex');
   }
 
-  private async performTransactionRequest(
-    authCode: string,
-    depositData: RequestDeposit,
-  ): Promise<unknown> {
-    this.logger.info(`Transaction request deposit data: ${JSON.stringify(depositData)}`);
-
-    const transactionRequestData = {
-      ...depositData,
-      callbackUrl: this.payinCallbackUrl,
-      redirectSuccessUrl: this.defaultReturnUrl,
-      redirectFailUrl: this.defaultReturnUrl,
-      Ptoken: authCode,
+  private async performSaleFormRequest(depositData: RequestDeposit): Promise<PayneteasyResponse> {
+    // Prepare data according to Payneteasy API v2 sale-form requirements
+    const requestData: Record<string, string> = {
+      client_orderid: depositData.MerchantTransactionID,
+      order_desc: `Deposit for ${depositData.firstname} ${depositData.lastname}`,
+      first_name: depositData.firstname,
+      last_name: depositData.lastname,
+      address1: depositData.Address,
+      city: depositData.City,
+      state: depositData.State,
+      zip_code: depositData.Zip,
+      country: depositData.Market || 'US',
+      phone: depositData.PhoneNumber,
+      email: depositData.Email,
+      amount: depositData.Amount,
+      currency: depositData.Currency,
+      ipaddress: depositData.ip,
+      site_url: config.get('mandato.returnUrl') as string,
+      redirect_url: depositData.redirectSuccessUrl || this.defaultReturnUrl,
+      redirect_success_url: depositData.redirectSuccessUrl || this.defaultReturnUrl,
+      redirect_fail_url: this.defaultFailUrl,
+      server_callback_url: this.payinCallbackUrl,
     };
 
-    this.logger.info(`Sending transaction request with authCode: ${authCode}`);
+    // Generate control hash for authentication
+    const control = this.generateControlHash(requestData);
+    requestData.control = control;
 
-    const response = await this.apiClient.post(this.transactionEndpoint, transactionRequestData);
-    this.logger.debug(`Transaction response: ${JSON.stringify(response.data)}`);
-    return response.data;
+    this.logger.info(`Sending sale-form request: ${JSON.stringify(requestData)}`);
+
+    const response = await this.apiClient.post(this.saleFormEndpoint, requestData);
+    this.logger.debug(`Sale-form response: ${JSON.stringify(response.data)}`);
+    const payneteasyResponse = response.data as PayneteasyResponse;
+    // Check if we have a redirect URL in the response
+    if (payneteasyResponse && payneteasyResponse['redirect-url']) {
+      return payneteasyResponse;
+    } else if (payneteasyResponse && payneteasyResponse['error-message']) {
+      throw new Error(`Payment error: ${payneteasyResponse['error-message']}`);
+    } else {
+      throw new Error('Invalid response from payment gateway');
+    }
   }
 
   public async callBackHandler(callbackData: CallbackBody): Promise<void> {
     this.logger.info(`Processing callback data: ${JSON.stringify(callbackData)}`);
+
+    const { status, orderid, merchant_order, control } = callbackData;
+
+    if (!status || !orderid || !merchant_order || !control) {
+      throw new Error('Missing required callback parameters');
+    }
+
+    const dataToHash = `${status}${orderid}${merchant_order}${this.secretKey}`;
+    const expectedControl = crypto.createHash('sha1').update(dataToHash).digest('hex');
+
+    if (control !== expectedControl) {
+      this.logger.error('Invalid control parameter in callback');
+      throw new Error('Invalid control parameter in callback');
+    }
+
+    this.logger.info(`Verified callback for order ${merchant_order} with status ${status}`);
     await this.betswap.processMandatoDeposit<unknown>(callbackData);
   }
 }
