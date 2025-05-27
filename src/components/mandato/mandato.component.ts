@@ -103,13 +103,20 @@ export class MandatoComponent {
     // Convert amount to minimal monetary units (cents) as required by the documentation
     // "Use minimal monetary units for amount (i.e. cent, penny etc. For amount of 0.94 USD value in signing string will be 94, for 10.15 USD value in signing string will be 1015)"
     let amountInCents: string;
-    if (data.amount.includes('.')) {
-      const amountFloat = parseFloat(data.amount);
+
+    // Ensure amount is a string and handle various formats
+    const amountStr = String(data.amount);
+
+    // Check if the amount contains a decimal point
+    if (amountStr.includes('.')) {
+      const amountFloat = parseFloat(amountStr);
       amountInCents = Math.round(amountFloat * 100).toString();
     } else {
       // If amount is already an integer, multiply by 100
-      amountInCents = (parseInt(data.amount, 10) * 100).toString();
+      amountInCents = (parseInt(amountStr, 10) * 100).toString();
     }
+
+    this.logger.debug(`Converted amount ${amountStr} to cents: ${amountInCents}`);
 
     const email = data.email;
 
@@ -154,13 +161,43 @@ export class MandatoComponent {
 
     const response = await this.apiClient.post(this.saleFormEndpoint, requestData);
     this.logger.debug(`Sale-form response: ${JSON.stringify(response.data)}`);
-    const payneteasyResponse = response.data as PayneteasyResponse;
+
+    // The response from Payneteasy is a string with URL-encoded parameters
+    // Parse the response string into a structured object
+    let payneteasyResponse: PayneteasyResponse = {};
+
+    if (typeof response.data === 'string') {
+      // Split the response by newlines and ampersands
+      const lines = response.data.split(/[\n&]/);
+
+      for (const line of lines) {
+        if (!line.trim()) continue;
+
+        const [key, value] = line.split('=');
+        if (key && value) {
+          // Decode URL-encoded values
+          payneteasyResponse[key] = decodeURIComponent(value);
+        }
+      }
+
+      this.logger.debug(`Parsed response: ${JSON.stringify(payneteasyResponse)}`);
+    } else {
+      // If the response is already an object, use it directly
+      payneteasyResponse = response.data;
+    }
+
     // Check if we have a redirect URL in the response
     if (payneteasyResponse && payneteasyResponse['redirect-url']) {
       return payneteasyResponse;
     } else if (payneteasyResponse && payneteasyResponse['error-message']) {
       throw new Error(`Payment error: ${payneteasyResponse['error-message']}`);
+    } else if (
+      payneteasyResponse['type'] === 'async-form-response' &&
+      payneteasyResponse['redirect-url']
+    ) {
+      return payneteasyResponse;
     } else {
+      this.logger.error(`Unexpected response format: ${JSON.stringify(payneteasyResponse)}`);
       throw new Error('Invalid response from payment gateway');
     }
   }
