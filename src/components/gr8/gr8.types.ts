@@ -74,11 +74,17 @@ export type GR8PerformTransactionBody = {
     SportBonusOfferId?: string;
     SportBonusPlayerOfferId?: string;
   };
+  // amountBreakdown: {
+  //   bonus: number;
+  //   cash: number;
+  //   locked: number;
+  //   retract?: number;
+  // };
   amountBreakdown: {
-    bonus: number;
-    cash: number;
-    locked: number;
-    retract?: number;
+    bonus: string;
+    cash: string;
+    locked: string;
+    retract?: string;
   };
 };
 
@@ -125,17 +131,29 @@ export type ProcessGR8TxResult = {
     SportBonusPlayerOfferId?: string;
   };
   amountBreakdown: {
-    bonus: number;
-    cash: number;
-    locked: number;
-    retract?: number;
+    bonus: string;
+    cash: string;
+    locked: string;
+    retract?: string;
   };
   balances: {
-    [key: string]: {
-      cash: number;
-      bonus: number;
-      locked: number;
-      retract?: number;
+    sport: {
+      sportsbook: {
+        [key: string]: {
+          cash: string;
+          bonus: string;
+          locked: string;
+          retract?: string;
+        };
+      };
+      main: {
+        [key: string]: {
+          cash: string;
+          bonus: string;
+          locked: string;
+          retract?: string;
+        };
+      };
     };
   };
   status: string;
