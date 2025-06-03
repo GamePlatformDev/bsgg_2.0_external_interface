@@ -5,7 +5,7 @@ import { CallbackBody } from '@bsgg/components/mandato/mandato.types';
 
 const schema = {
   depositCallback: {
-    body: {
+    querystring: {
       type: 'object',
       properties: {
         // Core transaction details
@@ -62,14 +62,14 @@ const schema = {
 };
 
 export const MandatoRouter: FastifyPluginAsync = async (app: AppServer) => {
-  app.post(
+  app.get(
     '/callback',
     {
       schema: schema.depositCallback,
     },
     async (request, reply) => {
       const response = await (app.mandato as MandatoComponent).callBackHandler(
-        request.body as CallbackBody,
+        request.query as CallbackBody,
       );
       reply.code(200).send(response);
     },
