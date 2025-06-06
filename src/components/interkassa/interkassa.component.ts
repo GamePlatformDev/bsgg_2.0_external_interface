@@ -192,6 +192,11 @@ export class InterkassaComponent {
         secret: config.zcashSecret,
         method: 'zcash',
       },
+      [InterkassaMethodKey.USDTTRC]: {
+        checkoutId: config.usdttrcCheckoutId,
+        secret: config.usdttrcSecret,
+        method: 'usdttrc',
+      },
     };
   }
 

@@ -38,6 +38,8 @@ export type InterkassaConfig = {
   bnbSecret: string;
   dogecoinSecret: string;
   zcashSecret: string;
+  usdttrcSecret: string;
+  usdttrcCheckoutId: string;
   interkassaReturnURL: string;
 };
 
@@ -152,6 +154,7 @@ export enum InterkassaMethodKey {
   BNB = 'BNB',
   DOGECOIN = 'DOGECOIN',
   ZCASH = 'ZCASH',
+  USDTTRC = 'USDTTRC',
 }
 
 export type InterkassaDepositConfig = {
