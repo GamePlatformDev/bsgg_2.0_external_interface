@@ -545,6 +545,18 @@ const config = convict({
       default: '',
       env: 'INTERKASSA_ZCASH_CHECKOUT_ID',
     },
+    usdttrcCheckoutId: {
+      doc: 'USDTTRC Checkout Id',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_USDTTRC_CHECKOUT_ID',
+    },
+    usdttrcSecret: {
+      doc: 'USDTTRC Secret',
+      format: String,
+      default: '',
+      env: 'INTERKASSA_USDTTRC_SECRET',
+    },
     upiTrustedSecret: {
       doc: 'Upi Trusted Secret',
       format: String,
