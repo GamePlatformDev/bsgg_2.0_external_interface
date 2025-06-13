@@ -22,6 +22,7 @@ export type InterkassaConfig = {
   germanyBankingPurseId: string;
   impsTrustedPurseId: string;
   upiTrustedPurseId: string;
+  usdttrcPurseId: string;
   userId: string;
   visaMcSecret: string;
   visaMcTrustedSecret: string;
@@ -107,6 +108,7 @@ export interface RequestCashout {
     iban: string;
     account_number: string;
     ifsc_code: string;
+    payee?: string; // Added for USDTTRC payments
   };
 }
 export interface Settings {
