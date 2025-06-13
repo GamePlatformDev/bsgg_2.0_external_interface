@@ -286,12 +286,12 @@ export class InterkassaComponent {
       isApplePay || isGooglePay
         ? paymentParams
         : {
-            ...paymentParams,
-            ...this.buildPayerParams(payer),
-            ...this.buildProtocolParams(method),
-            ...this.buildBrowserParams(browser, ip),
-            ...this.buildInteractionParams(callbacks, method),
-          };
+          ...paymentParams,
+          ...this.buildPayerParams(payer),
+          ...this.buildProtocolParams(method),
+          ...this.buildBrowserParams(browser, ip),
+          ...this.buildInteractionParams(callbacks, method),
+        };
 
     const payload = omitBy(params, (v) => isNil(v) || v === '');
     const signature = this.generateSignature(payload, config.secret);
@@ -401,7 +401,10 @@ export class InterkassaComponent {
   }
 
   private getMethodSpecificParams(cashoutData: RequestCashout) {
-    if (cashoutData.currency === 'INR') {
+    // Check for USDTTRC method first
+    if (cashoutData.method.toLowerCase() === 'usdttrc') {
+      return this.getUsdttrcDetails(cashoutData);
+    } else if (cashoutData.currency === 'INR') {
       return this.getIndBankingDetails(cashoutData);
     } else if (
       cashoutData.method === EUBANKING ||
@@ -411,6 +414,13 @@ export class InterkassaComponent {
     } else {
       return this.getCardDetails(cashoutData);
     }
+  }
+
+  private getUsdttrcDetails(cashoutData: RequestCashout) {
+    // Return specific parameters required for USDTTRC transactions
+    return {
+      'details[payee]': cashoutData.details.payee ? cashoutData.details.payee : '',
+    };
   }
 
   private getCardDetails(cashoutData: RequestCashout) {
