@@ -337,8 +337,15 @@ export class InterkassaComponent {
   }
 
   private getCommonParams(cashoutData: RequestCashout) {
-    return {
-      currency: cashoutData.currency,
+    // If payment method is usdttrc, set method to crypto and currency to USDTTRC
+    const isUsdttrc = cashoutData.method.toLowerCase() === 'usdttrc';
+    const currency = isUsdttrc ? 'USDTTRC' : cashoutData.currency;
+    const method = isUsdttrc ? 'crypto' : cashoutData.method;
+
+    // Base parameters for all payment methods
+    const params = {
+      currency,
+      method,
       paymentNo: cashoutData.paymentNo,
       purseId: this.getPurseId(cashoutData),
       calcKey: 'psPayeeAmount',
@@ -349,6 +356,16 @@ export class InterkassaComponent {
       'details[first_name]': cashoutData.details.first_name,
       'details[last_name]': cashoutData.details.last_name,
     };
+
+    // Add payee details for USDTTRC method
+    if (isUsdttrc && cashoutData.details.payee) {
+      return {
+        ...params,
+        'details[payee]': cashoutData.details.payee,
+      };
+    }
+
+    return params;
   }
 
   private getPurseId(cashoutData: RequestCashout): string {
@@ -359,8 +376,12 @@ export class InterkassaComponent {
     const isOnlineBanking = cashoutData.method.toLowerCase().includes('online banking');
     const isNotOnlineBanking =
       cashoutData.method.toLowerCase().includes('bank') && !isOnlineBanking;
+    const isUSDTTRC = cashoutData.method.toLowerCase() === 'usdttrc';
 
-    if (isINR) {
+    if (isUSDTTRC) {
+      // Use the USDTTRC purse ID for USDTTRC payment method
+      return this.config.usdttrcPurseId;
+    } else if (isINR) {
       if (cashoutData.method === 'IMPS') {
         return this.config.impsTrustedPurseId;
       }
