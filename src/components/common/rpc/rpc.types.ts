@@ -76,6 +76,7 @@ export enum RpcCommand {
   // GR8
   GetGR8Token = 'GetGR8Token',
   GrantGR8Bonus = 'GrantGR8Bonus',
+  VoidGR8Bonus = 'VoidGR8Bonus',
   // Free spins
   GetFreeSpins = 'GetFreeSpins',
   CanselFreeSpins = 'CanselFreeSpins',
