@@ -23,14 +23,15 @@ import path from 'path';
 import { GR8ResultsMap } from './gr8.constants';
 import {
   ExtentedAxiosRequestConfig,
-  Gr8BonusInput,
   GR8Config,
   GR8GetTransactionParams,
+  Gr8GrantBonusInput,
   GR8PerformTransactionBody,
   GR8PerformTransactionParams,
   GR8ProcessResult,
   GR8RpcResponse,
   GR8TokenPayload,
+  Gr8VoidBOnusInput,
   ProcessGR8TxResult,
 } from './gr8.types';
 
@@ -123,7 +124,12 @@ export class GR8Component {
     });
 
     rpc.registerHandler(RpcCommand.GrantGR8Bonus, async (data: unknown) => {
-      await this.grantBonus(data as Gr8BonusInput);
+      await this.grantBonus(data as Gr8GrantBonusInput);
+      return { ok: true };
+    });
+
+    rpc.registerHandler(RpcCommand.VoidGR8Bonus, async (data: unknown) => {
+      await this.voidBonus(data as Gr8VoidBOnusInput);
       return { ok: true };
     });
   }
@@ -326,13 +332,20 @@ export class GR8Component {
       });
   }
 
-  async grantBonus(data: Gr8BonusInput): Promise<void> {
-    const { webhookId, userId, currencyCode, amount } = data;
+  async grantBonus(data: Gr8GrantBonusInput): Promise<void> {
+    const { webhookId, activationId, userId, currencyCode, amount } = data;
     const response = await this.webhookClient.put(`/${webhookId}`, {
       userId,
+      activationId,
       properties: { currencyCode, amount },
     });
-    console.log('GR8 Bonus Data: ', response.data);
+    console.log('GR8 Grant Bonus Data: ', response.data);
+  }
+
+  async voidBonus(data: Gr8VoidBOnusInput): Promise<void> {
+    const { webhookId, activationId } = data;
+    const response = await this.webhookClient.delete(`/${webhookId}`, { params: { activationId } });
+    console.log('GR8 Void Bonus Data: ', response.data);
   }
 
   static parsePlayerId(playerId: string) {

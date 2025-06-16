@@ -160,9 +160,15 @@ export type ProcessGR8TxResult = {
   alreadyProcessed: string | null;
 };
 
-export type Gr8BonusInput = {
+export type Gr8GrantBonusInput = {
   webhookId: string;
+  activationId: string;
   userId: string;
   currencyCode: string;
   amount: number;
+};
+
+export type Gr8VoidBOnusInput = {
+  webhookId: string;
+  activationId: string;
 };
