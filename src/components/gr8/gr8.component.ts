@@ -333,7 +333,14 @@ export class GR8Component {
   }
 
   async grantBonus(data: Gr8GrantBonusInput): Promise<void> {
-    const { webhookId, activationId, userId, currencyCode, amount } = data;
+    const { webhookId, activationId } = data;
+    const currencyCode = GR8Component.convertRealCurrencyCode(data.currencyCode);
+    const userId = GR8Component.getPlayerId(data.currencyCode, currencyCode, data.userId);
+    const amount = GR8Component.convertRealCurrencyAmount(
+      data.currencyCode,
+      data.amount,
+      data.amount,
+    );
     const response = await this.webhookClient.put(`/${webhookId}`, {
       userId,
       activationId,
