@@ -1,0 +1,43 @@
+import AuthorizationComponent from '@bsgg/components/authorization/authorization.component';
+import { BetswapComponent } from '@bsgg/components/betswap';
+import { BitgoComponent } from '@bsgg/components/bitgo';
+import { ContiantComponent } from '@bsgg/components/contiant';
+import { FastTrackComponent } from '@bsgg/components/fast-track/fast-track.component';
+import { GR8Component } from '@bsgg/components/gr8';
+import { InterkassaComponent } from '@bsgg/components/interkassa';
+import { KYCComponent } from '@bsgg/components/kyc/kyc.component';
+import { MandatoComponent } from '@bsgg/components/mandato/mandato.component';
+import { RupeepayComponent } from '@bsgg/components/rupeepay/rupeepay.component';
+import { Mid88Component } from '@bsgg/components/mid88';
+import { OddinComponent } from '@bsgg/components/oddin/oddin.component';
+import { PaycosComponent } from '@bsgg/components/paycos';
+import { FastifyInstance } from 'fastify';
+import { AstropayComponent } from 'src/components/astropay';
+
+import { AleaGamesComponent } from './components/aleagames';
+import { BitbloxComponent } from './components/bitblox';
+import { RedisComponent } from './components/common/redis';
+import { SoftswissComponent } from './components/softswiss';
+import { TigerGamesComponent } from './components/tigergames';
+
+export type AppServer = FastifyInstance & {
+  redis?: RedisComponent;
+  softswiss?: SoftswissComponent;
+  tigerGames?: TigerGamesComponent;
+  aleaGames?: AleaGamesComponent;
+  betswap?: BetswapComponent;
+  astropay?: AstropayComponent;
+  oddin?: OddinComponent;
+  bitgo?: BitgoComponent;
+  bitblox?: BitbloxComponent;
+  paycos?: PaycosComponent;
+  interkassa?: InterkassaComponent;
+  mid88?: Mid88Component;
+  authorization?: AuthorizationComponent;
+  gr8?: GR8Component;
+  kyc?: KYCComponent;
+  mandato?: MandatoComponent;
+  fastTrack?: FastTrackComponent;
+  contiant?: ContiantComponent;
+  rupeepay?: RupeepayComponent;
+};
